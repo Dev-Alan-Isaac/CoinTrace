@@ -5,6 +5,15 @@
 
     <!--  ============ SHARED / COMMON (reused across multiple views) ============  -->
     <system:String x:Key="Str_Common_OptionsLabel">Options</system:String>
-
+    <system:String x:Key="Str_Common_SidebarToggleTooltip">Toggle Sidebar</system:String>
+    <system:String x:Key="Str_Common_Add">Add</system:String>
+    <system:String x:Key="Str_Common_Delete">Delete</system:String>
+    <system:String x:Key="Str_Common_Edit">Edit</system:String>
+    <system:String x:Key="Str_Common_Save">Save</system:String>
+    <system:String x:Key="Str_Common_Cancel">Cancel</system:String>
+    <system:String x:Key="Str_Common_Confirm">Confirm</system:String>
+    <system:String x:Key="Str_Common_Search">Search</system:String>
+    <system:String x:Key="Str_Common_NoResults">No results found</system:String>
+    <system:String x:Key="Str_Common_Export">Export</system:String>
 
 </ResourceDictionary>

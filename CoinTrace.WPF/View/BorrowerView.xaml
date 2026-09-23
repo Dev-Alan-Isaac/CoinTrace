@@ -62,43 +62,55 @@
                     BorderThickness="1"
                     CornerRadius="8">
 
-                    <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
+                        <!--  Buttons aligned left  -->
+                        <StackPanel
+                            Grid.Column="0"
+                            Margin="0,0,20,0"
+                            VerticalAlignment="Center"
+                            Orientation="Vertical">
 
-                            <StackPanel
-                                Grid.Column="0"
-                                Margin="0,0,20,0"
-                                VerticalAlignment="Center"
-                                Orientation="Vertical">
+                            <Button
+                                x:Name="BtnOrganizeFiles"
+                                Width="170"
+                                Height="40"
+                                Click="BtnOrganizeFiles_Click"
+                                Content="Register"
+                                Style="{StaticResource AccentPrimaryButtonStyle}" />
+
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
 
                                 <Button
-                                    x:Name="BtnAddNew"
-                                    Width="170"
-                                    Height="38"
-                                    Click="BtnAddNew_Click"
-                                    Content="Add New Borrower"
-                                    Style="{StaticResource AccentPrimaryButtonStyle}"
-                                    ToolTip="Add a new borrower" />
+                                    x:Name="BtnResetOrganize"
+                                    Grid.Column="0"
+                                    Height="30"
+                                    Click="BtnResetOrganize_Click"
+                                    Content="Edit"
+                                    Style="{StaticResource PrimaryButtonStyle}" />
 
                                 <Button
-                                    x:Name="BtnRemove"
-                                    Width="170"
-                                    Height="28"
-                                    Margin="0,6,0,0"
-                                    Click="BtnRemove_Click"
+                                    x:Name="BtnUndoOrganize"
+                                    Grid.Column="2"
+                                    Height="30"
+                                    Click="BtnUndoOrganize_Click"
                                     Content="Remove"
-                                    Style="{StaticResource DangerButtonStyle}"
-                                    ToolTip="Remove the selected borrower" />
+                                    Style="{StaticResource DangerButtonStyle}" />
 
-                            </StackPanel>
+                            </Grid>
+                        </StackPanel>
 
-                        </Grid>
-                    </StackPanel>
+                    </Grid>
                 </Border>
             </Grid>
         </Border>

@@ -200,6 +200,25 @@
         <Setter Property="CornerRadius" Value="18" />
     </Style>
 
+    <!--  ================= BUTTON COLOR PALETTE =================  -->
+
+    <!--
+        One brush per semantic button variant, shared by both the simple
+        (flat) and Accent (glossy + glow) families below. Referenced via
+        DynamicResource, so a theme dictionary can override any of them
+        (e.g. a darker Success for the Light theme) without touching the
+        styles. Primary deliberately reuses AccentColor so it keeps
+        following the app's theme accent.
+        
+        Warning uses dark text instead of white - white on amber fails
+        contrast; every other variant uses white.
+    -->
+    <SolidColorBrush x:Key="ButtonSecondaryBg" Color="#64748B" />
+    <SolidColorBrush x:Key="ButtonSuccessBg" Color="#16A34A" />
+    <SolidColorBrush x:Key="ButtonDangerBg" Color="#EF4444" />
+    <SolidColorBrush x:Key="ButtonWarningBg" Color="#F59E0B" />
+    <SolidColorBrush x:Key="ButtonWarningFg" Color="#3B2300" />
+    <SolidColorBrush x:Key="ButtonInfoBg" Color="#0891B2" />
     <!--  ================= BUTTONS =================  -->
 
     <Style x:Key="BaseButtonStyle" TargetType="Button">
@@ -573,114 +592,59 @@
     </Style>
 
     <!--
-        Opt-in: solid red fill for a destructive primary action that needs
-        to stand out at button size (e.g. "Remove" next to a queue/list) -
-        the softer IconButtonStyle above is for small icon-only row actions
-        instead. Was being redefined identically in ApiTesterView and
-        BackgroundRemoverView's own UserControl.Resources; centralized here
-        for the same reason as CardStyle above.
+        ================= SIMPLE SEMANTIC BUTTONS =================
+        Flat solid fill, same size/animation as PrimaryButtonStyle above
+        (all BasedOn BaseButtonStyle: hover fade + 1.02 scale + soft shadow,
+        press 0.98, disabled 45% opacity). Pick by meaning:
+
+          PrimaryButtonStyle    - the main action on a card/page (above)
+          SecondaryButtonStyle  - neutral / less important action
+          SuccessButtonStyle    - confirm, save, complete
+          DangerButtonStyle     - delete, remove, irreversible
+          WarningButtonStyle    - proceed-with-caution actions
+          InfoButtonStyle       - help, details, "learn more"
+
+        Usage: <Button Style="{StaticResource SuccessButtonStyle}" Content="Save" />
+
+        DangerButtonStyle used to be its own hard-coded template (32px,
+        radius 6, darker-red hover); it's now part of this family so all
+        six variants look and behave identically apart from color.
+        Existing call sites keep working unchanged.
     -->
-    <Style x:Key="DangerButtonStyle" TargetType="Button">
-        <Setter Property="Height" Value="32" />
-        <Setter Property="Padding" Value="12,0" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="White" />
-        <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Border
-                        x:Name="Bd"
-                        Background="#EF4444"
-                        CornerRadius="6"
-                        RenderTransformOrigin="0.5,0.5">
-                        <Border.RenderTransform>
-                            <ScaleTransform x:Name="BdScale" ScaleX="1" ScaleY="1" />
-                        </Border.RenderTransform>
-                        <ContentPresenter
-                            Margin="{TemplateBinding Padding}"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center" />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#DC2626" />
-                            <Trigger.EnterActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation
-                                            Storyboard.TargetName="BdScale"
-                                            Storyboard.TargetProperty="ScaleX"
-                                            To="1.02"
-                                            Duration="0:0:0.12" />
-                                        <DoubleAnimation
-                                            Storyboard.TargetName="BdScale"
-                                            Storyboard.TargetProperty="ScaleY"
-                                            To="1.02"
-                                            Duration="0:0:0.12" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation
-                                            Storyboard.TargetName="BdScale"
-                                            Storyboard.TargetProperty="ScaleX"
-                                            To="1"
-                                            Duration="0:0:0.15" />
-                                        <DoubleAnimation
-                                            Storyboard.TargetName="BdScale"
-                                            Storyboard.TargetProperty="ScaleY"
-                                            To="1"
-                                            Duration="0:0:0.15" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.ExitActions>
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#B91C1C" />
-                            <Trigger.EnterActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation
-                                            Storyboard.TargetName="BdScale"
-                                            Storyboard.TargetProperty="ScaleX"
-                                            To="0.97"
-                                            Duration="0:0:0.05" />
-                                        <DoubleAnimation
-                                            Storyboard.TargetName="BdScale"
-                                            Storyboard.TargetProperty="ScaleY"
-                                            To="0.97"
-                                            Duration="0:0:0.05" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation
-                                            Storyboard.TargetName="BdScale"
-                                            Storyboard.TargetProperty="ScaleX"
-                                            To="1"
-                                            Duration="0:0:0.1" />
-                                        <DoubleAnimation
-                                            Storyboard.TargetName="BdScale"
-                                            Storyboard.TargetProperty="ScaleY"
-                                            To="1"
-                                            Duration="0:0:0.1" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.ExitActions>
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.5" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
+    <Style
+        x:Key="SecondaryButtonStyle"
+        BasedOn="{StaticResource PrimaryButtonStyle}"
+        TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource ButtonSecondaryBg}" />
+    </Style>
+
+    <Style
+        x:Key="SuccessButtonStyle"
+        BasedOn="{StaticResource PrimaryButtonStyle}"
+        TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource ButtonSuccessBg}" />
+    </Style>
+
+    <Style
+        x:Key="DangerButtonStyle"
+        BasedOn="{StaticResource PrimaryButtonStyle}"
+        TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource ButtonDangerBg}" />
+    </Style>
+
+    <Style
+        x:Key="WarningButtonStyle"
+        BasedOn="{StaticResource PrimaryButtonStyle}"
+        TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource ButtonWarningBg}" />
+        <Setter Property="Foreground" Value="{DynamicResource ButtonWarningFg}" />
+    </Style>
+
+    <Style
+        x:Key="InfoButtonStyle"
+        BasedOn="{StaticResource PrimaryButtonStyle}"
+        TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource ButtonInfoBg}" />
     </Style>
 
     <!--  ================= TEXT BOX =================  -->
@@ -2547,20 +2511,33 @@
     </Style>
 
     <!--
-        Opt-in: a heavier-weight sibling of PrimaryButtonStyle for the one
-        standout "hero" action on a page (e.g. Stitch Videos) - a glossy
-        top highlight over the flat accent fill plus a persistent colored
-        shadow that intensifies on hover, instead of PrimaryButtonStyle's
-        plain flat fill. The shadow's Color is a literal matching
-        AccentColor's #4C8DFF rather than a DynamicResource, since
-        DropShadowEffect.Color needs a Color value and only a SolidColorBrush
-        is defined for AccentColor today - if AccentColor's hex ever
-        changes, update this literal to match.
+        ================= ACCENT SEMANTIC BUTTONS =================
+        Heavier-weight siblings of the simple buttons, for the one standout
+        "hero" action on a page (e.g. Stitch Videos): 42px tall, bold,
+        a glossy top highlight over the fill, and a persistent colored glow
+        that intensifies on hover.
+
+        All six share AccentButtonBaseStyle's template and only set
+        Background (+ Foreground for Warning). The glow's color is BOUND to
+        the button's own Background brush (Background.Color), so it always
+        matches the fill - including AccentColor when the theme changes -
+        instead of a hand-maintained hex literal.
+
+          AccentPrimaryButtonStyle / AccentSecondaryButtonStyle /
+          AccentSuccessButtonStyle / AccentDangerButtonStyle /
+          AccentWarningButtonStyle / AccentInfoButtonStyle
+
+        Usage: <Button Style="{StaticResource AccentSuccessButtonStyle}" Content="Export" />
+
+        Note: Background must be a SolidColorBrush for the glow binding to
+        resolve (true for every brush above). A gradient Background still
+        renders fine, the glow just falls back to black.
     -->
-    <Style x:Key="AccentPrimaryButtonStyle" TargetType="Button">
+    <Style x:Key="AccentButtonBaseStyle" TargetType="Button">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="White" />
+        <Setter Property="Background" Value="{DynamicResource AccentColor}" />
         <Setter Property="Height" Value="42" />
         <Setter Property="FontSize" Value="13.5" />
         <Setter Property="Padding" Value="16,0" />
@@ -2570,7 +2547,7 @@
                 <ControlTemplate TargetType="Button">
                     <Border
                         x:Name="Bd"
-                        Background="{DynamicResource AccentColor}"
+                        Background="{TemplateBinding Background}"
                         CornerRadius="9"
                         RenderTransformOrigin="0.5,0.5">
 
@@ -2585,11 +2562,11 @@
                                 Direction="270"
                                 Opacity="0.35"
                                 ShadowDepth="5"
-                                Color="#4C8DFF" />
+                                Color="{Binding Background.Color, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=Black}" />
                         </Border.Effect>
 
                         <Grid>
-                            <!--  Glossy top highlight - pure alpha over the flat accent fill, no extra color token needed  -->
+                            <!--  Glossy top highlight - pure alpha over the fill, works on any color  -->
                             <Border
                                 Height="16"
                                 VerticalAlignment="Top"
@@ -2601,6 +2578,13 @@
                                     </LinearGradientBrush>
                                 </Border.Background>
                             </Border>
+
+                            <!--  Darkening overlay for the pressed state - color-agnostic, so no per-variant "pressed" hex needed  -->
+                            <Border
+                                x:Name="PressOverlay"
+                                Background="#26000000"
+                                CornerRadius="9"
+                                Opacity="0" />
 
                             <ContentPresenter
                                 Margin="{TemplateBinding Padding}"
@@ -2655,89 +2639,20 @@
                             </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Opacity" Value="0.88" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Bd" Property="Opacity" Value="0.45" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-    <Style x:Key="AccentRedButtonStyle" TargetType="Button">
-        <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Foreground" Value="White" />
-        <Setter Property="Height" Value="42" />
-        <Setter Property="FontSize" Value="13.5" />
-        <Setter Property="Padding" Value="16,0" />
-        <Setter Property="SnapsToDevicePixels" Value="True" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Border
-                        x:Name="Bd"
-                        Background="Red"
-                        CornerRadius="9"
-                        RenderTransformOrigin="0.5,0.5">
-
-                        <Border.RenderTransform>
-                            <ScaleTransform x:Name="BdScale" ScaleX="1" ScaleY="1" />
-                        </Border.RenderTransform>
-
-                        <Border.Effect>
-                            <DropShadowEffect
-                                x:Name="BdShadow"
-                                BlurRadius="18"
-                                Direction="270"
-                                Opacity="0.35"
-                                ShadowDepth="5"
-                                Color="#FF4C4C" />
-                        </Border.Effect>
-
-                        <Grid>
-                            <!--  Glossy top highlight  -->
-                            <Border
-                                Height="16"
-                                VerticalAlignment="Top"
-                                CornerRadius="9,9,0,0">
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                        <GradientStop Offset="0" Color="#33FFFFFF" />
-                                        <GradientStop Offset="1" Color="#00FFFFFF" />
-                                    </LinearGradientBrush>
-                                </Border.Background>
-                            </Border>
-
-                            <ContentPresenter
-                                Margin="{TemplateBinding Padding}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center" />
-                        </Grid>
-
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PressOverlay" Property="Opacity" Value="1" />
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>
                                         <DoubleAnimation
                                             Storyboard.TargetName="BdScale"
                                             Storyboard.TargetProperty="ScaleX"
-                                            To="1.03"
-                                            Duration="0:0:0.12" />
+                                            To="0.98"
+                                            Duration="0:0:0.05" />
                                         <DoubleAnimation
                                             Storyboard.TargetName="BdScale"
                                             Storyboard.TargetProperty="ScaleY"
-                                            To="1.03"
-                                            Duration="0:0:0.12" />
-                                        <DoubleAnimation
-                                            Storyboard.TargetName="BdShadow"
-                                            Storyboard.TargetProperty="Opacity"
-                                            To="0.55"
-                                            Duration="0:0:0.12" />
+                                            To="0.98"
+                                            Duration="0:0:0.05" />
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.EnterActions>
@@ -2747,33 +2662,75 @@
                                         <DoubleAnimation
                                             Storyboard.TargetName="BdScale"
                                             Storyboard.TargetProperty="ScaleX"
-                                            To="1"
-                                            Duration="0:0:0.15" />
+                                            To="1.03"
+                                            Duration="0:0:0.1" />
                                         <DoubleAnimation
                                             Storyboard.TargetName="BdScale"
                                             Storyboard.TargetProperty="ScaleY"
-                                            To="1"
-                                            Duration="0:0:0.15" />
-                                        <DoubleAnimation
-                                            Storyboard.TargetName="BdShadow"
-                                            Storyboard.TargetProperty="Opacity"
-                                            To="0.35"
-                                            Duration="0:0:0.15" />
+                                            To="1.03"
+                                            Duration="0:0:0.1" />
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
                         </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Opacity" Value="0.88" />
-                        </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Opacity" Value="0.45" />
+                            <Setter TargetName="Bd" Property="Effect" Value="{x:Null}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
+
+    <Style
+        x:Key="AccentPrimaryButtonStyle"
+        BasedOn="{StaticResource AccentButtonBaseStyle}"
+        TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource AccentColor}" />
+    </Style>
+
+    <Style
+        x:Key="AccentSecondaryButtonStyle"
+        BasedOn="{StaticResource AccentButtonBaseStyle}"
+        TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource ButtonSecondaryBg}" />
+    </Style>
+
+    <Style
+        x:Key="AccentSuccessButtonStyle"
+        BasedOn="{StaticResource AccentButtonBaseStyle}"
+        TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource ButtonSuccessBg}" />
+    </Style>
+
+    <Style
+        x:Key="AccentDangerButtonStyle"
+        BasedOn="{StaticResource AccentButtonBaseStyle}"
+        TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource ButtonDangerBg}" />
+    </Style>
+
+    <Style
+        x:Key="AccentWarningButtonStyle"
+        BasedOn="{StaticResource AccentButtonBaseStyle}"
+        TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource ButtonWarningBg}" />
+        <Setter Property="Foreground" Value="{DynamicResource ButtonWarningFg}" />
+    </Style>
+
+    <Style
+        x:Key="AccentInfoButtonStyle"
+        BasedOn="{StaticResource AccentButtonBaseStyle}"
+        TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource ButtonInfoBg}" />
+    </Style>
+
+    <!--  Legacy alias - existing views use this key; now identical to AccentDangerButtonStyle.  -->
+    <Style
+        x:Key="AccentRedButtonStyle"
+        BasedOn="{StaticResource AccentDangerButtonStyle}"
+        TargetType="Button" />
 
     <!--
         ================= PAGE HEADER ICON BADGE =================
