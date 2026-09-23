@@ -186,6 +186,136 @@
                 </Grid>
             </Border>
 
+            <!--  ================= PREVIEW =================  -->
+
+            <Grid Grid.Column="2">
+
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!--  ================= PREVIEW =================  -->
+
+                <Border
+                    Grid.Row="0"
+                    Padding="14"
+                    Style="{StaticResource CardStyle}">
+
+                    <Grid>
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!--  ============ RESULTS HEADER + COMPACT SUMMARY ============  -->
+
+                        <Grid Grid.Row="0" Margin="0,0,0,8">
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="15"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource TextPrimary}"
+                                Text="{DynamicResource Str_Organize_ResultsTitle}" />
+                        </Grid>
+
+                        <DataGrid
+                            x:Name="DataGridPreview"
+                            Grid.Row="1"
+                            AutoGenerateColumns="False"
+                            CanUserAddRows="False"
+                            EnableColumnVirtualization="True"
+                            EnableRowVirtualization="True"
+                            FontSize="12"
+                            HorizontalScrollBarVisibility="Auto"
+                            IsReadOnly="True"
+                            RowHeight="42"
+                            ScrollViewer.CanContentScroll="True"
+                            ToolTip="{DynamicResource Str_Organize_GridTooltip}"
+                            VerticalScrollBarVisibility="Auto"
+                            VirtualizingPanel.IsVirtualizing="True"
+                            VirtualizingPanel.ScrollUnit="Pixel"
+                            VirtualizingPanel.VirtualizationMode="Recycling">
+
+                            <DataGrid.Columns>
+
+                                <DataGridTextColumn Width="2*" Binding="{Binding Name}">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{DynamicResource Str_Common_ColHeaderName}" />
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+
+                                <DataGridTextColumn
+                                    x:Name="ColType"
+                                    Width="80"
+                                    Binding="{Binding Extension}">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{DynamicResource Str_Common_ColHeaderType}" />
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+
+                                <DataGridTextColumn Width="100" Binding="{Binding Size}">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{DynamicResource Str_Common_ColHeaderSize}" />
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+
+                                <DataGridTextColumn
+                                    x:Name="ColModified"
+                                    Width="150"
+                                    Binding="{Binding Modified}">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{DynamicResource Str_Organize_ColHeaderModified}" />
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+
+                                <DataGridTextColumn Width="2*" Binding="{Binding DisplayDestination}">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{DynamicResource Str_Organize_ColHeaderDestination}" />
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+
+                                <DataGridTemplateColumn x:Name="ColStatus" Width="120">
+                                    <DataGridTemplateColumn.Header>
+                                        <TextBlock Text="{DynamicResource Str_Common_ColHeaderStatus}" />
+                                    </DataGridTemplateColumn.Header>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border
+                                                Padding="6,2"
+                                                HorizontalAlignment="Left"
+                                                Background="{Binding StatusBg}"
+                                                CornerRadius="4"
+                                                ToolTip="{Binding Status}">
+                                                <TextBlock
+                                                    FontSize="10.5"
+                                                    FontWeight="SemiBold"
+                                                    Foreground="{Binding StatusFg}"
+                                                    Text="{Binding Status}"
+                                                    TextTrimming="CharacterEllipsis" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                            </DataGrid.Columns>
+
+                        </DataGrid>
+
+                    </Grid>
+
+                </Border>
+
+
+            </Grid>
+
         </Grid>
 
     </Grid>
