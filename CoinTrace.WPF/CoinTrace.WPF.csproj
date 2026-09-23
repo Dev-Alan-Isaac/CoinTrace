@@ -21,4 +21,17 @@
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<Resource Include="Images\Graphicloads-Flat-Finance-Dollar.ico" />
+	</ItemGroup>
+	
+	<ItemGroup>
+		<Content Include="Images\Memento.jpeg">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+		<Content Include="Images\Memento-bg.png">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+
 </Project>

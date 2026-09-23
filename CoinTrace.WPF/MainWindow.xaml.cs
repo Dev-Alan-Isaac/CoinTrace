@@ -1,13 +1,5 @@
-﻿using System.Text;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace CoinTrace.WPF
 {
@@ -19,6 +11,16 @@ namespace CoinTrace.WPF
         public MainWindow()
         {
             InitializeComponent();
+        }
+
+        private void Window_Closing(object sender, ContextMenuEventArgs e)
+        {
+            // No custom context-menu-closing behavior yet.
+        }
+
+        private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            // No responsive layout logic needed yet.
         }
     }
 }

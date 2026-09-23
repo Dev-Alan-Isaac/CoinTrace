@@ -11,6 +11,7 @@
     MinWidth="360"
     MinHeight="450"
     ContextMenuClosing="Window_Closing"
+    Icon="/Images/Graphicloads-Flat-Finance-Dollar.ico"
     SizeChanged="Window_SizeChanged"
     WindowStartupLocation="CenterScreen"
     WindowState="Maximized">
