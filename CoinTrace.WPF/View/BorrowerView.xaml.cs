@@ -1,26 +1,367 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using CoinTrace.WPF.Models;
+using CoinTrace.WPF.Services;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+using System.Windows.Threading;
 
 namespace CoinTrace.WPF.View
 {
     /// <summary>
     /// Interaction logic for BorrowerView.xaml
+    ///
+    /// All data work goes through <see cref="BorrowerManager"/>; this file
+    /// only drives the UI: the grid, the Add/Edit dialog, and the delete
+    /// confirmation. Both dialogs share one scrim (OverlayScrim), which
+    /// closes on click-outside or Esc.
     /// </summary>
     public partial class BorrowerView : UserControl
     {
+        private const double ExpandedSidebarWidth = 300;
+        private const double CollapsedSidebarWidth = 56;
+
+        private static readonly Brush ErrorBrush = new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44));
+        private static readonly Brush WarningBrush = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B));
+
+        private readonly BorrowerManager _manager = new BorrowerManager();
+
+        // Borrower being edited; null while the editor is in "Register" (add) mode.
+        private Borrower _editing;
+
+        // Borrower waiting on the delete confirmation.
+        private Borrower _pendingDelete;
+
+        private bool _loaded;
+        private bool _sidebarCollapsed;
+
         public BorrowerView()
         {
             InitializeComponent();
+
+            CmbBorrowerStatus.ItemsSource = Enum.GetValues(typeof(BorrowerStatus));
+            DataGridBorrowers.ItemsSource = _manager.Borrowers;
+            _manager.Borrowers.CollectionChanged += (s, e) => RefreshSummary();
+
+            Loaded += BorrowerView_Loaded;
+        }
+
+        // ================================================================ load
+
+        private void BorrowerView_Loaded(object sender, RoutedEventArgs e)
+        {
+            // Loaded fires every time the view is navigated back to - only read the file once.
+            if (_loaded) return;
+            _loaded = true;
+
+            try
+            {
+                _manager.Load();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Couldn't load borrowers from:\n{_manager.FilePath}\n\n{ex.Message}",
+                    "Borrowers",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+
+            RefreshSummary();
+            UpdateSelectionState();
+        }
+
+        // ================================================================ header buttons
+
+        private void BtnAddBorrower_Click(object sender, RoutedEventArgs e) => OpenEditor(null);
+
+        private void BtnEditBorrower_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataGridBorrowers.SelectedItem is Borrower borrower)
+                OpenEditor(borrower);
+        }
+
+        private void BtnDeleteBorrower_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataGridBorrowers.SelectedItem is Borrower borrower)
+                OpenDeleteConfirm(borrower);
+        }
+
+        // ================================================================ grid
+
+        private void DataGridBorrowers_SelectionChanged(object sender, SelectionChangedEventArgs e)
+            => UpdateSelectionState();
+
+        private void DataGridBorrowers_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            // Only react to double-clicks on an actual row, not the header or empty space.
+            var source = e.OriginalSource as DependencyObject;
+            if (source == null) return;
+
+            if (ItemsControl.ContainerFromElement(DataGridBorrowers, source) is DataGridRow row
+                && row.Item is Borrower borrower)
+            {
+                OpenEditor(borrower);
+            }
+        }
+
+        private void UpdateSelectionState()
+        {
+            var selected = DataGridBorrowers.SelectedItem as Borrower;
+            bool hasSelection = selected != null;
+
+            BtnEditBorrower.IsEnabled = hasSelection;
+            BtnDeleteBorrower.IsEnabled = hasSelection;
+
+            TxtHeaderHint.Text = hasSelection
+                ? $"Selected: {selected.Name} ({selected.DisplayId})"
+                : "Select a borrower to edit or remove them.";
+        }
+
+        private void RefreshSummary()
+        {
+            int total = _manager.Borrowers.Count;
+
+            TxtBorrowerCount.Text = total.ToString();
+            TxtCountTotal.Text = total.ToString();
+            TxtCountActive.Text = _manager.CountByStatus(BorrowerStatus.Active).ToString();
+            TxtCountOverdue.Text = _manager.CountByStatus(BorrowerStatus.Overdue).ToString();
+            TxtCountSettled.Text = _manager.CountByStatus(BorrowerStatus.Settled).ToString();
+            TxtCountInactive.Text = _manager.CountByStatus(BorrowerStatus.Inactive).ToString();
+
+            EmptyState.Visibility = total == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void SelectAndReveal(Borrower borrower)
+        {
+            DataGridBorrowers.SelectedItem = borrower;
+            DataGridBorrowers.ScrollIntoView(borrower);
+        }
+
+        // ================================================================ overlay plumbing
+
+        private bool IsOverlayOpen => OverlayScrim.Visibility == Visibility.Visible;
+
+        private void ShowOverlay(Border card)
+        {
+            BorrowerEditorCard.Visibility = card == BorrowerEditorCard ? Visibility.Visible : Visibility.Collapsed;
+            DeleteConfirmCard.Visibility = card == DeleteConfirmCard ? Visibility.Visible : Visibility.Collapsed;
+            OverlayScrim.Visibility = Visibility.Visible;
+        }
+
+        private void CloseOverlay()
+        {
+            OverlayScrim.Visibility = Visibility.Collapsed;
+            BorrowerEditorCard.Visibility = Visibility.Collapsed;
+            DeleteConfirmCard.Visibility = Visibility.Collapsed;
+            _editing = null;
+            _pendingDelete = null;
+            DataGridBorrowers.Focus();
+        }
+
+        /// <summary>Focus after the card has been laid out - Focus() on a just-made-visible element can be ignored.</summary>
+        private void FocusLater(IInputElement element)
+            => Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => element.Focus()));
+
+        private void OverlayScrim_MouseDown(object sender, MouseButtonEventArgs e) => CloseOverlay();
+
+        private void BtnCloseOverlay_Click(object sender, RoutedEventArgs e) => CloseOverlay();
+
+        private void BorrowerView_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (!IsOverlayOpen)
+            {
+                // Del on the grid = remove the selected borrower (with confirmation).
+                if (e.Key == Key.Delete
+                    && DataGridBorrowers.IsKeyboardFocusWithin
+                    && DataGridBorrowers.SelectedItem is Borrower selected)
+                {
+                    OpenDeleteConfirm(selected);
+                    e.Handled = true;
+                }
+                return;
+            }
+
+            if (e.Key == Key.Escape)
+            {
+                CloseOverlay();
+                e.Handled = true;
+                return;
+            }
+
+            if (e.Key != Key.Enter) return;
+
+            // In the editor, Enter confirms - except inside Notes (new line), on an open
+            // Status dropdown (picks the item) or on a focused button (clicks that button).
+            // The delete card is deliberately left out: Enter there just presses whichever
+            // button has focus, which starts on Cancel.
+            if (BorrowerEditorCard.Visibility == Visibility.Visible
+                && BtnConfirmBorrower.IsEnabled
+                && !TxtBorrowerNotes.IsKeyboardFocusWithin
+                && !CmbBorrowerStatus.IsDropDownOpen
+                && !(Keyboard.FocusedElement is Button))
+            {
+                SaveBorrower();
+                e.Handled = true;
+            }
+        }
+
+        // ================================================================ add / edit dialog
+
+        private void OpenEditor(Borrower borrower)
+        {
+            _editing = borrower;
+            bool isEdit = borrower != null;
+
+            TxtEditorTitle.Text = isEdit ? "Edit Borrower" : "Register Borrower";
+            TxtEditorSubtitle.Text = isEdit
+                ? $"Update the details for {borrower.DisplayId}."
+                : "Add a new borrower to your records.";
+            BtnConfirmBorrower.Content = isEdit ? "Save" : "Register";
+
+            TxtBorrowerName.Text = borrower?.Name ?? string.Empty;
+            TxtBorrowerAddress.Text = borrower?.Address ?? string.Empty;
+            TxtBorrowerContact.Text = borrower?.Contact ?? string.Empty;
+            TxtBorrowerNotes.Text = borrower?.Notes ?? string.Empty;
+            CmbBorrowerStatus.SelectedItem = borrower?.Status ?? BorrowerStatus.Active;
+
+            ValidateEditor();
+            ShowOverlay(BorrowerEditorCard);
+
+            TxtBorrowerName.SelectAll();
+            FocusLater(TxtBorrowerName);
+        }
+
+        private void TxtBorrowerName_TextChanged(object sender, TextChangedEventArgs e) => ValidateEditor();
+
+        /// <summary>Enables the confirm button only when the input is valid, and explains why not.</summary>
+        private void ValidateEditor()
+        {
+            var error = BorrowerManager.ValidateName(TxtBorrowerName.Text);
+
+            if (error != null)
+            {
+                BtnConfirmBorrower.IsEnabled = false;
+                // Blank name on a fresh dialog is a prompt, not an error - keep it muted.
+                if (string.IsNullOrWhiteSpace(TxtBorrowerName.Text))
+                    SetValidation("Enter a name above.", isError: false);
+                else
+                    SetValidation(error, isError: true);
+                return;
+            }
+
+            BtnConfirmBorrower.IsEnabled = true;
+
+            if (_manager.HasDuplicateName(TxtBorrowerName.Text, _editing))
+                SetValidation("Another borrower already has this name - you can still save.", isError: false, isWarning: true);
+            else
+                SetValidation(_editing == null ? "Ready to register." : "Ready to save.", isError: false);
+        }
+
+        private void SetValidation(string message, bool isError, bool isWarning = false)
+        {
+            TxtBorrowerValidation.Text = message;
+
+            if (isError)
+                TxtBorrowerValidation.Foreground = ErrorBrush;
+            else if (isWarning)
+                TxtBorrowerValidation.Foreground = WarningBrush;
+            else
+                TxtBorrowerValidation.SetResourceReference(TextBlock.ForegroundProperty, "SidebarTextMuted");
+        }
+
+        private void BtnConfirmBorrower_Click(object sender, RoutedEventArgs e) => SaveBorrower();
+
+        private void SaveBorrower()
+        {
+            var details = new Borrower
+            {
+                Name = TxtBorrowerName.Text,
+                Address = TxtBorrowerAddress.Text,
+                Contact = TxtBorrowerContact.Text,
+                Notes = TxtBorrowerNotes.Text,
+                Status = CmbBorrowerStatus.SelectedItem is BorrowerStatus status ? status : BorrowerStatus.Active
+            };
+
+            Borrower saved;
+            try
+            {
+                if (_editing == null)
+                {
+                    saved = _manager.Add(details);
+                }
+                else
+                {
+                    _manager.Update(_editing, details);
+                    saved = _editing;
+                }
+            }
+            catch (Exception ex)
+            {
+                // Keep the dialog open so nothing the user typed is lost.
+                SetValidation($"Couldn't save: {ex.Message}", isError: true);
+                return;
+            }
+
+            CloseOverlay();
+            RefreshSummary();          // status counts change on edit, not just add/remove
+            SelectAndReveal(saved);
+            UpdateSelectionState();
+        }
+
+        // ================================================================ delete confirmation
+
+        private void OpenDeleteConfirm(Borrower borrower)
+        {
+            _pendingDelete = borrower;
+
+            TxtDeleteMessage.Text =
+                $"\"{borrower.Name}\" ({borrower.DisplayId}) will be permanently removed. This can't be undone.";
+            TxtDeleteError.Visibility = Visibility.Collapsed;
+
+            ShowOverlay(DeleteConfirmCard);
+
+            // Default focus on Cancel - a stray Enter shouldn't be what deletes someone.
+            FocusLater(BtnCancelDelete);
+        }
+
+        private void BtnConfirmDelete_Click(object sender, RoutedEventArgs e) => ConfirmDelete();
+
+        private void ConfirmDelete()
+        {
+            if (_pendingDelete == null)
+            {
+                CloseOverlay();
+                return;
+            }
+
+            try
+            {
+                _manager.Delete(_pendingDelete);
+            }
+            catch (Exception ex)
+            {
+                TxtDeleteError.Text = $"Couldn't remove: {ex.Message}";
+                TxtDeleteError.Visibility = Visibility.Visible;
+                return;
+            }
+
+            CloseOverlay();
+            UpdateSelectionState();
+        }
+
+        // ================================================================ sidebar
+
+        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
+        {
+            _sidebarCollapsed = !_sidebarCollapsed;
+
+            OptionsColumn.Width = new GridLength(_sidebarCollapsed ? CollapsedSidebarWidth : ExpandedSidebarWidth);
+
+            var contentVisibility = _sidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+            TxtOptionsHeaderLabel.Visibility = contentVisibility;
+            SepHeader.Visibility = contentVisibility;
+            OptionsScrollViewer.Visibility = contentVisibility;
         }
     }
 }
