@@ -6,6 +6,13 @@
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
 
     <Grid Background="{DynamicResource ContentBg}">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!--  ================= HEADER =================  -->
         <Border
             Grid.Row="0"
             Margin="16,16,16,12"
@@ -70,23 +77,23 @@
                                 Orientation="Vertical">
 
                                 <Button
-                                    x:Name="BtnPrimaryAction"
+                                    x:Name="BtnAddNew"
                                     Width="170"
                                     Height="38"
-                                    Click="BtnPrimaryAction_Click"
-                                    Content="Load Audio File…"
+                                    Click="BtnAddNew_Click"
+                                    Content="Add New Borrower"
                                     Style="{StaticResource AccentPrimaryButtonStyle}"
-                                    ToolTip="Choose a source clip (wav, mp3, wma, flac, aiff…)" />
+                                    ToolTip="Add a new borrower" />
 
                                 <Button
-                                    x:Name="BtnChangeFile"
+                                    x:Name="BtnRemove"
                                     Width="170"
                                     Height="28"
                                     Margin="0,6,0,0"
-                                    Click="BtnChangeFile_Click"
-                                    Content="Change…"
-                                    IsEnabled="False"
-                                    ToolTip="Load a different file" />
+                                    Click="BtnRemove_Click"
+                                    Content="Remove"
+                                    Style="{StaticResource DangerButtonStyle}"
+                                    ToolTip="Remove the selected borrower" />
 
                             </StackPanel>
 
@@ -95,5 +102,79 @@
                 </Border>
             </Grid>
         </Border>
+
+        <!--  ================= CONTENT =================  -->
+        <Grid Grid.Row="1" Margin="16,0,16,16">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="OptionsColumn" Width="300" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!--  ================= OPTIONS SIDEBAR =================  -->
+            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel>
+                        <Button
+                            x:Name="BtnCollapseOptions"
+                            Height="45"
+                            HorizontalContentAlignment="Left"
+                            Click="BtnCollapseOptions_Click"
+                            Cursor="Hand"
+                            FocusVisualStyle="{x:Null}"
+                            Foreground="{DynamicResource SidebarText}"
+                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Background" Value="Transparent" />
+                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                    <Setter Property="OverridesDefaultStyle" Value="True" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}">
+                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
+                                <TextBlock FontSize="18" Text="☰" />
+                                <TextBlock
+                                    x:Name="TxtOptionsHeaderLabel"
+                                    Height="17"
+                                    Margin="10,0,0,0"
+                                    FontWeight="SemiBold"
+                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Separator
+                            x:Name="SepHeader"
+                            Margin="16,4"
+                            Style="{StaticResource SidebarSeparatorStyle}" />
+                    </StackPanel>
+
+                    <ScrollViewer
+                        x:Name="OptionsScrollViewer"
+                        Grid.Row="1"
+                        VerticalScrollBarVisibility="Auto">
+
+                        <StackPanel Margin="16" />
+
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+        </Grid>
+
     </Grid>
 </UserControl>
