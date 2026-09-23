@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="CoinTrace.Setup/CoinTrace.Setup.vdproj" Type="Installer">
+    <Build />
+  </Project>
+  <Project Path="CoinTrace.WF/CoinTrace.WF.csproj" />
+  <Project Path="CoinTrace.WPF/CoinTrace.WPF.csproj" />
+</Solution>
