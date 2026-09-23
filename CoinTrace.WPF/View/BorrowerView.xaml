@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     x:Class="CoinTrace.WPF.View.BorrowerView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -282,65 +282,20 @@
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
 
-                                        <TextBlock
-                                            Grid.Row="0"
-                                            FontWeight="SemiBold"
-                                            Style="{StaticResource SummaryLabel}"
-                                            Text="Total" />
-                                        <TextBlock
-                                            x:Name="TxtCountTotal"
-                                            Grid.Row="0"
-                                            Grid.Column="1"
-                                            Style="{StaticResource SummaryValue}"
-                                            Text="0" />
+                                        <TextBlock Grid.Row="0" FontWeight="SemiBold" Style="{StaticResource SummaryLabel}" Text="Total" />
+                                        <TextBlock x:Name="TxtCountTotal" Grid.Row="0" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="0" />
 
-                                        <TextBlock
-                                            Grid.Row="1"
-                                            Style="{StaticResource SummaryLabel}"
-                                            Text="Active" />
-                                        <TextBlock
-                                            x:Name="TxtCountActive"
-                                            Grid.Row="1"
-                                            Grid.Column="1"
-                                            Foreground="#22C55E"
-                                            Style="{StaticResource SummaryValue}"
-                                            Text="0" />
+                                        <TextBlock Grid.Row="1" Style="{StaticResource SummaryLabel}" Text="Active" />
+                                        <TextBlock x:Name="TxtCountActive" Grid.Row="1" Grid.Column="1" Foreground="#22C55E" Style="{StaticResource SummaryValue}" Text="0" />
 
-                                        <TextBlock
-                                            Grid.Row="2"
-                                            Style="{StaticResource SummaryLabel}"
-                                            Text="Overdue" />
-                                        <TextBlock
-                                            x:Name="TxtCountOverdue"
-                                            Grid.Row="2"
-                                            Grid.Column="1"
-                                            Foreground="#EF4444"
-                                            Style="{StaticResource SummaryValue}"
-                                            Text="0" />
+                                        <TextBlock Grid.Row="2" Style="{StaticResource SummaryLabel}" Text="Overdue" />
+                                        <TextBlock x:Name="TxtCountOverdue" Grid.Row="2" Grid.Column="1" Foreground="#EF4444" Style="{StaticResource SummaryValue}" Text="0" />
 
-                                        <TextBlock
-                                            Grid.Row="3"
-                                            Style="{StaticResource SummaryLabel}"
-                                            Text="Settled" />
-                                        <TextBlock
-                                            x:Name="TxtCountSettled"
-                                            Grid.Row="3"
-                                            Grid.Column="1"
-                                            Foreground="#22B8CF"
-                                            Style="{StaticResource SummaryValue}"
-                                            Text="0" />
+                                        <TextBlock Grid.Row="3" Style="{StaticResource SummaryLabel}" Text="Settled" />
+                                        <TextBlock x:Name="TxtCountSettled" Grid.Row="3" Grid.Column="1" Foreground="#22B8CF" Style="{StaticResource SummaryValue}" Text="0" />
 
-                                        <TextBlock
-                                            Grid.Row="4"
-                                            Style="{StaticResource SummaryLabel}"
-                                            Text="Inactive" />
-                                        <TextBlock
-                                            x:Name="TxtCountInactive"
-                                            Grid.Row="4"
-                                            Grid.Column="1"
-                                            Foreground="#94A3B8"
-                                            Style="{StaticResource SummaryValue}"
-                                            Text="0" />
+                                        <TextBlock Grid.Row="4" Style="{StaticResource SummaryLabel}" Text="Inactive" />
+                                        <TextBlock x:Name="TxtCountInactive" Grid.Row="4" Grid.Column="1" Foreground="#94A3B8" Style="{StaticResource SummaryValue}" Text="0" />
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -519,6 +474,47 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
+
+                            <!--  Linked loans - kept up to date by LoanManager (Borrower.LoanCount / Balance)  -->
+                            <DataGridTextColumn
+                                Width="60"
+                                Binding="{Binding LoanCount}"
+                                Header="Loans">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="HorizontalAlignment" Value="Center" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <DataGridTextColumn Width="110" Binding="{Binding Balance, StringFormat=N2}">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock
+                                        Margin="0,0,8,0"
+                                        HorizontalAlignment="Right"
+                                        Text="Balance"
+                                        ToolTip="Still owed across all of this borrower's loans" />
+                                </DataGridTextColumn.Header>
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="HorizontalAlignment" Value="Right" />
+                                        <Setter Property="Margin" Value="0,0,8,0" />
+                                        <Setter Property="FontFamily" Value="Consolas" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                        <Setter Property="Foreground" Value="#F59E0B" />
+                                        <Style.Triggers>
+                                            <!--  Nothing owed -> muted instead of amber  -->
+                                            <DataTrigger Binding="{Binding Balance}" Value="0">
+                                                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+                                                <Setter Property="FontWeight" Value="Normal" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
 
                             <DataGridTextColumn
                                 Width="2*"

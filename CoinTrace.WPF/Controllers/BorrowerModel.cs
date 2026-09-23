@@ -5,6 +5,34 @@ using System.Text.Json.Serialization;
 
 namespace CoinTrace.WPF.Models
 {
+    // =====================================================================
+    //  Shared base
+    // =====================================================================
+
+    /// <summary>
+    /// Minimal INotifyPropertyChanged base so an edit made through a manager
+    /// shows up in any DataGrid bound to the object immediately.
+    /// </summary>
+    public abstract class ObservableObject : INotifyPropertyChanged
+    {
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
+            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
+        protected bool Set<T>(ref T field, T value, [CallerMemberName] string propertyName = null)
+        {
+            if (Equals(field, value)) return false;
+            field = value;
+            OnPropertyChanged(propertyName);
+            return true;
+        }
+    }
+
+    // =====================================================================
+    //  Borrower
+    // =====================================================================
+
     /// <summary>
     /// Where a borrower stands. Shown as a colored badge in the Borrowers grid
     /// (colors live in BorrowerView.xaml, not here, so the model stays UI-free).
@@ -17,12 +45,8 @@ namespace CoinTrace.WPF.Models
         Inactive
     }
 
-    /// <summary>
-    /// One borrower record. Implements INotifyPropertyChanged so an edit
-    /// made through BorrowerManager.Update shows up in the DataGrid
-    /// immediately, without reloading the list.
-    /// </summary>
-    public class Borrower : INotifyPropertyChanged
+    /// <summary>One borrower record. Saved to borrowers.json by BorrowerManager.</summary>
+    public class Borrower : ObservableObject
     {
         private int _id;
         private string _name = string.Empty;
@@ -31,6 +55,8 @@ namespace CoinTrace.WPF.Models
         private BorrowerStatus _status = BorrowerStatus.Active;
         private string _notes = string.Empty;
         private DateTime _createdAt = DateTime.Now;
+        private int _loanCount;
+        private decimal _balance;
 
         public int Id
         {
@@ -83,10 +109,26 @@ namespace CoinTrace.WPF.Models
         [JsonIgnore]
         public string DisplayId => $"B-{Id:D4}";
 
+        /// <summary>How many loans this borrower has. Kept up to date by LoanManager; not saved.</summary>
+        [JsonIgnore]
+        public int LoanCount
+        {
+            get => _loanCount;
+            set => Set(ref _loanCount, value);
+        }
+
+        /// <summary>Total still owed across all of this borrower's loans. Kept up to date by LoanManager; not saved.</summary>
+        [JsonIgnore]
+        public decimal Balance
+        {
+            get => _balance;
+            set => Set(ref _balance, value);
+        }
+
         /// <summary>Shallow copy - used by BorrowerManager to roll back a failed save.</summary>
         public Borrower Clone() => (Borrower)MemberwiseClone();
 
-        /// <summary>Copies every editable field (not Id / CreatedAt) from another borrower.</summary>
+        /// <summary>Copies every editable field (not Id / CreatedAt / loan totals) from another borrower.</summary>
         public void CopyDetailsFrom(Borrower other)
         {
             if (other == null) throw new ArgumentNullException(nameof(other));
@@ -96,18 +138,184 @@ namespace CoinTrace.WPF.Models
             Status = other.Status;
             Notes = other.Notes;
         }
+    }
 
-        public event PropertyChangedEventHandler PropertyChanged;
+    // =====================================================================
+    //  Loan
+    // =====================================================================
 
-        protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
-            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    /// <summary>
+    /// Derived from the amounts - never stored or picked by hand:
+    ///   Unpaid  - nothing paid yet
+    ///   Partial - something paid, balance remaining
+    ///   Paid    - total (principal + interest) fully paid
+    /// </summary>
+    public enum LoanStatus
+    {
+        Unpaid,
+        Partial,
+        Paid
+    }
 
-        private bool Set<T>(ref T field, T value, [CallerMemberName] string propertyName = null)
+    /// <summary>
+    /// One loan, linked to a borrower by <see cref="BorrowerId"/>.
+    ///
+    /// Only Principal, InterestRate and AmountPaid are stored; everything
+    /// else is calculated from them, so the numbers can never disagree:
+    ///
+    ///   Interest   = Principal x InterestRate / 100     15,000 x 33% = 4,950
+    ///   TotalDue   = Principal + Interest                15,000 + 4,950 = 19,950
+    ///   Remaining  = TotalDue - AmountPaid               19,950 - 5,000 = 14,950
+    ///
+    /// Interest is a flat, one-time percentage of the principal (not
+    /// monthly/compounding). Saved to loans.json by LoanManager.
+    /// </summary>
+    public class Loan : ObservableObject
+    {
+        private int _id;
+        private int _borrowerId;
+        private decimal _principal;
+        private decimal _interestRate;
+        private decimal _amountPaid;
+        private DateTime _loanDate = DateTime.Today;
+        private DateTime? _lastPaymentDate;
+        private string _notes = string.Empty;
+        private Borrower _borrower;
+
+        public int Id
         {
-            if (Equals(field, value)) return false;
-            field = value;
-            OnPropertyChanged(propertyName);
-            return true;
+            get => _id;
+            set
+            {
+                if (Set(ref _id, value))
+                    OnPropertyChanged(nameof(DisplayId));
+            }
+        }
+
+        /// <summary>The link to the borrower - this is what gets saved.</summary>
+        public int BorrowerId
+        {
+            get => _borrowerId;
+            set => Set(ref _borrowerId, value);
+        }
+
+        /// <summary>Amount borrowed, e.g. 15,000.</summary>
+        public decimal Principal
+        {
+            get => _principal;
+            set
+            {
+                if (Set(ref _principal, value))
+                    RaiseAmountsChanged();
+            }
+        }
+
+        /// <summary>Flat interest in percent, e.g. 33 for 33%.</summary>
+        public decimal InterestRate
+        {
+            get => _interestRate;
+            set
+            {
+                if (Set(ref _interestRate, value))
+                    RaiseAmountsChanged();
+            }
+        }
+
+        /// <summary>Total paid so far (sum of every recorded payment).</summary>
+        public decimal AmountPaid
+        {
+            get => _amountPaid;
+            set
+            {
+                if (Set(ref _amountPaid, value))
+                    RaiseAmountsChanged();
+            }
+        }
+
+        public DateTime LoanDate
+        {
+            get => _loanDate;
+            set => Set(ref _loanDate, value);
+        }
+
+        public DateTime? LastPaymentDate
+        {
+            get => _lastPaymentDate;
+            set => Set(ref _lastPaymentDate, value);
+        }
+
+        public string Notes
+        {
+            get => _notes;
+            set => Set(ref _notes, value ?? string.Empty);
+        }
+
+        /// <summary>
+        /// Resolved from BorrowerId by LoanManager (not saved). Bind to
+        /// Borrower.Name so a renamed borrower updates in the Loans grid too.
+        /// </summary>
+        [JsonIgnore]
+        public Borrower Borrower
+        {
+            get => _borrower;
+            set => Set(ref _borrower, value);
+        }
+
+        // ---------------------------------------------------------------- calculated
+
+        [JsonIgnore]
+        public string DisplayId => $"L-{Id:D4}";
+
+        [JsonIgnore]
+        public decimal InterestAmount => CalculateInterest(Principal, InterestRate);
+
+        [JsonIgnore]
+        public decimal TotalDue => Principal + InterestAmount;
+
+        [JsonIgnore]
+        public decimal Remaining => Math.Max(0m, TotalDue - AmountPaid);
+
+        [JsonIgnore]
+        public LoanStatus Status =>
+            AmountPaid <= 0m ? LoanStatus.Unpaid
+            : Remaining <= 0m ? LoanStatus.Paid
+            : LoanStatus.Partial;
+
+        /// <summary>0-100, for the progress bar / tooltip.</summary>
+        [JsonIgnore]
+        public double PaidPercent =>
+            TotalDue <= 0m ? 0 : (double)Math.Min(100m, Math.Round(AmountPaid / TotalDue * 100m, 1));
+
+        public static decimal CalculateInterest(decimal principal, decimal ratePercent)
+            => Math.Round(principal * ratePercent / 100m, 2, MidpointRounding.AwayFromZero);
+
+        public static decimal CalculateTotal(decimal principal, decimal ratePercent)
+            => principal + CalculateInterest(principal, ratePercent);
+
+        private void RaiseAmountsChanged()
+        {
+            OnPropertyChanged(nameof(InterestAmount));
+            OnPropertyChanged(nameof(TotalDue));
+            OnPropertyChanged(nameof(Remaining));
+            OnPropertyChanged(nameof(Status));
+            OnPropertyChanged(nameof(PaidPercent));
+        }
+
+        /// <summary>Shallow copy - used by LoanManager to roll back a failed save.</summary>
+        public Loan Clone() => (Loan)MemberwiseClone();
+
+        /// <summary>Copies every editable field (not Id) from another loan.</summary>
+        public void CopyDetailsFrom(Loan other)
+        {
+            if (other == null) throw new ArgumentNullException(nameof(other));
+            BorrowerId = other.BorrowerId;
+            Borrower = other.Borrower;
+            Principal = other.Principal;
+            InterestRate = other.InterestRate;
+            AmountPaid = other.AmountPaid;
+            LoanDate = other.LoanDate;
+            LastPaymentDate = other.LastPaymentDate;
+            Notes = other.Notes;
         }
     }
 }

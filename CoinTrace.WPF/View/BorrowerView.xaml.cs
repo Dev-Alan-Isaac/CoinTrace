@@ -1,10 +1,11 @@
-﻿using CoinTrace.WPF.Models;
-using CoinTrace.WPF.Services;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using CoinTrace.WPF.Models;
+using CoinTrace.WPF.Services;
 
 namespace CoinTrace.WPF.View
 {
@@ -24,7 +25,9 @@ namespace CoinTrace.WPF.View
         private static readonly Brush ErrorBrush = new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44));
         private static readonly Brush WarningBrush = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B));
 
-        private readonly BorrowerManager _manager = new BorrowerManager();
+        // Shared with LoansView, so both pages always show the same borrowers.
+        private readonly BorrowerManager _manager = BorrowerManager.Instance;
+        private readonly LoanManager _loans = LoanManager.Instance;
 
         // Borrower being edited; null while the editor is in "Register" (add) mode.
         private Borrower _editing;
@@ -32,7 +35,6 @@ namespace CoinTrace.WPF.View
         // Borrower waiting on the delete confirmation.
         private Borrower _pendingDelete;
 
-        private bool _loaded;
         private bool _sidebarCollapsed;
 
         public BorrowerView()
@@ -41,22 +43,23 @@ namespace CoinTrace.WPF.View
 
             CmbBorrowerStatus.ItemsSource = Enum.GetValues(typeof(BorrowerStatus));
             DataGridBorrowers.ItemsSource = _manager.Borrowers;
-            _manager.Borrowers.CollectionChanged += (s, e) => RefreshSummary();
 
             Loaded += BorrowerView_Loaded;
+            Unloaded += BorrowerView_Unloaded;
         }
+
+        private void Borrowers_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+            => RefreshSummary();
 
         // ================================================================ load
 
         private void BorrowerView_Loaded(object sender, RoutedEventArgs e)
         {
-            // Loaded fires every time the view is navigated back to - only read the file once.
-            if (_loaded) return;
-            _loaded = true;
-
+            // Loads borrowers AND loans (for the Loans / Balance columns). Both
+            // managers only read from disk the first time; later page visits are free.
             try
             {
-                _manager.Load();
+                _manager.EnsureLoaded();
             }
             catch (Exception ex)
             {
@@ -67,9 +70,29 @@ namespace CoinTrace.WPF.View
                     MessageBoxImage.Warning);
             }
 
+            try
+            {
+                _loans.EnsureLoaded();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Couldn't load loans from:\n{_loans.FilePath}\n\n{ex.Message}",
+                    "Borrowers",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+
+            // Singletons outlive this page - only listen while it's on screen.
+            _manager.Borrowers.CollectionChanged -= Borrowers_CollectionChanged;
+            _manager.Borrowers.CollectionChanged += Borrowers_CollectionChanged;
+
             RefreshSummary();
             UpdateSelectionState();
         }
+
+        private void BorrowerView_Unloaded(object sender, RoutedEventArgs e)
+            => _manager.Borrowers.CollectionChanged -= Borrowers_CollectionChanged;
 
         // ================================================================ header buttons
 
@@ -317,7 +340,23 @@ namespace CoinTrace.WPF.View
 
             TxtDeleteMessage.Text =
                 $"\"{borrower.Name}\" ({borrower.DisplayId}) will be permanently removed. This can't be undone.";
-            TxtDeleteError.Visibility = Visibility.Collapsed;
+
+            // A borrower with loans can't be removed - the loans would be left
+            // pointing at nobody. Explain why and disable the Remove button.
+            int loanCount = _loans.CountForBorrower(borrower);
+            if (loanCount > 0)
+            {
+                TxtDeleteError.Text = loanCount == 1
+                    ? "This borrower has 1 loan. Remove it on the Loans page first."
+                    : $"This borrower has {loanCount} loans. Remove them on the Loans page first.";
+                TxtDeleteError.Visibility = Visibility.Visible;
+                BtnConfirmDelete.IsEnabled = false;
+            }
+            else
+            {
+                TxtDeleteError.Visibility = Visibility.Collapsed;
+                BtnConfirmDelete.IsEnabled = true;
+            }
 
             ShowOverlay(DeleteConfirmCard);
 
@@ -332,6 +371,15 @@ namespace CoinTrace.WPF.View
             if (_pendingDelete == null)
             {
                 CloseOverlay();
+                return;
+            }
+
+            // Re-check at click time, in case a loan was added since the dialog opened.
+            if (_loans.CountForBorrower(_pendingDelete) > 0)
+            {
+                TxtDeleteError.Text = "This borrower has loans. Remove them on the Loans page first.";
+                TxtDeleteError.Visibility = Visibility.Visible;
+                BtnConfirmDelete.IsEnabled = false;
                 return;
             }
 

@@ -21,6 +21,15 @@ namespace CoinTrace.WPF.Services
     {
         public const int MaxNameLength = 100;
 
+        /// <summary>
+        /// The one list every page shares. BorrowerView and LoansView both use
+        /// this, so a borrower registered on one page is immediately
+        /// pickable on the other, with no reload and no second copy.
+        /// </summary>
+        public static BorrowerManager Instance { get; } = new BorrowerManager();
+
+        private bool _isLoaded;
+
         private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
         {
             WriteIndented = true,
@@ -50,8 +59,19 @@ namespace CoinTrace.WPF.Services
 
         // ---------------------------------------------------------------- load / save
 
+        /// <summary>Loads from disk the first time only; later calls are no-ops.</summary>
+        public void EnsureLoaded()
+        {
+            if (_isLoaded) return;
+            Load();
+        }
+
         public void Load()
         {
+            // Marked loaded even if reading fails, so a broken file isn't
+            // re-read (and re-reported) on every page switch.
+            _isLoaded = true;
+
             Borrowers.Clear();
             _nextId = 1;
 
@@ -168,6 +188,8 @@ namespace CoinTrace.WPF.Services
         // ---------------------------------------------------------------- queries / validation
 
         public int CountByStatus(BorrowerStatus status) => Borrowers.Count(b => b.Status == status);
+
+        public Borrower FindById(int id) => Borrowers.FirstOrDefault(b => b.Id == id);
 
         /// <summary>
         /// Returns a user-facing error message, or null when the name is OK.
