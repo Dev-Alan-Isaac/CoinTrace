@@ -310,12 +310,6 @@
                                 Style="{StaticResource AccentSuccessButtonStyle}"
                                 ToolTip="Record money received on a loan">
                                 <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon
-                                        Width="16"
-                                        Height="16"
-                                        Margin="0,0,6,0"
-                                        VerticalAlignment="Center"
-                                        Kind="CashPlus" />
                                     <TextBlock VerticalAlignment="Center" Text="New Deposit" />
                                 </StackPanel>
                             </Button>
@@ -480,17 +474,51 @@
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
 
-                                        <TextBlock Grid.Row="0" Style="{StaticResource SummaryLabel}" Text="Deposits" />
-                                        <TextBlock x:Name="TxtSumCount" Grid.Row="0" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="0" />
+                                        <TextBlock
+                                            Grid.Row="0"
+                                            Style="{StaticResource SummaryLabel}"
+                                            Text="Deposits" />
+                                        <TextBlock
+                                            x:Name="TxtSumCount"
+                                            Grid.Row="0"
+                                            Grid.Column="1"
+                                            Style="{StaticResource SummaryValue}"
+                                            Text="0" />
 
-                                        <TextBlock Grid.Row="1" Style="{StaticResource SummaryLabel}" Text="Total received" />
-                                        <TextBlock x:Name="TxtSumTotal" Grid.Row="1" Grid.Column="1" Foreground="#22C55E" Style="{StaticResource SummaryValue}" Text="0.00" />
+                                        <TextBlock
+                                            Grid.Row="1"
+                                            Style="{StaticResource SummaryLabel}"
+                                            Text="Total received" />
+                                        <TextBlock
+                                            x:Name="TxtSumTotal"
+                                            Grid.Row="1"
+                                            Grid.Column="1"
+                                            Foreground="#22C55E"
+                                            Style="{StaticResource SummaryValue}"
+                                            Text="0.00" />
 
-                                        <TextBlock Grid.Row="2" Style="{StaticResource SummaryLabel}" Text="Average deposit" />
-                                        <TextBlock x:Name="TxtSumAverage" Grid.Row="2" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="0.00" />
+                                        <TextBlock
+                                            Grid.Row="2"
+                                            Style="{StaticResource SummaryLabel}"
+                                            Text="Average deposit" />
+                                        <TextBlock
+                                            x:Name="TxtSumAverage"
+                                            Grid.Row="2"
+                                            Grid.Column="1"
+                                            Style="{StaticResource SummaryValue}"
+                                            Text="0.00" />
 
-                                        <TextBlock Grid.Row="3" Style="{StaticResource SummaryLabel}" Text="Still owed (all loans)" />
-                                        <TextBlock x:Name="TxtSumOwed" Grid.Row="3" Grid.Column="1" Foreground="#F59E0B" Style="{StaticResource SummaryValue}" Text="0.00" />
+                                        <TextBlock
+                                            Grid.Row="3"
+                                            Style="{StaticResource SummaryLabel}"
+                                            Text="Still owed (all loans)" />
+                                        <TextBlock
+                                            x:Name="TxtSumOwed"
+                                            Grid.Row="3"
+                                            Grid.Column="1"
+                                            Foreground="#F59E0B"
+                                            Style="{StaticResource SummaryValue}"
+                                            Text="0.00" />
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -829,19 +857,30 @@
                             <Border Grid.Column="0" Style="{StaticResource StatBox}">
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource StatLabel}" Text="TOTAL" />
-                                    <TextBlock x:Name="TxtLoanTotal" Style="{StaticResource StatValue}" Text="0.00" />
+                                    <TextBlock
+                                        x:Name="TxtLoanTotal"
+                                        Style="{StaticResource StatValue}"
+                                        Text="0.00" />
                                 </StackPanel>
                             </Border>
                             <Border Grid.Column="2" Style="{StaticResource StatBox}">
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource StatLabel}" Text="PAID" />
-                                    <TextBlock x:Name="TxtLoanPaid" Foreground="#22C55E" Style="{StaticResource StatValue}" Text="0.00" />
+                                    <TextBlock
+                                        x:Name="TxtLoanPaid"
+                                        Foreground="#22C55E"
+                                        Style="{StaticResource StatValue}"
+                                        Text="0.00" />
                                 </StackPanel>
                             </Border>
                             <Border Grid.Column="4" Style="{StaticResource StatBox}">
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource StatLabel}" Text="LEFT" />
-                                    <TextBlock x:Name="TxtLoanLeft" Foreground="#F59E0B" Style="{StaticResource StatValue}" Text="0.00" />
+                                    <TextBlock
+                                        x:Name="TxtLoanLeft"
+                                        Foreground="#F59E0B"
+                                        Style="{StaticResource StatValue}"
+                                        Text="0.00" />
                                 </StackPanel>
                             </Border>
                         </Grid>
