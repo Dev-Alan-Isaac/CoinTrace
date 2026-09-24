@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using MaterialDesignThemes.Wpf;
 
-namespace CoinTrace.WPF.Controllers
+namespace CoinTrace.WPF.View
 {
     /// <summary>
     /// Stand-in page for a sidebar entry whose real view isn't built yet

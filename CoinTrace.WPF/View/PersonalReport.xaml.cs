@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using CoinTrace.WPF.Controllers;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Services;
 

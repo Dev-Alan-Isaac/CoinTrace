@@ -8,7 +8,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using CoinTrace.WPF.Controllers;
 using CoinTrace.WPF.Services;
 using MaterialDesignThemes.Wpf;
 using Microsoft.Win32;
