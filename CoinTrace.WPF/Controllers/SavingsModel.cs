@@ -318,6 +318,7 @@ namespace CoinTrace.WPF.Models
         private DateTime _date = DateTime.Today;
         private string _note = string.Empty;
         private SavingsGoal _goal;
+        private int? _accountId;
 
         public int Id
         {
@@ -370,6 +371,14 @@ namespace CoinTrace.WPF.Models
             set => Set(ref _note, value ?? string.Empty);
         }
 
+        /// <summary>The account the money came from (added) or went back to (withdrawn). Null = not linked to an account.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public int? AccountId
+        {
+            get => _accountId;
+            set => Set(ref _accountId, value.HasValue && value.Value > 0 ? value : null);
+        }
+
         [JsonIgnore]
         public SavingsGoal Goal
         {
@@ -395,6 +404,7 @@ namespace CoinTrace.WPF.Models
             Amount = other.Amount;
             Date = other.Date;
             Note = other.Note;
+            AccountId = other.AccountId;
         }
     }
 }

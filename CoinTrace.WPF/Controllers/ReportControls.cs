@@ -9,7 +9,7 @@ using System.Windows.Media;
 using CoinTrace.WPF.Services;
 using MaterialDesignThemes.Wpf;
 
-namespace CoinTrace.WPF.View
+namespace CoinTrace.WPF.Controllers
 {
     /// <summary>
     /// Shared building blocks for the report pages, built in code so both

@@ -35,7 +35,14 @@ namespace CoinTrace.WPF.Services
             "expenses.json",
             "savings.json",
             "savings-entries.json",
-            CollateralManager.FileName
+            CollateralManager.FileName,
+            IncomeManager.FileName,
+            AccountManager.AccountsFile,
+            AccountManager.TransfersFile,
+            BudgetManager.FileName,
+            DebtManager.DebtsFile,
+            "debt-entries.json",
+            NetWorthHistory.FileName
         };
 
         /// <summary>Collateral photos go in the zip as "Photos/&lt;name&gt;" (only names the app itself creates).</summary>

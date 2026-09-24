@@ -162,7 +162,8 @@ namespace CoinTrace.WPF.Services
             LoanId = JsonDataFile.Int(record, "LoanId", "Loan_Id") ?? 0,
             Amount = JsonDataFile.Dec(record, "Amount", "Value", "Payment", "Paid"),
             Date = (JsonDataFile.Date(record, "Date", "DatePaid", "PaidOn", "PaymentDate", "CreatedAt") ?? DateTime.Today).Date,
-            Note = JsonDataFile.Str(record, "Note", "Notes", "Remarks", "Comment", "Description")
+            Note = JsonDataFile.Str(record, "Note", "Notes", "Remarks", "Comment", "Description"),
+            AccountId = JsonDataFile.Int(record, "AccountId")
         };
 
         private static bool RepairIds(List<Deposit> deposits)
@@ -385,7 +386,8 @@ namespace CoinTrace.WPF.Services
             Loan = loan,
             Amount = Math.Round(details.Amount, 2),
             Date = details.Date.Date,
-            Note = (details.Note ?? string.Empty).Trim()
+            Note = (details.Note ?? string.Empty).Trim(),
+            AccountId = details.AccountId
         };
 
         /// <summary>Adds <paramref name="delta"/> to the loan's AmountPaid (never below 0) and updates its last payment date.</summary>

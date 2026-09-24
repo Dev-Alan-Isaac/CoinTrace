@@ -1273,6 +1273,12 @@
                         Text="Later payments are recorded on the Deposits page."
                         TextWrapping="Wrap" />
 
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Lent from account" />
+                    <ComboBox
+                        x:Name="CmbLoanAccount"
+                        SelectionChanged="LoanEditor_Changed"
+                        ToolTip="The amount borrowed is taken out of that account's balance on the start date (Accounts page). Optional." />
+
                     <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Notes" />
                     <TextBox
                         x:Name="TxtLoanNotes"

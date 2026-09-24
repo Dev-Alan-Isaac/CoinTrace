@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using CoinTrace.WPF.Controllers;
 using CoinTrace.WPF.Services;
 using MaterialDesignThemes.Wpf;
 using Microsoft.Win32;
@@ -710,6 +711,16 @@ namespace CoinTrace.WPF.View
                 if (items > 0) parts.Add(Count(items, "collateral item", "collateral items"));
             }
             catch (Exception ex) { parts.Add($"Collateral couldn't be read ({ex.Message})"); }
+            try
+            {
+                IncomeManager.Instance.EnsureLoaded();
+                AccountManager.Instance.EnsureLoaded();
+                DebtManager.Instance.EnsureLoaded();
+                parts.Add(Count(IncomeManager.Instance.Incomes.Count, "income record", "income records"));
+                parts.Add(Count(AccountManager.Instance.Accounts.Count, "account", "accounts"));
+                parts.Add(Count(DebtManager.Instance.Debts.Count, "debt", "debts"));
+            }
+            catch (Exception ex) { parts.Add($"Income / accounts / debts couldn't be read ({ex.Message})"); }
 
             long bytes = 0;
             try

@@ -247,7 +247,7 @@
                                         VerticalAlignment="Center"
                                         Foreground="{DynamicResource TextSecondary}"
                                         Kind="CashCheck" />
-                                    <TextBlock Style="{StaticResource KpiLabel}" Text="Collected from loans" />
+                                    <TextBlock Style="{StaticResource KpiLabel}" Text="Money in" />
                                 </StackPanel>
                                 <TextBlock x:Name="TxtCollected" Style="{StaticResource KpiValue}" Text="0.00" />
                                 <TextBlock x:Name="TxtCollectedSub" Style="{StaticResource KpiSub}" Text="" />

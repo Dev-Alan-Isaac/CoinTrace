@@ -8,6 +8,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using CoinTrace.WPF.Controllers;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Services;
 
@@ -381,6 +382,7 @@ namespace CoinTrace.WPF.View
                 && !CmbLoanBorrower.IsDropDownOpen
                 && !CmbLoanPriority.IsDropDownOpen
                 && !CmbFrequency.IsDropDownOpen
+                && !CmbLoanAccount.IsDropDownOpen
                 && !DpStartDate.IsKeyboardFocusWithin
                 && !DpEndDate.IsKeyboardFocusWithin
                 && !DpFirstDue.IsKeyboardFocusWithin)
@@ -485,6 +487,8 @@ namespace CoinTrace.WPF.View
             DpFirstDue.SelectedDate = plan ? loan.FirstDueDate : SuggestFirstDue(DpStartDate.SelectedDate ?? DateTime.Today, SelectedFrequency);
             TxtLateFee.Text = loan != null && loan.LateFee > 0m ? FormatInput(loan.LateFee) : string.Empty;
             TxtGraceDays.Text = (loan?.LateFeeGraceDays ?? 3).ToString(CultureInfo.CurrentCulture);
+            Finance.Refresh();
+            AccountPicker.Fill(CmbLoanAccount, loan?.AccountId);
             _settingDates = false;
             UpdatePlanPanels();
 
@@ -763,7 +767,8 @@ namespace CoinTrace.WPF.View
                 Frequency = SelectedFrequency,
                 FirstDueDate = installments ? DpFirstDue.SelectedDate : null,
                 LateFee = lateFee,
-                LateFeeGraceDays = grace
+                LateFeeGraceDays = grace,
+                AccountId = AccountPicker.SelectedId(CmbLoanAccount)
             };
 
             // Late fees already charged on this loan may already have been paid.

@@ -126,6 +126,7 @@ namespace CoinTrace.WPF.Models
         private DateTime? _paidDate;
         private ExpenseRepeat _repeat = ExpenseRepeat.None;
         private string _notes = string.Empty;
+        private int? _accountId;
 
         public int Id
         {
@@ -202,6 +203,15 @@ namespace CoinTrace.WPF.Models
         {
             get => _notes;
             set => Set(ref _notes, value ?? string.Empty);
+        }
+
+
+        /// <summary>The account it was paid from (counts once it's paid). Null = not linked to an account.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public int? AccountId
+        {
+            get => _accountId;
+            set => Set(ref _accountId, value.HasValue && value.Value > 0 ? value : null);
         }
 
         // ---------------------------------------------------------------- calculated (not saved)
@@ -287,6 +297,7 @@ namespace CoinTrace.WPF.Models
             PaidDate = other.PaidDate;
             Repeat = other.Repeat;
             Notes = other.Notes;
+            AccountId = other.AccountId;
         }
     }
 }

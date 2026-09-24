@@ -563,6 +563,106 @@
                                 </StackPanel>
                             </Border>
 
+                            <!--  Budgets this month: spent vs limit per category, amber at 80%, red when over  -->
+                            <Border Style="{StaticResource SidebarGroupCardStyle}">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock
+                                            x:Name="TxtBudgetHeader"
+                                            VerticalAlignment="Center"
+                                            Style="{StaticResource SidebarGroupLabel}"
+                                            Text="BUDGETS THIS MONTH" />
+                                        <Button
+                                            Height="24"
+                                            Padding="10,0"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Top"
+                                            Click="BtnBudgets_Click"
+                                            Content="Set"
+                                            FontSize="11"
+                                            ToolTip="Set a monthly limit per category" />
+                                    </Grid>
+                                    <TextBlock
+                                        x:Name="TxtBudgetAlert"
+                                        Margin="0,2,0,6"
+                                        FontSize="11.5"
+                                        FontWeight="SemiBold"
+                                        Foreground="#EF4444"
+                                        TextWrapping="Wrap"
+                                        Visibility="Collapsed" />
+                                    <TextBlock
+                                        x:Name="TxtNoBudgets"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource SidebarTextMuted}"
+                                        Text="No budgets yet. Click Set to give a category a monthly limit - e.g. Groceries 8,000. Bills count in the month they're paid."
+                                        TextWrapping="Wrap" />
+                                    <ItemsControl x:Name="BudgetLines">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="0,4,0,6" ToolTip="{Binding StatusText}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <materialDesign:PackIcon
+                                                            Width="14"
+                                                            Height="14"
+                                                            Margin="0,0,6,0"
+                                                            VerticalAlignment="Center"
+                                                            Foreground="{Binding Color}"
+                                                            Kind="{Binding Icon}" />
+                                                        <TextBlock
+                                                            Grid.Column="1"
+                                                            VerticalAlignment="Center"
+                                                            FontSize="12"
+                                                            Foreground="{DynamicResource SidebarText}"
+                                                            Text="{Binding Label}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock
+                                                            Grid.Column="2"
+                                                            VerticalAlignment="Center"
+                                                            FontFamily="Consolas"
+                                                            FontSize="11.5"
+                                                            Foreground="{DynamicResource SidebarText}">
+                                                            <Run FontWeight="Bold" Text="{Binding Spent, Converter={StaticResource Money}, Mode=OneWay}" />
+                                                            <Run Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Limit, Converter={StaticResource Money}, StringFormat=' / {0}', Mode=OneWay}" />
+                                                        </TextBlock>
+                                                    </Grid>
+                                                    <ProgressBar
+                                                        x:Name="Bar"
+                                                        Height="5"
+                                                        Margin="20,4,0,0"
+                                                        Background="#2664748B"
+                                                        BorderThickness="0"
+                                                        Foreground="#22C55E"
+                                                        Maximum="100"
+                                                        Value="{Binding BarPercent, Mode=OneWay}" />
+                                                    <TextBlock
+                                                        x:Name="Status"
+                                                        Margin="20,2,0,0"
+                                                        FontSize="10.5"
+                                                        Foreground="{DynamicResource SidebarTextMuted}"
+                                                        Text="{Binding StatusText}" />
+                                                </StackPanel>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding Level}" Value="Warning">
+                                                        <Setter TargetName="Bar" Property="Foreground" Value="#F59E0B" />
+                                                        <Setter TargetName="Status" Property="Foreground" Value="#D97706" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Level}" Value="Over">
+                                                        <Setter TargetName="Bar" Property="Foreground" Value="#EF4444" />
+                                                        <Setter TargetName="Status" Property="Foreground" Value="#EF4444" />
+                                                        <Setter TargetName="Status" Property="FontWeight" Value="SemiBold" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
                             <!--  Where the money goes - per category, biggest first, with a share bar  -->
                             <Border Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
@@ -1208,6 +1308,16 @@
                     Style="{StaticResource DialogDatePickerStyle}" />
 
                 <TextBlock
+                    Margin="48,14,0,4"
+                    Style="{StaticResource DialogFieldLabel}"
+                    Text="Paid from account" />
+                <ComboBox
+                    x:Name="CmbPayAccount"
+                    Margin="48,0,0,0"
+                    SelectionChanged="CmbPayAccount_SelectionChanged"
+                    ToolTip="Takes it out of that account's balance (Accounts page). Optional." />
+
+                <TextBlock
                     x:Name="TxtPayMessage"
                     Margin="48,10,0,0"
                     FontSize="11"
@@ -1232,6 +1342,95 @@
                 </StackPanel>
 
             </StackPanel>
+        </Border>
+
+        <!--  Monthly budgets per category  -->
+        <Border
+            x:Name="BudgetCard"
+            Grid.RowSpan="2"
+            Width="460"
+            Margin="0,20"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Background="{DynamicResource SidebarBg}"
+            BorderBrush="{DynamicResource SidebarBorder}"
+            BorderThickness="1"
+            CornerRadius="12"
+            Visibility="Collapsed">
+            <Border.Effect>
+                <DropShadowEffect
+                    BlurRadius="36"
+                    Opacity="0.45"
+                    ShadowDepth="10"
+                    Color="Black" />
+            </Border.Effect>
+            <Grid Margin="20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock
+                            FontSize="16"
+                            FontWeight="Bold"
+                            Foreground="{DynamicResource SidebarText}"
+                            Text="Monthly budgets" />
+                        <TextBlock
+                            Margin="0,2,0,0"
+                            FontSize="11.5"
+                            Foreground="{DynamicResource SidebarTextMuted}"
+                            Text="A limit per category for each month. Leave it empty for no budget. You'll see a warning at 80% and when you go over."
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button
+                        Grid.Column="1"
+                        Width="26"
+                        Height="26"
+                        VerticalAlignment="Top"
+                        Click="BtnCloseOverlay_Click"
+                        Content="✕"
+                        Foreground="{DynamicResource SidebarText}"
+                        Style="{StaticResource NeutralIconButtonStyle}"
+                        ToolTip="Close (Esc)" />
+                </Grid>
+                <ScrollViewer
+                    Grid.Row="1"
+                    MaxHeight="440"
+                    Margin="0,12,0,0"
+                    VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="BudgetRows" />
+                </ScrollViewer>
+                <StackPanel Grid.Row="2">
+                    <TextBlock
+                        x:Name="TxtBudgetValidation"
+                        Margin="0,10,0,0"
+                        FontSize="11"
+                        Foreground="{DynamicResource SidebarTextMuted}"
+                        TextWrapping="Wrap" />
+                    <StackPanel
+                        Margin="0,16,0,0"
+                        HorizontalAlignment="Right"
+                        Orientation="Horizontal">
+                        <Button
+                            Width="90"
+                            Margin="0,0,8,0"
+                            Click="BtnCloseOverlay_Click"
+                            Content="Cancel" />
+                        <Button
+                            x:Name="BtnSaveBudgets"
+                            Width="90"
+                            Click="BtnSaveBudgets_Click"
+                            Content="Save"
+                            Style="{StaticResource PrimaryButtonStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
         </Border>
 
         <!--  Delete confirmation  -->

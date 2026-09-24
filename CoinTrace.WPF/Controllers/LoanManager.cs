@@ -148,7 +148,8 @@ namespace CoinTrace.WPF.Services
                 Frequency = ParseFrequency(JsonDataFile.Str(record, "Frequency", "PaymentFrequency")),
                 FirstDueDate = JsonDataFile.Date(record, "FirstDueDate", "FirstPaymentDate")?.Date,
                 LateFee = Math.Max(0m, JsonDataFile.Dec(record, "LateFee", "Penalty")),
-                LateFeeGraceDays = Math.Min(LoanSchedule.MaxGraceDays, Math.Max(0, JsonDataFile.Int(record, "LateFeeGraceDays", "GraceDays") ?? 3))
+                LateFeeGraceDays = Math.Min(LoanSchedule.MaxGraceDays, Math.Max(0, JsonDataFile.Int(record, "LateFeeGraceDays", "GraceDays") ?? 3)),
+                AccountId = JsonDataFile.Int(record, "AccountId")
             };
 
             // Loan's own Id: numbers are kept; GUID/text ones become 0 and get a
@@ -490,6 +491,7 @@ namespace CoinTrace.WPF.Services
                 FirstDueDate = plan ? details.FirstDueDate : null,
                 LateFee = Math.Round(details.LateFee, 2),
                 LateFeeGraceDays = details.LateFeeGraceDays,
+                AccountId = details.AccountId,
                 Principal = Math.Round(details.Principal, 2),
                 InterestRate = Math.Round(details.InterestRate, 2),
                 AmountPaid = Math.Round(details.AmountPaid, 2),

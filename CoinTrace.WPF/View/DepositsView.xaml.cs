@@ -8,6 +8,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using CoinTrace.WPF.Controllers;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Services;
 
@@ -300,6 +301,7 @@ namespace CoinTrace.WPF.View
                 && BtnConfirmDeposit.IsEnabled
                 && !TxtDepositNote.IsKeyboardFocusWithin
                 && !CmbDepositLoan.IsDropDownOpen
+                && !CmbDepositAccount.IsDropDownOpen
                 && !DpDepositDate.IsKeyboardFocusWithin)
             {
                 SaveDeposit();
@@ -357,6 +359,11 @@ namespace CoinTrace.WPF.View
             TxtDepositAmount.Text = isEdit ? FormatInput(deposit.Amount) : string.Empty;
             DpDepositDate.SelectedDate = deposit?.Date ?? DateTime.Today;
             TxtDepositNote.Text = deposit?.Note ?? string.Empty;
+
+            // A new payment suggests the account used last time.
+            var lastAccount = _deposits.Deposits.Where(d => d.AccountId.HasValue).OrderByDescending(d => d.Id).FirstOrDefault()?.AccountId;
+            Finance.Refresh();
+            AccountPicker.Fill(CmbDepositAccount, isEdit ? deposit.AccountId : lastAccount);
 
             ValidateEditor();
             ShowOverlay(DepositEditorCard);
@@ -462,7 +469,8 @@ namespace CoinTrace.WPF.View
                 LoanId = loan.Id,
                 Amount = amount,
                 Date = DpDepositDate.SelectedDate.Value,
-                Note = TxtDepositNote.Text
+                Note = TxtDepositNote.Text,
+                AccountId = AccountPicker.SelectedId(CmbDepositAccount)
             };
 
             var error = _deposits.Validate(details, _editing);

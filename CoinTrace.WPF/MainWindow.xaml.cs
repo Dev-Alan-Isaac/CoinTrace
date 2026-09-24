@@ -71,6 +71,10 @@ namespace CoinTrace.WPF
         private readonly ExpensesView _expensesView = new ExpensesView();
 
         private readonly SavingsView _savingsView = new SavingsView();
+        private readonly IncomeView _incomeView = new IncomeView();
+        private readonly AccountsView _accountsView = new AccountsView();
+        private readonly DebtsView _debtsView = new DebtsView();
+        private readonly NetWorthView _netWorthView = new NetWorthView();
 
         private readonly PersonalReport _reportsView = new PersonalReport();
         private readonly LendReport _lendReportView = new LendReport();
@@ -154,6 +158,10 @@ namespace CoinTrace.WPF
             _navButtonForView[_lendReportView] = BtnLendReport;
             _navButtonForView[_expensesView] = BtnExpenses;
             _navButtonForView[_savingsView] = BtnSavings;
+            _navButtonForView[_incomeView] = BtnIncome;
+            _navButtonForView[_accountsView] = BtnAccounts;
+            _navButtonForView[_debtsView] = BtnDebts;
+            _navButtonForView[_netWorthView] = BtnNetWorth;
             _navButtonForView[_reportsView] = BtnReports;
             _navButtonForView[_settingsView] = BtnSettings;
 
@@ -172,6 +180,11 @@ namespace CoinTrace.WPF
             // never delays opening; never throws (a failed backup is only logged).
             Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,
                 new Action(() => BackupService.Instance.RunAutoBackupIfDue()));
+
+            // Once a month (the latest value in the month is kept): record net worth,
+            // so the Net Worth chart grows even if that page is never opened. Never throws.
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,
+                new Action(Finance.RecordMonthlySnapshot));
         }
 
         private void MainWindow_Closed(object? sender, EventArgs e)
@@ -260,6 +273,14 @@ namespace CoinTrace.WPF
         private void BtnExpenses_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_expensesView, "Expenses");
 
         private void BtnSavings_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_savingsView, "Savings");
+
+        private void BtnIncome_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_incomeView, "Income");
+
+        private void BtnAccounts_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_accountsView, "Accounts");
+
+        private void BtnDebts_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_debtsView, "Debts");
+
+        private void BtnNetWorth_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_netWorthView, "Net Worth");
 
         private void BtnReports_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_reportsView, "Personal Report");
 

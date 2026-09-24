@@ -5,7 +5,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace CoinTrace.WPF.View
+namespace CoinTrace.WPF.Controllers
 {
     /// <summary>
     /// Picture handling for collateral photos (WPF imaging, so it lives in the view layer):

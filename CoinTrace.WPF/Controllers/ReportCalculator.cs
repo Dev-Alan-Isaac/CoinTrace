@@ -243,7 +243,8 @@ namespace CoinTrace.WPF.Services
             public decimal UnpaidDueInPeriod { get; set; }    // of those, still unpaid
             public decimal SavedInPeriod { get; set; }        // net added to savings
             public decimal CollectedInPeriod { get; set; }    // loan payments received
-            public decimal LeftOver { get; set; }             // collected - spent - saved
+            public decimal IncomeInPeriod { get; set; }       // salary, side jobs, sales... (Income page)
+            public decimal LeftOver { get; set; }             // income + collected - spent - saved
 
             // --- right now
             public int OverdueBills { get; set; }
@@ -263,7 +264,8 @@ namespace CoinTrace.WPF.Services
         public const int UpcomingWindowDays = 30;
 
         public static PersonalReport BuildPersonal(IEnumerable<Expense> expenseSource, IEnumerable<SavingsEntry> entrySource,
-            IEnumerable<SavingsGoal> goalSource, IEnumerable<Deposit> depositSource, ReportPeriod period, DateTime today)
+            IEnumerable<SavingsGoal> goalSource, IEnumerable<Deposit> depositSource, ReportPeriod period, DateTime today,
+            IEnumerable<Income> incomeSource = null)
         {
             var expenses = expenseSource.ToList();
             var entries = entrySource.ToList();
@@ -278,6 +280,8 @@ namespace CoinTrace.WPF.Services
             decimal spent = paidInPeriod.Sum(e => e.Amount);
             decimal saved = entries.Where(e => range.Contains(e.Date)).Sum(e => e.SignedAmount);
             decimal collected = deposits.Where(d => range.Contains(d.Date)).Sum(d => d.Amount);
+            var incomes = (incomeSource ?? Enumerable.Empty<Income>()).ToList();
+            decimal earned = incomes.Where(i => range.Contains(i.Date)).Sum(i => i.Amount);
 
             var report = new PersonalReport
             {
@@ -288,7 +292,8 @@ namespace CoinTrace.WPF.Services
                 UnpaidDueInPeriod = dueInPeriod.Where(e => !e.IsPaid).Sum(e => e.Amount),
                 SavedInPeriod = saved,
                 CollectedInPeriod = collected,
-                LeftOver = collected - spent - saved,
+                IncomeInPeriod = earned,
+                LeftOver = earned + collected - spent - saved,
 
                 OverdueBills = overdue.Count,
                 OverdueAmount = overdue.Sum(e => e.Amount),

@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using CoinTrace.WPF.Controllers;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Services;
 
@@ -50,7 +51,9 @@ namespace CoinTrace.WPF.View
             try { _deposits.EnsureLoaded(); } catch (Exception ex) { loadError = ex.Message; }
 
             var today = DateTime.Today;
-            var r = ReportCalculator.BuildPersonal(_expenses.Expenses, _savings.Entries, _savings.Goals, _deposits.Deposits, SelectedPeriod, today);
+            try { IncomeManager.Instance.EnsureLoaded(); } catch (Exception ex) { loadError = ex.Message; }
+            var r = ReportCalculator.BuildPersonal(_expenses.Expenses, _savings.Entries, _savings.Goals, _deposits.Deposits, SelectedPeriod, today,
+                                                   IncomeManager.Instance.Incomes);
             _last = r;
 
             // ---- period
@@ -67,11 +70,13 @@ namespace CoinTrace.WPF.View
             TxtSaved.Text = r.SavedInPeriod.ToSignedMoney();
             TxtSavedSub.Text = r.SavedInPeriod < 0m ? "More withdrawn than added" : "Put into savings goals";
 
-            TxtCollected.Text = r.CollectedInPeriod.ToMoney();
-            TxtCollectedSub.Text = "Loan payments received";
+            TxtCollected.Text = (r.IncomeInPeriod + r.CollectedInPeriod).ToMoney();
+            TxtCollectedSub.Text = r.IncomeInPeriod > 0m
+                ? $"{r.IncomeInPeriod.ToMoney()} income + {r.CollectedInPeriod.ToMoney()} loan payments"
+                : "Loan payments received - add income on the Income page";
 
             TxtLeftOver.Text = r.LeftOver.ToSignedMoney();
-            TxtLeftOverSub.Text = "Collected - spent - saved";
+            TxtLeftOverSub.Text = "Money in - spent - saved";
 
             // ---- right now
             TxtOverdue.Text = r.OverdueAmount.ToMoney();
@@ -122,6 +127,7 @@ namespace CoinTrace.WPF.View
             document.AddSection(r.Range.Label)   // "September 2026", "2026", "Last 12 months", "All time"
                 .AddFact("Spent on bills", r.SpentInPeriod.ToMoney())
                 .AddFact("Saved", r.SavedInPeriod.ToSignedMoney())
+                .AddFact("Income", r.IncomeInPeriod.ToMoney())
                 .AddFact("Loan payments in", r.CollectedInPeriod.ToMoney())
                 .AddFact("Left over", r.LeftOver.ToSignedMoney());
 

@@ -9,6 +9,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using CoinTrace.WPF.Controllers;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Services;
 
@@ -372,6 +373,7 @@ namespace CoinTrace.WPF.View
                      && BtnConfirmMoney.IsEnabled
                      && !TxtMoneyNote.IsKeyboardFocusWithin
                      && !CmbMoneyGoal.IsDropDownOpen
+                     && !CmbMoneyAccount.IsDropDownOpen
                      && !DpMoneyDate.IsKeyboardFocusWithin)
             {
                 SaveMoney();
@@ -582,6 +584,9 @@ namespace CoinTrace.WPF.View
             TxtMoneyAmount.Text = isEdit ? FormatInput(entry.Amount) : string.Empty;
             DpMoneyDate.SelectedDate = entry?.Date ?? DateTime.Today;
             TxtMoneyNote.Text = entry?.Note ?? string.Empty;
+            var lastAccount = _savings.Entries.Where(x => x.AccountId.HasValue).OrderByDescending(x => x.Id).FirstOrDefault()?.AccountId;
+            Finance.Refresh();
+            AccountPicker.Fill(CmbMoneyAccount, isEdit ? entry.AccountId : lastAccount);
 
             UpdateMoneyTexts();
             ValidateMoney();
@@ -595,6 +600,7 @@ namespace CoinTrace.WPF.View
             bool isEdit = _editingEntry != null;
 
             TxtMoneyTitle.Text = isEdit ? (withdraw ? "Edit Withdrawal" : "Edit Deposit") : (withdraw ? "Withdraw" : "Add Money");
+            LblMoneyAccount.Text = withdraw ? "Put back into account" : "From account";
             TxtMoneySubtitle.Text = isEdit
                 ? $"{_editingEntry.DisplayId} · {_editingEntry.Date.ToDateText()}"
                 : withdraw ? "Take money out of a goal." : "Put money into a goal.";
@@ -681,7 +687,8 @@ namespace CoinTrace.WPF.View
                 Kind = MoneyKind,
                 Amount = amount,
                 Date = DpMoneyDate.SelectedDate.Value,
-                Note = TxtMoneyNote.Text
+                Note = TxtMoneyNote.Text,
+                AccountId = AccountPicker.SelectedId(CmbMoneyAccount)
             };
 
             var error = _savings.ValidateEntry(details, _editingEntry);

@@ -106,7 +106,8 @@ namespace CoinTrace.WPF.Services
             DueDate = (JsonDataFile.Date(record, "DueDate", "Due", "Date") ?? DateTime.Today).Date,
             PaidDate = JsonDataFile.Date(record, "PaidDate", "DatePaid", "PaidOn")?.Date,
             Repeat = ParseEnum(JsonDataFile.Find(record, "Repeat", "Recurrence", "Frequency"), ExpenseRepeat.None),
-            Notes = JsonDataFile.Str(record, "Notes", "Note", "Remarks", "Comment")
+            Notes = JsonDataFile.Str(record, "Notes", "Note", "Remarks", "Comment"),
+            AccountId = JsonDataFile.Int(record, "AccountId", "PaidFromAccountId")
         };
 
         /// <summary>Enum by name ("CreditCard", "credit card", "credit_card") or number; fallback if unknown.</summary>
@@ -213,7 +214,10 @@ namespace CoinTrace.WPF.Services
         /// repeating bill, also creates the next period's bill - unless one with the
         /// same name and category is already on that date. Returns the new bill, or null.
         /// </summary>
-        public Expense MarkPaid(Expense expense, DateTime paidDate)
+        public Expense MarkPaid(Expense expense, DateTime paidDate) => MarkPaid(expense, paidDate, expense?.AccountId);
+
+        /// <summary>Same, recording which account it was paid from (null = none).</summary>
+        public Expense MarkPaid(Expense expense, DateTime paidDate, int? accountId)
         {
             if (expense == null) throw new ArgumentNullException(nameof(expense));
             if (!Expenses.Contains(expense))
@@ -223,7 +227,9 @@ namespace CoinTrace.WPF.Services
             if (error != null) throw new ArgumentException(error);
 
             var previousPaid = expense.PaidDate;
+            var previousAccount = expense.AccountId;
             expense.PaidDate = paidDate.Date;
+            expense.AccountId = accountId;
 
             Expense next = null;
             var nextDue = expense.NextDueDate();
@@ -237,7 +243,8 @@ namespace CoinTrace.WPF.Services
                     Amount = expense.Amount,
                     DueDate = nextDue.Value,
                     Repeat = expense.Repeat,
-                    Notes = expense.Notes
+                    Notes = expense.Notes,
+                    AccountId = accountId   // next time, suggest the same account
                 };
                 Expenses.Add(next);
                 _nextId++;
@@ -250,6 +257,7 @@ namespace CoinTrace.WPF.Services
             catch
             {
                 expense.PaidDate = previousPaid;
+                expense.AccountId = previousAccount;
                 if (next != null)
                 {
                     Expenses.Remove(next);
@@ -333,7 +341,8 @@ namespace CoinTrace.WPF.Services
             DueDate = details.DueDate.Date,
             PaidDate = details.PaidDate?.Date,
             Repeat = details.Repeat,
-            Notes = (details.Notes ?? string.Empty).Trim()
+            Notes = (details.Notes ?? string.Empty).Trim(),
+            AccountId = details.AccountId
         };
 
         /// <summary>On-disk shape of expenses.json.</summary>

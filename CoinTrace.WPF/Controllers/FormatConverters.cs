@@ -1,9 +1,8 @@
-using System;
+using CoinTrace.WPF.Services;
 using System.Globalization;
 using System.Windows.Data;
-using CoinTrace.WPF.Services;
 
-namespace CoinTrace.WPF.View
+namespace CoinTrace.WPF.Controllers
 {
     /// <summary>
     /// Shows an amount with the currency symbol from Settings: {Binding Amount, Converter={StaticResource Money}}.
@@ -51,6 +50,23 @@ namespace CoinTrace.WPF.View
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             if (value is DateTime date) return Fmt.Date(date);
+            return parameter as string ?? "-";
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            => Binding.DoNothing;
+    }
+
+    /// <summary>
+    /// Shows an account's name from its ID: {Binding AccountId, Converter={StaticResource AccountName}}.
+    /// No account = "-" (or the ConverterParameter).
+    /// </summary>
+    public class AccountNameConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            if (value is int id && AccountManager.Instance.Find(id) is Models.Account account)
+                return account.Name;
             return parameter as string ?? "-";
         }
 

@@ -922,6 +922,12 @@
                         </StackPanel>
                     </Grid>
 
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Received into account" />
+                    <ComboBox
+                        x:Name="CmbDepositAccount"
+                        SelectionChanged="DepositEditor_Changed"
+                        ToolTip="Adds the payment to that account's balance (Accounts page). Optional." />
+
                     <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Note" />
                     <TextBox
                         x:Name="TxtDepositNote"

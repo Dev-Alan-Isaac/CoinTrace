@@ -12,6 +12,7 @@
     <!--  Amounts and dates follow Settings (currency symbol, date format)  -->
     <local:MoneyConverter x:Key="Money" />
     <local:DateConverter x:Key="Date" />
+    <local:AccountNameConverter x:Key="AccountName" />
 
     <Style x:Key="DialogFieldLabel" TargetType="TextBlock">
         <Setter Property="Margin" Value="0,14,0,4" />
@@ -250,5 +251,93 @@
     <Setter Property="HorizontalAlignment" Value="Right" />
     <Setter Property="FontFamily" Value="Consolas" />
     </Style>
+
+    <!--  Grid: right-aligned number cell / header  -->
+    <Style x:Key="AmountCell" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+        <Setter Property="FontFamily" Value="Consolas" />
+    </Style>
+    <Style x:Key="AmountHeader" TargetType="TextBlock">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+    <Style x:Key="CellText" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style
+        x:Key="MutedCellText"
+        BasedOn="{StaticResource CellText}"
+        TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+    </Style>
+
+    <!--  Sidebar summary rows  -->
+    <Style x:Key="SummaryLabel" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,4" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource SidebarText}" />
+    </Style>
+    <Style x:Key="SummaryValue" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,4" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource SidebarText}" />
+    </Style>
+
+    <!--  Count pill next to a list title  -->
+    <Style x:Key="CountPill" TargetType="Border">
+        <Setter Property="Margin" Value="8,0,0,0" />
+        <Setter Property="Padding" Value="7,1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource AccentColorSubtle}" />
+        <Setter Property="CornerRadius" Value="9" />
+    </Style>
+    <Style x:Key="CountPillText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
+    </Style>
+    <Style x:Key="ListTitle" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    </Style>
+
+    <!--  Account picker item: name + balance  -->
+    <DataTemplate x:Key="AccountChoiceItem">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+            <TextBlock
+                Grid.Column="1"
+                Margin="12,0,0,0"
+                FontFamily="Consolas"
+                Foreground="{DynamicResource TextSecondary}"
+                Text="{Binding BalanceText}" />
+        </Grid>
+    </DataTemplate>
+
+    <!--  Category picker item: colored icon + label (income / expense categories, account types)  -->
+    <DataTemplate x:Key="IconLabelItem">
+        <StackPanel Orientation="Horizontal">
+            <materialDesign:PackIcon
+                Width="15"
+                Height="15"
+                Margin="0,0,8,0"
+                VerticalAlignment="Center"
+                Foreground="{Binding Color}"
+                Kind="{Binding Icon}" />
+            <TextBlock VerticalAlignment="Center" Text="{Binding Label}" />
+        </StackPanel>
+    </DataTemplate>
 
 </ResourceDictionary>

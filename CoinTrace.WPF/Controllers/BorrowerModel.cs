@@ -248,6 +248,7 @@ namespace CoinTrace.WPF.Models
         private int _lateFeeGraceDays = 3;
         private IReadOnlyList<Installment> _schedule;
         private decimal _lateFees;
+        private int? _accountId;
 
         public int Id
         {
@@ -391,6 +392,15 @@ namespace CoinTrace.WPF.Models
         {
             get => _lateFeeGraceDays;
             set => Set(ref _lateFeeGraceDays, Math.Max(0, value));
+        }
+
+
+        /// <summary>The account the money was lent out from (taken out of its balance on the start date). Null = not linked to an account.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public int? AccountId
+        {
+            get => _accountId;
+            set => Set(ref _accountId, value.HasValue && value.Value > 0 ? value : null);
         }
 
         [JsonIgnore]
@@ -586,6 +596,7 @@ namespace CoinTrace.WPF.Models
             FirstDueDate = other.FirstDueDate;
             LateFee = other.LateFee;
             LateFeeGraceDays = other.LateFeeGraceDays;
+            AccountId = other.AccountId;
         }
     }
 
@@ -745,6 +756,7 @@ namespace CoinTrace.WPF.Models
         private DateTime _date = DateTime.Today;
         private string _note = string.Empty;
         private Loan _loan;
+        private int? _accountId;
 
         public int Id
         {
@@ -782,6 +794,14 @@ namespace CoinTrace.WPF.Models
             set => Set(ref _note, value ?? string.Empty);
         }
 
+        /// <summary>The account the money went into. Null = not linked to an account.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public int? AccountId
+        {
+            get => _accountId;
+            set => Set(ref _accountId, value.HasValue && value.Value > 0 ? value : null);
+        }
+
         /// <summary>
         /// Resolved from LoanId by DepositManager (not saved). Bind to
         /// Loan.DisplayName / Loan.Borrower.Name so renames show up everywhere.
@@ -808,6 +828,7 @@ namespace CoinTrace.WPF.Models
             Amount = other.Amount;
             Date = other.Date;
             Note = other.Note;
+            AccountId = other.AccountId;
         }
     }
 }

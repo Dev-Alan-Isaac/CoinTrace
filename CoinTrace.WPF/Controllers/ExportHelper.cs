@@ -7,7 +7,7 @@ using System.Windows.Controls.Primitives;
 using CoinTrace.WPF.Services;
 using Microsoft.Win32;
 
-namespace CoinTrace.WPF.View
+namespace CoinTrace.WPF.Controllers
 {
     /// <summary>
     /// The "Export" button every page shares. Clicking it drops down a small

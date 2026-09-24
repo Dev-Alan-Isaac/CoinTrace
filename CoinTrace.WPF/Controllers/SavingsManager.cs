@@ -140,7 +140,8 @@ namespace CoinTrace.WPF.Services
                 Kind = kind,
                 Amount = amount,
                 Date = (JsonDataFile.Date(record, "Date", "CreatedAt") ?? DateTime.Today).Date,
-                Note = JsonDataFile.Str(record, "Note", "Notes", "Description")
+                Note = JsonDataFile.Str(record, "Note", "Notes", "Description"),
+                AccountId = JsonDataFile.Int(record, "AccountId")
             };
         }
 
@@ -446,7 +447,8 @@ namespace CoinTrace.WPF.Services
             Kind = details.Kind,
             Amount = Math.Round(details.Amount, 2),
             Date = details.Date.Date,
-            Note = (details.Note ?? string.Empty).Trim()
+            Note = (details.Note ?? string.Empty).Trim(),
+            AccountId = details.AccountId
         };
 
         private void TryResaveBoth()

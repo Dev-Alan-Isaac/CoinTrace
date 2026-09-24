@@ -9,6 +9,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using CoinTrace.WPF.Controllers;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Services;
 using MaterialDesignThemes.Wpf;
@@ -109,6 +110,9 @@ namespace CoinTrace.WPF.View
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }
+
+            try { BudgetManager.Instance.EnsureLoaded(); }
+            catch (Exception ex) { TxtBudgetAlert.Text = $"Couldn't read budgets: {ex.Message}"; TxtBudgetAlert.Visibility = Visibility.Visible; }
 
             _expenses.Expenses.CollectionChanged -= Expenses_CollectionChanged;
             _expenses.Expenses.CollectionChanged += Expenses_CollectionChanged;
@@ -226,6 +230,8 @@ namespace CoinTrace.WPF.View
             CategoryBreakdown.ItemsSource = breakdown;
             TxtNoCategories.Visibility = breakdown.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
+            RefreshBudgets();
+
             if (total == 0)
             {
                 TxtEmptyTitle.Text = "No expenses yet";
@@ -336,6 +342,7 @@ namespace CoinTrace.WPF.View
 
         private void ShowOverlay(Border card)
         {
+            BudgetCard.Visibility = card == BudgetCard ? Visibility.Visible : Visibility.Collapsed;
             ExpenseEditorCard.Visibility = card == ExpenseEditorCard ? Visibility.Visible : Visibility.Collapsed;
             PayCard.Visibility = card == PayCard ? Visibility.Visible : Visibility.Collapsed;
             DeleteConfirmCard.Visibility = card == DeleteConfirmCard ? Visibility.Visible : Visibility.Collapsed;
@@ -345,6 +352,7 @@ namespace CoinTrace.WPF.View
         private void CloseOverlay()
         {
             OverlayScrim.Visibility = Visibility.Collapsed;
+            BudgetCard.Visibility = Visibility.Collapsed;
             ExpenseEditorCard.Visibility = Visibility.Collapsed;
             PayCard.Visibility = Visibility.Collapsed;
             DeleteConfirmCard.Visibility = Visibility.Collapsed;
@@ -400,6 +408,7 @@ namespace CoinTrace.WPF.View
             }
             else if (PayCard.Visibility == Visibility.Visible
                      && BtnConfirmPay.IsEnabled
+                     && !CmbPayAccount.IsDropDownOpen
                      && !DpPayDate.IsKeyboardFocusWithin)
             {
                 SavePay();
@@ -553,7 +562,8 @@ namespace CoinTrace.WPF.View
                 DueDate = DpExpenseDue.SelectedDate.Value,
                 PaidDate = isPaid ? DpExpensePaid.SelectedDate : null,
                 Repeat = repeat,
-                Notes = TxtExpenseNotes.Text
+                Notes = TxtExpenseNotes.Text,
+                AccountId = _editing?.AccountId   // chosen when paying (Pay dialog); kept on edit
             };
 
             var error = _expenses.Validate(details);
@@ -583,6 +593,7 @@ namespace CoinTrace.WPF.View
             if (details == null) return;
 
             Expense saved;
+            string budgetWarning = null;
             try
             {
                 if (_editing == null)
@@ -594,7 +605,10 @@ namespace CoinTrace.WPF.View
                     saved = _expenses.Add(details);
                     _editing = saved;   // if marking paid fails, Save again updates instead of adding twice
                     if (paidDate.HasValue)
+                    {
                         _expenses.MarkPaid(saved, paidDate.Value);
+                        budgetWarning = BudgetCalculator.WarningAfterPaying(BudgetManager.Instance.Budgets, _expenses.Expenses, saved);
+                    }
                 }
                 else
                 {
@@ -611,6 +625,7 @@ namespace CoinTrace.WPF.View
             CloseOverlay();
             RefreshAll();
             SelectAndReveal(saved);
+            ShowBudgetWarning(budgetWarning);
         }
 
         // ================================================================ mark as paid
@@ -621,6 +636,11 @@ namespace CoinTrace.WPF.View
 
             TxtPaySubtitle.Text = $"{expense.Name} · {expense.Amount.ToMoney()} · due {expense.DueDate.ToDateText()} ({expense.DueText.ToLowerInvariant()})";
             DpPayDate.SelectedDate = DateTime.Today;
+            // Suggest the account this bill was paid from last time (repeating bills carry it over).
+            var suggested = expense.AccountId
+                ?? _expenses.Expenses.Where(x => x.IsPaid && x.AccountId.HasValue).OrderByDescending(x => x.PaidDate).FirstOrDefault()?.AccountId;
+            Finance.Refresh();
+            AccountPicker.Fill(CmbPayAccount, suggested);
             ValidatePay();
 
             ShowOverlay(PayCard);
@@ -674,7 +694,7 @@ namespace CoinTrace.WPF.View
             var expense = _paying;
             try
             {
-                _expenses.MarkPaid(expense, date.Value);
+                _expenses.MarkPaid(expense, date.Value, AccountPicker.SelectedId(CmbPayAccount));
             }
             catch (Exception ex)
             {
@@ -685,6 +705,7 @@ namespace CoinTrace.WPF.View
             CloseOverlay();
             RefreshAll();
             SelectAndReveal(expense);
+            ShowBudgetWarning(BudgetCalculator.WarningAfterPaying(BudgetManager.Instance.Budgets, _expenses.Expenses, expense));
         }
 
         // ================================================================ delete
@@ -766,6 +787,133 @@ namespace CoinTrace.WPF.View
                 table.AddRow(x.Name, x.CategoryLabel, x.Amount, x.DueDate, x.RepeatLabel, x.StatusLabel, x.PaidDate, x.Notes);
             table.Totals = new object[] { "Total", null, rows.Sum(x => x.Amount), null, null, null, null, null };
             return document;
+        }
+
+        // ================================================================ budgets
+
+        private void CmbPayAccount_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!IsLoaded || _paying == null) return;
+            ValidatePay();
+        }
+
+        /// <summary>This month's budget lines in the sidebar, plus a red / amber line when something's over or close.</summary>
+        private void RefreshBudgets()
+        {
+            var budgets = BudgetManager.Instance.Budgets;
+            var lines = BudgetCalculator.ForMonth(budgets, _expenses.Expenses, DateTime.Today);
+            BudgetLines.ItemsSource = lines;
+            TxtNoBudgets.Visibility = lines.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            TxtBudgetHeader.Text = $"BUDGETS - {DateTime.Today.ToString("MMMM").ToUpperInvariant()}";
+
+            var over = lines.Where(l => l.Level == BudgetLevel.Over).ToList();
+            var close = lines.Where(l => l.Level == BudgetLevel.Warning).ToList();
+            if (over.Count > 0)
+            {
+                TxtBudgetAlert.Text = over.Count == 1 ? $"{over[0].Label} is over budget." : $"{over.Count} categories are over budget.";
+                TxtBudgetAlert.Foreground = new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44));
+                TxtBudgetAlert.Visibility = Visibility.Visible;
+            }
+            else if (close.Count > 0)
+            {
+                TxtBudgetAlert.Text = close.Count == 1 ? $"{close[0].Label} has used {close[0].Percent:0}% of its budget." : $"{close.Count} categories are at 80% or more.";
+                TxtBudgetAlert.Foreground = new SolidColorBrush(Color.FromRgb(0xD9, 0x77, 0x06));
+                TxtBudgetAlert.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                TxtBudgetAlert.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        /// <summary>Paying a bill pushed its category to 80% or over its limit: say so.</summary>
+        private void ShowBudgetWarning(string warning)
+        {
+            if (string.IsNullOrEmpty(warning)) return;
+            MessageBox.Show(Window.GetWindow(this), warning, "Budget", MessageBoxButton.OK,
+                warning.Contains(" over ") ? MessageBoxImage.Warning : MessageBoxImage.Information);
+        }
+
+        private void BtnBudgets_Click(object sender, RoutedEventArgs e) => OpenBudgets();
+
+        private void OpenBudgets()
+        {
+            var monthLines = BudgetCalculator.ForMonth(ExpenseCategories.All.Select(i => new Budget { Category = i.Category, MonthlyLimit = decimal.MaxValue }),
+                                                       _expenses.Expenses, DateTime.Today).ToDictionary(l => l.Category, l => l.Spent);
+            BudgetRows.Children.Clear();
+            foreach (var info in ExpenseCategories.All)
+            {
+                var row = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(24) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(130) });
+
+                var icon = new MaterialDesignThemes.Wpf.PackIcon { Width = 15, Height = 15, VerticalAlignment = VerticalAlignment.Center };
+                if (Enum.TryParse(info.Icon, out MaterialDesignThemes.Wpf.PackIconKind kind)) icon.Kind = kind;
+                icon.Foreground = (Brush)new BrushConverter().ConvertFromString(info.Color);
+                row.Children.Add(icon);
+
+                var label = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                var name = new TextBlock { Text = info.Label, FontSize = 12.5 };
+                name.SetResourceReference(TextBlock.ForegroundProperty, "SidebarText");
+                label.Children.Add(name);
+                monthLines.TryGetValue(info.Category, out var spent);
+                var sub = new TextBlock { Text = $"{spent.ToMoney()} paid this month", FontSize = 10.5 };
+                sub.SetResourceReference(TextBlock.ForegroundProperty, "SidebarTextMuted");
+                label.Children.Add(sub);
+                Grid.SetColumn(label, 1);
+                row.Children.Add(label);
+
+                decimal limit = BudgetManager.Instance.LimitFor(info.Category);
+                var box = new TextBox
+                {
+                    Tag = info.Category,
+                    Text = limit > 0m ? limit.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture) : string.Empty,
+                    HorizontalContentAlignment = HorizontalAlignment.Right,
+                    FontFamily = new FontFamily("Consolas"),
+                    ToolTip = "Monthly limit - leave empty for no budget"
+                };
+                Grid.SetColumn(box, 2);
+                row.Children.Add(box);
+                BudgetRows.Children.Add(row);
+            }
+
+            TxtBudgetValidation.Text = string.Empty;
+            ShowOverlay(BudgetCard);
+        }
+
+        private void BtnSaveBudgets_Click(object sender, RoutedEventArgs e)
+        {
+            var limits = new Dictionary<ExpenseCategory, decimal>();
+            foreach (var box in BudgetRows.Children.OfType<Grid>().SelectMany(g => g.Children.OfType<TextBox>()))
+            {
+                var category = (ExpenseCategory)box.Tag;
+                var raw = (box.Text ?? string.Empty).Trim();
+                if (raw.Length == 0) { limits[category] = 0m; continue; }
+                if ((!decimal.TryParse(raw, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.CurrentCulture, out var value)
+                     && !decimal.TryParse(raw, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out value))
+                    || value < 0m)
+                {
+                    TxtBudgetValidation.Text = $"The {ExpenseCategories.For(category).Label} budget isn't a valid amount.";
+                    TxtBudgetValidation.Foreground = ErrorBrush;
+                    box.Focus();
+                    return;
+                }
+                limits[category] = value;
+            }
+
+            try
+            {
+                BudgetManager.Instance.SetLimits(limits);
+            }
+            catch (Exception ex)
+            {
+                TxtBudgetValidation.Text = $"Couldn't save: {ex.Message}";
+                TxtBudgetValidation.Foreground = ErrorBrush;
+                return;
+            }
+            CloseOverlay();
+            RefreshBudgets();
         }
     }
 }
