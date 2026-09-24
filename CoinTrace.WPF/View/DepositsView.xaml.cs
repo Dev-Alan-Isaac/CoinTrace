@@ -8,6 +8,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using CoinTrace.WPF.Controllers;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Services;
 
@@ -153,9 +154,9 @@ namespace CoinTrace.WPF.View
             TxtDepositCount.Text = visible.Count == total ? total.ToString() : $"{visible.Count} of {total}";
             TxtSummaryScope.Text = visible.Count == total ? "All deposits" : $"Filtered: {visible.Count} of {total} deposits";
             TxtSumCount.Text = visible.Count.ToString();
-            TxtSumTotal.Text = sum.ToString("N2");
-            TxtSumAverage.Text = (visible.Count == 0 ? 0m : Math.Round(sum / visible.Count, 2)).ToString("N2");
-            TxtSumOwed.Text = _loans.TotalOutstanding.ToString("N2");
+            TxtSumTotal.Text = sum.ToMoney();
+            TxtSumAverage.Text = (visible.Count == 0 ? 0m : Math.Round(sum / visible.Count, 2)).ToMoney();
+            TxtSumOwed.Text = _loans.TotalOutstanding.ToMoney();
 
             if (total == 0)
             {
@@ -212,9 +213,9 @@ namespace CoinTrace.WPF.View
             {
                 var loan = deposit.Loan;
                 TxtHeaderHint.Text = loan == null
-                    ? $"{deposit.DisplayId} · {deposit.Amount:N2} on {deposit.Date:d}"
-                    : $"{deposit.DisplayId} · {deposit.Amount:N2} from {loan.Borrower?.Name} on {loan.DisplayName} · "
-                      + (loan.Remaining > 0m ? $"{loan.Remaining:N2} still left on the loan." : "loan fully paid.");
+                    ? $"{deposit.DisplayId} · {deposit.Amount.ToMoney()} on {deposit.Date.ToDateText()}"
+                    : $"{deposit.DisplayId} · {deposit.Amount.ToMoney()} from {loan.Borrower?.Name} on {loan.DisplayName} · "
+                      + (loan.Remaining > 0m ? $"{loan.Remaining.ToMoney()} still left on the loan." : "loan fully paid.");
             }
         }
 
@@ -344,7 +345,7 @@ namespace CoinTrace.WPF.View
 
             TxtEditorTitle.Text = isEdit ? "Edit Deposit" : "New Deposit";
             TxtEditorSubtitle.Text = isEdit
-                ? $"{deposit.DisplayId} · recorded for {deposit.Date:d}"
+                ? $"{deposit.DisplayId} · recorded for {deposit.Date.ToDateText()}"
                 : "Record money received on a loan.";
             BtnConfirmDeposit.Content = isEdit ? "Save" : "Deposit";
 
@@ -400,9 +401,9 @@ namespace CoinTrace.WPF.View
 
             // While editing, this deposit's own amount isn't "paid" yet from the form's point of view.
             decimal ownAmount = _editing != null && _editing.LoanId == loan.Id ? _editing.Amount : 0m;
-            TxtLoanTotal.Text = loan.TotalDue.ToString("N2");
-            TxtLoanPaid.Text = (loan.AmountPaid - ownAmount).ToString("N2");
-            TxtLoanLeft.Text = _deposits.AvailableFor(loan, _editing).ToString("N2");
+            TxtLoanTotal.Text = loan.TotalDue.ToMoney();
+            TxtLoanPaid.Text = (loan.AmountPaid - ownAmount).ToMoney();
+            TxtLoanLeft.Text = _deposits.AvailableFor(loan, _editing).ToMoney();
         }
 
         /// <summary>
@@ -468,7 +469,7 @@ namespace CoinTrace.WPF.View
             if (leftAfter <= 0m)
                 SetMessage(TxtDepositValidation, "This pays the loan off in full - its status will change to Paid.", SuccessBrush);
             else
-                SetMessage(TxtDepositValidation, $"{leftAfter:N2} will be left on {loan.DisplayName} after this deposit.");
+                SetMessage(TxtDepositValidation, $"{leftAfter.ToMoney()} will be left on {loan.DisplayName} after this deposit.");
 
             BtnConfirmDeposit.IsEnabled = true;
             return details;
@@ -514,9 +515,9 @@ namespace CoinTrace.WPF.View
 
             var loan = deposit.Loan;
             TxtDeleteMessage.Text = loan == null
-                ? $"{deposit.DisplayId} ({deposit.Amount:N2} on {deposit.Date:d}) will be permanently removed."
-                : $"{deposit.DisplayId}: {deposit.Amount:N2} from {loan.Borrower?.Name ?? "(unknown)"} on \"{loan.DisplayName}\" ({deposit.Date:d}).\n\n"
-                  + $"The loan's paid amount goes back down by {deposit.Amount:N2}, so {loan.Remaining + deposit.Amount:N2} will be left on it.";
+                ? $"{deposit.DisplayId} ({deposit.Amount.ToMoney()} on {deposit.Date.ToDateText()}) will be permanently removed."
+                : $"{deposit.DisplayId}: {deposit.Amount.ToMoney()} from {loan.Borrower?.Name ?? "(unknown)"} on \"{loan.DisplayName}\" ({deposit.Date.ToDateText()}).\n\n"
+                  + $"The loan's paid amount goes back down by {deposit.Amount.ToMoney()}, so {(loan.Remaining + deposit.Amount).ToMoney()} will be left on it.";
             TxtDeleteError.Visibility = Visibility.Collapsed;
 
             ShowOverlay(DeleteConfirmCard);
@@ -558,6 +559,34 @@ namespace CoinTrace.WPF.View
             TxtOptionsHeaderLabel.Visibility = contentVisibility;
             SepHeader.Visibility = contentVisibility;
             OptionsScrollViewer.Visibility = contentVisibility;
+        }
+
+        // ================================================================ export
+
+        private void BtnExport_Click(object sender, RoutedEventArgs e)
+            => ExportHelper.ShowMenu((Button)sender, BuildExport);
+
+        /// <summary>The grid as it is on screen: same filter, same sort order.</summary>
+        private ExportDocument BuildExport()
+        {
+            var rows = DataGridDeposits.Items.OfType<Deposit>().ToList();
+            var document = new ExportDocument
+            {
+                Title = "Deposits",
+                Subtitle = ExportHelper.ShownText(rows.Count, _deposits.Deposits.Count, "deposit")
+            };
+
+            var table = document.AddSection();
+            table.AddColumn("ID", ExportKind.Text, 0.6)
+                 .AddColumn("Date paid", ExportKind.Date, 0.9)
+                 .AddColumn("Loan", ExportKind.Text, 1.6)
+                 .AddColumn("Person", ExportKind.Text, 1.4)
+                 .AddColumn("Amount", ExportKind.Money, 1)
+                 .AddColumn("Note", ExportKind.Text, 2.4);
+            foreach (var d in rows)
+                table.AddRow(d.DisplayId, d.Date, d.Loan?.DisplayName ?? string.Empty, d.Loan?.Borrower?.Name ?? string.Empty, d.Amount, d.Note);
+            table.Totals = new object[] { null, "Total", null, null, rows.Sum(d => d.Amount), null };
+            return document;
         }
     }
 }

@@ -8,6 +8,10 @@
 
     <UserControl.Resources>
 
+        <!--  Amounts and dates follow Settings (currency symbol, date format)  -->
+        <local:MoneyConverter x:Key="Money" />
+        <local:DateConverter x:Key="Date" />
+
         <!--  Label above each field in the Add/Edit dialog  -->
         <Style x:Key="DialogFieldLabel" TargetType="TextBlock">
             <Setter Property="Margin" Value="0,14,0,4" />
@@ -117,10 +121,31 @@
                 <StackPanel
                     Grid.Row="0"
                     Grid.Column="1"
+                    Margin="0,0,110,0"
                     VerticalAlignment="Center">
                     <TextBlock Style="{StaticResource PageTitle}" Text="Borrowers" />
                     <TextBlock Style="{StaticResource PageSubtitle}" Text="Manage borrower information" />
                 </StackPanel>
+
+                <!--  Export what's on screen to CSV or PDF  -->
+                <Button
+                    x:Name="BtnExport"
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Click="BtnExport_Click"
+                    ToolTip="Save what's shown as a spreadsheet (CSV) or a printable PDF">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon
+                            Width="15"
+                            Height="15"
+                            Margin="0,0,6,0"
+                            VerticalAlignment="Center"
+                            Kind="FileExportOutline" />
+                        <TextBlock VerticalAlignment="Center" Text="Export" />
+                    </StackPanel>
+                </Button>
 
                 <!--  Register / Edit / Remove  -->
                 <Border
@@ -489,7 +514,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Width="110" Binding="{Binding Balance, StringFormat=N2}">
+                            <DataGridTextColumn Width="110" Binding="{Binding Balance, Converter={StaticResource Money}}">
                                 <DataGridTextColumn.Header>
                                     <TextBlock
                                         Margin="0,0,8,0"

@@ -396,7 +396,7 @@ namespace CoinTrace.WPF.Services
                 if (details.Amount > available)
                     return available <= 0m
                         ? $"There's nothing saved in {goal.Name} to withdraw."
-                        : $"You can withdraw at most {available:N2} from {goal.Name}.";
+                        : $"You can withdraw at most {available.ToMoney()} from {goal.Name}.";
             }
             else if (editing != null && editing.GoalId == goal.Id && editing.Kind == SavingsEntryKind.Deposit)
             {

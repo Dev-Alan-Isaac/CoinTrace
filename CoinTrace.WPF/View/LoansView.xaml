@@ -8,6 +8,10 @@
 
     <UserControl.Resources>
 
+        <!--  Amounts and dates follow Settings (currency symbol, date format)  -->
+        <local:MoneyConverter x:Key="Money" />
+        <local:DateConverter x:Key="Date" />
+
         <!--  Label above each field in the dialogs  -->
         <Style x:Key="DialogFieldLabel" TargetType="TextBlock">
             <Setter Property="Margin" Value="0,14,0,4" />
@@ -282,10 +286,31 @@
                 <StackPanel
                     Grid.Row="0"
                     Grid.Column="1"
+                    Margin="0,0,110,0"
                     VerticalAlignment="Center">
                     <TextBlock Style="{StaticResource PageTitle}" Text="Loans" />
                     <TextBlock Style="{StaticResource PageSubtitle}" Text="Track what each borrower owes, pays and still has left" />
                 </StackPanel>
+
+                <!--  Export what's on screen to CSV or PDF  -->
+                <Button
+                    x:Name="BtnExport"
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Click="BtnExport_Click"
+                    ToolTip="Save what's shown as a spreadsheet (CSV) or a printable PDF">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon
+                            Width="15"
+                            Height="15"
+                            Margin="0,0,6,0"
+                            VerticalAlignment="Center"
+                            Kind="FileExportOutline" />
+                        <TextBlock VerticalAlignment="Center" Text="Export" />
+                    </StackPanel>
+                </Button>
 
                 <!--  New / Edit / Remove (payments are recorded on the Deposits page)  -->
                 <Border
@@ -674,7 +699,7 @@
 
                             <DataGridTextColumn
                                 Width="105"
-                                Binding="{Binding Principal, StringFormat=N2}"
+                                Binding="{Binding Principal, Converter={StaticResource Money}}"
                                 ElementStyle="{StaticResource AmountCell}">
                                 <DataGridTextColumn.Header>
                                     <TextBlock Style="{StaticResource AmountHeader}" Text="Borrowed" />
@@ -692,7 +717,7 @@
 
                             <DataGridTextColumn
                                 Width="110"
-                                Binding="{Binding TotalDue, StringFormat=N2}"
+                                Binding="{Binding TotalDue, Converter={StaticResource Money}}"
                                 SortMemberPath="TotalDue">
                                 <DataGridTextColumn.Header>
                                     <TextBlock Style="{StaticResource AmountHeader}" Text="Total to Pay" />
@@ -706,7 +731,7 @@
 
                             <DataGridTextColumn
                                 Width="105"
-                                Binding="{Binding AmountPaid, StringFormat=N2}">
+                                Binding="{Binding AmountPaid, Converter={StaticResource Money}}">
                                 <DataGridTextColumn.Header>
                                     <TextBlock Style="{StaticResource AmountHeader}" Text="Paid" />
                                 </DataGridTextColumn.Header>
@@ -719,7 +744,7 @@
 
                             <DataGridTextColumn
                                 Width="105"
-                                Binding="{Binding Remaining, StringFormat=N2}"
+                                Binding="{Binding Remaining, Converter={StaticResource Money}}"
                                 SortMemberPath="Remaining">
                                 <DataGridTextColumn.Header>
                                     <TextBlock Style="{StaticResource AmountHeader}" Text="Left" />
@@ -814,7 +839,7 @@
 
                             <DataGridTextColumn
                                 Width="90"
-                                Binding="{Binding StartDate, StringFormat=d}"
+                                Binding="{Binding StartDate, Converter={StaticResource Date}}"
                                 Header="Start"
                                 SortMemberPath="StartDate">
                                 <DataGridTextColumn.ElementStyle>
@@ -836,7 +861,7 @@
                                             <TextBlock
                                                 x:Name="EndText"
                                                 Foreground="{DynamicResource TextPrimary}"
-                                                Text="{Binding EndDate, StringFormat=d, TargetNullValue='-'}" />
+                                                Text="{Binding EndDate, Converter={StaticResource Date}, TargetNullValue='-'}" />
                                             <TextBlock
                                                 x:Name="DueText"
                                                 FontSize="10.5"

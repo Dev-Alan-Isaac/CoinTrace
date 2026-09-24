@@ -8,6 +8,10 @@
 
     <UserControl.Resources>
 
+        <!--  Amounts and dates follow Settings (currency symbol, date format)  -->
+        <local:MoneyConverter x:Key="Money" />
+        <local:DateConverter x:Key="Date" />
+
         <!--  Label above each field in the dialog  -->
         <Style x:Key="DialogFieldLabel" TargetType="TextBlock">
             <Setter Property="Margin" Value="0,14,0,4" />
@@ -262,7 +266,7 @@
                     VerticalAlignment="Center"
                     FontFamily="Consolas"
                     Foreground="{DynamicResource TextSecondary}">
-                    <Run Text="{Binding Saved, StringFormat=N2, Mode=OneWay}" /><Run Text=" of " /><Run Text="{Binding TargetAmount, StringFormat=N2, Mode=OneWay}" />
+                    <Run Text="{Binding Saved, Converter={StaticResource Money}, Mode=OneWay}" /><Run Text=" of " /><Run Text="{Binding TargetAmount, Converter={StaticResource Money}, Mode=OneWay}" />
                 </TextBlock>
             </Grid>
         </DataTemplate>
@@ -309,10 +313,31 @@
                 <StackPanel
                     Grid.Row="0"
                     Grid.Column="1"
+                    Margin="0,0,110,0"
                     VerticalAlignment="Center">
                     <TextBlock Style="{StaticResource PageTitle}" Text="Savings" />
                     <TextBlock Style="{StaticResource PageSubtitle}" Text="Set savings goals and track how close you are to each one" />
                 </StackPanel>
+
+                <!--  Export what's on screen to CSV or PDF  -->
+                <Button
+                    x:Name="BtnExport"
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Click="BtnExport_Click"
+                    ToolTip="Save what's shown as a spreadsheet (CSV) or a printable PDF">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon
+                            Width="15"
+                            Height="15"
+                            Margin="0,0,6,0"
+                            VerticalAlignment="Center"
+                            Kind="FileExportOutline" />
+                        <TextBlock VerticalAlignment="Center" Text="Export" />
+                    </StackPanel>
+                </Button>
 
                 <!--  Goal buttons + money buttons  -->
                 <Border
@@ -684,7 +709,7 @@
 
                                 <DataGridTextColumn
                                     Width="105"
-                                    Binding="{Binding TargetAmount, StringFormat=N2}"
+                                    Binding="{Binding TargetAmount, Converter={StaticResource Money}}"
                                     ElementStyle="{StaticResource AmountCell}"
                                     SortMemberPath="TargetAmount">
                                     <DataGridTextColumn.Header>
@@ -694,7 +719,7 @@
 
                                 <DataGridTextColumn
                                     Width="105"
-                                    Binding="{Binding Saved, StringFormat=N2}"
+                                    Binding="{Binding Saved, Converter={StaticResource Money}}"
                                     SortMemberPath="Saved">
                                     <DataGridTextColumn.Header>
                                         <TextBlock Style="{StaticResource AmountHeader}" Text="Saved" />
@@ -709,7 +734,7 @@
 
                                 <DataGridTextColumn
                                     Width="105"
-                                    Binding="{Binding Remaining, StringFormat=N2}"
+                                    Binding="{Binding Remaining, Converter={StaticResource Money}}"
                                     SortMemberPath="Remaining">
                                     <DataGridTextColumn.Header>
                                         <TextBlock Style="{StaticResource AmountHeader}" Text="Left" />
@@ -761,7 +786,7 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding TargetDate, StringFormat=d, TargetNullValue='-'}" />
+                                                <TextBlock Text="{Binding TargetDate, Converter={StaticResource Date}, TargetNullValue='-'}" />
                                                 <TextBlock
                                                     FontSize="10.5"
                                                     Foreground="{DynamicResource TextSecondary}"
@@ -933,7 +958,7 @@
                             <DataGrid.Columns>
                                 <DataGridTextColumn
                                     Width="100"
-                                    Binding="{Binding Date, StringFormat=d}"
+                                    Binding="{Binding Date, Converter={StaticResource Date}}"
                                     Header="Date"
                                     SortMemberPath="Date">
                                     <DataGridTextColumn.ElementStyle>
@@ -972,7 +997,7 @@
 
                                 <DataGridTextColumn
                                     Width="120"
-                                    Binding="{Binding SignedAmount, StringFormat={}{0:+#,##0.00;-#,##0.00;0.00}}"
+                                    Binding="{Binding SignedAmount, Converter={StaticResource Money}, ConverterParameter=signed}"
                                     SortMemberPath="SignedAmount">
                                     <DataGridTextColumn.Header>
                                         <TextBlock Style="{StaticResource AmountHeader}" Text="Amount" />

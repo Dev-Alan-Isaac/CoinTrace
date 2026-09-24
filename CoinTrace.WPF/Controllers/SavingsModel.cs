@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CoinTrace.WPF.Services;
 using Newtonsoft.Json;
 
 namespace CoinTrace.WPF.Models
@@ -272,7 +273,7 @@ namespace CoinTrace.WPF.Models
                 if (DateTime.Today > TargetDate.Value) return "Deadline passed";
                 int months = MonthsLeft ?? 0;
                 string left = months == 0 ? "Due this month" : months == 1 ? "1 month left" : $"{months} months left";
-                return NeededPerMonth.HasValue ? $"{left} · {NeededPerMonth.Value:N2}/month" : left;
+                return NeededPerMonth.HasValue ? $"{left} · {NeededPerMonth.Value.ToMoney()}/month" : left;
             }
         }
 

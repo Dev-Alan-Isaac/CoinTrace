@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
@@ -8,6 +9,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using CoinTrace.WPF.Controllers;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Services;
 
@@ -160,9 +162,9 @@ namespace CoinTrace.WPF.View
             TxtGoalCount.Text = visible.Count == total ? total.ToString() : $"{visible.Count} of {total}";
             TxtSummaryScope.Text = visible.Count == total ? "All goals" : $"Filtered: {visible.Count} of {total} goals";
             TxtSumCount.Text = visible.Count.ToString();
-            TxtSumTarget.Text = target.ToString("N2");
-            TxtSumSaved.Text = saved.ToString("N2");
-            TxtSumLeft.Text = visible.Sum(g => g.Remaining).ToString("N2");
+            TxtSumTarget.Text = target.ToMoney();
+            TxtSumSaved.Text = saved.ToMoney();
+            TxtSumLeft.Text = visible.Sum(g => g.Remaining).ToMoney();
             TxtSumReached.Text = $"{visible.Count(g => g.IsReached)} of {visible.Count}";
 
             double overall = target <= 0m ? 0 : (double)Math.Min(100m, saved / target * 100m);
@@ -207,7 +209,7 @@ namespace CoinTrace.WPF.View
                 int count = _entriesView.Count;
                 TxtHistoryTitle.Text = count == 0
                     ? $"{goal.Name} - nothing added yet."
-                    : $"{goal.Name} · {count} entr{(count == 1 ? "y" : "ies")} · {goal.Saved:N2} saved";
+                    : $"{goal.Name} · {count} entr{(count == 1 ? "y" : "ies")} · {goal.Saved.ToMoney()} saved";
             }
         }
 
@@ -255,9 +257,9 @@ namespace CoinTrace.WPF.View
             if (!hasGoal)
                 TxtHeaderHint.Text = "Select a goal to add money, withdraw, edit or remove it.";
             else if (goal.IsReached)
-                TxtHeaderHint.Text = $"{goal.Name}: {goal.Saved:N2} saved - target of {goal.TargetAmount:N2} reached!";
+                TxtHeaderHint.Text = $"{goal.Name}: {goal.Saved.ToMoney()} saved - target of {goal.TargetAmount.ToMoney()} reached!";
             else
-                TxtHeaderHint.Text = $"{goal.Name}: {goal.Saved:N2} of {goal.TargetAmount:N2} ({goal.Percent:0.#}%) · {goal.PaceText.ToLowerInvariant()}.";
+                TxtHeaderHint.Text = $"{goal.Name}: {goal.Saved.ToMoney()} of {goal.TargetAmount.ToMoney()} ({goal.Percent:0.#}%) · {goal.PaceText.ToLowerInvariant()}.";
         }
 
         private void SelectGoal(SavingsGoal goal)
@@ -410,7 +412,7 @@ namespace CoinTrace.WPF.View
 
             TxtGoalTitle.Text = isEdit ? "Edit Goal" : "New Goal";
             TxtGoalSubtitle.Text = isEdit
-                ? $"{goal.DisplayId} · started {goal.CreatedAt:d} · {goal.Saved:N2} saved so far"
+                ? $"{goal.DisplayId} · started {goal.CreatedAt.ToDateText()} · {goal.Saved.ToMoney()} saved so far"
                 : "What are you saving for?";
             BtnConfirmGoal.Content = isEdit ? "Save" : "Create";
 
@@ -522,11 +524,11 @@ namespace CoinTrace.WPF.View
 
             string message;
             if (preview.IsReached)
-                message = $"You already have {alreadySaved:N2} - that meets the target.";
+                message = $"You already have {alreadySaved.ToMoney()} - that meets the target.";
             else if (!details.TargetDate.HasValue)
-                message = $"{preview.Remaining:N2} to go. Add a target date to see how much to save each month.";
+                message = $"{preview.Remaining.ToMoney()} to go. Add a target date to see how much to save each month.";
             else
-                message = $"Save about {preview.NeededPerMonth:N2} a month to reach {target:N2} by {details.TargetDate:d}.";
+                message = $"Save about {preview.NeededPerMonth.ToMoney()} a month to reach {target.ToMoney()} by {details.TargetDate.ToDateText()}.";
             SetMessage(TxtGoalValidation, message);
 
             BtnConfirmGoal.IsEnabled = true;
@@ -595,7 +597,7 @@ namespace CoinTrace.WPF.View
 
             TxtMoneyTitle.Text = isEdit ? (withdraw ? "Edit Withdrawal" : "Edit Deposit") : (withdraw ? "Withdraw" : "Add Money");
             TxtMoneySubtitle.Text = isEdit
-                ? $"{_editingEntry.DisplayId} · {_editingEntry.Date:d}"
+                ? $"{_editingEntry.DisplayId} · {_editingEntry.Date.ToDateText()}"
                 : withdraw ? "Take money out of a goal." : "Put money into a goal.";
             BtnConfirmMoney.Content = isEdit ? "Save" : withdraw ? "Withdraw" : "Add";
             BtnMoneyFill.Content = withdraw ? "All of it" : "Rest of target";
@@ -643,9 +645,9 @@ namespace CoinTrace.WPF.View
             decimal savedWithoutThis = _savings.SavedExcluding(goal, _editingEntry);
             if (goal != null)
             {
-                TxtMoneyTarget.Text = goal.TargetAmount.ToString("N2");
-                TxtMoneySaved.Text = savedWithoutThis.ToString("N2");
-                TxtMoneyLeft.Text = Math.Max(0m, goal.TargetAmount - savedWithoutThis).ToString("N2");
+                TxtMoneyTarget.Text = goal.TargetAmount.ToMoney();
+                TxtMoneySaved.Text = savedWithoutThis.ToMoney();
+                TxtMoneyLeft.Text = Math.Max(0m, goal.TargetAmount - savedWithoutThis).ToMoney();
             }
 
             if (_savings.Goals.Count == 0)
@@ -692,9 +694,9 @@ namespace CoinTrace.WPF.View
 
             decimal after = savedWithoutThis + details.SignedAmount;
             if (details.Kind == SavingsEntryKind.Deposit && after >= goal.TargetAmount && savedWithoutThis < goal.TargetAmount)
-                SetMessage(TxtMoneyValidation, $"This reaches your {goal.TargetAmount:N2} target!", SuccessBrush);
+                SetMessage(TxtMoneyValidation, $"This reaches your {goal.TargetAmount.ToMoney()} target!", SuccessBrush);
             else
-                SetMessage(TxtMoneyValidation, $"{goal.Name} will have {after:N2} saved ({(goal.TargetAmount <= 0m ? 0m : Math.Min(100m, after / goal.TargetAmount * 100m)):0.#}% of the target).");
+                SetMessage(TxtMoneyValidation, $"{goal.Name} will have {after.ToMoney()} saved ({(goal.TargetAmount <= 0m ? 0m : Math.Min(100m, after / goal.TargetAmount * 100m)):0.#}% of the target).");
 
             BtnConfirmMoney.IsEnabled = true;
             return details;
@@ -736,7 +738,7 @@ namespace CoinTrace.WPF.View
             int entries = _savings.EntriesFor(goal).Count();
             TxtDeleteTitle.Text = "Remove Goal?";
             TxtDeleteMessage.Text = $"\"{goal.Name}\" ({goal.DisplayId}) will be permanently removed"
-                + (entries == 0 ? "." : $", together with its {entries} history entr{(entries == 1 ? "y" : "ies")} ({goal.Saved:N2} saved).");
+                + (entries == 0 ? "." : $", together with its {entries} history entr{(entries == 1 ? "y" : "ies")} ({goal.Saved.ToMoney()} saved).");
             TxtDeleteError.Visibility = Visibility.Collapsed;
 
             ShowOverlay(DeleteConfirmCard);
@@ -749,8 +751,8 @@ namespace CoinTrace.WPF.View
             _pendingDeleteGoal = null;
 
             TxtDeleteTitle.Text = "Remove Entry?";
-            TxtDeleteMessage.Text = $"{entry.KindLabel} {entry.Amount:N2} on {entry.Date:d} ({entry.DisplayId}) will be removed. "
-                + $"{entry.Goal?.Name ?? "The goal"} goes {(entry.Kind == SavingsEntryKind.Deposit ? "down" : "up")} by {entry.Amount:N2}.";
+            TxtDeleteMessage.Text = $"{entry.KindLabel} {entry.Amount.ToMoney()} on {entry.Date.ToDateText()} ({entry.DisplayId}) will be removed. "
+                + $"{entry.Goal?.Name ?? "The goal"} goes {(entry.Kind == SavingsEntryKind.Deposit ? "down" : "up")} by {entry.Amount.ToMoney()}.";
             TxtDeleteError.Visibility = Visibility.Collapsed;
 
             ShowOverlay(DeleteConfirmCard);
@@ -792,6 +794,54 @@ namespace CoinTrace.WPF.View
             TxtOptionsHeaderLabel.Visibility = contentVisibility;
             SepHeader.Visibility = contentVisibility;
             OptionsScrollViewer.Visibility = contentVisibility;
+        }
+
+        // ================================================================ export
+
+        private void BtnExport_Click(object sender, RoutedEventArgs e)
+            => ExportHelper.ShowMenu((Button)sender, BuildExport);
+
+        /// <summary>The grid as it is on screen: same filter, same sort order.</summary>
+        private ExportDocument BuildExport()
+        {
+            var goals = DataGridGoals.Items.OfType<SavingsGoal>().ToList();
+            var document = new ExportDocument
+            {
+                Title = "Savings",
+                Subtitle = ExportHelper.ShownText(goals.Count, _savings.Goals.Count, "goal")
+            };
+
+            var table = document.AddSection("Goals");
+            table.AddColumn("Goal", ExportKind.Text, 1.6)
+                 .AddColumn("Type", ExportKind.Text, 1)
+                 .AddColumn("Target", ExportKind.Money, 1.1)
+                 .AddColumn("Saved", ExportKind.Money, 1.1)
+                 .AddColumn("Left", ExportKind.Money, 1.1)
+                 .AddColumn("Progress", ExportKind.Percent, 0.8)
+                 .AddColumn("Target date", ExportKind.Date, 0.9)
+                 .AddColumn("Status", ExportKind.Text, 0.9);
+            foreach (var g in goals)
+                table.AddRow(g.Name, g.TypeLabel, g.TargetAmount, g.Saved, g.Remaining, g.Percent, g.TargetDate, g.StatusLabel);
+            table.Totals = new object[]
+            {
+                "Total", null, goals.Sum(g => g.TargetAmount), goals.Sum(g => g.Saved), goals.Sum(g => g.Remaining), null, null, null
+            };
+
+            // Every deposit / withdrawal for the goals above, newest first.
+            var goalIds = new HashSet<int>(goals.Select(g => g.Id));
+            var entries = _savings.Entries.Where(en => goalIds.Contains(en.GoalId))
+                                          .OrderByDescending(en => en.Date).ThenByDescending(en => en.Id).ToList();
+            var history = document.AddSection("Money in and out");
+            history.AddColumn("ID", ExportKind.Text, 0.6)
+                   .AddColumn("Date", ExportKind.Date, 0.9)
+                   .AddColumn("Goal", ExportKind.Text, 1.6)
+                   .AddColumn("Type", ExportKind.Text, 0.8)
+                   .AddColumn("Amount", ExportKind.Money, 1.1)
+                   .AddColumn("Note", ExportKind.Text, 2.4);
+            foreach (var en in entries)
+                history.AddRow(en.DisplayId, en.Date, en.Goal?.Name ?? string.Empty, en.KindLabel, en.SignedAmount, en.Note);
+            history.Totals = new object[] { null, null, "Net", null, entries.Sum(en => en.SignedAmount), null };
+            return document;
         }
     }
 }

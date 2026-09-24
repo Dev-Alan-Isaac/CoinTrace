@@ -5,10 +5,14 @@ using Smart_Tools.WPF.Views;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Markup;
+using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace CoinTrace.WPF
 {
@@ -28,6 +32,12 @@ namespace CoinTrace.WPF
     ///     and re-highlights that page's sidebar entry.
     ///   - The last sidebar page and the theme are remembered in
     ///     AppSettingsStore, so the app reopens the way it was left.
+    ///
+    /// Privacy and safety:
+    ///   - With a PIN set (Settings > PIN lock), the window opens locked, can be
+    ///     locked with the sidebar button or Ctrl+L, and locks itself after the
+    ///     chosen idle time. While locked the pages are hidden, not just covered.
+    ///   - Once a day, on start, BackupService makes an automatic backup.
     /// </summary>
     public partial class MainWindow : Window
     {
@@ -56,9 +66,6 @@ namespace CoinTrace.WPF
         private readonly BorrowerView _borrowerView = new BorrowerView();
         private readonly LoansView _loansView = new LoansView();
 
-        // Sections without a real page yet show a placeholder. When the real
-        // view exists, replace the PlaceholderView with it - that's the only
-        // change needed, the nav wiring below already points here.
         private readonly DepositsView _depositsView = new DepositsView();
 
         private readonly ExpensesView _expensesView = new ExpensesView();
@@ -68,10 +75,34 @@ namespace CoinTrace.WPF
         private readonly PersonalReport _reportsView = new PersonalReport();
         private readonly LendReport _lendReportView = new LendReport();
 
-        private readonly UIElement _settingsView = new PlaceholderView(
-            "Settings",
-            "Use the sun / moon button at the top of the sidebar to switch between light and dark theme.",
-            PackIconKind.Cog);
+        private readonly SettingsView _settingsView = new SettingsView();
+
+        // ---------------- Lock ----------------
+        private bool _isLocked;
+        private DateTime _lastInput = DateTime.Now;
+        private readonly DispatcherTimer _idleTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
+        private readonly DispatcherTimer _retryTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+
+        // ---------------- Formats ----------------
+        // Bumped when Settings changes the currency symbol or date format; a page
+        // shown at an older version gets its lists redrawn when it's shown again.
+        private int _formatVersion;
+        private readonly Dictionary<UIElement, int> _formatVersionShown = new Dictionary<UIElement, int>();
+
+        static MainWindow()
+        {
+            // WPF formats bound text (and date pickers) as en-US unless told otherwise.
+            // Use the Windows region settings instead, same as the rest of the app.
+            try
+            {
+                FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement),
+                    new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(CultureInfo.CurrentCulture.IetfLanguageTag)));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[MainWindow] Couldn't set the UI language: {ex.Message}");
+            }
+        }
 
         // Which sidebar entry owns which view - used to re-highlight the right
         // entry when Memorial's back button returns to a page.
@@ -87,6 +118,33 @@ namespace CoinTrace.WPF
             UpdateThemeToggleIcon();
 
             Closing += MainWindow_Closing;
+            Closed += MainWindow_Closed;
+            Loaded += MainWindow_Loaded;
+
+            ThemeManager.ThemeChanged += ThemeManager_ThemeChanged;
+            Fmt.FormatChanged += Fmt_FormatChanged;
+            PinService.Instance.PinChanged += Pin_PinChanged;
+            PinService.Instance.LockRequested += Pin_LockRequested;
+
+            // Ctrl+L locks right away (when a PIN is set).
+            PreviewKeyDown += (s, e) =>
+            {
+                if (e.Key == Key.L && Keyboard.Modifiers == ModifierKeys.Control && !_isLocked && PinService.Instance.HasPin)
+                {
+                    Lock();
+                    e.Handled = true;
+                }
+            };
+
+            // Idle auto-lock: any key or mouse input counts as activity.
+            InputManager.Current.PreProcessInput += InputManager_PreProcessInput;
+            _idleTimer.Tick += IdleTimer_Tick;
+            _retryTimer.Tick += (s, e) => UpdateRetryCountdown();
+
+            // Locked from the very first frame, so no data flashes up before the PIN.
+            UpdateLockButton();
+            if (PinService.Instance.HasPin)
+                Lock();
 
             _memorialView.BackRequested += MemorialView_BackRequested;
 
@@ -104,6 +162,28 @@ namespace CoinTrace.WPF
             var startPage = _navButtonForView.Values.FirstOrDefault(b => b.Name == AppSettingsStore.LastPage)
                             ?? BtnBorrower;
             startPage.IsChecked = true;
+        }
+
+        private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            _idleTimer.Start();
+
+            // Once a day: back up the data files. Runs after the window is up so it
+            // never delays opening; never throws (a failed backup is only logged).
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,
+                new Action(() => BackupService.Instance.RunAutoBackupIfDue()));
+        }
+
+        private void MainWindow_Closed(object? sender, EventArgs e)
+        {
+            // Static events would otherwise keep this window alive.
+            ThemeManager.ThemeChanged -= ThemeManager_ThemeChanged;
+            Fmt.FormatChanged -= Fmt_FormatChanged;
+            PinService.Instance.PinChanged -= Pin_PinChanged;
+            PinService.Instance.LockRequested -= Pin_LockRequested;
+            InputManager.Current.PreProcessInput -= InputManager_PreProcessInput;
+            _idleTimer.Stop();
+            _retryTimer.Stop();
         }
 
         private void MainWindow_Closing(object? sender, CancelEventArgs e)
@@ -151,6 +231,9 @@ namespace CoinTrace.WPF
 
             UpdateThemeToggleIcon();
         }
+
+        // Theme changed somewhere else (Settings page) - keep the sun/moon in step.
+        private void ThemeManager_ThemeChanged(object? sender, EventArgs e) => UpdateThemeToggleIcon();
 
         private void UpdateThemeToggleIcon()
         {
@@ -274,8 +357,192 @@ namespace CoinTrace.WPF
                 _previousLabel = TxtBreadcrumbActive.Text;
             }
 
+            if (_formatVersionShown.TryGetValue(view, out var shownAt) && shownAt != _formatVersion)
+                RedrawLists(view);
+            _formatVersionShown[view] = _formatVersion;
+
             MainContentArea.Content = view;
             TxtBreadcrumbActive.Text = label;
+        }
+
+        // ================================================================ formats
+
+        private void Fmt_FormatChanged(object? sender, EventArgs e)
+        {
+            _formatVersion++;
+            // The page on screen (Settings) is current by definition.
+            if (MainContentArea.Content is UIElement current)
+                _formatVersionShown[current] = _formatVersion;
+        }
+
+        /// <summary>
+        /// Makes every grid/list in a page re-create its rows, so amounts and dates
+        /// pick up a new currency symbol or date format. (Recycled rows would
+        /// otherwise keep the text they were drawn with.) Selection is kept.
+        /// </summary>
+        private static void RedrawLists(DependencyObject root)
+        {
+            foreach (var list in FindAll<ItemsControl>(root))
+            {
+                if (list is ComboBox || list is System.Windows.Controls.Primitives.MenuBase || list.ItemsSource == null) continue;
+
+                var source = list.ItemsSource;
+                var selected = (list as System.Windows.Controls.Primitives.Selector)?.SelectedItem;
+                list.ItemsSource = null;
+                list.ItemsSource = source;
+                if (selected != null && list is System.Windows.Controls.Primitives.Selector selector)
+                    selector.SelectedItem = selected;
+            }
+        }
+
+        private static IEnumerable<T> FindAll<T>(DependencyObject root) where T : DependencyObject
+        {
+            int count = VisualTreeHelper.GetChildrenCount(root);
+            for (int i = 0; i < count; i++)
+            {
+                var child = VisualTreeHelper.GetChild(root, i);
+                if (child is T match)
+                {
+                    yield return match;
+                    continue;   // rows inside a grid are re-created anyway
+                }
+                foreach (var nested in FindAll<T>(child))
+                    yield return nested;
+            }
+        }
+
+        // ================================================================ PIN lock
+
+        private void Pin_PinChanged(object? sender, EventArgs e) => UpdateLockButton();
+
+        private void Pin_LockRequested(object? sender, EventArgs e) => Lock();
+
+        private void BtnLock_Click(object sender, RoutedEventArgs e) => Lock();
+
+        private void UpdateLockButton()
+            => BtnLock.Visibility = PinService.Instance.HasPin ? Visibility.Visible : Visibility.Collapsed;
+
+        private void InputManager_PreProcessInput(object sender, PreProcessInputEventArgs e)
+        {
+            var input = e.StagingItem.Input;
+            if (input is KeyboardEventArgs || input is MouseButtonEventArgs || input is MouseWheelEventArgs
+                || (input is MouseEventArgs && input.RoutedEvent == Mouse.MouseMoveEvent))
+                _lastInput = DateTime.Now;
+        }
+
+        private void IdleTimer_Tick(object? sender, EventArgs e)
+        {
+            int minutes = AppSettingsStore.AutoLockMinutes;
+            if (_isLocked || minutes <= 0 || !PinService.Instance.HasPin) return;
+            if (DateTime.Now - _lastInput >= TimeSpan.FromMinutes(minutes))
+                Lock();
+        }
+
+        /// <summary>Shows the lock screen and hides everything behind it.</summary>
+        public void Lock()
+        {
+            if (!PinService.Instance.HasPin || _isLocked) return;
+            _isLocked = true;
+
+            SidebarRoot.Visibility = Visibility.Hidden;
+            ContentRoot.Visibility = Visibility.Hidden;
+            LockOverlay.Visibility = Visibility.Visible;
+
+            PbUnlock.Clear();
+            TxtForgotPin.Visibility = Visibility.Collapsed;
+            UpdateRetryCountdown();
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => PbUnlock.Focus()));
+        }
+
+        private void Unlock()
+        {
+            _isLocked = false;
+            _retryTimer.Stop();
+            LockOverlay.Visibility = Visibility.Collapsed;
+            SidebarRoot.Visibility = Visibility.Visible;
+            ContentRoot.Visibility = Visibility.Visible;
+            PbUnlock.Clear();
+            TxtUnlockError.Visibility = Visibility.Collapsed;
+            _lastInput = DateTime.Now;
+        }
+
+        private void BtnUnlock_Click(object sender, RoutedEventArgs e) => TryUnlock();
+
+        private void PbUnlock_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                TryUnlock();
+                e.Handled = true;
+            }
+        }
+
+        private void PbUnlock_PreviewTextInput(object sender, TextCompositionEventArgs e)
+            => e.Handled = !e.Text.All(char.IsDigit);
+
+        private void TryUnlock()
+        {
+            var pin = PinService.Instance;
+            if (pin.SecondsUntilRetry() > 0)
+            {
+                UpdateRetryCountdown();
+                return;
+            }
+
+            if (pin.Verify(PbUnlock.Password))
+            {
+                Unlock();
+                return;
+            }
+
+            PbUnlock.Clear();
+            PbUnlock.Focus();
+            int left = PinService.FreeAttempts - pin.FailedAttempts;
+            if (left > 0)
+                ShowUnlockError(left <= 2
+                    ? $"Wrong PIN. {left} {(left == 1 ? "try" : "tries")} left before a short wait."
+                    : "Wrong PIN. Try again.");
+            else
+                UpdateRetryCountdown();
+        }
+
+        /// <summary>While throttled: "Try again in 27 s", counting down; the box and button are disabled.</summary>
+        private void UpdateRetryCountdown()
+        {
+            int wait = PinService.Instance.SecondsUntilRetry();
+            bool waiting = wait > 0;
+
+            PbUnlock.IsEnabled = !waiting;
+            BtnUnlock.IsEnabled = !waiting;
+
+            if (waiting)
+            {
+                ShowUnlockError($"Too many wrong tries. Try again in {wait} s.");
+                if (!_retryTimer.IsEnabled) _retryTimer.Start();
+            }
+            else
+            {
+                _retryTimer.Stop();
+                if (TxtUnlockError.Text.StartsWith("Too many", StringComparison.Ordinal))
+                    TxtUnlockError.Visibility = Visibility.Collapsed;
+                if (_isLocked) PbUnlock.Focus();
+            }
+        }
+
+        private void ShowUnlockError(string message)
+        {
+            TxtUnlockError.Text = message;
+            TxtUnlockError.Visibility = Visibility.Visible;
+        }
+
+        private void LinkForgotPin_Click(object sender, RoutedEventArgs e)
+        {
+            TxtForgotPin.Text =
+                "For your privacy, the PIN can't be shown or reset from here. To remove it: close Coin Trace, open "
+                + AppSettingsStore.FilePath
+                + " in Notepad, clear the values of \"PinHash\" and \"PinSalt\" (leave the quotes: \"\"), save, and open Coin Trace again. "
+                + "Your borrowers, loans and other data are not affected.";
+            TxtForgotPin.Visibility = TxtForgotPin.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
         }
     }
 }

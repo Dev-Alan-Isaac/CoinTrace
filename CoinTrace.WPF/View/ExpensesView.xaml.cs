@@ -9,6 +9,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using CoinTrace.WPF.Controllers;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Services;
 using MaterialDesignThemes.Wpf;
@@ -200,9 +201,9 @@ namespace CoinTrace.WPF.View
             TxtExpenseCount.Text = visible.Count == total ? total.ToString() : $"{visible.Count} of {total}";
             TxtSummaryScope.Text = visible.Count == total ? "All expenses" : $"Filtered: {visible.Count} of {total} expenses";
             TxtSumCount.Text = visible.Count.ToString();
-            TxtSumTotal.Text = sum.ToString("N2");
-            TxtSumPaid.Text = paid.ToString("N2");
-            TxtSumUnpaid.Text = (sum - paid).ToString("N2");
+            TxtSumTotal.Text = sum.ToMoney();
+            TxtSumPaid.Text = paid.ToMoney();
+            TxtSumUnpaid.Text = (sum - paid).ToMoney();
             TxtSumOverdue.Text = visible.Count(x => x.Status == ExpenseStatus.Overdue).ToString();
 
             // By category - biggest first, bar = share of the total shown.
@@ -280,7 +281,7 @@ namespace CoinTrace.WPF.View
             if (!hasSelection)
                 TxtHeaderHint.Text = "Select an expense to edit it, remove it or mark it paid.";
             else
-                TxtHeaderHint.Text = $"{expense.Name} · {expense.Amount:N2} · due {expense.DueDate:d} - {expense.DueText.ToLowerInvariant()}"
+                TxtHeaderHint.Text = $"{expense.Name} · {expense.Amount.ToMoney()} · due {expense.DueDate.ToDateText()} - {expense.DueText.ToLowerInvariant()}"
                     + (expense.Repeat != ExpenseRepeat.None ? $" · repeats {expense.RepeatLabel.ToLowerInvariant()}" : string.Empty) + ".";
         }
 
@@ -563,10 +564,10 @@ namespace CoinTrace.WPF.View
                 return null;
             }
 
-            string when = details.DueDate == DateTime.Today ? "today" : details.DueDate.ToString("d");
+            string when = details.DueDate == DateTime.Today ? "today" : details.DueDate.ToDateText();
             string message = isPaid
-                ? $"{amount:N2} - paid on {details.PaidDate:d}."
-                : $"{amount:N2} due {when}.";
+                ? $"{amount.ToMoney()} - paid on {details.PaidDate.ToDateText()}."
+                : $"{amount.ToMoney()} due {when}.";
             if (repeat != ExpenseRepeat.None)
                 message += $" Repeats {ExpenseCategories.LabelFor(repeat).ToLowerInvariant()} - the next one is added when you mark this one paid.";
             SetMessage(TxtExpenseValidation, message);
@@ -619,7 +620,7 @@ namespace CoinTrace.WPF.View
         {
             _paying = expense;
 
-            TxtPaySubtitle.Text = $"{expense.Name} · {expense.Amount:N2} · due {expense.DueDate:d} ({expense.DueText.ToLowerInvariant()})";
+            TxtPaySubtitle.Text = $"{expense.Name} · {expense.Amount.ToMoney()} · due {expense.DueDate.ToDateText()} ({expense.DueText.ToLowerInvariant()})";
             DpPayDate.SelectedDate = DateTime.Today;
             ValidatePay();
 
@@ -654,7 +655,7 @@ namespace CoinTrace.WPF.View
 
             var nextDue = _expenses.NextBillThatWouldBeCreated(_paying);
             if (nextDue.HasValue)
-                SetMessage(TxtPayMessage, $"The next {_paying.Name} bill ({_paying.Amount:N2}) will be added, due {nextDue.Value:d}.", SuccessBrush);
+                SetMessage(TxtPayMessage, $"The next {_paying.Name} bill ({_paying.Amount.ToMoney()}) will be added, due {nextDue.Value.ToDateText()}.", SuccessBrush);
             else if (_paying.Repeat != ExpenseRepeat.None)
                 SetMessage(TxtPayMessage, "The next bill is already on your list.");
             else
@@ -693,7 +694,7 @@ namespace CoinTrace.WPF.View
         {
             _pendingDelete = expense;
 
-            TxtDeleteMessage.Text = $"\"{expense.Name}\" ({expense.DisplayId}) - {expense.Amount:N2} due {expense.DueDate:d} - will be permanently removed."
+            TxtDeleteMessage.Text = $"\"{expense.Name}\" ({expense.DisplayId}) - {expense.Amount.ToMoney()} due {expense.DueDate.ToDateText()} - will be permanently removed."
                 + (expense.Repeat != ExpenseRepeat.None ? " Other bills in the series stay on your list." : string.Empty);
             TxtDeleteError.Visibility = Visibility.Collapsed;
 
@@ -736,6 +737,36 @@ namespace CoinTrace.WPF.View
             TxtOptionsHeaderLabel.Visibility = contentVisibility;
             SepHeader.Visibility = contentVisibility;
             OptionsScrollViewer.Visibility = contentVisibility;
+        }
+
+        // ================================================================ export
+
+        private void BtnExport_Click(object sender, RoutedEventArgs e)
+            => ExportHelper.ShowMenu((Button)sender, BuildExport);
+
+        /// <summary>The grid as it is on screen: same filter, same sort order.</summary>
+        private ExportDocument BuildExport()
+        {
+            var rows = DataGridExpenses.Items.OfType<Expense>().ToList();
+            var document = new ExportDocument
+            {
+                Title = "Expenses",
+                Subtitle = ExportHelper.ShownText(rows.Count, _expenses.Expenses.Count, "bill")
+            };
+
+            var table = document.AddSection();
+            table.AddColumn("Bill", ExportKind.Text, 1.6)
+                 .AddColumn("Category", ExportKind.Text, 1.1)
+                 .AddColumn("Amount", ExportKind.Money, 1)
+                 .AddColumn("Due", ExportKind.Date, 0.9)
+                 .AddColumn("Repeats", ExportKind.Text, 0.9)
+                 .AddColumn("Status", ExportKind.Text, 0.8)
+                 .AddColumn("Paid on", ExportKind.Date, 0.9)
+                 .AddColumn("Notes", ExportKind.Text, 2);
+            foreach (var x in rows)
+                table.AddRow(x.Name, x.CategoryLabel, x.Amount, x.DueDate, x.RepeatLabel, x.StatusLabel, x.PaidDate, x.Notes);
+            table.Totals = new object[] { "Total", null, rows.Sum(x => x.Amount), null, null, null, null, null };
+            return document;
         }
     }
 }

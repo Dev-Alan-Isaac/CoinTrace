@@ -70,14 +70,86 @@ namespace CoinTrace.WPF.Services
         }
 
         /// <summary>
-        /// Optional currency symbol for amounts (e.g. "$", "₱", "€").
-        /// Empty = plain numbers, which is what the Loans page shows today.
+        /// Currency symbol shown in front of every amount (e.g. "₱", "$", "€").
+        /// Empty = plain numbers. Used by <see cref="Fmt.Money(decimal)"/>.
         /// </summary>
         public static string CurrencySymbol
         {
             get => _data.CurrencySymbol;
             set => _data.CurrencySymbol = (value ?? string.Empty).Trim();
         }
+
+        public const string DateFormatSystem = "System";
+
+        /// <summary>
+        /// How dates are shown across the app: "System" (Windows' short date) or a
+        /// .NET pattern such as "dd/MM/yyyy". Used by <see cref="Fmt.Date(System.DateTime)"/>.
+        /// </summary>
+        public static string DateFormat
+        {
+            get => _data.DateFormat;
+            set => _data.DateFormat = NormalizeDateFormat(value);
+        }
+
+        // ---------------------------------------------------------------- backups
+
+        /// <summary>Make one automatic backup per day when the app starts.</summary>
+        public static bool AutoBackup
+        {
+            get => _data.AutoBackup;
+            set => _data.AutoBackup = value;
+        }
+
+        /// <summary>How many automatic backups to keep (older ones are deleted). Manual backups are never deleted.</summary>
+        public static int BackupKeepCount
+        {
+            get => _data.BackupKeepCount;
+            set => _data.BackupKeepCount = Math.Max(1, Math.Min(365, value));
+        }
+
+        /// <summary>Where backups go. Empty = %AppData%\CoinTrace\Backups.</summary>
+        public static string BackupFolder
+        {
+            get => _data.BackupFolder;
+            set => _data.BackupFolder = (value ?? string.Empty).Trim();
+        }
+
+        /// <summary>Day of the last automatic backup (so it runs at most once a day).</summary>
+        public static DateTime? LastAutoBackup
+        {
+            get => _data.LastAutoBackup;
+            set => _data.LastAutoBackup = value?.Date;
+        }
+
+        // ---------------------------------------------------------------- PIN lock
+
+        /// <summary>PBKDF2 hash of the PIN (Base64). Empty = no PIN. Never the PIN itself.</summary>
+        public static string PinHash
+        {
+            get => _data.PinHash;
+            set => _data.PinHash = value ?? string.Empty;
+        }
+
+        public static string PinSalt
+        {
+            get => _data.PinSalt;
+            set => _data.PinSalt = value ?? string.Empty;
+        }
+
+        public static int PinIterations
+        {
+            get => _data.PinIterations;
+            set => _data.PinIterations = value;
+        }
+
+        /// <summary>Lock after this many minutes without mouse/keyboard input. 0 = never.</summary>
+        public static int AutoLockMinutes
+        {
+            get => _data.AutoLockMinutes;
+            set => _data.AutoLockMinutes = Math.Max(0, Math.Min(240, value));
+        }
+
+        public static bool HasPin => !string.IsNullOrEmpty(_data.PinHash) && !string.IsNullOrEmpty(_data.PinSalt);
 
         // ---------------------------------------------------------------- load / save
 
@@ -130,12 +202,34 @@ namespace CoinTrace.WPF.Services
                 data.Theme = NormalizeTheme(data.Theme);
                 data.LastPage ??= string.Empty;
                 data.CurrencySymbol = (data.CurrencySymbol ?? string.Empty).Trim();
+                data.DateFormat = NormalizeDateFormat(data.DateFormat);
+                data.BackupKeepCount = data.BackupKeepCount <= 0 ? 14 : Math.Min(365, data.BackupKeepCount);
+                data.BackupFolder = (data.BackupFolder ?? string.Empty).Trim();
+                data.PinHash ??= string.Empty;
+                data.PinSalt ??= string.Empty;
+                data.AutoLockMinutes = Math.Max(0, Math.Min(240, data.AutoLockMinutes));
                 return data;
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"[AppSettingsStore] Load failed, using defaults: {ex.Message}");
                 return new SettingsData();
+            }
+        }
+
+        /// <summary>"System" for empty/unknown; otherwise the pattern if it formats a date without throwing.</summary>
+        private static string NormalizeDateFormat(string? format)
+        {
+            if (string.IsNullOrWhiteSpace(format) || string.Equals(format, DateFormatSystem, StringComparison.OrdinalIgnoreCase))
+                return DateFormatSystem;
+            try
+            {
+                DateTime.Today.ToString(format.Trim(), System.Globalization.CultureInfo.CurrentCulture);
+                return format.Trim();
+            }
+            catch (FormatException)
+            {
+                return DateFormatSystem;
             }
         }
 
@@ -152,6 +246,17 @@ namespace CoinTrace.WPF.Services
             public string Theme { get; set; } = ThemeSystem;
             public string LastPage { get; set; } = string.Empty;
             public string CurrencySymbol { get; set; } = string.Empty;
+            public string DateFormat { get; set; } = DateFormatSystem;
+
+            public bool AutoBackup { get; set; } = true;
+            public int BackupKeepCount { get; set; } = 14;
+            public string BackupFolder { get; set; } = string.Empty;
+            public DateTime? LastAutoBackup { get; set; }
+
+            public string PinHash { get; set; } = string.Empty;
+            public string PinSalt { get; set; } = string.Empty;
+            public int PinIterations { get; set; } = 100_000;
+            public int AutoLockMinutes { get; set; }
         }
     }
 }

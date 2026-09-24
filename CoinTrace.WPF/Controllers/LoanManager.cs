@@ -314,7 +314,7 @@ namespace CoinTrace.WPF.Services
             {
                 // e.g. lowering the amount below what's already been paid
                 if (details.AmountPaid != target.AmountPaid && error.StartsWith("Amount paid"))
-                    error = $"{target.AmountPaid:N2} has already been paid on this loan, so the total to pay can't be less than that.";
+                    error = $"{target.AmountPaid.ToMoney()} has already been paid on this loan, so the total to pay can't be less than that.";
                 throw new ArgumentException(error);
             }
 
@@ -422,7 +422,7 @@ namespace CoinTrace.WPF.Services
 
             var total = Loan.CalculateTotal(details.Principal, details.InterestRate);
             if (details.AmountPaid > total)
-                return $"Amount paid can't be more than the total to pay ({total:N2}).";
+                return $"Amount paid can't be more than the total to pay ({total.ToMoney()}).";
 
             return null;
         }

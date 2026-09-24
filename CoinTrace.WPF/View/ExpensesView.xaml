@@ -8,6 +8,10 @@
 
     <UserControl.Resources>
 
+        <!--  Amounts and dates follow Settings (currency symbol, date format)  -->
+        <local:MoneyConverter x:Key="Money" />
+        <local:DateConverter x:Key="Date" />
+
         <!--  Label above each field in the dialogs  -->
         <Style x:Key="DialogFieldLabel" TargetType="TextBlock">
             <Setter Property="Margin" Value="0,14,0,4" />
@@ -271,10 +275,31 @@
                 <StackPanel
                     Grid.Row="0"
                     Grid.Column="1"
+                    Margin="0,0,110,0"
                     VerticalAlignment="Center">
                     <TextBlock Style="{StaticResource PageTitle}" Text="Expenses" />
                     <TextBlock Style="{StaticResource PageSubtitle}" Text="Bills and spending - credit card, internet, utilities and more" />
                 </StackPanel>
+
+                <!--  Export what's on screen to CSV or PDF  -->
+                <Button
+                    x:Name="BtnExport"
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Click="BtnExport_Click"
+                    ToolTip="Save what's shown as a spreadsheet (CSV) or a printable PDF">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon
+                            Width="15"
+                            Height="15"
+                            Margin="0,0,6,0"
+                            VerticalAlignment="Center"
+                            Kind="FileExportOutline" />
+                        <TextBlock VerticalAlignment="Center" Text="Export" />
+                    </StackPanel>
+                </Button>
 
                 <!--  New / Edit / Remove + Mark Paid  -->
                 <Border
@@ -579,7 +604,7 @@
                                                             FontSize="12"
                                                             FontWeight="Bold"
                                                             Foreground="{DynamicResource SidebarText}"
-                                                            Text="{Binding Amount, StringFormat=N2}" />
+                                                            Text="{Binding Amount, Converter={StaticResource Money}}" />
                                                     </Grid>
                                                     <ProgressBar
                                                         Height="3"
@@ -718,7 +743,7 @@
 
                             <DataGridTextColumn
                                 Width="110"
-                                Binding="{Binding Amount, StringFormat=N2}"
+                                Binding="{Binding Amount, Converter={StaticResource Money}}"
                                 SortMemberPath="Amount">
                                 <DataGridTextColumn.Header>
                                     <TextBlock Style="{StaticResource AmountHeader}" Text="Amount" />
@@ -738,7 +763,7 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock x:Name="DueDateText" Text="{Binding DueDate, StringFormat=d}" />
+                                            <TextBlock x:Name="DueDateText" Text="{Binding DueDate, Converter={StaticResource Date}}" />
                                             <TextBlock
                                                 x:Name="DueText"
                                                 FontSize="10.5"

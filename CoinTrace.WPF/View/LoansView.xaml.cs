@@ -8,6 +8,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using CoinTrace.WPF.Controllers;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Services;
 
@@ -163,10 +164,10 @@ namespace CoinTrace.WPF.View
 
             TxtSummaryScope.Text = visible.Count == total ? "All loans" : $"Filtered: {visible.Count} of {total} loans";
             TxtSumCount.Text = visible.Count.ToString();
-            TxtSumLent.Text = visible.Sum(l => l.Principal).ToString("N2");
-            TxtSumExpected.Text = visible.Sum(l => l.TotalDue).ToString("N2");
-            TxtSumCollected.Text = visible.Sum(l => Math.Min(l.AmountPaid, l.TotalDue)).ToString("N2");
-            TxtSumOutstanding.Text = visible.Sum(l => l.Remaining).ToString("N2");
+            TxtSumLent.Text = visible.Sum(l => l.Principal).ToMoney();
+            TxtSumExpected.Text = visible.Sum(l => l.TotalDue).ToMoney();
+            TxtSumCollected.Text = visible.Sum(l => Math.Min(l.AmountPaid, l.TotalDue)).ToMoney();
+            TxtSumOutstanding.Text = visible.Sum(l => l.Remaining).ToMoney();
             TxtSumOverdue.Text = visible.Count(l => l.Status == LoanStatus.Overdue).ToString();
 
             if (total == 0)
@@ -221,8 +222,8 @@ namespace CoinTrace.WPF.View
             else if (loan.Status == LoanStatus.Paid)
                 TxtHeaderHint.Text = $"{loan.DisplayName} · {loan.Borrower?.Name} - fully paid.";
             else
-                TxtHeaderHint.Text = $"{loan.DisplayName} · {loan.Borrower?.Name} - {loan.Remaining:N2} left of {loan.TotalDue:N2}"
-                    + (loan.EndDate.HasValue ? $" · {loan.DueText.ToLowerInvariant()} ({loan.EndDate:d})." : ".");
+                TxtHeaderHint.Text = $"{loan.DisplayName} · {loan.Borrower?.Name} - {loan.Remaining.ToMoney()} left of {loan.TotalDue.ToMoney()}"
+                    + (loan.EndDate.HasValue ? $" · {loan.DueText.ToLowerInvariant()} ({loan.EndDate.ToDateText()})." : ".");
         }
 
         private void SelectAndReveal(Loan loan)
@@ -355,7 +356,7 @@ namespace CoinTrace.WPF.View
 
             TxtEditorTitle.Text = isEdit ? "Edit Loan" : "New Loan";
             TxtEditorSubtitle.Text = isEdit
-                ? $"{loan.DisplayId} · started {loan.StartDate:d}"
+                ? $"{loan.DisplayId} · started {loan.StartDate.ToDateText()}"
                 : "Lend money to one of your borrowers.";
             BtnConfirmLoan.Content = isEdit ? "Save" : "Create";
 
@@ -508,8 +509,8 @@ namespace CoinTrace.WPF.View
             // Live preview - shows as soon as the amounts make sense.
             if (principalOk && rateOk && principal >= 0m && rate >= 0m)
             {
-                TxtPreviewInterest.Text = Loan.CalculateInterest(principal, rate).ToString("N2");
-                TxtPreviewTotal.Text = Loan.CalculateTotal(principal, rate).ToString("N2");
+                TxtPreviewInterest.Text = Loan.CalculateInterest(principal, rate).ToMoney();
+                TxtPreviewTotal.Text = Loan.CalculateTotal(principal, rate).ToMoney();
             }
             else
             {
@@ -583,8 +584,8 @@ namespace CoinTrace.WPF.View
             var left = total - paid;
             SetMessage(TxtLoanValidation, left <= 0m
                 ? $"{borrower.Name} has paid this loan in full."
-                : $"{borrower.Name} will pay {total:N2} in total · {left:N2} left"
-                  + (endDate.HasValue ? $" · due {endDate.Value:d}." : "."));
+                : $"{borrower.Name} will pay {total.ToMoney()} in total · {left.ToMoney()} left"
+                  + (endDate.HasValue ? $" · due {endDate.Value.ToDateText()}." : "."));
 
             BtnConfirmLoan.IsEnabled = true;
             return details;
@@ -634,7 +635,7 @@ namespace CoinTrace.WPF.View
                 : $"\n\nIts {depositCount} deposit{(depositCount == 1 ? "" : "s")} on the Deposits page will be removed too.";
 
             TxtDeleteMessage.Text = (loan.Remaining > 0m
-                ? $"\"{loan.DisplayName}\" for {who} still has {loan.Remaining:N2} left to pay. Removing it deletes the record permanently."
+                ? $"\"{loan.DisplayName}\" for {who} still has {loan.Remaining.ToMoney()} left to pay. Removing it deletes the record permanently."
                 : $"\"{loan.DisplayName}\" for {who} (fully paid) will be permanently removed.")
                 + depositsLine;
             TxtDeleteError.Visibility = Visibility.Collapsed;
@@ -678,6 +679,45 @@ namespace CoinTrace.WPF.View
             TxtOptionsHeaderLabel.Visibility = contentVisibility;
             SepHeader.Visibility = contentVisibility;
             OptionsScrollViewer.Visibility = contentVisibility;
+        }
+
+        // ================================================================ export
+
+        private void BtnExport_Click(object sender, RoutedEventArgs e)
+            => ExportHelper.ShowMenu((Button)sender, BuildExport);
+
+        /// <summary>The grid as it is on screen: same filter, same sort order.</summary>
+        private ExportDocument BuildExport()
+        {
+            var rows = DataGridLoans.Items.OfType<Loan>().ToList();
+            var document = new ExportDocument
+            {
+                Title = "Loans",
+                Subtitle = ExportHelper.ShownText(rows.Count, _loans.Loans.Count, "loan")
+            };
+
+            var table = document.AddSection();
+            table.AddColumn("ID", ExportKind.Text, 0.6)
+                 .AddColumn("Loan", ExportKind.Text, 1.6)
+                 .AddColumn("Borrower", ExportKind.Text, 1.4)
+                 .AddColumn("Priority", ExportKind.Text, 0.7)
+                 .AddColumn("Borrowed", ExportKind.Money, 1.1)
+                 .AddColumn("Interest", ExportKind.Percent, 0.7)
+                 .AddColumn("Total", ExportKind.Money, 1.1)
+                 .AddColumn("Paid", ExportKind.Money, 1.1)
+                 .AddColumn("Left", ExportKind.Money, 1.1)
+                 .AddColumn("Status", ExportKind.Text, 0.7)
+                 .AddColumn("Start", ExportKind.Date, 0.9)
+                 .AddColumn("End", ExportKind.Date, 0.9);
+            foreach (var l in rows)
+                table.AddRow(l.DisplayId, l.DisplayName, l.Borrower?.Name ?? string.Empty, l.Priority.ToString(),
+                    l.Principal, l.InterestRate, l.TotalDue, l.AmountPaid, l.Remaining, l.Status.ToString(), l.StartDate, l.EndDate);
+            table.Totals = new object[]
+            {
+                null, "Total", null, null, rows.Sum(l => l.Principal), null,
+                rows.Sum(l => l.TotalDue), rows.Sum(l => l.AmountPaid), rows.Sum(l => l.Remaining), null, null, null
+            };
+            return document;
         }
     }
 }

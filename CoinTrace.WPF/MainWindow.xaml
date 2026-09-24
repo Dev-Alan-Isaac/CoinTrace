@@ -250,7 +250,10 @@
             panel gently floating above the content instead of a flat
             block of color butted up against it.
         -->
-        <Border Grid.Column="0" Background="{DynamicResource SidebarBg}">
+        <Border
+            x:Name="SidebarRoot"
+            Grid.Column="0"
+            Background="{DynamicResource SidebarBg}">
             <Border.Effect>
                 <DropShadowEffect
                     BlurRadius="18"
@@ -341,6 +344,20 @@
                                     Height="18"
                                     Foreground="{DynamicResource SidebarText}"
                                     Kind="WeatherNight" />
+                            </Button>
+
+                            <Button
+                                x:Name="BtnLock"
+                                Margin="2,0,0,0"
+                                Click="BtnLock_Click"
+                                Style="{StaticResource SidebarIconButtonStyle}"
+                                ToolTip="Lock Coin Trace (Ctrl+L)"
+                                Visibility="Collapsed">
+                                <materialDesign:PackIcon
+                                    Width="17"
+                                    Height="17"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Kind="LockOutline" />
                             </Button>
 
                         </StackPanel>
@@ -545,7 +562,10 @@
         </Border>
 
         <!--  ================= CONTENT AREA =================  -->
-        <Border Grid.Column="1" Background="{DynamicResource ContentBg}">
+        <Border
+            x:Name="ContentRoot"
+            Grid.Column="1"
+            Background="{DynamicResource ContentBg}">
 
             <Grid>
                 <Grid.RowDefinitions>
@@ -609,6 +629,102 @@
             </Grid>
 
         </Border>
+
+        <!--
+            ================= LOCK SCREEN =================
+            Covers the whole window while locked. The sidebar and pages behind
+            it are also hidden (in code), so nothing shows through and Tab
+            can't reach them.
+        -->
+        <Grid
+            x:Name="LockOverlay"
+            Grid.ColumnSpan="2"
+            Background="{DynamicResource ContentBg}"
+            Visibility="Collapsed">
+            <Border
+                Width="340"
+                Padding="28,26"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Style="{StaticResource ElevatedCardStyle}">
+                <StackPanel>
+                    <Border
+                        Width="52"
+                        Height="52"
+                        HorizontalAlignment="Center"
+                        Background="{DynamicResource AccentGradient}"
+                        CornerRadius="26">
+                        <materialDesign:PackIcon
+                            Width="24"
+                            Height="24"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Foreground="White"
+                            Kind="Lock" />
+                    </Border>
+                    <TextBlock
+                        Margin="0,14,0,0"
+                        HorizontalAlignment="Center"
+                        FontSize="18"
+                        FontWeight="Bold"
+                        Foreground="{DynamicResource TextPrimary}"
+                        Text="Coin Trace is locked" />
+                    <TextBlock
+                        Margin="0,4,0,0"
+                        HorizontalAlignment="Center"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextSecondary}"
+                        Text="Enter your PIN to continue" />
+
+                    <PasswordBox
+                        x:Name="PbUnlock"
+                        Height="40"
+                        Margin="0,18,0,0"
+                        HorizontalContentAlignment="Center"
+                        FontSize="18"
+                        InputMethod.IsInputMethodEnabled="False"
+                        KeyDown="PbUnlock_KeyDown"
+                        MaxLength="8"
+                        PreviewTextInput="PbUnlock_PreviewTextInput" />
+
+                    <TextBlock
+                        x:Name="TxtUnlockError"
+                        Margin="0,8,0,0"
+                        HorizontalAlignment="Center"
+                        FontSize="11.5"
+                        Foreground="#EF4444"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap"
+                        Visibility="Collapsed" />
+
+                    <Button
+                        x:Name="BtnUnlock"
+                        Margin="0,14,0,0"
+                        HorizontalAlignment="Stretch"
+                        Click="BtnUnlock_Click"
+                        Content="Unlock"
+                        Style="{StaticResource PrimaryButtonStyle}" />
+
+                    <TextBlock
+                        Margin="0,14,0,0"
+                        HorizontalAlignment="Center"
+                        FontSize="11.5">
+                        <Hyperlink
+                            Click="LinkForgotPin_Click"
+                            Foreground="{DynamicResource TextSecondary}">
+                            Forgot your PIN?
+                        </Hyperlink>
+                    </TextBlock>
+                    <TextBlock
+                        x:Name="TxtForgotPin"
+                        Margin="0,8,0,0"
+                        FontSize="11.5"
+                        Foreground="{DynamicResource TextSecondary}"
+                        TextWrapping="Wrap"
+                        Visibility="Collapsed" />
+                </StackPanel>
+            </Border>
+        </Grid>
 
     </Grid>
 </Window>

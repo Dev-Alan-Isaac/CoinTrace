@@ -290,12 +290,12 @@ namespace CoinTrace.WPF.Services
             if (available <= 0m)
                 return $"{loan.DisplayName} is already fully paid.";
             if (details.Amount > available)
-                return $"That's more than what's left on this loan ({available:N2}).";
+                return $"That's more than what's left on this loan ({available.ToMoney()}).";
 
             if (details.Date == default) return "Pick the date it was paid.";
             if (details.Date.Date > DateTime.Today) return "The payment date can't be in the future.";
             if (details.Date.Date < loan.StartDate.Date)
-                return $"The payment date can't be before the loan started ({loan.StartDate:d}).";
+                return $"The payment date can't be before the loan started ({loan.StartDate.ToDateText()}).";
 
             if ((details.Note ?? string.Empty).Trim().Length > MaxNoteLength)
                 return $"Note can be at most {MaxNoteLength} characters.";

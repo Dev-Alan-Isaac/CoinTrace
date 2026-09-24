@@ -1,9 +1,11 @@
 using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using CoinTrace.WPF.Controllers;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Services;
 
@@ -410,6 +412,36 @@ namespace CoinTrace.WPF.View
             TxtOptionsHeaderLabel.Visibility = contentVisibility;
             SepHeader.Visibility = contentVisibility;
             OptionsScrollViewer.Visibility = contentVisibility;
+        }
+
+        // ================================================================ export
+
+        private void BtnExport_Click(object sender, RoutedEventArgs e)
+            => ExportHelper.ShowMenu((Button)sender, BuildExport);
+
+        /// <summary>The grid as it is on screen: same filter, same sort order.</summary>
+        private ExportDocument BuildExport()
+        {
+            var rows = DataGridBorrowers.Items.OfType<Borrower>().ToList();
+            var document = new ExportDocument
+            {
+                Title = "Borrowers",
+                Subtitle = ExportHelper.ShownText(rows.Count, _manager.Borrowers.Count, "borrower")
+            };
+
+            var table = document.AddSection();
+            table.AddColumn("ID", ExportKind.Text, 0.7)
+                 .AddColumn("Name", ExportKind.Text, 1.6)
+                 .AddColumn("Address", ExportKind.Text, 2)
+                 .AddColumn("Contact", ExportKind.Text, 1.2)
+                 .AddColumn("Status", ExportKind.Text, 0.8)
+                 .AddColumn("Loans", ExportKind.Number, 0.6)
+                 .AddColumn("Balance", ExportKind.Money, 1.1)
+                 .AddColumn("Notes", ExportKind.Text, 2);
+            foreach (var b in rows)
+                table.AddRow(b.DisplayId, b.Name, b.Address, b.Contact, b.Status.ToString(), b.LoanCount, b.Balance, b.Notes);
+            table.Totals = new object[] { null, "Total", null, null, null, rows.Sum(b => b.LoanCount), rows.Sum(b => b.Balance), null };
+            return document;
         }
     }
 }

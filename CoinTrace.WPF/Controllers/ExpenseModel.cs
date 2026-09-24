@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CoinTrace.WPF.Services;
 using Newtonsoft.Json;
 
 namespace CoinTrace.WPF.Models
@@ -240,7 +241,7 @@ namespace CoinTrace.WPF.Models
         {
             get
             {
-                if (IsPaid) return $"Paid {PaidDate:d}";
+                if (IsPaid) return $"Paid {PaidDate.ToDateText()}";
                 int days = DaysLeft ?? 0;
                 if (days == 0) return "Due today";
                 if (days == 1) return "Due tomorrow";

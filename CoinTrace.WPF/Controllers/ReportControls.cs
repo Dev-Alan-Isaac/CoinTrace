@@ -149,7 +149,7 @@ namespace CoinTrace.WPF.View
 
                 cell.ToolTip = new TextBlock
                 {
-                    Text = $"{p.LongLabel}\n{SeriesAName}: {p.A:N2}\n{SeriesBName}: {p.B:N2}"
+                    Text = $"{p.LongLabel}\n{SeriesAName}: {p.A.ToMoney()}\n{SeriesBName}: {p.B.ToMoney()}"
                 };
                 ToolTipService.SetInitialShowDelay(cell, 100);
                 bars.Children.Add(cell);
@@ -295,7 +295,7 @@ namespace CoinTrace.WPF.View
                     TextAlignment = TextAlignment.Right,
                     VerticalAlignment = VerticalAlignment.Center,
                     Margin = new Thickness(12, 0, 0, 0),
-                    Text = showPercent ? $"{row.Amount:N2}\n{row.Percent:0.#}%" : row.Amount.ToString("N2")
+                    Text = showPercent ? $"{row.Amount.ToMoney()}\n{row.Percent:0.#}%" : row.Amount.ToMoney()
                 };
                 amount.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
                 Grid.SetColumn(amount, 2);
@@ -316,7 +316,7 @@ namespace CoinTrace.WPF.View
                 Grid.SetColumnSpan(bar, 2);
                 item.Children.Add(bar);
 
-                item.ToolTip = $"{row.Label}: {row.Amount:N2} ({row.Percent:0.#}% of the total)";
+                item.ToolTip = $"{row.Label}: {row.Amount.ToMoney()} ({row.Percent:0.#}% of the total)";
                 stack.Children.Add(item);
             }
 

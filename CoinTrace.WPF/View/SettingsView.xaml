@@ -1,9 +1,912 @@
-﻿<UserControl
+<UserControl
     x:Class="CoinTrace.WPF.View.SettingsView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:CoinTrace.WPF.View"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">
-    <Grid />
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    PreviewKeyDown="SettingsView_PreviewKeyDown">
+
+    <UserControl.Resources>
+
+        <!--  Card title row: small icon + heading  -->
+        <Style x:Key="CardIconBadge" TargetType="Border">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Background" Value="{DynamicResource AccentColorSubtle}" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style x:Key="CardDescription" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,2,0,0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <!--  Left-hand label of a setting row  -->
+        <Style x:Key="SettingLabel" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,0,16,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
+        <Style x:Key="SettingHint" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,6,0,0" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <!--  Status line under a card's buttons (green = ok, red = problem - set in code)  -->
+        <Style x:Key="StatusText" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,10,0,0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Visibility" Value="Collapsed" />
+        </Style>
+
+        <!--  Label above each field in a dialog  -->
+        <Style x:Key="DialogFieldLabel" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,14,0,4" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource SidebarText}" />
+        </Style>
+
+        <!--  PIN boxes: wider spacing so the dots are easy to count  -->
+        <Style
+            x:Key="PinBoxStyle"
+            BasedOn="{StaticResource {x:Type PasswordBox}}"
+            TargetType="PasswordBox">
+            <Setter Property="Height" Value="36" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="MaxLength" Value="8" />
+            <Setter Property="InputMethod.IsInputMethodEnabled" Value="False" />
+        </Style>
+
+        <!--  One saved backup in the list  -->
+        <DataTemplate x:Key="BackupRowTemplate">
+            <Border
+                Margin="0,0,0,6"
+                Padding="12,8"
+                Background="{DynamicResource ContentBg}"
+                BorderBrush="{DynamicResource CardBorder}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <materialDesign:PackIcon
+                        Width="18"
+                        Height="18"
+                        Margin="0,0,10,0"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource AccentColor}"
+                        Kind="ZipBoxOutline" />
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock
+                            FontSize="12.5"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextPrimary}"
+                            Text="{Binding CreatedText}" />
+                        <TextBlock
+                            FontSize="11.5"
+                            Foreground="{DynamicResource TextSecondary}"
+                            TextTrimming="CharacterEllipsis"
+                            ToolTip="{Binding Path}">
+                            <Run Text="{Binding KindLabel, Mode=OneWay}" />
+                            <Run Text=" · " />
+                            <Run Text="{Binding SizeText, Mode=OneWay}" />
+                            <Run Text=" · " />
+                            <Run Text="{Binding FileName, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+
+                    <Button
+                        Grid.Column="2"
+                        Margin="10,0,6,0"
+                        Click="BtnRestoreRow_Click"
+                        Content="Restore"
+                        ToolTip="Replace your current data with this backup" />
+                    <Button
+                        Grid.Column="3"
+                        Width="28"
+                        Height="28"
+                        Click="BtnDeleteRow_Click"
+                        Style="{StaticResource IconButtonStyle}"
+                        ToolTip="Delete this backup file">
+                        <materialDesign:PackIcon
+                            Width="15"
+                            Height="15"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Kind="DeleteOutline" />
+                    </Button>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+    </UserControl.Resources>
+
+    <Grid Background="{DynamicResource ContentBg}">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!--  ================= HEADER =================  -->
+        <Border
+            Grid.Row="0"
+            Margin="16,16,16,12"
+            Padding="20,16"
+            Style="{StaticResource ElevatedCardStyle}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource PageHeaderIconBadgeStyle}">
+                    <materialDesign:PackIcon
+                        Width="20"
+                        Height="20"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Foreground="White"
+                        Kind="Cog" />
+                </Border>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Settings" />
+                    <TextBlock Style="{StaticResource PageSubtitle}" Text="Appearance, PIN lock, backups and where your data is kept" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!--  ================= SETTINGS =================  -->
+        <ScrollViewer
+            Grid.Row="1"
+            Margin="16,0,4,16"
+            HorizontalScrollBarVisibility="Disabled"
+            VerticalScrollBarVisibility="Auto">
+            <StackPanel
+                MaxWidth="920"
+                Margin="0,0,12,0"
+                HorizontalAlignment="Stretch">
+
+                <!--  ================= APPEARANCE =================  -->
+                <Border
+                    Margin="0,0,0,12"
+                    Padding="20"
+                    Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource CardIconBadge}">
+                                <materialDesign:PackIcon
+                                    Width="17"
+                                    Height="17"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource AccentColor}"
+                                    Kind="PaletteOutline" />
+                            </Border>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Style="{StaticResource SectionHeading}" Text="Appearance" />
+                                <TextBlock Style="{StaticResource CardDescription}" Text="How Coin Trace looks and how it shows money and dates. Changes apply straight away." />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="14" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="14" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!--  Theme  -->
+                            <TextBlock Grid.Row="0" Style="{StaticResource SettingLabel}" Text="Theme" />
+                            <UniformGrid
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                MaxWidth="420"
+                                HorizontalAlignment="Left"
+                                Columns="3">
+                                <RadioButton
+                                    x:Name="RbThemeLight"
+                                    Margin="0,0,6,0"
+                                    Checked="Theme_Checked"
+                                    GroupName="Theme"
+                                    Style="{StaticResource ModeToggleButtonStyle}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="WeatherSunny" />
+                                        <TextBlock VerticalAlignment="Center" Text="Light" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RbThemeDark"
+                                    Margin="3,0"
+                                    Checked="Theme_Checked"
+                                    GroupName="Theme"
+                                    Style="{StaticResource ModeToggleButtonStyle}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="WeatherNight" />
+                                        <TextBlock VerticalAlignment="Center" Text="Dark" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RbThemeSystem"
+                                    Margin="6,0,0,0"
+                                    Checked="Theme_Checked"
+                                    GroupName="Theme"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    ToolTip="Follow the Windows light/dark setting">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="MonitorDashboard" />
+                                        <TextBlock VerticalAlignment="Center" Text="Windows" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </UniformGrid>
+
+                            <!--  Currency  -->
+                            <TextBlock Grid.Row="2" Style="{StaticResource SettingLabel}" Text="Currency symbol" />
+                            <StackPanel
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                Orientation="Horizontal">
+                                <ComboBox
+                                    x:Name="CmbCurrency"
+                                    Width="220"
+                                    SelectionChanged="CmbCurrency_SelectionChanged" />
+                                <TextBox
+                                    x:Name="TxtCustomCurrency"
+                                    Width="80"
+                                    Margin="8,0,0,0"
+                                    MaxLength="4"
+                                    TextChanged="TxtCustomCurrency_TextChanged"
+                                    ToolTip="Your own symbol, up to 4 characters (e.g. RM, kr, CHF)"
+                                    Visibility="Collapsed" />
+                            </StackPanel>
+
+                            <!--  Date format  -->
+                            <TextBlock Grid.Row="4" Style="{StaticResource SettingLabel}" Text="Date format" />
+                            <ComboBox
+                                x:Name="CmbDateFormat"
+                                Grid.Row="4"
+                                Grid.Column="1"
+                                Width="300"
+                                HorizontalAlignment="Left"
+                                SelectionChanged="CmbDateFormat_SelectionChanged" />
+
+                            <!--  Live preview  -->
+                            <Border
+                                Grid.Row="5"
+                                Grid.Column="1"
+                                Margin="0,14,0,0"
+                                Padding="12,8"
+                                HorizontalAlignment="Left"
+                                Background="{DynamicResource ContentBg}"
+                                BorderBrush="{DynamicResource CardBorder}"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                                <StackPanel>
+                                    <TextBlock
+                                        FontSize="11"
+                                        Foreground="{DynamicResource TextSecondary}"
+                                        Text="PREVIEW" />
+                                    <TextBlock
+                                        x:Name="TxtFormatPreview"
+                                        Margin="0,3,0,0"
+                                        FontSize="13"
+                                        FontWeight="SemiBold"
+                                        Foreground="{DynamicResource TextPrimary}" />
+                                    <TextBlock
+                                        Margin="0,4,0,0"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource TextSecondary}"
+                                        Text="Date pickers in forms keep the Windows date format."
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!--  ================= SECURITY =================  -->
+                <Border
+                    Margin="0,0,0,12"
+                    Padding="20"
+                    Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource CardIconBadge}">
+                                <materialDesign:PackIcon
+                                    Width="17"
+                                    Height="17"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource AccentColor}"
+                                    Kind="LockOutline" />
+                            </Border>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Style="{StaticResource SectionHeading}" Text="PIN lock" />
+                                <TextBlock Style="{StaticResource CardDescription}" Text="Ask for a PIN when Coin Trace opens, so nobody else at your computer can see your finances." />
+                            </StackPanel>
+                            <Border
+                                x:Name="PinStatusBadge"
+                                Grid.Column="2"
+                                Padding="10,3"
+                                VerticalAlignment="Top"
+                                Background="#2616A34A"
+                                CornerRadius="10">
+                                <TextBlock
+                                    x:Name="TxtPinStatus"
+                                    FontSize="11.5"
+                                    FontWeight="SemiBold"
+                                    Foreground="#16A34A"
+                                    Text="On" />
+                            </Border>
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button
+                                x:Name="BtnSetPin"
+                                MinWidth="130"
+                                Click="BtnSetPin_Click"
+                                Content="Set up a PIN"
+                                Style="{StaticResource PrimaryButtonStyle}" />
+                            <Button
+                                x:Name="BtnLockNow"
+                                Height="34"
+                                Margin="8,0,0,0"
+                                Click="BtnLockNow_Click"
+                                ToolTip="Lock the window right now">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Lock" />
+                                    <TextBlock VerticalAlignment="Center" Text="Lock now" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                x:Name="BtnRemovePin"
+                                Margin="8,0,0,0"
+                                Click="BtnRemovePin_Click"
+                                Content="Turn off"
+                                Style="{StaticResource DangerButtonStyle}"
+                                ToolTip="Remove the PIN (asks for it first)" />
+                        </StackPanel>
+
+                        <Grid x:Name="PanelAutoLock" Margin="0,16,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource SettingLabel}" Text="Lock when idle" />
+                            <ComboBox
+                                x:Name="CmbAutoLock"
+                                Grid.Column="1"
+                                Width="220"
+                                HorizontalAlignment="Left"
+                                SelectionChanged="CmbAutoLock_SelectionChanged"
+                                ToolTip="Lock after this long without mouse or keyboard use" />
+                        </Grid>
+
+                        <TextBlock x:Name="TxtPinMessage" Style="{StaticResource StatusText}" />
+
+                        <TextBlock Style="{StaticResource SettingHint}" Margin="0,14,0,0">
+                            <Run FontWeight="SemiBold" Text="Good to know:" />
+                            <Run Text="the PIN keeps this window private. It doesn't encrypt your data files, so anyone who can sign in to your Windows account can still open them. The PIN itself is never stored - only a salted hash of it." />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!--  ================= BACKUPS =================  -->
+                <Border
+                    Margin="0,0,0,12"
+                    Padding="20"
+                    Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource CardIconBadge}">
+                                <materialDesign:PackIcon
+                                    Width="17"
+                                    Height="17"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource AccentColor}"
+                                    Kind="BackupRestore" />
+                            </Border>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Style="{StaticResource SectionHeading}" Text="Backup &amp; restore" />
+                                <TextBlock Style="{StaticResource CardDescription}" Text="A backup is one .zip file with all your data. Keep a copy somewhere else too (a USB stick or a cloud folder) - a backup on the same disk won't survive that disk failing." />
+                            </StackPanel>
+                        </Grid>
+
+                        <!--  Actions  -->
+                        <WrapPanel>
+                            <Button
+                                x:Name="BtnBackupNow"
+                                MinWidth="140"
+                                Margin="0,0,8,8"
+                                Click="BtnBackupNow_Click"
+                                Style="{StaticResource PrimaryButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ContentSaveOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="Back up now" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Height="34"
+                                Margin="0,0,8,8"
+                                Click="BtnSaveCopy_Click"
+                                ToolTip="Save a backup zip wherever you like - a USB stick, OneDrive, Google Drive...">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Export" />
+                                    <TextBlock VerticalAlignment="Center" Text="Save a copy to..." />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Height="34"
+                                Margin="0,0,8,8"
+                                Click="BtnRestoreFile_Click"
+                                ToolTip="Restore from a backup zip saved anywhere">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FolderZipOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="Restore from a file..." />
+                                </StackPanel>
+                            </Button>
+                        </WrapPanel>
+
+                        <TextBlock x:Name="TxtBackupMessage" Style="{StaticResource StatusText}" Margin="0,2,0,8" />
+
+                        <!--  Automatic backups  -->
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="12" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Style="{StaticResource SettingLabel}" Text="Daily backup" />
+                            <CheckBox
+                                x:Name="ChkAutoBackup"
+                                Grid.Column="1"
+                                Margin="0"
+                                VerticalAlignment="Center"
+                                Checked="ChkAutoBackup_Changed"
+                                Content="Back up automatically once a day, when Coin Trace opens"
+                                Unchecked="ChkAutoBackup_Changed" />
+
+                            <StackPanel
+                                x:Name="PanelKeep"
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Margin="0,10,0,0"
+                                Orientation="Horizontal">
+                                <TextBlock
+                                    Margin="0,0,8,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="12.5"
+                                    Foreground="{DynamicResource TextPrimary}"
+                                    Text="Keep the last" />
+                                <ComboBox
+                                    x:Name="CmbKeep"
+                                    Width="80"
+                                    SelectionChanged="CmbKeep_SelectionChanged" />
+                                <TextBlock
+                                    x:Name="TxtLastAuto"
+                                    Margin="8,0,0,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="12.5"
+                                    Foreground="{DynamicResource TextSecondary}"
+                                    Text="daily backups" />
+                            </StackPanel>
+
+                            <!--  Folder  -->
+                            <TextBlock
+                                Grid.Row="3"
+                                Style="{StaticResource SettingLabel}"
+                                Text="Backup folder" />
+                            <Grid Grid.Row="3" Grid.Column="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox
+                                    x:Name="TxtBackupFolder"
+                                    IsReadOnly="True"
+                                    ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                                <Button
+                                    Grid.Column="1"
+                                    Margin="8,0,0,0"
+                                    Click="BtnChangeBackupFolder_Click"
+                                    Content="Change..."
+                                    ToolTip="Keep backups in another folder - ideally one that syncs to the cloud" />
+                                <Button
+                                    x:Name="BtnDefaultBackupFolder"
+                                    Grid.Column="2"
+                                    Margin="6,0,0,0"
+                                    Click="BtnDefaultBackupFolder_Click"
+                                    Content="Use default"
+                                    ToolTip="Go back to the Backups folder next to your data" />
+                                <Button
+                                    Grid.Column="3"
+                                    Width="30"
+                                    Height="30"
+                                    Margin="6,0,0,0"
+                                    Click="BtnOpenBackupFolder_Click"
+                                    Style="{StaticResource NeutralIconButtonStyle}"
+                                    ToolTip="Open the backup folder">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource TextPrimary}"
+                                        Kind="FolderOpenOutline" />
+                                </Button>
+                            </Grid>
+                        </Grid>
+
+                        <!--  Saved backups  -->
+                        <Grid Margin="0,20,0,8">
+                            <TextBlock
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextPrimary}"
+                                Text="Saved backups" />
+                            <TextBlock
+                                x:Name="TxtBackupCount"
+                                HorizontalAlignment="Right"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextSecondary}" />
+                        </Grid>
+                        <TextBlock
+                            x:Name="TxtNoBackups"
+                            Margin="0,4,0,0"
+                            FontSize="12"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Text="No backups yet. Click &quot;Back up now&quot; to make the first one."
+                            Visibility="Collapsed" />
+                        <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl x:Name="ListBackups" ItemTemplate="{StaticResource BackupRowTemplate}" />
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+
+                <!--  ================= DATA =================  -->
+                <Border
+                    Margin="0,0,0,12"
+                    Padding="20"
+                    Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource CardIconBadge}">
+                                <materialDesign:PackIcon
+                                    Width="17"
+                                    Height="17"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource AccentColor}"
+                                    Kind="DatabaseOutline" />
+                            </Border>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Style="{StaticResource SectionHeading}" Text="Your data" />
+                                <TextBlock Style="{StaticResource CardDescription}" Text="Everything is saved on this computer as plain JSON files - nothing is sent anywhere." />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="10" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="10" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Style="{StaticResource SettingLabel}" Text="Data folder" />
+                            <TextBox
+                                x:Name="TxtDataFolder"
+                                Grid.Column="1"
+                                IsReadOnly="True"
+                                ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                            <Button
+                                Grid.Column="2"
+                                Margin="8,0,0,0"
+                                Click="BtnOpenDataFolder_Click"
+                                ToolTip="Open the folder in File Explorer">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FolderOpenOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="Open" />
+                                </StackPanel>
+                            </Button>
+
+                            <TextBlock
+                                Grid.Row="2"
+                                Style="{StaticResource SettingLabel}"
+                                Text="Settings file" />
+                            <TextBox
+                                x:Name="TxtSettingsFile"
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                Grid.ColumnSpan="2"
+                                IsReadOnly="True"
+                                ToolTip="Theme, currency, date format, backup options and the PIN hash. Not included in backups." />
+
+                            <TextBlock
+                                Grid.Row="4"
+                                VerticalAlignment="Top"
+                                Style="{StaticResource SettingLabel}"
+                                Text="Records" />
+                            <TextBlock
+                                x:Name="TxtRecordCounts"
+                                Grid.Row="4"
+                                Grid.Column="1"
+                                Grid.ColumnSpan="2"
+                                FontSize="12.5"
+                                Foreground="{DynamicResource TextPrimary}"
+                                LineHeight="20"
+                                TextWrapping="Wrap" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!--  ================= OVERLAYS =================  -->
+
+        <Border
+            x:Name="OverlayScrim"
+            Grid.RowSpan="2"
+            Background="#B3000000"
+            MouseDown="OverlayScrim_MouseDown"
+            Visibility="Collapsed" />
+
+        <!--  Set / change / remove PIN  -->
+        <Border
+            x:Name="PinCard"
+            Grid.RowSpan="2"
+            Width="400"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Background="{DynamicResource SidebarBg}"
+            BorderBrush="{DynamicResource SidebarBorder}"
+            BorderThickness="1"
+            CornerRadius="12"
+            Visibility="Collapsed">
+            <Border.Effect>
+                <DropShadowEffect
+                    BlurRadius="36"
+                    Opacity="0.45"
+                    ShadowDepth="10"
+                    Color="Black" />
+            </Border.Effect>
+            <StackPanel Margin="20">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock
+                            x:Name="TxtPinTitle"
+                            FontSize="16"
+                            FontWeight="Bold"
+                            Foreground="{DynamicResource SidebarText}"
+                            Text="Set up a PIN" />
+                        <TextBlock
+                            x:Name="TxtPinSubtitle"
+                            Margin="0,2,0,0"
+                            FontSize="11.5"
+                            Foreground="{DynamicResource SidebarTextMuted}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button
+                        Grid.Column="1"
+                        Width="26"
+                        Height="26"
+                        VerticalAlignment="Top"
+                        Click="BtnCloseOverlay_Click"
+                        Content="✕"
+                        Foreground="{DynamicResource SidebarText}"
+                        Style="{StaticResource NeutralIconButtonStyle}"
+                        ToolTip="Close (Esc)" />
+                </Grid>
+
+                <StackPanel x:Name="PanelCurrentPin">
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Current PIN" />
+                    <PasswordBox
+                        x:Name="PbCurrentPin"
+                        PreviewTextInput="PinBox_PreviewTextInput"
+                        Style="{StaticResource PinBoxStyle}" />
+                </StackPanel>
+
+                <StackPanel x:Name="PanelNewPin">
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="New PIN (4 to 8 digits)" />
+                    <PasswordBox
+                        x:Name="PbNewPin"
+                        PreviewTextInput="PinBox_PreviewTextInput"
+                        Style="{StaticResource PinBoxStyle}" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Type it again" />
+                    <PasswordBox
+                        x:Name="PbConfirmPin"
+                        PreviewTextInput="PinBox_PreviewTextInput"
+                        Style="{StaticResource PinBoxStyle}" />
+                    <TextBlock
+                        Margin="0,8,0,0"
+                        FontSize="11"
+                        Foreground="{DynamicResource SidebarTextMuted}"
+                        Text="Avoid easy ones like 1234 or 0000. There's no way to recover a forgotten PIN from inside the app."
+                        TextWrapping="Wrap" />
+                </StackPanel>
+
+                <TextBlock
+                    x:Name="TxtPinError"
+                    Margin="0,10,0,0"
+                    FontSize="11.5"
+                    Foreground="#EF4444"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
+
+                <StackPanel
+                    Margin="0,20,0,0"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal">
+                    <Button
+                        Width="90"
+                        Margin="0,0,8,0"
+                        Click="BtnCloseOverlay_Click"
+                        Content="Cancel" />
+                    <Button
+                        x:Name="BtnConfirmPin"
+                        MinWidth="90"
+                        Click="BtnConfirmPin_Click"
+                        Content="Turn on"
+                        Style="{StaticResource PrimaryButtonStyle}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!--  Confirm restore / delete backup  -->
+        <Border
+            x:Name="ConfirmCard"
+            Grid.RowSpan="2"
+            Width="440"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Background="{DynamicResource SidebarBg}"
+            BorderBrush="{DynamicResource SidebarBorder}"
+            BorderThickness="1"
+            CornerRadius="12"
+            Visibility="Collapsed">
+            <Border.Effect>
+                <DropShadowEffect
+                    BlurRadius="36"
+                    Opacity="0.45"
+                    ShadowDepth="10"
+                    Color="Black" />
+            </Border.Effect>
+            <StackPanel Margin="20">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border
+                        x:Name="ConfirmIconBadge"
+                        Width="36"
+                        Height="36"
+                        Margin="0,0,12,0"
+                        VerticalAlignment="Top"
+                        Background="#26F59E0B"
+                        CornerRadius="18">
+                        <materialDesign:PackIcon
+                            x:Name="ConfirmIcon"
+                            Width="18"
+                            Height="18"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Foreground="#F59E0B"
+                            Kind="BackupRestore" />
+                    </Border>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock
+                            x:Name="TxtConfirmTitle"
+                            FontSize="16"
+                            FontWeight="Bold"
+                            Foreground="{DynamicResource SidebarText}"
+                            Text="Restore this backup?" />
+                        <TextBlock
+                            x:Name="TxtConfirmMessage"
+                            Margin="0,4,0,0"
+                            FontSize="12"
+                            Foreground="{DynamicResource SidebarTextMuted}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button
+                        Grid.Column="2"
+                        Width="26"
+                        Height="26"
+                        Margin="8,0,0,0"
+                        VerticalAlignment="Top"
+                        Click="BtnCloseOverlay_Click"
+                        Content="✕"
+                        Foreground="{DynamicResource SidebarText}"
+                        Style="{StaticResource NeutralIconButtonStyle}"
+                        ToolTip="Close (Esc)" />
+                </Grid>
+                <TextBlock
+                    x:Name="TxtConfirmError"
+                    Margin="48,8,0,0"
+                    FontSize="11.5"
+                    Foreground="#EF4444"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
+                <StackPanel
+                    Margin="0,20,0,0"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal">
+                    <Button
+                        x:Name="BtnCancelConfirm"
+                        Width="90"
+                        Margin="0,0,8,0"
+                        Click="BtnCloseOverlay_Click"
+                        Content="Cancel" />
+                    <Button
+                        x:Name="BtnConfirm"
+                        MinWidth="90"
+                        Click="BtnConfirm_Click"
+                        Content="Restore"
+                        Style="{StaticResource WarningButtonStyle}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+    </Grid>
 </UserControl>
