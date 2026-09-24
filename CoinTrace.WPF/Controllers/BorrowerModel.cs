@@ -159,16 +159,26 @@ namespace CoinTrace.WPF.Models
     // =====================================================================
 
     /// <summary>
-    /// Derived from the amounts - never stored or picked by hand:
+    /// Derived from the amounts and the end date - never stored or picked by hand:
     ///   Unpaid  - nothing paid yet
     ///   Partial - something paid, balance remaining
     ///   Paid    - total (principal + interest) fully paid
+    ///   Overdue - past its end date and still not fully paid (wins over Unpaid/Partial)
     /// </summary>
     public enum LoanStatus
     {
         Unpaid,
         Partial,
-        Paid
+        Paid,
+        Overdue
+    }
+
+    /// <summary>How urgently a loan needs attention - picked by the user. Sorts Low &lt; Medium &lt; High.</summary>
+    public enum LoanPriority
+    {
+        Low,
+        Medium,
+        High
     }
 
     /// <summary>
@@ -188,10 +198,13 @@ namespace CoinTrace.WPF.Models
     {
         private int _id;
         private int _borrowerId;
+        private string _name = string.Empty;
+        private LoanPriority _priority = LoanPriority.Medium;
         private decimal _principal;
         private decimal _interestRate;
         private decimal _amountPaid;
-        private DateTime _loanDate = DateTime.Today;
+        private DateTime _startDate = DateTime.Today;
+        private DateTime? _endDate;
         private DateTime? _lastPaymentDate;
         private string _notes = string.Empty;
         private Borrower _borrower;
@@ -211,6 +224,23 @@ namespace CoinTrace.WPF.Models
         {
             get => _borrowerId;
             set => Set(ref _borrowerId, value);
+        }
+
+        /// <summary>What the loan is for, e.g. "Motorcycle" or "School fees". Optional.</summary>
+        public string Name
+        {
+            get => _name;
+            set
+            {
+                if (Set(ref _name, value ?? string.Empty))
+                    OnPropertyChanged(nameof(DisplayName));
+            }
+        }
+
+        public LoanPriority Priority
+        {
+            get => _priority;
+            set => Set(ref _priority, value);
         }
 
         /// <summary>Amount borrowed, e.g. 15,000.</summary>
@@ -246,10 +276,29 @@ namespace CoinTrace.WPF.Models
             }
         }
 
-        public DateTime LoanDate
+        /// <summary>When the money was lent.</summary>
+        public DateTime StartDate
         {
-            get => _loanDate;
-            set => Set(ref _loanDate, value);
+            get => _startDate;
+            set
+            {
+                if (Set(ref _startDate, value.Date))
+                    RaiseDatesChanged();
+            }
+        }
+
+        /// <summary>
+        /// Suggested end date - when the loan should be fully paid. Optional;
+        /// once it has passed with money still owed, Status becomes Overdue.
+        /// </summary>
+        public DateTime? EndDate
+        {
+            get => _endDate;
+            set
+            {
+                if (Set(ref _endDate, value?.Date))
+                    RaiseDatesChanged();
+            }
         }
 
         public DateTime? LastPaymentDate
@@ -280,6 +329,10 @@ namespace CoinTrace.WPF.Models
         [JsonIgnore]
         public string DisplayId => $"L-{Id:D4}";
 
+        /// <summary>The loan's name, or "Loan L-0007" when it wasn't given one.</summary>
+        [JsonIgnore]
+        public string DisplayName => string.IsNullOrWhiteSpace(Name) ? $"Loan {DisplayId}" : Name;
+
         [JsonIgnore]
         public decimal InterestAmount => CalculateInterest(Principal, InterestRate);
 
@@ -291,9 +344,43 @@ namespace CoinTrace.WPF.Models
 
         [JsonIgnore]
         public LoanStatus Status =>
-            AmountPaid <= 0m ? LoanStatus.Unpaid
-            : Remaining <= 0m ? LoanStatus.Paid
+            Remaining <= 0m && AmountPaid > 0m ? LoanStatus.Paid
+            : IsPastEndDate ? LoanStatus.Overdue
+            : AmountPaid <= 0m ? LoanStatus.Unpaid
             : LoanStatus.Partial;
+
+        /// <summary>Past the end date with money still owed.</summary>
+        [JsonIgnore]
+        public bool IsPastEndDate => EndDate.HasValue && Remaining > 0m && DateTime.Today > EndDate.Value;
+
+        /// <summary>
+        /// Days until the end date (negative = days late). Null when there's
+        /// no end date or the loan is fully paid.
+        /// </summary>
+        [JsonIgnore]
+        public int? DaysLeft => EndDate.HasValue && Remaining > 0m
+            ? (int)(EndDate.Value - DateTime.Today).TotalDays
+            : (int?)null;
+
+        /// <summary>Not overdue yet, but due within the next 7 days.</summary>
+        [JsonIgnore]
+        public bool IsDueSoon => DaysLeft.HasValue && DaysLeft.Value >= 0 && DaysLeft.Value <= 7;
+
+        /// <summary>Short relative text for the grid: "Due today", "In 12 days", "3 days late".</summary>
+        [JsonIgnore]
+        public string DueText
+        {
+            get
+            {
+                if (Remaining <= 0m && AmountPaid > 0m) return "Paid off";
+                if (!DaysLeft.HasValue) return "No end date";
+                int days = DaysLeft.Value;
+                if (days == 0) return "Due today";
+                if (days == 1) return "Due tomorrow";
+                if (days > 1) return $"In {days} days";
+                return days == -1 ? "1 day late" : $"{-days} days late";
+            }
+        }
 
         /// <summary>0-100, for the progress bar / tooltip.</summary>
         [JsonIgnore]
@@ -311,8 +398,17 @@ namespace CoinTrace.WPF.Models
             OnPropertyChanged(nameof(InterestAmount));
             OnPropertyChanged(nameof(TotalDue));
             OnPropertyChanged(nameof(Remaining));
-            OnPropertyChanged(nameof(Status));
             OnPropertyChanged(nameof(PaidPercent));
+            RaiseDatesChanged();   // paying off / owing again changes Status and DueText too
+        }
+
+        private void RaiseDatesChanged()
+        {
+            OnPropertyChanged(nameof(Status));
+            OnPropertyChanged(nameof(IsPastEndDate));
+            OnPropertyChanged(nameof(DaysLeft));
+            OnPropertyChanged(nameof(IsDueSoon));
+            OnPropertyChanged(nameof(DueText));
         }
 
         /// <summary>Shallow copy - used by LoanManager to roll back a failed save.</summary>
@@ -324,10 +420,13 @@ namespace CoinTrace.WPF.Models
             if (other == null) throw new ArgumentNullException(nameof(other));
             BorrowerId = other.BorrowerId;
             Borrower = other.Borrower;
+            Name = other.Name;
+            Priority = other.Priority;
             Principal = other.Principal;
             InterestRate = other.InterestRate;
             AmountPaid = other.AmountPaid;
-            LoanDate = other.LoanDate;
+            StartDate = other.StartDate;
+            EndDate = other.EndDate;
             LastPaymentDate = other.LastPaymentDate;
             Notes = other.Notes;
         }

@@ -26,6 +26,8 @@ namespace CoinTrace.WPF.Services
         /// <summary>Sanity cap on the rate field, catches typos like 330 instead of 33.</summary>
         public const decimal MaxInterestRate = 1000m;
 
+        public const int MaxNameLength = 100;
+
         public static LoanManager Instance { get; } = new LoanManager(BorrowerManager.Instance);
 
         private readonly BorrowerManager _borrowers;
@@ -119,8 +121,11 @@ namespace CoinTrace.WPF.Services
                 Principal = principal,
                 InterestRate = ReadInterestRate(record, principal),
                 AmountPaid = JsonDataFile.Dec(record, "AmountPaid", "Paid", "TotalPaid", "PaidAmount", "Payments"),
-                LoanDate = (JsonDataFile.Date(record, "LoanDate", "Date", "DateBorrowed", "DateIssued", "StartDate", "CreatedAt")
-                            ?? DateTime.Today).Date,
+                Name = JsonDataFile.Str(record, "Name", "LoanName", "Title", "Label"),
+                Priority = ParsePriority(JsonDataFile.Find(record, "Priority", "Importance", "Urgency")),
+                StartDate = (JsonDataFile.Date(record, "StartDate", "LoanDate", "Date", "DateBorrowed", "DateIssued", "CreatedAt")
+                             ?? DateTime.Today).Date,
+                EndDate = JsonDataFile.Date(record, "EndDate", "SuggestedEndDate", "DueDate", "Due", "MaturityDate", "Deadline")?.Date,
                 LastPaymentDate = JsonDataFile.Date(record, "LastPaymentDate", "LastPaid", "LastPayment", "DatePaid"),
                 Notes = JsonDataFile.Str(record, "Notes", "Note", "Remarks", "Comment", "Description", "Purpose")
             };
@@ -156,6 +161,31 @@ namespace CoinTrace.WPF.Services
             }
 
             return loan;
+        }
+
+        /// <summary>"High"/"high"/2, plus synonyms like "urgent" or "normal"; anything unknown = Medium.</summary>
+        private static LoanPriority ParsePriority(JToken token)
+        {
+            var number = JsonDataFile.AsInt(token);
+            if (number.HasValue)
+                return Enum.IsDefined(typeof(LoanPriority), number.Value) ? (LoanPriority)number.Value : LoanPriority.Medium;
+
+            var text = JsonDataFile.AsString(token);
+            if (Enum.TryParse(text, ignoreCase: true, out LoanPriority parsed) && Enum.IsDefined(typeof(LoanPriority), parsed))
+                return parsed;
+
+            switch (text.Trim().ToLowerInvariant())
+            {
+                case "urgent":
+                case "critical":
+                case "important":
+                    return LoanPriority.High;
+                case "minor":
+                case "lowest":
+                    return LoanPriority.Low;
+                default:
+                    return LoanPriority.Medium;
+            }
         }
 
         /// <summary>
@@ -240,7 +270,8 @@ namespace CoinTrace.WPF.Services
 
             var loan = new Loan { Id = _nextId };
             loan.CopyDetailsFrom(Normalize(details));
-            loan.LoanDate = details.LoanDate == default ? DateTime.Today : details.LoanDate.Date;
+            if (details.StartDate == default)
+                loan.StartDate = DateTime.Today;
             if (loan.AmountPaid > 0 && loan.LastPaymentDate == null)
                 loan.LastPaymentDate = DateTime.Today;
 
@@ -273,7 +304,6 @@ namespace CoinTrace.WPF.Services
 
             var backup = target.Clone();
             var normalized = Normalize(details);
-            normalized.LoanDate = target.LoanDate;                 // issue date isn't editable
             normalized.LastPaymentDate = target.AmountPaid != normalized.AmountPaid
                 ? DateTime.Today
                 : target.LastPaymentDate;
@@ -352,6 +382,7 @@ namespace CoinTrace.WPF.Services
         public decimal TotalExpected => Loans.Sum(l => l.TotalDue);
         public decimal TotalCollected => Loans.Sum(l => Math.Min(l.AmountPaid, l.TotalDue));
         public decimal TotalOutstanding => Loans.Sum(l => l.Remaining);
+        public int OverdueCount => Loans.Count(l => l.Status == LoanStatus.Overdue);
 
         /// <summary>
         /// Recomputes LoanCount and Balance on every borrower. Cheap enough to
@@ -395,6 +426,10 @@ namespace CoinTrace.WPF.Services
                 return $"Interest can be at most {MaxInterestRate:0}%.";
             if (details.AmountPaid < 0m)
                 return "Amount paid can't be negative.";
+            if ((details.Name ?? string.Empty).Trim().Length > MaxNameLength)
+                return $"Loan name can be at most {MaxNameLength} characters.";
+            if (details.EndDate.HasValue && details.StartDate != default && details.EndDate.Value.Date < details.StartDate.Date)
+                return "The end date can't be before the start date.";
 
             var total = Loan.CalculateTotal(details.Principal, details.InterestRate);
             if (details.AmountPaid > total)
@@ -423,10 +458,13 @@ namespace CoinTrace.WPF.Services
         {
             BorrowerId = details.BorrowerId,
             Borrower = _borrowers.FindById(details.BorrowerId),
+            Name = (details.Name ?? string.Empty).Trim(),
+            Priority = details.Priority,
+            EndDate = details.EndDate,
             Principal = Math.Round(details.Principal, 2),
             InterestRate = Math.Round(details.InterestRate, 2),
             AmountPaid = Math.Round(details.AmountPaid, 2),
-            LoanDate = details.LoanDate,
+            StartDate = details.StartDate == default ? DateTime.Today : details.StartDate,
             LastPaymentDate = details.LastPaymentDate,
             Notes = (details.Notes ?? string.Empty).Trim()
         };

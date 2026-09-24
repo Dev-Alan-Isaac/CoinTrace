@@ -38,6 +38,13 @@ namespace CoinTrace.WPF.View
         private Loan _paymentLoan;      // loan the payment dialog is for
         private Loan _pendingDelete;    // loan waiting on the delete confirmation
 
+        // Suggested end date: follows "start + term" until the user picks an end
+        // date by hand; the Term buttons (1 month, 3 months, ...) set the term.
+        private const int DefaultTermMonths = 1;
+        private int _termMonths = DefaultTermMonths;   // 0 = no end date
+        private bool _endIsSuggested = true;
+        private bool _settingDates;                    // true while code (not the user) changes the pickers
+
         private bool _sidebarCollapsed;
 
         public LoansView()
@@ -50,6 +57,7 @@ namespace CoinTrace.WPF.View
             DataGridLoans.ItemsSource = _view;
 
             CmbLoanBorrower.ItemsSource = _borrowers.Borrowers;
+            CmbLoanPriority.ItemsSource = Enum.GetValues(typeof(LoanPriority));
 
             Loaded += LoansView_Loaded;
             Unloaded += LoansView_Unloaded;
@@ -98,19 +106,29 @@ namespace CoinTrace.WPF.View
         {
             if (!(item is Loan loan)) return false;
 
-            // Status filter: 0 All, 1 Unpaid, 2 Partial, 3 Paid, 4 Not fully paid
+            // Status filter: 0 All, 1 Unpaid, 2 Partial, 3 Paid, 4 Overdue, 5 Not fully paid
             switch (CmbStatusFilter?.SelectedIndex ?? 0)
             {
                 case 1 when loan.Status != LoanStatus.Unpaid: return false;
                 case 2 when loan.Status != LoanStatus.Partial: return false;
                 case 3 when loan.Status != LoanStatus.Paid: return false;
-                case 4 when loan.Status == LoanStatus.Paid: return false;
+                case 4 when loan.Status != LoanStatus.Overdue: return false;
+                case 5 when loan.Status == LoanStatus.Paid: return false;
+            }
+
+            // Priority filter: 0 All, 1 High, 2 Medium, 3 Low
+            switch (CmbPriorityFilter?.SelectedIndex ?? 0)
+            {
+                case 1 when loan.Priority != LoanPriority.High: return false;
+                case 2 when loan.Priority != LoanPriority.Medium: return false;
+                case 3 when loan.Priority != LoanPriority.Low: return false;
             }
 
             var search = TxtSearch?.Text?.Trim();
             if (string.IsNullOrEmpty(search)) return true;
 
-            return Contains(loan.Borrower?.Name, search)
+            return Contains(loan.Name, search)
+                || Contains(loan.Borrower?.Name, search)
                 || Contains(loan.Borrower?.DisplayId, search)
                 || Contains(loan.DisplayId, search);
         }
@@ -149,6 +167,7 @@ namespace CoinTrace.WPF.View
             TxtSumExpected.Text = visible.Sum(l => l.TotalDue).ToString("N2");
             TxtSumCollected.Text = visible.Sum(l => Math.Min(l.AmountPaid, l.TotalDue)).ToString("N2");
             TxtSumOutstanding.Text = visible.Sum(l => l.Remaining).ToString("N2");
+            TxtSumOverdue.Text = visible.Count(l => l.Status == LoanStatus.Overdue).ToString();
 
             if (total == 0)
             {
@@ -161,7 +180,7 @@ namespace CoinTrace.WPF.View
             else if (visible.Count == 0)
             {
                 TxtEmptyTitle.Text = "No loans match the filter";
-                TxtEmptyHint.Text = "Try a different name or status.";
+                TxtEmptyHint.Text = "Try a different search, status or priority.";
                 EmptyState.Visibility = Visibility.Visible;
             }
             else
@@ -201,9 +220,10 @@ namespace CoinTrace.WPF.View
             if (!hasSelection)
                 TxtHeaderHint.Text = "Select a loan to edit it, remove it or record a payment.";
             else if (loan.Status == LoanStatus.Paid)
-                TxtHeaderHint.Text = $"{loan.DisplayId} · {loan.Borrower?.Name} - fully paid.";
+                TxtHeaderHint.Text = $"{loan.DisplayName} · {loan.Borrower?.Name} - fully paid.";
             else
-                TxtHeaderHint.Text = $"{loan.DisplayId} · {loan.Borrower?.Name} - {loan.Remaining:N2} left of {loan.TotalDue:N2}.";
+                TxtHeaderHint.Text = $"{loan.DisplayName} · {loan.Borrower?.Name} - {loan.Remaining:N2} left of {loan.TotalDue:N2}"
+                    + (loan.EndDate.HasValue ? $" · {loan.DueText.ToLowerInvariant()} ({loan.EndDate:d})." : ".");
         }
 
         private void SelectAndReveal(Loan loan)
@@ -290,10 +310,14 @@ namespace CoinTrace.WPF.View
             // starts on Cancel.
             if (e.Key != Key.Enter || Keyboard.FocusedElement is Button) return;
 
+            // Date boxes are left out too: Enter there commits the typed date first.
             if (LoanEditorCard.Visibility == Visibility.Visible
                 && BtnConfirmLoan.IsEnabled
                 && !TxtLoanNotes.IsKeyboardFocusWithin
-                && !CmbLoanBorrower.IsDropDownOpen)
+                && !CmbLoanBorrower.IsDropDownOpen
+                && !CmbLoanPriority.IsDropDownOpen
+                && !DpStartDate.IsKeyboardFocusWithin
+                && !DpEndDate.IsKeyboardFocusWithin)
             {
                 SaveLoan();
                 e.Handled = true;
@@ -345,9 +369,29 @@ namespace CoinTrace.WPF.View
 
             TxtEditorTitle.Text = isEdit ? "Edit Loan" : "New Loan";
             TxtEditorSubtitle.Text = isEdit
-                ? $"{loan.DisplayId} · issued {loan.LoanDate:d}"
+                ? $"{loan.DisplayId} · started {loan.StartDate:d}"
                 : "Lend money to one of your borrowers.";
             BtnConfirmLoan.Content = isEdit ? "Save" : "Create";
+
+            TxtLoanName.Text = loan?.Name ?? string.Empty;
+            CmbLoanPriority.SelectedItem = loan?.Priority ?? LoanPriority.Medium;
+
+            // Dates: a new loan starts today and suggests an end date one term later;
+            // an existing loan keeps the dates it has.
+            _settingDates = true;
+            DpStartDate.SelectedDate = loan?.StartDate ?? DateTime.Today;
+            if (isEdit)
+            {
+                DpEndDate.SelectedDate = loan.EndDate;
+                _endIsSuggested = false;
+            }
+            else
+            {
+                _termMonths = DefaultTermMonths;
+                _endIsSuggested = true;
+                DpEndDate.SelectedDate = DateTime.Today.AddMonths(_termMonths);
+            }
+            _settingDates = false;
 
             CmbLoanBorrower.SelectedItem = loan?.Borrower;
             if (!isEdit && _borrowers.Borrowers.Count == 1)
@@ -361,7 +405,88 @@ namespace CoinTrace.WPF.View
             ValidateEditor();
             ShowOverlay(LoanEditorCard);
 
-            FocusLater(CmbLoanBorrower.SelectedItem == null ? (IInputElement)CmbLoanBorrower : TxtLoanPrincipal);
+            FocusLater(isEdit ? (IInputElement)TxtLoanName
+                : CmbLoanBorrower.SelectedItem == null ? CmbLoanBorrower
+                : (IInputElement)TxtLoanName);
+        }
+
+        // ---------------------------------------------------------------- dates
+
+        private void DpStartDate_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!IsLoaded || _settingDates) return;
+
+            // Moving the start moves a suggested end with it (a hand-picked end stays put).
+            if (_endIsSuggested)
+                ApplySuggestedEndDate();
+
+            ValidateEditor();
+        }
+
+        private void DpEndDate_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!IsLoaded || _settingDates) return;
+
+            _endIsSuggested = false;   // the user chose this date themselves
+            ValidateEditor();
+        }
+
+        private void BtnTerm_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(sender is FrameworkElement element) || !int.TryParse(element.Tag?.ToString(), out var months))
+                return;
+
+            _termMonths = months;
+            _endIsSuggested = true;
+            ApplySuggestedEndDate();
+            ValidateEditor();
+        }
+
+        private void ApplySuggestedEndDate()
+        {
+            var start = DpStartDate.SelectedDate ?? DateTime.Today;
+
+            _settingDates = true;
+            DpEndDate.SelectedDate = _termMonths > 0 ? start.AddMonths(_termMonths) : (DateTime?)null;
+            _settingDates = false;
+        }
+
+        /// <summary>The line under the dates: how long the loan runs and whether the end is suggested or custom.</summary>
+        private void UpdateTermHint(DateTime? start, DateTime? end)
+        {
+            if (end == null)
+            {
+                TxtTermHint.Text = "No end date - this loan will never show as Overdue.";
+                return;
+            }
+
+            if (start == null)
+            {
+                TxtTermHint.Text = string.Empty;
+                return;
+            }
+
+            string length = DescribeTerm(start.Value, end.Value);
+            TxtTermHint.Text = _endIsSuggested
+                ? $"Suggested: {length} after the start. Pick another date or term to change it."
+                : $"Custom end date: {length} after the start.";
+        }
+
+        /// <summary>"1 month", "6 months", "1 year", or "45 days" when it isn't a whole number of months.</summary>
+        private static string DescribeTerm(DateTime start, DateTime end)
+        {
+            for (int months = 1; months <= 120; months++)
+            {
+                if (start.AddMonths(months).Date == end.Date)
+                {
+                    if (months % 12 == 0)
+                        return months == 12 ? "1 year" : $"{months / 12} years";
+                    return months == 1 ? "1 month" : $"{months} months";
+                }
+            }
+
+            int days = (int)(end.Date - start.Date).TotalDays;
+            return days == 1 ? "1 day" : $"{days} days";
         }
 
         private void LoanEditor_Changed(object sender, EventArgs e)
@@ -396,6 +521,10 @@ namespace CoinTrace.WPF.View
             }
 
             var borrower = CmbLoanBorrower.SelectedItem as Borrower;
+            var startDate = DpStartDate.SelectedDate;
+            var endDate = DpEndDate.SelectedDate;
+
+            UpdateTermHint(startDate, endDate);
 
             if (_borrowers.Borrowers.Count == 0)
             {
@@ -427,13 +556,22 @@ namespace CoinTrace.WPF.View
                 SetMessage(TxtLoanValidation, "Amount paid isn't a valid number.", ErrorBrush);
                 return null;
             }
+            if (startDate == null)
+            {
+                SetMessage(TxtLoanValidation, "Pick a start date (or type one, e.g. " + DateTime.Today.ToString("d") + ").", ErrorBrush);
+                return null;
+            }
 
             var details = new Loan
             {
                 BorrowerId = borrower?.Id ?? 0,
+                Name = TxtLoanName.Text,
+                Priority = CmbLoanPriority.SelectedItem is LoanPriority priority ? priority : LoanPriority.Medium,
                 Principal = principal,
                 InterestRate = rate,
                 AmountPaid = paid,
+                StartDate = startDate.Value,
+                EndDate = endDate,
                 Notes = TxtLoanNotes.Text
             };
 
@@ -448,7 +586,8 @@ namespace CoinTrace.WPF.View
             var left = total - paid;
             SetMessage(TxtLoanValidation, left <= 0m
                 ? $"{borrower.Name} has paid this loan in full."
-                : $"{borrower.Name} will pay {total:N2} in total · {left:N2} left.");
+                : $"{borrower.Name} will pay {total:N2} in total · {left:N2} left"
+                  + (endDate.HasValue ? $" · due {endDate.Value:d}." : "."));
 
             BtnConfirmLoan.IsEnabled = true;
             return details;
@@ -491,7 +630,8 @@ namespace CoinTrace.WPF.View
         {
             _paymentLoan = loan;
 
-            TxtPaymentSubtitle.Text = $"{loan.Borrower?.Name ?? "(unknown borrower)"} · {loan.DisplayId}";
+            TxtPaymentSubtitle.Text = $"{loan.DisplayName} · {loan.Borrower?.Name ?? "(unknown borrower)"}"
+                + (loan.EndDate.HasValue ? $" · {loan.DueText.ToLowerInvariant()}" : string.Empty);
             TxtPayTotal.Text = loan.TotalDue.ToString("N2");
             TxtPayPaid.Text = loan.AmountPaid.ToString("N2");
             TxtPayLeft.Text = loan.Remaining.ToString("N2");
@@ -583,8 +723,8 @@ namespace CoinTrace.WPF.View
 
             var who = loan.Borrower?.Name ?? "(unknown borrower)";
             TxtDeleteMessage.Text = loan.Remaining > 0m
-                ? $"{loan.DisplayId} for {who} still has {loan.Remaining:N2} left to pay. Removing it deletes the record permanently."
-                : $"{loan.DisplayId} for {who} (fully paid) will be permanently removed.";
+                ? $"\"{loan.DisplayName}\" for {who} still has {loan.Remaining:N2} left to pay. Removing it deletes the record permanently."
+                : $"\"{loan.DisplayName}\" for {who} (fully paid) will be permanently removed.";
             TxtDeleteError.Visibility = Visibility.Collapsed;
 
             ShowOverlay(DeleteConfirmCard);
