@@ -19,8 +19,9 @@ namespace CoinTrace.WPF.View
     /// Data work goes through <see cref="LoanManager"/> (which shares its
     /// borrower list with the Borrowers page via BorrowerManager.Instance).
     /// This file only drives the UI: the filtered grid, the sidebar summary,
-    /// and three overlay dialogs (New/Edit loan, Record Payment, Remove)
-    /// that share one scrim - click outside or Esc to close.
+    /// and two overlay dialogs (New/Edit loan, Remove) that share one scrim -
+    /// click outside or Esc to close. Payments are recorded on the Deposits
+    /// page (DepositManager), which updates Paid / Left / Status here.
     /// </summary>
     public partial class LoansView : UserControl
     {
@@ -28,14 +29,13 @@ namespace CoinTrace.WPF.View
         private const double CollapsedSidebarWidth = 56;
 
         private static readonly Brush ErrorBrush = Freeze(new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44)));
-        private static readonly Brush SuccessBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E)));
 
         private readonly LoanManager _loans = LoanManager.Instance;
         private readonly BorrowerManager _borrowers = BorrowerManager.Instance;
+        private readonly DepositManager _deposits = DepositManager.Instance;
         private readonly ICollectionView _view;
 
         private Loan _editing;          // null while the editor is in "New Loan" mode
-        private Loan _paymentLoan;      // loan the payment dialog is for
         private Loan _pendingDelete;    // loan waiting on the delete confirmation
 
         // Suggested end date: follows "start + term" until the user picks an end
@@ -78,12 +78,12 @@ namespace CoinTrace.WPF.View
         {
             try
             {
-                _loans.EnsureLoaded();   // no-op after the first time
+                _deposits.EnsureLoaded();   // loads borrowers + loans + deposits; no-op after the first time
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Couldn't load loans from:\n{_loans.FilePath}\n\n{ex.Message}",
+                    $"Couldn't load your loan data:\n\n{ex.Message}",
                     "Loans",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
@@ -215,10 +215,9 @@ namespace CoinTrace.WPF.View
 
             BtnEditLoan.IsEnabled = hasSelection;
             BtnDeleteLoan.IsEnabled = hasSelection;
-            BtnRecordPayment.IsEnabled = hasSelection && loan.Remaining > 0m;
 
             if (!hasSelection)
-                TxtHeaderHint.Text = "Select a loan to edit it, remove it or record a payment.";
+                TxtHeaderHint.Text = "Select a loan to edit or remove it. Payments are added on the Deposits page.";
             else if (loan.Status == LoanStatus.Paid)
                 TxtHeaderHint.Text = $"{loan.DisplayName} · {loan.Borrower?.Name} - fully paid.";
             else
@@ -247,11 +246,6 @@ namespace CoinTrace.WPF.View
             if (DataGridLoans.SelectedItem is Loan loan) OpenDeleteConfirm(loan);
         }
 
-        private void BtnRecordPayment_Click(object sender, RoutedEventArgs e)
-        {
-            if (DataGridLoans.SelectedItem is Loan loan) OpenPayment(loan);
-        }
-
         // ================================================================ overlay plumbing
 
         private bool IsOverlayOpen => OverlayScrim.Visibility == Visibility.Visible;
@@ -259,7 +253,6 @@ namespace CoinTrace.WPF.View
         private void ShowOverlay(Border card)
         {
             LoanEditorCard.Visibility = card == LoanEditorCard ? Visibility.Visible : Visibility.Collapsed;
-            PaymentCard.Visibility = card == PaymentCard ? Visibility.Visible : Visibility.Collapsed;
             DeleteConfirmCard.Visibility = card == DeleteConfirmCard ? Visibility.Visible : Visibility.Collapsed;
             OverlayScrim.Visibility = Visibility.Visible;
         }
@@ -268,10 +261,8 @@ namespace CoinTrace.WPF.View
         {
             OverlayScrim.Visibility = Visibility.Collapsed;
             LoanEditorCard.Visibility = Visibility.Collapsed;
-            PaymentCard.Visibility = Visibility.Collapsed;
             DeleteConfirmCard.Visibility = Visibility.Collapsed;
             _editing = null;
-            _paymentLoan = null;
             _pendingDelete = null;
             DataGridLoans.Focus();
         }
@@ -320,11 +311,6 @@ namespace CoinTrace.WPF.View
                 && !DpEndDate.IsKeyboardFocusWithin)
             {
                 SaveLoan();
-                e.Handled = true;
-            }
-            else if (PaymentCard.Visibility == Visibility.Visible && BtnConfirmPayment.IsEnabled)
-            {
-                SavePayment();
                 e.Handled = true;
             }
         }
@@ -399,7 +385,18 @@ namespace CoinTrace.WPF.View
 
             TxtLoanPrincipal.Text = isEdit ? FormatInput(loan.Principal) : string.Empty;
             TxtLoanRate.Text = isEdit ? FormatInput(loan.InterestRate) : string.Empty;
+            // Paid: on a new loan, optional money paid before tracking started; on an
+            // existing loan it's read-only - it only changes through deposits.
             TxtLoanPaid.Text = isEdit ? FormatInput(loan.AmountPaid) : "0";
+            TxtLoanPaid.IsReadOnly = isEdit;
+            TxtLoanPaid.Focusable = !isEdit;
+            LblLoanPaid.Text = isEdit ? "Amount paid so far" : "Already paid before today";
+            int depositCount = isEdit ? _deposits.CountForLoan(loan) : 0;
+            TxtLoanPaidHint.Text = !isEdit
+                ? "Usually 0. Later payments are recorded on the Deposits page."
+                : depositCount == 0
+                    ? "Changes only through deposits - add payments on the Deposits page."
+                    : $"From {depositCount} deposit{(depositCount == 1 ? "" : "s")} - add, edit or remove payments on the Deposits page.";
             TxtLoanNotes.Text = loan?.Notes ?? string.Empty;
 
             ValidateEditor();
@@ -624,97 +621,6 @@ namespace CoinTrace.WPF.View
             SelectAndReveal(saved);
         }
 
-        // ================================================================ record payment
-
-        private void OpenPayment(Loan loan)
-        {
-            _paymentLoan = loan;
-
-            TxtPaymentSubtitle.Text = $"{loan.DisplayName} · {loan.Borrower?.Name ?? "(unknown borrower)"}"
-                + (loan.EndDate.HasValue ? $" · {loan.DueText.ToLowerInvariant()}" : string.Empty);
-            TxtPayTotal.Text = loan.TotalDue.ToString("N2");
-            TxtPayPaid.Text = loan.AmountPaid.ToString("N2");
-            TxtPayLeft.Text = loan.Remaining.ToString("N2");
-
-            TxtPaymentAmount.Text = string.Empty;
-            ValidatePayment();
-
-            ShowOverlay(PaymentCard);
-            FocusLater(TxtPaymentAmount);
-        }
-
-        private void TxtPaymentAmount_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            if (!IsLoaded) return;
-            ValidatePayment();
-        }
-
-        private void BtnPayFullBalance_Click(object sender, RoutedEventArgs e)
-        {
-            if (_paymentLoan == null) return;
-            TxtPaymentAmount.Text = FormatInput(_paymentLoan.Remaining);
-            TxtPaymentAmount.Focus();
-            TxtPaymentAmount.SelectAll();
-        }
-
-        /// <summary>Returns the valid payment amount, or null (and explains why).</summary>
-        private decimal? ValidatePayment()
-        {
-            BtnConfirmPayment.IsEnabled = false;
-            if (_paymentLoan == null) return null;
-
-            if (string.IsNullOrWhiteSpace(TxtPaymentAmount.Text))
-            {
-                SetMessage(TxtPaymentValidation, "Enter how much was paid.");
-                return null;
-            }
-
-            if (!TryParseAmount(TxtPaymentAmount.Text, emptyIsZero: false, out var amount))
-            {
-                SetMessage(TxtPaymentValidation, "That isn't a valid amount.", ErrorBrush);
-                return null;
-            }
-
-            var error = LoanManager.ValidatePayment(_paymentLoan, amount);
-            if (error != null)
-            {
-                SetMessage(TxtPaymentValidation, error, ErrorBrush);
-                return null;
-            }
-
-            var leftAfter = _paymentLoan.Remaining - amount;
-            if (leftAfter <= 0m)
-                SetMessage(TxtPaymentValidation, "This pays the loan off in full - status will change to Paid.", SuccessBrush);
-            else
-                SetMessage(TxtPaymentValidation, $"{leftAfter:N2} will be left after this payment.");
-
-            BtnConfirmPayment.IsEnabled = true;
-            return amount;
-        }
-
-        private void BtnConfirmPayment_Click(object sender, RoutedEventArgs e) => SavePayment();
-
-        private void SavePayment()
-        {
-            var amount = ValidatePayment();
-            if (amount == null || _paymentLoan == null) return;
-
-            var loan = _paymentLoan;
-            try
-            {
-                _loans.RecordPayment(loan, amount.Value);
-            }
-            catch (Exception ex)
-            {
-                SetMessage(TxtPaymentValidation, $"Couldn't save: {ex.Message}", ErrorBrush);
-                return;
-            }
-
-            CloseOverlay();
-            RefreshAll();          // status may have changed -> filter/summary change too
-            SelectAndReveal(loan);
-        }
-
         // ================================================================ delete
 
         private void OpenDeleteConfirm(Loan loan)
@@ -722,9 +628,15 @@ namespace CoinTrace.WPF.View
             _pendingDelete = loan;
 
             var who = loan.Borrower?.Name ?? "(unknown borrower)";
-            TxtDeleteMessage.Text = loan.Remaining > 0m
+            int depositCount = _deposits.CountForLoan(loan);
+            string depositsLine = depositCount == 0
+                ? string.Empty
+                : $"\n\nIts {depositCount} deposit{(depositCount == 1 ? "" : "s")} on the Deposits page will be removed too.";
+
+            TxtDeleteMessage.Text = (loan.Remaining > 0m
                 ? $"\"{loan.DisplayName}\" for {who} still has {loan.Remaining:N2} left to pay. Removing it deletes the record permanently."
-                : $"\"{loan.DisplayName}\" for {who} (fully paid) will be permanently removed.";
+                : $"\"{loan.DisplayName}\" for {who} (fully paid) will be permanently removed.")
+                + depositsLine;
             TxtDeleteError.Visibility = Visibility.Collapsed;
 
             ShowOverlay(DeleteConfirmCard);
@@ -741,7 +653,7 @@ namespace CoinTrace.WPF.View
 
             try
             {
-                _loans.Delete(_pendingDelete);
+                _deposits.DeleteLoanWithDeposits(_pendingDelete);   // the loan + its deposits, together
             }
             catch (Exception ex)
             {

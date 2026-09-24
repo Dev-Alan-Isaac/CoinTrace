@@ -293,20 +293,35 @@ namespace CoinTrace.WPF.Services
             return loan;
         }
 
-        /// <summary>Copies the editable fields of <paramref name="details"/> onto <paramref name="target"/> and saves.</summary>
+        /// <summary>
+        /// Copies the editable fields of <paramref name="details"/> onto
+        /// <paramref name="target"/> and saves. AmountPaid is NOT editable here -
+        /// it only changes through deposits (DepositManager), so it always
+        /// matches the payment history.
+        /// </summary>
         public void Update(Loan target, Loan details)
         {
             if (target == null) throw new ArgumentNullException(nameof(target));
             if (details == null) throw new ArgumentNullException(nameof(details));
             if (!Loans.Contains(target))
                 throw new InvalidOperationException("That loan no longer exists.");
-            ThrowIfInvalid(details);
+
+            // Validate as it will actually be saved: with what's really been paid.
+            var check = details.Clone();
+            check.AmountPaid = target.AmountPaid;
+            var error = Validate(check);
+            if (error != null)
+            {
+                // e.g. lowering the amount below what's already been paid
+                if (details.AmountPaid != target.AmountPaid && error.StartsWith("Amount paid"))
+                    error = $"{target.AmountPaid:N2} has already been paid on this loan, so the total to pay can't be less than that.";
+                throw new ArgumentException(error);
+            }
 
             var backup = target.Clone();
             var normalized = Normalize(details);
-            normalized.LastPaymentDate = target.AmountPaid != normalized.AmountPaid
-                ? DateTime.Today
-                : target.LastPaymentDate;
+            normalized.AmountPaid = target.AmountPaid;
+            normalized.LastPaymentDate = target.LastPaymentDate;
 
             target.CopyDetailsFrom(normalized);
 
@@ -317,34 +332,6 @@ namespace CoinTrace.WPF.Services
             catch
             {
                 target.CopyDetailsFrom(backup);
-                throw;
-            }
-
-            RefreshBorrowerTotals();
-        }
-
-        /// <summary>Adds a payment to the loan's AmountPaid and saves.</summary>
-        public void RecordPayment(Loan loan, decimal amount)
-        {
-            if (loan == null) throw new ArgumentNullException(nameof(loan));
-
-            var error = ValidatePayment(loan, amount);
-            if (error != null) throw new ArgumentException(error, nameof(amount));
-
-            var previousPaid = loan.AmountPaid;
-            var previousDate = loan.LastPaymentDate;
-
-            loan.AmountPaid = previousPaid + amount;
-            loan.LastPaymentDate = DateTime.Today;
-
-            try
-            {
-                Save();
-            }
-            catch
-            {
-                loan.AmountPaid = previousPaid;
-                loan.LastPaymentDate = previousDate;
                 throw;
             }
 
@@ -374,6 +361,8 @@ namespace CoinTrace.WPF.Services
         }
 
         // ---------------------------------------------------------------- queries
+
+        public Loan FindById(int id) => Loans.FirstOrDefault(l => l.Id == id);
 
         public int CountForBorrower(Borrower borrower)
             => borrower == null ? 0 : Loans.Count(l => l.BorrowerId == borrower.Id);
@@ -435,16 +424,6 @@ namespace CoinTrace.WPF.Services
             if (details.AmountPaid > total)
                 return $"Amount paid can't be more than the total to pay ({total:N2}).";
 
-            return null;
-        }
-
-        public static string ValidatePayment(Loan loan, decimal amount)
-        {
-            if (loan == null) return "No loan selected.";
-            if (amount <= 0m) return "Payment must be more than 0.";
-            if (loan.Remaining <= 0m) return "This loan is already fully paid.";
-            if (amount > loan.Remaining)
-                return $"Payment is more than the remaining balance ({loan.Remaining:N2}).";
             return null;
         }
 

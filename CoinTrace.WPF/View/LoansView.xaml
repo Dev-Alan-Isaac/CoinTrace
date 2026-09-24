@@ -287,7 +287,7 @@
                     <TextBlock Style="{StaticResource PageSubtitle}" Text="Track what each borrower owes, pays and still has left" />
                 </StackPanel>
 
-                <!--  New / Edit / Remove + Record Payment  -->
+                <!--  New / Edit / Remove (payments are recorded on the Deposits page)  -->
                 <Border
                     Grid.Row="1"
                     Grid.Column="0"
@@ -350,35 +350,13 @@
                             </Grid>
                         </StackPanel>
 
-                        <Button
-                            x:Name="BtnRecordPayment"
-                            Grid.Column="1"
-                            Width="170"
-                            Height="40"
-                            Margin="0,0,20,0"
-                            VerticalAlignment="Top"
-                            Click="BtnRecordPayment_Click"
-                            IsEnabled="False"
-                            Style="{StaticResource AccentSuccessButtonStyle}"
-                            ToolTip="Add a payment to the selected loan">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="16"
-                                    Height="16"
-                                    Margin="0,0,6,0"
-                                    VerticalAlignment="Center"
-                                    Kind="CashPlus" />
-                                <TextBlock VerticalAlignment="Center" Text="Record Payment" />
-                            </StackPanel>
-                        </Button>
-
                         <TextBlock
                             x:Name="TxtHeaderHint"
                             Grid.Column="2"
                             VerticalAlignment="Center"
                             FontSize="12"
                             Foreground="{DynamicResource TextSecondary}"
-                            Text="Select a loan to edit it, remove it or record a payment."
+                            Text="Select a loan to edit or remove it. Payments are added on the Deposits page."
                             TextWrapping="Wrap" />
                     </Grid>
                 </Border>
@@ -1130,12 +1108,22 @@
                         </Grid>
                     </Border>
 
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Amount paid so far" />
+                    <TextBlock
+                        x:Name="LblLoanPaid"
+                        Style="{StaticResource DialogFieldLabel}"
+                        Text="Already paid before today" />
                     <TextBox
                         x:Name="TxtLoanPaid"
                         Style="{StaticResource AmountTextBoxStyle}"
                         TextChanged="LoanEditor_Changed"
-                        ToolTip="Usually 0 for a new loan. Use Record Payment for later payments." />
+                        ToolTip="Usually 0. Only for money paid before you started tracking this loan - new payments go on the Deposits page." />
+                    <TextBlock
+                        x:Name="TxtLoanPaidHint"
+                        Margin="0,4,0,0"
+                        FontSize="11"
+                        Foreground="{DynamicResource SidebarTextMuted}"
+                        Text="Later payments are recorded on the Deposits page."
+                        TextWrapping="Wrap" />
 
                     <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Notes" />
                     <TextBox
@@ -1172,139 +1160,6 @@
 
                 </StackPanel>
             </ScrollViewer>
-        </Border>
-
-        <!--  Record payment  -->
-        <Border
-            x:Name="PaymentCard"
-            Grid.RowSpan="2"
-            Width="440"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center"
-            Background="{DynamicResource SidebarBg}"
-            BorderBrush="{DynamicResource SidebarBorder}"
-            BorderThickness="1"
-            CornerRadius="12"
-            Visibility="Collapsed">
-
-            <Border.Effect>
-                <DropShadowEffect
-                    BlurRadius="36"
-                    Opacity="0.45"
-                    ShadowDepth="10"
-                    Color="Black" />
-            </Border.Effect>
-
-            <StackPanel Margin="20">
-
-                <Grid Margin="0,0,0,14">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <StackPanel>
-                        <TextBlock
-                            FontSize="16"
-                            FontWeight="Bold"
-                            Foreground="{DynamicResource SidebarText}"
-                            Text="Record Payment" />
-                        <TextBlock
-                            x:Name="TxtPaymentSubtitle"
-                            Margin="0,2,0,0"
-                            FontSize="11.5"
-                            Foreground="{DynamicResource SidebarTextMuted}"
-                            Text="Loan"
-                            TextWrapping="Wrap" />
-                    </StackPanel>
-
-                    <Button
-                        Grid.Column="1"
-                        Width="26"
-                        Height="26"
-                        VerticalAlignment="Top"
-                        Click="BtnCloseOverlay_Click"
-                        Content="✕"
-                        Foreground="{DynamicResource SidebarText}"
-                        Style="{StaticResource NeutralIconButtonStyle}"
-                        ToolTip="Close (Esc)" />
-                </Grid>
-
-                <!--  Total / Paid / Left  -->
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="8" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="8" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-
-                    <Border Grid.Column="0" Style="{StaticResource StatBox}">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource StatLabel}" Text="TOTAL" />
-                            <TextBlock x:Name="TxtPayTotal" Style="{StaticResource StatValue}" Text="0.00" />
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Column="2" Style="{StaticResource StatBox}">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource StatLabel}" Text="PAID" />
-                            <TextBlock x:Name="TxtPayPaid" Foreground="#22C55E" Style="{StaticResource StatValue}" Text="0.00" />
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Column="4" Style="{StaticResource StatBox}">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource StatLabel}" Text="LEFT" />
-                            <TextBlock x:Name="TxtPayLeft" Foreground="#F59E0B" Style="{StaticResource StatValue}" Text="0.00" />
-                        </StackPanel>
-                    </Border>
-                </Grid>
-
-                <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Payment amount *" />
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBox
-                        x:Name="TxtPaymentAmount"
-                        Style="{StaticResource AmountTextBoxStyle}"
-                        TextChanged="TxtPaymentAmount_TextChanged" />
-                    <Button
-                        Grid.Column="1"
-                        Margin="8,0,0,0"
-                        Click="BtnPayFullBalance_Click"
-                        Content="Full balance"
-                        ToolTip="Fill in everything that's left" />
-                </Grid>
-
-                <TextBlock
-                    x:Name="TxtPaymentValidation"
-                    Margin="0,8,0,0"
-                    FontSize="11"
-                    Foreground="{DynamicResource SidebarTextMuted}"
-                    Text="Enter how much was paid."
-                    TextWrapping="Wrap" />
-
-                <StackPanel
-                    Margin="0,20,0,0"
-                    HorizontalAlignment="Right"
-                    Orientation="Horizontal">
-                    <Button
-                        Width="90"
-                        Margin="0,0,8,0"
-                        Click="BtnCloseOverlay_Click"
-                        Content="Cancel" />
-                    <Button
-                        x:Name="BtnConfirmPayment"
-                        Width="90"
-                        Click="BtnConfirmPayment_Click"
-                        Content="Record"
-                        IsEnabled="False"
-                        Style="{StaticResource SuccessButtonStyle}" />
-                </StackPanel>
-
-            </StackPanel>
         </Border>
 
         <!--  Delete confirmation  -->

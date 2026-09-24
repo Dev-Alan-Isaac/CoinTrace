@@ -431,4 +431,91 @@ namespace CoinTrace.WPF.Models
             Notes = other.Notes;
         }
     }
+
+    // =====================================================================
+    //  Deposit
+    // =====================================================================
+
+    /// <summary>
+    /// One payment received on a loan ("deposit"), linked by <see cref="LoanId"/>.
+    ///
+    /// Deposits are the history; Loan.AmountPaid is the running total they add
+    /// up into. DepositManager keeps the two in step: adding a deposit raises
+    /// the loan's AmountPaid, editing moves the difference, removing takes it
+    /// back off - so Paid / Left / Status on the Loans page are always right.
+    /// Saved to deposits.json by DepositManager.
+    /// </summary>
+    public class Deposit : ObservableObject
+    {
+        private int _id;
+        private int _loanId;
+        private decimal _amount;
+        private DateTime _date = DateTime.Today;
+        private string _note = string.Empty;
+        private Loan _loan;
+
+        public int Id
+        {
+            get => _id;
+            set
+            {
+                if (Set(ref _id, value))
+                    OnPropertyChanged(nameof(DisplayId));
+            }
+        }
+
+        /// <summary>The link to the loan - this is what gets saved.</summary>
+        public int LoanId
+        {
+            get => _loanId;
+            set => Set(ref _loanId, value);
+        }
+
+        public decimal Amount
+        {
+            get => _amount;
+            set => Set(ref _amount, value);
+        }
+
+        /// <summary>The day the money was paid.</summary>
+        public DateTime Date
+        {
+            get => _date;
+            set => Set(ref _date, value.Date);
+        }
+
+        public string Note
+        {
+            get => _note;
+            set => Set(ref _note, value ?? string.Empty);
+        }
+
+        /// <summary>
+        /// Resolved from LoanId by DepositManager (not saved). Bind to
+        /// Loan.DisplayName / Loan.Borrower.Name so renames show up everywhere.
+        /// </summary>
+        [JsonIgnore]
+        public Loan Loan
+        {
+            get => _loan;
+            set => Set(ref _loan, value);
+        }
+
+        [JsonIgnore]
+        public string DisplayId => $"D-{Id:D4}";
+
+        /// <summary>Shallow copy - used by DepositManager to roll back a failed save.</summary>
+        public Deposit Clone() => (Deposit)MemberwiseClone();
+
+        /// <summary>Copies every editable field (not Id) from another deposit.</summary>
+        public void CopyDetailsFrom(Deposit other)
+        {
+            if (other == null) throw new ArgumentNullException(nameof(other));
+            LoanId = other.LoanId;
+            Loan = other.Loan;
+            Amount = other.Amount;
+            Date = other.Date;
+            Note = other.Note;
+        }
+    }
 }

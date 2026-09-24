@@ -59,10 +59,7 @@ namespace CoinTrace.WPF
         // Sections without a real page yet show a placeholder. When the real
         // view exists, replace the PlaceholderView with it - that's the only
         // change needed, the nav wiring below already points here.
-        private readonly UIElement _depositsView = new PlaceholderView(
-            "Deposits",
-            "Track money coming in - savings, deposits and collections - alongside your loans.",
-            PackIconKind.BankTransferIn);
+        private readonly DepositsView _depositsView = new DepositsView();
 
         private readonly UIElement _expensesView = new PlaceholderView(
             "Expenses",
