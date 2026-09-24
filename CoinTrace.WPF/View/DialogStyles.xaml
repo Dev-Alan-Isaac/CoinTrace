@@ -197,59 +197,59 @@
 
     <!--  A dialog card over the scrim  -->
     <Style x:Key="DialogCard" TargetType="Border">
-        <Setter Property="HorizontalAlignment" Value="Center" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Background" Value="{DynamicResource SidebarBg}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource SidebarBorder}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect
-                    BlurRadius="36"
-                    Opacity="0.45"
-                    ShadowDepth="10"
-                    Color="Black" />
-            </Setter.Value>
-        </Setter>
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource SidebarBg}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SidebarBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Effect">
+        <Setter.Value>
+            <DropShadowEffect
+                BlurRadius="36"
+                Opacity="0.45"
+                ShadowDepth="10"
+                Color="Black" />
+        </Setter.Value>
+    </Setter>
     </Style>
 
     <Style x:Key="DialogTitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="16" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Foreground" Value="{DynamicResource SidebarText}" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource SidebarText}" />
     </Style>
     <Style x:Key="DialogSubtitle" TargetType="TextBlock">
-        <Setter Property="Margin" Value="0,2,0,0" />
-        <Setter Property="FontSize" Value="11.5" />
-        <Setter Property="Foreground" Value="{DynamicResource SidebarTextMuted}" />
-        <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Margin" Value="0,2,0,0" />
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="Foreground" Value="{DynamicResource SidebarTextMuted}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style x:Key="DialogHint" TargetType="TextBlock">
-        <Setter Property="Margin" Value="0,4,0,0" />
-        <Setter Property="FontSize" Value="11" />
-        <Setter Property="Foreground" Value="{DynamicResource SidebarTextMuted}" />
-        <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Margin" Value="0,4,0,0" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource SidebarTextMuted}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
     <!--  Column header text in the schedule / payment lists  -->
     <Style x:Key="ListHeader" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="10.5" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Foreground" Value="{DynamicResource SidebarTextMuted}" />
+    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource SidebarTextMuted}" />
     </Style>
     <Style x:Key="ListCell" TargetType="TextBlock">
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{DynamicResource SidebarText}" />
-        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource SidebarText}" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
     <Style
-        x:Key="ListAmount"
-        BasedOn="{StaticResource ListCell}"
-        TargetType="TextBlock">
-        <Setter Property="HorizontalAlignment" Value="Right" />
-        <Setter Property="FontFamily" Value="Consolas" />
+    x:Key="ListAmount"
+    BasedOn="{StaticResource ListCell}"
+    TargetType="TextBlock">
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="FontFamily" Value="Consolas" />
     </Style>
 
     <!--  Grid: right-aligned number cell / header  -->

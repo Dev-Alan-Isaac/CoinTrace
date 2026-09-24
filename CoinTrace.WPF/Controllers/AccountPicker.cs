@@ -3,7 +3,7 @@ using System.Linq;
 using System.Windows.Controls;
 using CoinTrace.WPF.Services;
 
-namespace CoinTrace.WPF.Controllers
+namespace CoinTrace.WPF.View
 {
     /// <summary>
     /// The optional "Account" dropdown used by every money dialog (income, deposits,

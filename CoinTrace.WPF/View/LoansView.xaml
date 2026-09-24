@@ -534,74 +534,23 @@
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
 
-                                        <TextBlock
-                                            Grid.Row="0"
-                                            Style="{StaticResource SummaryLabel}"
-                                            Text="Loans" />
-                                        <TextBlock
-                                            x:Name="TxtSumCount"
-                                            Grid.Row="0"
-                                            Grid.Column="1"
-                                            Style="{StaticResource SummaryValue}"
-                                            Text="0" />
+                                        <TextBlock Grid.Row="0" Style="{StaticResource SummaryLabel}" Text="Loans" />
+                                        <TextBlock x:Name="TxtSumCount" Grid.Row="0" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="0" />
 
-                                        <TextBlock
-                                            Grid.Row="1"
-                                            Style="{StaticResource SummaryLabel}"
-                                            Text="Lent" />
-                                        <TextBlock
-                                            x:Name="TxtSumLent"
-                                            Grid.Row="1"
-                                            Grid.Column="1"
-                                            Style="{StaticResource SummaryValue}"
-                                            Text="0.00" />
+                                        <TextBlock Grid.Row="1" Style="{StaticResource SummaryLabel}" Text="Lent" />
+                                        <TextBlock x:Name="TxtSumLent" Grid.Row="1" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="0.00" />
 
-                                        <TextBlock
-                                            Grid.Row="2"
-                                            Style="{StaticResource SummaryLabel}"
-                                            Text="To collect (with interest)" />
-                                        <TextBlock
-                                            x:Name="TxtSumExpected"
-                                            Grid.Row="2"
-                                            Grid.Column="1"
-                                            Style="{StaticResource SummaryValue}"
-                                            Text="0.00" />
+                                        <TextBlock Grid.Row="2" Style="{StaticResource SummaryLabel}" Text="To collect (with interest)" />
+                                        <TextBlock x:Name="TxtSumExpected" Grid.Row="2" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="0.00" />
 
-                                        <TextBlock
-                                            Grid.Row="3"
-                                            Style="{StaticResource SummaryLabel}"
-                                            Text="Collected" />
-                                        <TextBlock
-                                            x:Name="TxtSumCollected"
-                                            Grid.Row="3"
-                                            Grid.Column="1"
-                                            Foreground="#22C55E"
-                                            Style="{StaticResource SummaryValue}"
-                                            Text="0.00" />
+                                        <TextBlock Grid.Row="3" Style="{StaticResource SummaryLabel}" Text="Collected" />
+                                        <TextBlock x:Name="TxtSumCollected" Grid.Row="3" Grid.Column="1" Foreground="#22C55E" Style="{StaticResource SummaryValue}" Text="0.00" />
 
-                                        <TextBlock
-                                            Grid.Row="4"
-                                            Style="{StaticResource SummaryLabel}"
-                                            Text="Outstanding" />
-                                        <TextBlock
-                                            x:Name="TxtSumOutstanding"
-                                            Grid.Row="4"
-                                            Grid.Column="1"
-                                            Foreground="#F59E0B"
-                                            Style="{StaticResource SummaryValue}"
-                                            Text="0.00" />
+                                        <TextBlock Grid.Row="4" Style="{StaticResource SummaryLabel}" Text="Outstanding" />
+                                        <TextBlock x:Name="TxtSumOutstanding" Grid.Row="4" Grid.Column="1" Foreground="#F59E0B" Style="{StaticResource SummaryValue}" Text="0.00" />
 
-                                        <TextBlock
-                                            Grid.Row="5"
-                                            Style="{StaticResource SummaryLabel}"
-                                            Text="Overdue loans" />
-                                        <TextBlock
-                                            x:Name="TxtSumOverdue"
-                                            Grid.Row="5"
-                                            Grid.Column="1"
-                                            Foreground="#EF4444"
-                                            Style="{StaticResource SummaryValue}"
-                                            Text="0" />
+                                        <TextBlock Grid.Row="5" Style="{StaticResource SummaryLabel}" Text="Overdue loans" />
+                                        <TextBlock x:Name="TxtSumOverdue" Grid.Row="5" Grid.Column="1" Foreground="#EF4444" Style="{StaticResource SummaryValue}" Text="0" />
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -792,7 +741,9 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Width="105" Binding="{Binding AmountPaid, Converter={StaticResource Money}}">
+                            <DataGridTextColumn
+                                Width="105"
+                                Binding="{Binding AmountPaid, Converter={StaticResource Money}}">
                                 <DataGridTextColumn.Header>
                                     <TextBlock Style="{StaticResource AmountHeader}" Text="Paid" />
                                 </DataGridTextColumn.Header>
@@ -1151,26 +1102,10 @@
                             FontSize="11"
                             Foreground="{DynamicResource SidebarTextMuted}"
                             Text="Term:" />
-                        <Button
-                            Click="BtnTerm_Click"
-                            Content="1 month"
-                            Style="{StaticResource TermChipStyle}"
-                            Tag="1" />
-                        <Button
-                            Click="BtnTerm_Click"
-                            Content="3 months"
-                            Style="{StaticResource TermChipStyle}"
-                            Tag="3" />
-                        <Button
-                            Click="BtnTerm_Click"
-                            Content="6 months"
-                            Style="{StaticResource TermChipStyle}"
-                            Tag="6" />
-                        <Button
-                            Click="BtnTerm_Click"
-                            Content="1 year"
-                            Style="{StaticResource TermChipStyle}"
-                            Tag="12" />
+                        <Button Click="BtnTerm_Click" Content="1 month" Style="{StaticResource TermChipStyle}" Tag="1" />
+                        <Button Click="BtnTerm_Click" Content="3 months" Style="{StaticResource TermChipStyle}" Tag="3" />
+                        <Button Click="BtnTerm_Click" Content="6 months" Style="{StaticResource TermChipStyle}" Tag="6" />
+                        <Button Click="BtnTerm_Click" Content="1 year" Style="{StaticResource TermChipStyle}" Tag="12" />
                         <Button
                             Click="BtnTerm_Click"
                             Content="No end date"
@@ -1232,12 +1167,7 @@
                             Style="{StaticResource ModeToggleButtonStyle}"
                             ToolTip="The whole amount is due on the end date">
                             <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="15"
-                                    Height="15"
-                                    Margin="0,0,6,0"
-                                    VerticalAlignment="Center"
-                                    Kind="CashFast" />
+                                <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="CashFast" />
                                 <TextBlock VerticalAlignment="Center" Text="One payment" />
                             </StackPanel>
                         </RadioButton>
@@ -1249,12 +1179,7 @@
                             Style="{StaticResource ModeToggleButtonStyle}"
                             ToolTip="Split into equal payments, each with its own due date">
                             <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="15"
-                                    Height="15"
-                                    Margin="0,0,6,0"
-                                    VerticalAlignment="Center"
-                                    Kind="CalendarMultiselect" />
+                                <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="CalendarMultiselect" />
                                 <TextBlock VerticalAlignment="Center" Text="Instalments" />
                             </StackPanel>
                         </RadioButton>

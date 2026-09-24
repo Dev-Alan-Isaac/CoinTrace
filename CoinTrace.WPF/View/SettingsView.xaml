@@ -224,10 +224,7 @@
                             </Grid.RowDefinitions>
 
                             <!--  Theme  -->
-                            <TextBlock
-                                Grid.Row="0"
-                                Style="{StaticResource SettingLabel}"
-                                Text="Theme" />
+                            <TextBlock Grid.Row="0" Style="{StaticResource SettingLabel}" Text="Theme" />
                             <UniformGrid
                                 Grid.Row="0"
                                 Grid.Column="1"
@@ -241,12 +238,7 @@
                                     GroupName="Theme"
                                     Style="{StaticResource ModeToggleButtonStyle}">
                                     <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon
-                                            Width="15"
-                                            Height="15"
-                                            Margin="0,0,6,0"
-                                            VerticalAlignment="Center"
-                                            Kind="WeatherSunny" />
+                                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="WeatherSunny" />
                                         <TextBlock VerticalAlignment="Center" Text="Light" />
                                     </StackPanel>
                                 </RadioButton>
@@ -257,12 +249,7 @@
                                     GroupName="Theme"
                                     Style="{StaticResource ModeToggleButtonStyle}">
                                     <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon
-                                            Width="15"
-                                            Height="15"
-                                            Margin="0,0,6,0"
-                                            VerticalAlignment="Center"
-                                            Kind="WeatherNight" />
+                                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="WeatherNight" />
                                         <TextBlock VerticalAlignment="Center" Text="Dark" />
                                     </StackPanel>
                                 </RadioButton>
@@ -274,22 +261,14 @@
                                     Style="{StaticResource ModeToggleButtonStyle}"
                                     ToolTip="Follow the Windows light/dark setting">
                                     <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon
-                                            Width="15"
-                                            Height="15"
-                                            Margin="0,0,6,0"
-                                            VerticalAlignment="Center"
-                                            Kind="MonitorDashboard" />
+                                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="MonitorDashboard" />
                                         <TextBlock VerticalAlignment="Center" Text="Windows" />
                                     </StackPanel>
                                 </RadioButton>
                             </UniformGrid>
 
                             <!--  Currency  -->
-                            <TextBlock
-                                Grid.Row="2"
-                                Style="{StaticResource SettingLabel}"
-                                Text="Currency symbol" />
+                            <TextBlock Grid.Row="2" Style="{StaticResource SettingLabel}" Text="Currency symbol" />
                             <StackPanel
                                 Grid.Row="2"
                                 Grid.Column="1"
@@ -309,10 +288,7 @@
                             </StackPanel>
 
                             <!--  Date format  -->
-                            <TextBlock
-                                Grid.Row="4"
-                                Style="{StaticResource SettingLabel}"
-                                Text="Date format" />
+                            <TextBlock Grid.Row="4" Style="{StaticResource SettingLabel}" Text="Date format" />
                             <ComboBox
                                 x:Name="CmbDateFormat"
                                 Grid.Row="4"
@@ -410,12 +386,7 @@
                                 Click="BtnLockNow_Click"
                                 ToolTip="Lock the window right now">
                                 <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon
-                                        Width="14"
-                                        Height="14"
-                                        Margin="0,0,6,0"
-                                        VerticalAlignment="Center"
-                                        Kind="Lock" />
+                                    <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Lock" />
                                     <TextBlock VerticalAlignment="Center" Text="Lock now" />
                                 </StackPanel>
                             </Button>
@@ -445,7 +416,7 @@
 
                         <TextBlock x:Name="TxtPinMessage" Style="{StaticResource StatusText}" />
 
-                        <TextBlock Margin="0,14,0,0" Style="{StaticResource SettingHint}">
+                        <TextBlock Style="{StaticResource SettingHint}" Margin="0,14,0,0">
                             <Run FontWeight="SemiBold" Text="Good to know:" />
                             <Run Text="the PIN keeps this window private. It doesn't encrypt your data files, so anyone who can sign in to your Windows account can still open them. The PIN itself is never stored - only a salted hash of it." />
                         </TextBlock>
@@ -487,12 +458,7 @@
                                 Click="BtnBackupNow_Click"
                                 Style="{StaticResource PrimaryButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon
-                                        Width="15"
-                                        Height="15"
-                                        Margin="0,0,6,0"
-                                        VerticalAlignment="Center"
-                                        Kind="ContentSaveOutline" />
+                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ContentSaveOutline" />
                                     <TextBlock VerticalAlignment="Center" Text="Back up now" />
                                 </StackPanel>
                             </Button>
@@ -502,12 +468,7 @@
                                 Click="BtnSaveCopy_Click"
                                 ToolTip="Save a backup zip wherever you like - a USB stick, OneDrive, Google Drive...">
                                 <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon
-                                        Width="15"
-                                        Height="15"
-                                        Margin="0,0,6,0"
-                                        VerticalAlignment="Center"
-                                        Kind="Export" />
+                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Export" />
                                     <TextBlock VerticalAlignment="Center" Text="Save a copy to..." />
                                 </StackPanel>
                             </Button>
@@ -517,21 +478,13 @@
                                 Click="BtnRestoreFile_Click"
                                 ToolTip="Restore from a backup zip saved anywhere">
                                 <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon
-                                        Width="15"
-                                        Height="15"
-                                        Margin="0,0,6,0"
-                                        VerticalAlignment="Center"
-                                        Kind="FolderZipOutline" />
+                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FolderZipOutline" />
                                     <TextBlock VerticalAlignment="Center" Text="Restore from a file..." />
                                 </StackPanel>
                             </Button>
                         </WrapPanel>
 
-                        <TextBlock
-                            x:Name="TxtBackupMessage"
-                            Margin="0,2,0,8"
-                            Style="{StaticResource StatusText}" />
+                        <TextBlock x:Name="TxtBackupMessage" Style="{StaticResource StatusText}" Margin="0,2,0,8" />
 
                         <!--  Automatic backups  -->
                         <Grid Margin="0,8,0,0">
@@ -707,12 +660,7 @@
                                 Click="BtnOpenDataFolder_Click"
                                 ToolTip="Open the folder in File Explorer">
                                 <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon
-                                        Width="14"
-                                        Height="14"
-                                        Margin="0,0,6,0"
-                                        VerticalAlignment="Center"
-                                        Kind="FolderOpenOutline" />
+                                    <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FolderOpenOutline" />
                                     <TextBlock VerticalAlignment="Center" Text="Open" />
                                 </StackPanel>
                             </Button>

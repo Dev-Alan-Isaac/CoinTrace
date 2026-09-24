@@ -1,11 +1,14 @@
-using CoinTrace.WPF.Services;
-using MaterialDesignThemes.Wpf;
+using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Media;
+using CoinTrace.WPF.Services;
+using MaterialDesignThemes.Wpf;
 
 namespace CoinTrace.WPF.View
 {

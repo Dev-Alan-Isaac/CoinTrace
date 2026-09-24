@@ -7,9 +7,9 @@
 
     <!--
         Everything about one loan, over the Loans page's scrim:
-        header + five figures (owed, paid, left, next payment, borrower record)
-        actions: copy a reminder, borrower statement PDF, edit the loan
-        tabs: Schedule (each instalment), Payments (with receipts), Collateral (with photos)
+          header + five figures (owed, paid, left, next payment, borrower record)
+          actions: copy a reminder, borrower statement PDF, edit the loan
+          tabs: Schedule (each instalment), Payments (with receipts), Collateral (with photos)
         Its own small dialogs (reminder, collateral editor, remove) sit on an inner scrim.
     -->
 
@@ -165,12 +165,7 @@
                             Click="BtnReceipt_Click"
                             ToolTip="Save a printable receipt for this payment (PDF)">
                             <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="13"
-                                    Height="13"
-                                    Margin="0,0,5,0"
-                                    VerticalAlignment="Center"
-                                    Kind="ReceiptTextOutline" />
+                                <materialDesign:PackIcon Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" Kind="ReceiptTextOutline" />
                                 <TextBlock VerticalAlignment="Center" Text="Receipt" />
                             </StackPanel>
                         </Button>
@@ -208,8 +203,8 @@
                                         Background="{DynamicResource ContentBg}"
                                         BorderBrush="{DynamicResource SidebarBorder}"
                                         BorderThickness="1"
-                                        ClipToBounds="True"
-                                        CornerRadius="6">
+                                        CornerRadius="6"
+                                        ClipToBounds="True">
                                         <Grid>
                                             <materialDesign:PackIcon
                                                 Width="26"
@@ -462,12 +457,7 @@
                         Style="{StaticResource ActionButton}"
                         ToolTip="A ready-made message about the next payment, to paste into SMS or Messenger">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon
-                                Width="15"
-                                Height="15"
-                                Margin="0,0,6,0"
-                                VerticalAlignment="Center"
-                                Kind="MessageTextOutline" />
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="MessageTextOutline" />
                             <TextBlock VerticalAlignment="Center" Text="Reminder message" />
                         </StackPanel>
                     </Button>
@@ -476,12 +466,7 @@
                         Style="{StaticResource ActionButton}"
                         ToolTip="A printable PDF for the borrower: all their loans, payments and balance">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon
-                                Width="15"
-                                Height="15"
-                                Margin="0,0,6,0"
-                                VerticalAlignment="Center"
-                                Kind="FileAccountOutline" />
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FileAccountOutline" />
                             <TextBlock VerticalAlignment="Center" Text="Borrower statement" />
                         </StackPanel>
                     </Button>
@@ -490,12 +475,7 @@
                         Style="{StaticResource ActionButton}"
                         ToolTip="Change the amount, dates, payment plan or late fee">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon
-                                Width="15"
-                                Height="15"
-                                Margin="0,0,6,0"
-                                VerticalAlignment="Center"
-                                Kind="PencilOutline" />
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="PencilOutline" />
                             <TextBlock VerticalAlignment="Center" Text="Edit loan" />
                         </StackPanel>
                     </Button>
@@ -520,16 +500,8 @@
                         IsChecked="True"
                         Style="{StaticResource ModeToggleButtonStyle}">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon
-                                Width="15"
-                                Height="15"
-                                Margin="0,0,6,0"
-                                VerticalAlignment="Center"
-                                Kind="CalendarCheckOutline" />
-                            <TextBlock
-                                x:Name="TxtTabSchedule"
-                                VerticalAlignment="Center"
-                                Text="Schedule" />
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="CalendarCheckOutline" />
+                            <TextBlock x:Name="TxtTabSchedule" VerticalAlignment="Center" Text="Schedule" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton
@@ -539,16 +511,8 @@
                         GroupName="LoanDetailsTab"
                         Style="{StaticResource ModeToggleButtonStyle}">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon
-                                Width="15"
-                                Height="15"
-                                Margin="0,0,6,0"
-                                VerticalAlignment="Center"
-                                Kind="CashCheck" />
-                            <TextBlock
-                                x:Name="TxtTabPayments"
-                                VerticalAlignment="Center"
-                                Text="Payments" />
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="CashCheck" />
+                            <TextBlock x:Name="TxtTabPayments" VerticalAlignment="Center" Text="Payments" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton
@@ -558,16 +522,8 @@
                         GroupName="LoanDetailsTab"
                         Style="{StaticResource ModeToggleButtonStyle}">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon
-                                Width="15"
-                                Height="15"
-                                Margin="0,0,6,0"
-                                VerticalAlignment="Center"
-                                Kind="ShieldCheckOutline" />
-                            <TextBlock
-                                x:Name="TxtTabCollateral"
-                                VerticalAlignment="Center"
-                                Text="Collateral" />
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ShieldCheckOutline" />
+                            <TextBlock x:Name="TxtTabCollateral" VerticalAlignment="Center" Text="Collateral" />
                         </StackPanel>
                     </RadioButton>
                 </UniformGrid>
@@ -593,35 +549,12 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Style="{StaticResource ListHeader}" Text="#" />
-                                <TextBlock
-                                    Grid.Column="1"
-                                    Style="{StaticResource ListHeader}"
-                                    Text="DUE" />
-                                <TextBlock
-                                    Grid.Column="2"
-                                    HorizontalAlignment="Right"
-                                    Style="{StaticResource ListHeader}"
-                                    Text="AMOUNT" />
-                                <TextBlock
-                                    Grid.Column="3"
-                                    HorizontalAlignment="Right"
-                                    Style="{StaticResource ListHeader}"
-                                    Text="LATE FEE" />
-                                <TextBlock
-                                    Grid.Column="4"
-                                    HorizontalAlignment="Right"
-                                    Style="{StaticResource ListHeader}"
-                                    Text="PAID" />
-                                <TextBlock
-                                    Grid.Column="5"
-                                    HorizontalAlignment="Right"
-                                    Style="{StaticResource ListHeader}"
-                                    Text="LEFT" />
-                                <TextBlock
-                                    Grid.Column="6"
-                                    Margin="18,0,0,0"
-                                    Style="{StaticResource ListHeader}"
-                                    Text="STATUS" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource ListHeader}" Text="DUE" />
+                                <TextBlock Grid.Column="2" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="AMOUNT" />
+                                <TextBlock Grid.Column="3" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="LATE FEE" />
+                                <TextBlock Grid.Column="4" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="PAID" />
+                                <TextBlock Grid.Column="5" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="LEFT" />
+                                <TextBlock Grid.Column="6" Margin="18,0,0,0" Style="{StaticResource ListHeader}" Text="STATUS" />
                             </Grid>
                         </Border>
                         <TextBlock
@@ -649,20 +582,9 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Style="{StaticResource ListHeader}" Text="RECEIPT" />
-                                <TextBlock
-                                    Grid.Column="1"
-                                    Style="{StaticResource ListHeader}"
-                                    Text="DATE PAID" />
-                                <TextBlock
-                                    Grid.Column="2"
-                                    HorizontalAlignment="Right"
-                                    Style="{StaticResource ListHeader}"
-                                    Text="AMOUNT" />
-                                <TextBlock
-                                    Grid.Column="3"
-                                    Margin="18,0,0,0"
-                                    Style="{StaticResource ListHeader}"
-                                    Text="NOTE" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource ListHeader}" Text="DATE PAID" />
+                                <TextBlock Grid.Column="2" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="AMOUNT" />
+                                <TextBlock Grid.Column="3" Margin="18,0,0,0" Style="{StaticResource ListHeader}" Text="NOTE" />
                             </Grid>
                         </Border>
                         <TextBlock
@@ -687,12 +609,7 @@
                                 Click="BtnAddCollateral_Click"
                                 Style="{StaticResource PrimaryButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon
-                                        Width="15"
-                                        Height="15"
-                                        Margin="0,0,6,0"
-                                        VerticalAlignment="Center"
-                                        Kind="Plus" />
+                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Plus" />
                                     <TextBlock VerticalAlignment="Center" Text="Add item" />
                                 </StackPanel>
                             </Button>
@@ -755,7 +672,9 @@
                                 x:Name="TxtCollateralTitle"
                                 Style="{StaticResource DialogTitle}"
                                 Text="Add collateral" />
-                            <TextBlock x:Name="TxtCollateralSubtitle" Style="{StaticResource DialogSubtitle}" />
+                            <TextBlock
+                                x:Name="TxtCollateralSubtitle"
+                                Style="{StaticResource DialogSubtitle}" />
                         </StackPanel>
                         <Button
                             Grid.Column="1"

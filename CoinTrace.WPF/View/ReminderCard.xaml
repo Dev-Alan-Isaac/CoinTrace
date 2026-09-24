@@ -72,12 +72,7 @@
                     IsChecked="True"
                     Style="{StaticResource ModeToggleButtonStyle}">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon
-                            Width="15"
-                            Height="15"
-                            Margin="0,0,6,0"
-                            VerticalAlignment="Center"
-                            Kind="EmoticonHappyOutline" />
+                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="EmoticonHappyOutline" />
                         <TextBlock VerticalAlignment="Center" Text="Friendly" />
                     </StackPanel>
                 </RadioButton>
@@ -88,12 +83,7 @@
                     GroupName="ReminderTone"
                     Style="{StaticResource ModeToggleButtonStyle}">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon
-                            Width="15"
-                            Height="15"
-                            Margin="0,0,6,0"
-                            VerticalAlignment="Center"
-                            Kind="AlertCircleOutline" />
+                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="AlertCircleOutline" />
                         <TextBlock VerticalAlignment="Center" Text="Firm" />
                     </StackPanel>
                 </RadioButton>
@@ -130,12 +120,7 @@
                     Click="BtnCopy_Click"
                     Style="{StaticResource PrimaryButtonStyle}">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon
-                            Width="15"
-                            Height="15"
-                            Margin="0,0,6,0"
-                            VerticalAlignment="Center"
-                            Kind="ContentCopy" />
+                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ContentCopy" />
                         <TextBlock VerticalAlignment="Center" Text="Copy message" />
                     </StackPanel>
                 </Button>

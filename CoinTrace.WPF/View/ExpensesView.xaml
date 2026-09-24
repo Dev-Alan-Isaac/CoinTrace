@@ -219,14 +219,8 @@
         -->
         <DataTemplate x:Key="CategoryPickerItem">
             <StackPanel Orientation="Horizontal">
-                <Grid
-                    Width="22"
-                    Height="22"
-                    Margin="0,0,8,0">
-                    <Border
-                        Background="{Binding Color}"
-                        CornerRadius="6"
-                        Opacity="0.18" />
+                <Grid Width="22" Height="22" Margin="0,0,8,0">
+                    <Border Background="{Binding Color}" CornerRadius="6" Opacity="0.18" />
                     <materialDesign:PackIcon
                         Width="14"
                         Height="14"
@@ -551,63 +545,20 @@
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
 
-                                        <TextBlock
-                                            Grid.Row="0"
-                                            Style="{StaticResource SummaryLabel}"
-                                            Text="Expenses" />
-                                        <TextBlock
-                                            x:Name="TxtSumCount"
-                                            Grid.Row="0"
-                                            Grid.Column="1"
-                                            Style="{StaticResource SummaryValue}"
-                                            Text="0" />
+                                        <TextBlock Grid.Row="0" Style="{StaticResource SummaryLabel}" Text="Expenses" />
+                                        <TextBlock x:Name="TxtSumCount" Grid.Row="0" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="0" />
 
-                                        <TextBlock
-                                            Grid.Row="1"
-                                            Style="{StaticResource SummaryLabel}"
-                                            Text="Total" />
-                                        <TextBlock
-                                            x:Name="TxtSumTotal"
-                                            Grid.Row="1"
-                                            Grid.Column="1"
-                                            Style="{StaticResource SummaryValue}"
-                                            Text="0.00" />
+                                        <TextBlock Grid.Row="1" Style="{StaticResource SummaryLabel}" Text="Total" />
+                                        <TextBlock x:Name="TxtSumTotal" Grid.Row="1" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="0.00" />
 
-                                        <TextBlock
-                                            Grid.Row="2"
-                                            Style="{StaticResource SummaryLabel}"
-                                            Text="Paid" />
-                                        <TextBlock
-                                            x:Name="TxtSumPaid"
-                                            Grid.Row="2"
-                                            Grid.Column="1"
-                                            Foreground="#22C55E"
-                                            Style="{StaticResource SummaryValue}"
-                                            Text="0.00" />
+                                        <TextBlock Grid.Row="2" Style="{StaticResource SummaryLabel}" Text="Paid" />
+                                        <TextBlock x:Name="TxtSumPaid" Grid.Row="2" Grid.Column="1" Foreground="#22C55E" Style="{StaticResource SummaryValue}" Text="0.00" />
 
-                                        <TextBlock
-                                            Grid.Row="3"
-                                            Style="{StaticResource SummaryLabel}"
-                                            Text="Still to pay" />
-                                        <TextBlock
-                                            x:Name="TxtSumUnpaid"
-                                            Grid.Row="3"
-                                            Grid.Column="1"
-                                            Foreground="#F59E0B"
-                                            Style="{StaticResource SummaryValue}"
-                                            Text="0.00" />
+                                        <TextBlock Grid.Row="3" Style="{StaticResource SummaryLabel}" Text="Still to pay" />
+                                        <TextBlock x:Name="TxtSumUnpaid" Grid.Row="3" Grid.Column="1" Foreground="#F59E0B" Style="{StaticResource SummaryValue}" Text="0.00" />
 
-                                        <TextBlock
-                                            Grid.Row="4"
-                                            Style="{StaticResource SummaryLabel}"
-                                            Text="Overdue bills" />
-                                        <TextBlock
-                                            x:Name="TxtSumOverdue"
-                                            Grid.Row="4"
-                                            Grid.Column="1"
-                                            Foreground="#EF4444"
-                                            Style="{StaticResource SummaryValue}"
-                                            Text="0" />
+                                        <TextBlock Grid.Row="4" Style="{StaticResource SummaryLabel}" Text="Overdue bills" />
+                                        <TextBlock x:Name="TxtSumOverdue" Grid.Row="4" Grid.Column="1" Foreground="#EF4444" Style="{StaticResource SummaryValue}" Text="0" />
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -851,14 +802,8 @@
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <Grid
-                                                Width="28"
-                                                Height="28"
-                                                Margin="0,0,10,0">
-                                                <Border
-                                                    Background="{Binding CategoryColor}"
-                                                    CornerRadius="7"
-                                                    Opacity="0.18" />
+                                            <Grid Width="28" Height="28" Margin="0,0,10,0">
+                                                <Border Background="{Binding CategoryColor}" CornerRadius="7" Opacity="0.18" />
                                                 <materialDesign:PackIcon
                                                     Width="16"
                                                     Height="16"

@@ -1,9 +1,10 @@
-using CoinTrace.WPF.Models;
-using CoinTrace.WPF.Services;
+using System;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using CoinTrace.WPF.Models;
+using CoinTrace.WPF.Services;
 
 namespace CoinTrace.WPF.View
 {

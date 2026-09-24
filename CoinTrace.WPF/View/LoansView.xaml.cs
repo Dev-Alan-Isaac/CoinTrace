@@ -1,14 +1,15 @@
-using CoinTrace.WPF.Controllers;
-using CoinTrace.WPF.Models;
-using CoinTrace.WPF.Services;
+using System;
 using System.ComponentModel;
 using System.Globalization;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using CoinTrace.WPF.Models;
+using CoinTrace.WPF.Services;
 
 namespace CoinTrace.WPF.View
 {
