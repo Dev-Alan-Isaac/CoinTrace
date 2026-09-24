@@ -3,9 +3,8 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using CoinTrace.WPF.Models;
+using Newtonsoft.Json.Linq;
 
 namespace CoinTrace.WPF.Services
 {
@@ -28,12 +27,6 @@ namespace CoinTrace.WPF.Services
         public const decimal MaxInterestRate = 1000m;
 
         public static LoanManager Instance { get; } = new LoanManager(BorrowerManager.Instance);
-
-        private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
-        {
-            WriteIndented = true,
-            Converters = { new JsonStringEnumConverter() }
-        };
 
         private readonly BorrowerManager _borrowers;
         private int _nextId = 1;
@@ -74,42 +67,164 @@ namespace CoinTrace.WPF.Services
             Loans.Clear();
             _nextId = 1;
 
-            if (File.Exists(FilePath))
+            // Raw records first, then built into Loans one field at a time (see
+            // JsonDataFile). If the file isn't JSON at all this throws AFTER
+            // copying it to a backup, so nothing can be overwritten.
+            var result = JsonDataFile.ReadRecords(FilePath, "Loans");
+
+            if (result.Format != JsonDataFile.FileFormat.Missing)
             {
-                var json = File.ReadAllText(FilePath);
-                if (!string.IsNullOrWhiteSpace(json))
+                bool linksRepaired = false;
+                var loaded = new List<Loan>();
+
+                foreach (var record in result.Records)
                 {
-                    var store = JsonSerializer.Deserialize<LoanStore>(json, JsonOptions) ?? new LoanStore();
-
-                    foreach (var loan in store.Loans.OrderBy(l => l.Id))
-                    {
-                        loan.Borrower = _borrowers.FindById(loan.BorrowerId);
-                        Loans.Add(loan);
-                    }
-
-                    int maxId = Loans.Count == 0 ? 0 : Loans.Max(l => l.Id);
-                    _nextId = Math.Max(store.NextId, maxId + 1);
+                    loaded.Add(FromRecord(record, out bool relinked));
+                    linksRepaired |= relinked;
                 }
+
+                bool idsRepaired = RepairIds(loaded);
+
+                foreach (var loan in loaded.OrderBy(l => l.Id))
+                {
+                    loan.Borrower = _borrowers.FindById(loan.BorrowerId);
+                    Loans.Add(loan);
+                }
+
+                int maxId = Loans.Count == 0 ? 0 : Loans.Max(l => l.Id);
+                _nextId = Math.Max(result.NextId, maxId + 1);
+
+                // Old format, text IDs, or borrower links that had to be translated
+                // from GUIDs: rewrite once in the current format.
+                if (result.Format == JsonDataFile.FileFormat.Legacy || idsRepaired || linksRepaired)
+                    UpgradeFile();
             }
 
             RefreshBorrowerTotals();
         }
 
+        /// <summary>
+        /// Builds a Loan from one raw record, accepting older field names. Never
+        /// throws. <paramref name="relinked"/> is true when the borrower link had
+        /// to be translated from an old text/GUID ID to the borrower's new number.
+        /// </summary>
+        private Loan FromRecord(JObject record, out bool relinked)
+        {
+            relinked = false;
+
+            decimal principal = JsonDataFile.Dec(record, "Principal", "Amount", "LoanAmount", "AmountBorrowed", "Borrowed", "Capital");
+
+            var loan = new Loan
+            {
+                Principal = principal,
+                InterestRate = ReadInterestRate(record, principal),
+                AmountPaid = JsonDataFile.Dec(record, "AmountPaid", "Paid", "TotalPaid", "PaidAmount", "Payments"),
+                LoanDate = (JsonDataFile.Date(record, "LoanDate", "Date", "DateBorrowed", "DateIssued", "StartDate", "CreatedAt")
+                            ?? DateTime.Today).Date,
+                LastPaymentDate = JsonDataFile.Date(record, "LastPaymentDate", "LastPaid", "LastPayment", "DatePaid"),
+                Notes = JsonDataFile.Str(record, "Notes", "Note", "Remarks", "Comment", "Description", "Purpose")
+            };
+
+            // Loan's own Id: numbers are kept; GUID/text ones become 0 and get a
+            // fresh number in RepairIds (nothing else refers to a loan's ID).
+            loan.Id = JsonDataFile.Int(record, "Id", "LoanId") is int id && id > 0 ? id : 0;
+
+            // Link to the borrower - a number, an old GUID, or a nested { "Borrower": { "Id": ... } }.
+            var borrowerToken = JsonDataFile.Find(record, "BorrowerId", "Borrower_Id", "ClientId", "CustomerId");
+            if (borrowerToken == null && JsonDataFile.Find(record, "Borrower") is JObject nested)
+                borrowerToken = JsonDataFile.Find(nested, "Id", "BorrowerId");
+
+            var numericBorrowerId = JsonDataFile.AsInt(borrowerToken);
+            if (numericBorrowerId > 0 && _borrowers.FindById(numericBorrowerId.Value) != null)
+            {
+                loan.BorrowerId = numericBorrowerId.Value;
+            }
+            else if (borrowerToken != null)
+            {
+                // Old GUID (or a number that no longer exists): look it up through
+                // the IDs borrowers had before the upgrade.
+                var match = _borrowers.FindByLegacyId(JsonDataFile.AsString(borrowerToken));
+                if (match != null)
+                {
+                    loan.BorrowerId = match.Id;
+                    relinked = true;
+                }
+                else
+                {
+                    loan.BorrowerId = numericBorrowerId ?? 0;   // shown as "(unknown borrower)" - fix via Edit
+                }
+            }
+
+            return loan;
+        }
+
+        /// <summary>
+        /// Interest as a percentage. Older files may store it as a percent
+        /// ("InterestRate": 33), as an amount ("Interest": 4950), or only as a
+        /// total to pay ("Total": 19950) - all three are turned into the rate.
+        /// </summary>
+        private static decimal ReadInterestRate(JObject record, decimal principal)
+        {
+            var rateToken = JsonDataFile.Find(record, "InterestRate", "Rate", "InterestPercent", "InterestPercentage");
+            if (rateToken != null)
+                return JsonDataFile.AsDecimal(rateToken) ?? 0m;
+
+            if (principal <= 0m)
+                return JsonDataFile.Dec(record, "Interest");
+
+            // "Interest": 33 is a percent; "Interest": 4950 on a 15,000 loan is an amount.
+            var interestToken = JsonDataFile.Find(record, "Interest");
+            if (interestToken != null)
+            {
+                var interest = JsonDataFile.AsDecimal(interestToken) ?? 0m;
+                return interest > 100m ? Math.Round(interest / principal * 100m, 4) : interest;
+            }
+
+            var total = JsonDataFile.Dec(record, "TotalDue", "Total", "TotalAmount", "TotalToPay", "AmountDue");
+            return total > principal ? Math.Round((total - principal) / principal * 100m, 4) : 0m;
+        }
+
+        /// <summary>Gives a proper ID to any loan whose ID is missing, negative or duplicated.</summary>
+        private static bool RepairIds(List<Loan> loans)
+        {
+            var seen = new HashSet<int>();
+            int next = loans.Count == 0 ? 1 : Math.Max(1, loans.Max(l => l.Id) + 1);
+            bool changed = false;
+
+            foreach (var loan in loans)
+            {
+                if (loan.Id <= 0 || !seen.Add(loan.Id))
+                {
+                    loan.Id = next++;
+                    seen.Add(loan.Id);
+                    changed = true;
+                }
+            }
+
+            return changed;
+        }
+
+        /// <summary>Saves in the current format, keeping a copy of the old file first.</summary>
+        private void UpgradeFile()
+        {
+            try
+            {
+                JsonDataFile.BackUp(FilePath, "before-upgrade");
+                Save();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[LoanManager] Couldn't upgrade {FilePath}: {ex.Message}");
+            }
+        }
+
         public void Save()
         {
-            var directory = Path.GetDirectoryName(FilePath);
-            if (!string.IsNullOrEmpty(directory))
-                Directory.CreateDirectory(directory);
-
-            var store = new LoanStore
+            JsonDataFile.WriteAtomic(FilePath, new LoanStore
             {
                 NextId = _nextId,
                 Loans = Loans.ToList()
-            };
-
-            var tempPath = FilePath + ".tmp";
-            File.WriteAllText(tempPath, JsonSerializer.Serialize(store, JsonOptions));
-            File.Move(tempPath, FilePath, true);
+            });
         }
 
         // ---------------------------------------------------------------- CRUD

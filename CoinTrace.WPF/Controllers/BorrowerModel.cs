@@ -1,7 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Text.Json.Serialization;
+using Newtonsoft.Json;   // [JsonIgnore] / [JsonProperty] - data files are read/written with Newtonsoft
 
 namespace CoinTrace.WPF.Models
 {
@@ -57,6 +57,7 @@ namespace CoinTrace.WPF.Models
         private DateTime _createdAt = DateTime.Now;
         private int _loanCount;
         private decimal _balance;
+        private string _legacyId;
 
         public int Id
         {
@@ -103,6 +104,19 @@ namespace CoinTrace.WPF.Models
         {
             get => _createdAt;
             set => Set(ref _createdAt, value);
+        }
+
+        /// <summary>
+        /// The ID this borrower had in an older borrowers.json that used text/GUID
+        /// IDs (e.g. "3f2b8c1e-..."). Kept so old loans that point at a borrower by
+        /// that GUID still find the right person. Null for borrowers created in
+        /// this version, and then left out of the file entirely.
+        /// </summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public string LegacyId
+        {
+            get => _legacyId;
+            set => _legacyId = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
         }
 
         /// <summary>Zero-padded ID for display, e.g. "B-0007". Not saved to disk.</summary>

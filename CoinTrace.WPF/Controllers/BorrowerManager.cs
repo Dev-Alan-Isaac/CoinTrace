@@ -3,9 +3,8 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using CoinTrace.WPF.Models;
+using Newtonsoft.Json.Linq;
 
 namespace CoinTrace.WPF.Services
 {
@@ -29,12 +28,6 @@ namespace CoinTrace.WPF.Services
         public static BorrowerManager Instance { get; } = new BorrowerManager();
 
         private bool _isLoaded;
-
-        private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
-        {
-            WriteIndented = true,
-            Converters = { new JsonStringEnumConverter() }
-        };
 
         // Next ID is persisted (not derived from Max(Id)+1) so a deleted
         // borrower's ID is never handed out again to someone else.
@@ -75,39 +68,154 @@ namespace CoinTrace.WPF.Services
             Borrowers.Clear();
             _nextId = 1;
 
-            if (!File.Exists(FilePath))
+            // Raw records first (never fails on a field's type), then built into
+            // Borrowers one field at a time. If the file isn't JSON at all this
+            // throws AFTER copying it to a backup, so the empty list we're left
+            // with can't overwrite anyone's data.
+            var result = JsonDataFile.ReadRecords(FilePath, "Borrowers");
+            if (result.Format == JsonDataFile.FileFormat.Missing)
                 return;
 
-            var json = File.ReadAllText(FilePath);
-            if (string.IsNullOrWhiteSpace(json))
-                return;
+            var loaded = result.Records.Select(FromRecord).ToList();
 
-            var store = JsonSerializer.Deserialize<BorrowerStore>(json, JsonOptions) ?? new BorrowerStore();
+            // GUID/text IDs from an old file come through as Id 0 (with the old
+            // value kept in LegacyId) and get fresh numbers here, in file order.
+            bool idsRepaired = RepairIds(loaded);
 
-            foreach (var borrower in store.Borrowers.OrderBy(b => b.Id))
+            foreach (var borrower in loaded.OrderBy(b => b.Id))
                 Borrowers.Add(borrower);
 
             int maxId = Borrowers.Count == 0 ? 0 : Borrowers.Max(b => b.Id);
-            _nextId = Math.Max(store.NextId, maxId + 1);
+            _nextId = Math.Max(result.NextId, maxId + 1);
+
+            // Old format, text IDs or broken IDs: rewrite once in the current format.
+            if (result.Format == JsonDataFile.FileFormat.Legacy || idsRepaired)
+                UpgradeFile();
+        }
+
+        /// <summary>
+        /// Builds a Borrower from one raw record, accepting the field names an
+        /// older version (or another tool) may have used. Never throws - a
+        /// missing or unreadable field just keeps its default.
+        /// </summary>
+        private static Borrower FromRecord(JObject record)
+        {
+            var borrower = new Borrower
+            {
+                Name = JsonDataFile.Str(record, "Name", "FullName", "BorrowerName", "ClientName", "CustomerName"),
+                Address = JsonDataFile.Str(record, "Address", "HomeAddress", "Location"),
+                Contact = JsonDataFile.Str(record, "Contact", "ContactNumber", "Phone", "PhoneNumber", "Mobile", "MobileNumber", "Email"),
+                Status = ParseStatus(JsonDataFile.Find(record, "Status", "State")),
+                Notes = JsonDataFile.Str(record, "Notes", "Note", "Remarks", "Comment", "Comments", "Description"),
+                CreatedAt = JsonDataFile.Date(record, "CreatedAt", "DateCreated", "Created", "DateAdded", "RegisteredAt", "DateRegistered")
+                            ?? DateTime.Now
+            };
+
+            // "First"/"Last" name split, if there was no single name field.
+            if (borrower.Name.Length == 0)
+                borrower.Name = $"{JsonDataFile.Str(record, "FirstName", "GivenName")} {JsonDataFile.Str(record, "LastName", "Surname", "FamilyName")}".Trim();
+
+            // Id: a whole number is used as-is. Anything else (a GUID like
+            // "3f2b8c1e-...") is kept as LegacyId and replaced by a number in
+            // RepairIds, so loans that still point at the GUID can be matched.
+            var idToken = JsonDataFile.Find(record, "Id", "BorrowerId");
+            var numericId = JsonDataFile.AsInt(idToken);
+            if (numericId > 0)
+                borrower.Id = numericId.Value;
+            else if (idToken != null)
+                borrower.LegacyId = JsonDataFile.AsString(idToken);
+
+            // Current-format files carry LegacyId themselves once upgraded.
+            var savedLegacyId = JsonDataFile.Str(record, "LegacyId");
+            if (savedLegacyId.Length > 0)
+                borrower.LegacyId = savedLegacyId;
+
+            return borrower;
+        }
+
+        /// <summary>"Active"/"active"/0, plus common synonyms from other versions; anything unknown = Active.</summary>
+        private static BorrowerStatus ParseStatus(JToken token)
+        {
+            var number = JsonDataFile.AsInt(token);
+            if (number.HasValue)
+                return Enum.IsDefined(typeof(BorrowerStatus), number.Value) ? (BorrowerStatus)number.Value : BorrowerStatus.Active;
+
+            var text = JsonDataFile.AsString(token);
+            if (Enum.TryParse(text, ignoreCase: true, out BorrowerStatus parsed) && Enum.IsDefined(typeof(BorrowerStatus), parsed))
+                return parsed;
+
+            switch (text.Trim().ToLowerInvariant())
+            {
+                case "late":
+                case "delinquent":
+                case "pastdue":
+                case "past due":
+                    return BorrowerStatus.Overdue;
+                case "paid":
+                case "cleared":
+                case "closed":
+                case "completed":
+                case "done":
+                    return BorrowerStatus.Settled;
+                case "disabled":
+                case "archived":
+                case "blocked":
+                    return BorrowerStatus.Inactive;
+                default:
+                    return BorrowerStatus.Active;
+            }
+        }
+
+        /// <summary>
+        /// Gives a proper ID to any borrower whose ID is missing (0), negative
+        /// or already used by someone else. Returns true if anything changed.
+        /// </summary>
+        private static bool RepairIds(List<Borrower> borrowers)
+        {
+            var seen = new HashSet<int>();
+            int next = borrowers.Count == 0 ? 1 : Math.Max(1, borrowers.Max(b => b.Id) + 1);
+            bool changed = false;
+
+            foreach (var borrower in borrowers)
+            {
+                if (borrower.Id <= 0 || !seen.Add(borrower.Id))
+                {
+                    borrower.Id = next++;
+                    seen.Add(borrower.Id);
+                    changed = true;
+                }
+            }
+
+            return changed;
+        }
+
+        /// <summary>
+        /// Saves the just-loaded data in the current format, keeping a copy of
+        /// the old file first. If this fails the data is still fine in memory
+        /// and the upgrade simply happens on the next normal save.
+        /// </summary>
+        private void UpgradeFile()
+        {
+            try
+            {
+                JsonDataFile.BackUp(FilePath, "before-upgrade");
+                Save();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[BorrowerManager] Couldn't upgrade {FilePath}: {ex.Message}");
+            }
         }
 
         public void Save()
         {
-            var directory = Path.GetDirectoryName(FilePath);
-            if (!string.IsNullOrEmpty(directory))
-                Directory.CreateDirectory(directory);
-
-            var store = new BorrowerStore
+            // Temp file + swap inside WriteAtomic - a crash mid-write can't leave
+            // a half-written borrowers.json behind.
+            JsonDataFile.WriteAtomic(FilePath, new BorrowerStore
             {
                 NextId = _nextId,
                 Borrowers = Borrowers.ToList()
-            };
-
-            // Write to a temp file first, then swap it in - a crash mid-write
-            // can't leave a half-written borrowers.json behind.
-            var tempPath = FilePath + ".tmp";
-            File.WriteAllText(tempPath, JsonSerializer.Serialize(store, JsonOptions));
-            File.Move(tempPath, FilePath, true);
+            });
         }
 
         // ---------------------------------------------------------------- CRUD
@@ -190,6 +298,14 @@ namespace CoinTrace.WPF.Services
         public int CountByStatus(BorrowerStatus status) => Borrowers.Count(b => b.Status == status);
 
         public Borrower FindById(int id) => Borrowers.FirstOrDefault(b => b.Id == id);
+
+        /// <summary>Finds a borrower by the text/GUID ID they had in an older file (see Borrower.LegacyId).</summary>
+        public Borrower FindByLegacyId(string legacyId)
+        {
+            if (string.IsNullOrWhiteSpace(legacyId)) return null;
+            var key = legacyId.Trim();
+            return Borrowers.FirstOrDefault(b => string.Equals(b.LegacyId, key, StringComparison.OrdinalIgnoreCase));
+        }
 
         /// <summary>
         /// Returns a user-facing error message, or null when the name is OK.

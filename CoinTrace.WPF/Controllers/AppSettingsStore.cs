@@ -1,7 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Text.Json;
+using Newtonsoft.Json;
 
 namespace CoinTrace.WPF.Services
 {
@@ -27,9 +27,11 @@ namespace CoinTrace.WPF.Services
         public const string ThemeDark = "Dark";
         public const string ThemeSystem = "System";
 
-        private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
+        private static readonly JsonSerializerSettings JsonSettings = new JsonSerializerSettings
         {
-            WriteIndented = true
+            Formatting = Formatting.Indented,
+            // Unknown keys (from a newer/older version) are skipped, not an error.
+            MissingMemberHandling = MissingMemberHandling.Ignore
         };
 
         private static SettingsData _data;
@@ -93,7 +95,7 @@ namespace CoinTrace.WPF.Services
 
                 // Temp file + swap, so a crash mid-write can't corrupt settings.json.
                 var tempPath = FilePath + ".tmp";
-                File.WriteAllText(tempPath, JsonSerializer.Serialize(_data, JsonOptions));
+                File.WriteAllText(tempPath, JsonConvert.SerializeObject(_data, JsonSettings));
                 File.Move(tempPath, FilePath, true);
                 return true;
             }
@@ -122,7 +124,7 @@ namespace CoinTrace.WPF.Services
                 if (string.IsNullOrWhiteSpace(json))
                     return new SettingsData();
 
-                var data = JsonSerializer.Deserialize<SettingsData>(json, JsonOptions) ?? new SettingsData();
+                var data = JsonConvert.DeserializeObject<SettingsData>(json, JsonSettings) ?? new SettingsData();
 
                 // Clean up anything hand-edited or left by an older version.
                 data.Theme = NormalizeTheme(data.Theme);
