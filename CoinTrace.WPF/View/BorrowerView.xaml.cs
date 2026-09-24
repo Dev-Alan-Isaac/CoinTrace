@@ -48,6 +48,7 @@ namespace CoinTrace.WPF.View
 
             Loaded += BorrowerView_Loaded;
             Unloaded += BorrowerView_Unloaded;
+            BorrowerReminder.CloseRequested += (s, e) => CloseOverlay();
         }
 
         private void Borrowers_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
@@ -89,12 +90,54 @@ namespace CoinTrace.WPF.View
             _manager.Borrowers.CollectionChanged -= Borrowers_CollectionChanged;
             _manager.Borrowers.CollectionChanged += Borrowers_CollectionChanged;
 
+            DepositManager.Instance.RefreshIfDayChanged();   // reliability and balances as of today
+
             RefreshSummary();
             UpdateSelectionState();
         }
 
         private void BorrowerView_Unloaded(object sender, RoutedEventArgs e)
             => _manager.Borrowers.CollectionChanged -= Borrowers_CollectionChanged;
+
+        // ================================================================ statement + reminder
+
+        private void BtnStatement_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(DataGridBorrowers.SelectedItem is Borrower borrower)) return;
+            try
+            {
+                var deposits = DepositManager.Instance;
+                deposits.EnsureLoaded();
+                CollateralManager.Instance.EnsureLoaded();
+                var doc = LoanDocuments.Statement(borrower, _loans.Loans, deposits.Deposits, CollateralManager.Instance.Items, DateTime.Today);
+                ExportHelper.SavePdf((FrameworkElement)sender, doc);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(Window.GetWindow(this), $"Couldn't make the statement:\n\n{ex.Message}", "Statement",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        private void BtnReminder_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(DataGridBorrowers.SelectedItem is Borrower borrower)) return;
+
+            // The loan that needs a reminder most: one with a late payment (the oldest
+            // first), otherwise the one whose next payment is due soonest.
+            var loan = _loans.Loans
+                .Where(l => l.BorrowerId == borrower.Id && l.Remaining > 0m)
+                .OrderByDescending(l => l.LateInstallmentCount > 0)
+                .ThenBy(l => l.NextDueDate ?? DateTime.MaxValue)
+                .FirstOrDefault();
+
+            if (loan == null || !BorrowerReminder.ShowFor(loan))
+            {
+                TxtHeaderHint.Text = $"{borrower.Name} doesn't owe anything right now - nothing to remind about.";
+                return;
+            }
+            ShowOverlay(BorrowerReminder);
+        }
 
         // ================================================================ header buttons
 
@@ -137,10 +180,14 @@ namespace CoinTrace.WPF.View
 
             BtnEditBorrower.IsEnabled = hasSelection;
             BtnDeleteBorrower.IsEnabled = hasSelection;
+            BtnStatement.IsEnabled = hasSelection && selected.LoanCount > 0;
+            BtnReminder.IsEnabled = hasSelection && selected.Balance > 0m;
 
             TxtHeaderHint.Text = hasSelection
                 ? $"Selected: {selected.Name} ({selected.DisplayId})"
-                : "Select a borrower to edit or remove them.";
+                  + (selected.LoanCount > 0 ? $" · {selected.Balance.ToMoney()} owed · {selected.Reliability.Label.ToLowerInvariant()}" : string.Empty)
+                  + (selected.Reliability.DueCount > 0 ? $" ({selected.Reliability.Summary})" : string.Empty)
+                : "Select a borrower to edit or remove them, print a statement or copy a payment reminder.";
         }
 
         private void RefreshSummary()
@@ -167,10 +214,11 @@ namespace CoinTrace.WPF.View
 
         private bool IsOverlayOpen => OverlayScrim.Visibility == Visibility.Visible;
 
-        private void ShowOverlay(Border card)
+        private void ShowOverlay(FrameworkElement card)
         {
             BorrowerEditorCard.Visibility = card == BorrowerEditorCard ? Visibility.Visible : Visibility.Collapsed;
             DeleteConfirmCard.Visibility = card == DeleteConfirmCard ? Visibility.Visible : Visibility.Collapsed;
+            BorrowerReminder.Visibility = card == BorrowerReminder ? Visibility.Visible : Visibility.Collapsed;
             OverlayScrim.Visibility = Visibility.Visible;
         }
 
@@ -179,6 +227,7 @@ namespace CoinTrace.WPF.View
             OverlayScrim.Visibility = Visibility.Collapsed;
             BorrowerEditorCard.Visibility = Visibility.Collapsed;
             DeleteConfirmCard.Visibility = Visibility.Collapsed;
+            BorrowerReminder.Visibility = Visibility.Collapsed;
             _editing = null;
             _pendingDelete = null;
             DataGridBorrowers.Focus();

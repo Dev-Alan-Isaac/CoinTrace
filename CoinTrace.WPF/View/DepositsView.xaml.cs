@@ -87,6 +87,7 @@ namespace CoinTrace.WPF.View
             _deposits.Deposits.CollectionChanged -= Deposits_CollectionChanged;
             _deposits.Deposits.CollectionChanged += Deposits_CollectionChanged;
 
+            _deposits.RefreshIfDayChanged();   // late fees that fell due since yesterday count in "left"
             RefreshAll();
         }
 
@@ -204,6 +205,7 @@ namespace CoinTrace.WPF.View
 
             BtnEditDeposit.IsEnabled = hasSelection;
             BtnDeleteDeposit.IsEnabled = hasSelection;
+            BtnReceipt.IsEnabled = hasSelection;
 
             if (!hasSelection)
             {
@@ -401,7 +403,13 @@ namespace CoinTrace.WPF.View
 
             // While editing, this deposit's own amount isn't "paid" yet from the form's point of view.
             decimal ownAmount = _editing != null && _editing.LoanId == loan.Id ? _editing.Amount : 0m;
-            TxtLoanTotal.Text = loan.TotalDue.ToMoney();
+            TxtLoanTotal.Text = loan.TotalOwed.ToMoney();   // includes late fees charged
+            TxtLoanTotal.ToolTip = loan.LateFees > 0m
+                ? $"{loan.TotalDue.ToMoney()} + {loan.LateFees.ToMoney()} late fees"
+                : null;
+            TxtLoanPerson.ToolTip = loan.NextInstallment != null && loan.Remaining > 0m
+                ? $"Next: {loan.NextAmountDue.ToMoney()} · {loan.DueText.ToLowerInvariant()}. Payments go to the oldest unpaid instalment first."
+                : null;
             TxtLoanPaid.Text = (loan.AmountPaid - ownAmount).ToMoney();
             TxtLoanLeft.Text = _deposits.AvailableFor(loan, _editing).ToMoney();
         }
@@ -587,6 +595,24 @@ namespace CoinTrace.WPF.View
                 table.AddRow(d.DisplayId, d.Date, d.Loan?.DisplayName ?? string.Empty, d.Loan?.Borrower?.Name ?? string.Empty, d.Amount, d.Note);
             table.Totals = new object[] { null, "Total", null, null, rows.Sum(d => d.Amount), null };
             return document;
+        }
+
+        // ================================================================ receipt
+
+        /// <summary>A printable receipt for the selected payment: what it paid off and the balance after it.</summary>
+        private void BtnReceipt_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(DataGridDeposits.SelectedItem is Deposit deposit)) return;
+            try
+            {
+                var doc = LoanDocuments.Receipt(deposit, _deposits.Deposits);
+                ExportHelper.SavePdf((FrameworkElement)sender, doc);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(Window.GetWindow(this), $"Couldn't make the receipt:\n\n{ex.Message}", "Receipt",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
     }
 }

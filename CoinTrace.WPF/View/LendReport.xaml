@@ -503,7 +503,7 @@
                                                 Text="{Binding DisplayName}"
                                                 TextTrimming="CharacterEllipsis" />
                                             <TextBlock FontSize="10.5" Foreground="{DynamicResource TextSecondary}">
-                                                <Run Text="{Binding Borrower.Name, Mode=OneWay, FallbackValue='(unknown)'}" /><Run Text=" · ends " /><Run Text="{Binding EndDate, Converter={StaticResource Date}, Mode=OneWay}" />
+                                                <Run Text="{Binding Borrower.Name, Mode=OneWay, FallbackValue='(unknown)'}" /><Run Text=" · due " /><Run Text="{Binding NextDueDate, Converter={StaticResource Date}, Mode=OneWay}" />
                                             </TextBlock>
                                         </StackPanel>
                                         <StackPanel
@@ -516,7 +516,8 @@
                                                 FontSize="12.5"
                                                 FontWeight="SemiBold"
                                                 Foreground="{DynamicResource TextPrimary}"
-                                                Text="{Binding Remaining, Converter={StaticResource Money}, ConverterParameter=left}" />
+                                                Text="{Binding NextAmountDue, Converter={StaticResource Money}}"
+                                                ToolTip="{Binding Remaining, Converter={StaticResource Money}, ConverterParameter=left}" />
                                             <TextBlock
                                                 x:Name="Due"
                                                 HorizontalAlignment="Right"

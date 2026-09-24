@@ -44,6 +44,55 @@ namespace CoinTrace.WPF.Services
         {
             _loans = loans ?? throw new ArgumentNullException(nameof(loans));
             FilePath = filePath ?? throw new ArgumentNullException(nameof(filePath));
+            _loans.LoansChanged = OnLoansChanged;
+        }
+
+        // ================================================================ schedules
+
+        private DateTime _scheduledFor = DateTime.MinValue;
+
+        /// <summary>
+        /// A loan was added, edited or removed (or loans were loaded). Schedules need
+        /// the payments, so if they aren't loaded yet (e.g. only the Borrowers page
+        /// has opened) they're loaded now.
+        /// </summary>
+        private void OnLoansChanged()
+        {
+            if (!_isLoaded)
+            {
+                try
+                {
+                    Load();   // ends with RefreshSchedules
+                }
+                catch (Exception ex)
+                {
+                    // Let the Deposits page (or whoever calls EnsureLoaded next) show the error.
+                    _isLoaded = false;
+                    System.Diagnostics.Debug.WriteLine($"[DepositManager] Couldn't load deposits for schedules: {ex.Message}");
+                }
+                return;
+            }
+            RefreshSchedules();
+        }
+
+        /// <summary>
+        /// Recomputes every loan's instalments and late fees and every borrower's
+        /// reliability (LoanSchedule), then the borrowers' balances.
+        /// </summary>
+        public void RefreshSchedules() => RefreshSchedules(DateTime.Today);
+
+        public void RefreshSchedules(DateTime today)
+        {
+            LoanSchedule.RefreshAll(_loans.Loans, Deposits, _loans.Borrowers.Borrowers, today);
+            _scheduledFor = today.Date;
+            _loans.RefreshBorrowerTotals();
+        }
+
+        /// <summary>Pages call this when shown: after midnight, payments can become late and fees fall due.</summary>
+        public void RefreshIfDayChanged()
+        {
+            if (_isLoaded && _scheduledFor != DateTime.Today)
+                RefreshSchedules();
         }
 
         // ================================================================ load / save
@@ -65,7 +114,10 @@ namespace CoinTrace.WPF.Services
 
             var result = JsonDataFile.ReadRecords(FilePath, "Deposits");
             if (result.Format == JsonDataFile.FileFormat.Missing)
+            {
+                RefreshSchedules();
                 return;
+            }
 
             var loaded = result.Records.Select(FromRecord).ToList();
             bool idsRepaired = RepairIds(loaded);
@@ -91,6 +143,8 @@ namespace CoinTrace.WPF.Services
                     System.Diagnostics.Debug.WriteLine($"[DepositManager] Couldn't upgrade {FilePath}: {ex.Message}");
                 }
             }
+
+            RefreshSchedules();
         }
 
         public void Save()
@@ -158,10 +212,11 @@ namespace CoinTrace.WPF.Services
                 _nextId--;
                 loan.CopyDetailsFrom(loanBackup);
                 TryResave();
+                RefreshSchedules();
                 throw;
             }
 
-            _loans.RefreshBorrowerTotals();
+            RefreshSchedules();
             return deposit;
         }
 
@@ -201,10 +256,11 @@ namespace CoinTrace.WPF.Services
                 if (oldLoan != null) oldLoan.CopyDetailsFrom(oldLoanBackup);
                 if (newLoan != null) newLoan.CopyDetailsFrom(newLoanBackup);
                 TryResave();
+                RefreshSchedules();
                 throw;
             }
 
-            _loans.RefreshBorrowerTotals();
+            RefreshSchedules();
         }
 
         /// <summary>Removes a deposit and takes its amount back off the loan's paid amount.</summary>
@@ -230,10 +286,11 @@ namespace CoinTrace.WPF.Services
                 Deposits.Insert(index, deposit);
                 if (loan != null) loan.CopyDetailsFrom(loanBackup);
                 TryResave();
+                RefreshSchedules();
                 throw;
             }
 
-            _loans.RefreshBorrowerTotals();
+            RefreshSchedules();
         }
 
         /// <summary>
@@ -259,6 +316,7 @@ namespace CoinTrace.WPF.Services
                 foreach (var deposit in removed)
                     Deposits.Add(deposit);
                 TryResave();
+                RefreshSchedules();
                 throw;
             }
         }

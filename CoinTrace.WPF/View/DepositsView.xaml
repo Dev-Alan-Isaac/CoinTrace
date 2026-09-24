@@ -329,7 +329,7 @@
 
                             <Button
                                 x:Name="BtnAddDeposit"
-                                Width="170"
+                                Width="240"
                                 Height="40"
                                 Click="BtnAddDeposit_Click"
                                 Style="{StaticResource AccentSuccessButtonStyle}"
@@ -350,7 +350,18 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="8" />
                                     <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
+
+                                <Button
+                                    x:Name="BtnReceipt"
+                                    Grid.Column="4"
+                                    Height="30"
+                                    Click="BtnReceipt_Click"
+                                    Content="Receipt"
+                                    IsEnabled="False"
+                                    ToolTip="Save a printable receipt for the selected payment (PDF)" />
 
                                 <Button
                                     x:Name="BtnEditDeposit"

@@ -544,7 +544,10 @@ namespace CoinTrace.WPF.View
             }
 
             string when = info != null ? $"the {info.KindLabel.ToLowerInvariant()} backup from {info.CreatedText}" : Path.GetFileName(path);
-            string contents = string.Join(", ", files.Select(f => Path.GetFileNameWithoutExtension(f).Replace('-', ' ')));
+            int photos = files.Count(BackupService.IsPhotoEntry);
+            string contents = string.Join(", ", files.Where(f => !BackupService.IsPhotoEntry(f))
+                                                    .Select(f => Path.GetFileNameWithoutExtension(f).Replace('-', ' ')))
+                              + (photos == 0 ? string.Empty : photos == 1 ? ", 1 photo" : $", {photos} photos");
 
             ShowConfirm(
                 title: "Restore this backup?",
@@ -701,6 +704,13 @@ namespace CoinTrace.WPF.View
                 parts.Add(Count(SavingsManager.Instance.Entries.Count, "savings entry", "savings entries"));
             }
             catch (Exception ex) { parts.Add($"Savings couldn't be read ({ex.Message})"); }
+            try
+            {
+                CollateralManager.Instance.EnsureLoaded();
+                int items = CollateralManager.Instance.Items.Count;
+                if (items > 0) parts.Add(Count(items, "collateral item", "collateral items"));
+            }
+            catch (Exception ex) { parts.Add($"Collateral couldn't be read ({ex.Message})"); }
 
             long bytes = 0;
             try
@@ -709,6 +719,8 @@ namespace CoinTrace.WPF.View
                     .Select(f => new FileInfo(Path.Combine(_backups.DataFolder, f)))
                     .Where(f => f.Exists)
                     .Sum(f => f.Length);
+                var photos = new DirectoryInfo(CollateralManager.Instance.PhotosFolder);
+                if (photos.Exists) bytes += photos.GetFiles().Sum(f => f.Length);
             }
             catch (IOException) { }
 

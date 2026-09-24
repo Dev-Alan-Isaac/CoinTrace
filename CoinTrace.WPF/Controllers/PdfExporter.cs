@@ -46,7 +46,7 @@ namespace CoinTrace.WPF.Services
             pdf.Info.Title = document.Title;
             pdf.Info.Creator = "Coin Trace";
 
-            var state = new PageState(pdf, fonts);
+            var state = new PageState(pdf, fonts, document.Portrait);
             state.NewPage();
 
             // ---- title block (first page only)
@@ -63,6 +63,8 @@ namespace CoinTrace.WPF.Services
             {
                 if (section.IsFacts)
                     DrawFacts(state, section);
+                else if (section.IsText)
+                    DrawParagraphs(state, section);
                 else
                     DrawTable(state, section);
                 state.Y += 14;
@@ -84,10 +86,51 @@ namespace CoinTrace.WPF.Services
             state.Y += 18;
         }
 
-        /// <summary>Headline numbers as tiles, 4 per row.</summary>
+        /// <summary>Wrapped paragraphs of plain text.</summary>
+        private static void DrawParagraphs(PageState state, ExportSection section)
+        {
+            const double lineHeight = 13;
+            DrawHeading(state, section.Heading, lineHeight);
+            foreach (var paragraph in section.Paragraphs)
+            {
+                foreach (var line in Wrap(state.Gfx, paragraph, state.Fonts.Text, state.ContentWidth))
+                {
+                    state.EnsureSpace(lineHeight);
+                    state.Gfx.DrawString(line, state.Fonts.Text, new XSolidBrush(Ink), Margin, state.Y, XStringFormats.TopLeft);
+                    state.Y += lineHeight;
+                }
+                state.Y += 4;
+            }
+        }
+
+        /// <summary>Splits text into lines that fit the width (breaks on spaces; keeps explicit line breaks).</summary>
+        private static IEnumerable<string> Wrap(XGraphics gfx, string text, XFont font, double width)
+        {
+            foreach (var rawLine in (text ?? string.Empty).Replace("\r", "").Split('\n'))
+            {
+                var words = rawLine.Split(' ');
+                var line = string.Empty;
+                foreach (var word in words)
+                {
+                    var candidate = line.Length == 0 ? word : line + " " + word;
+                    if (line.Length > 0 && gfx.MeasureString(candidate, font).Width > width)
+                    {
+                        yield return line;
+                        line = word;
+                    }
+                    else
+                    {
+                        line = candidate;
+                    }
+                }
+                yield return Fit(gfx, line, font, width);
+            }
+        }
+
+        /// <summary>Headline numbers as tiles - 4 per row (3 on a portrait page).</summary>
         private static void DrawFacts(PageState state, ExportSection section)
         {
-            const int perRow = 4;
+            int perRow = state.Portrait ? 3 : 4;
             const double tileHeight = 44;
             const double gap = 10;
             double tileWidth = (state.ContentWidth - gap * (perRow - 1)) / perRow;
@@ -233,10 +276,13 @@ namespace CoinTrace.WPF.Services
             public double ContentWidth { get; private set; }
             public double Bottom { get; private set; }
 
-            public PageState(PdfDocument pdf, Fonts fonts)
+            public bool Portrait { get; }
+
+            public PageState(PdfDocument pdf, Fonts fonts, bool portrait)
             {
                 _pdf = pdf;
                 Fonts = fonts;
+                Portrait = portrait;
             }
 
             public void NewPage()
@@ -244,7 +290,7 @@ namespace CoinTrace.WPF.Services
                 Gfx?.Dispose();
                 var page = _pdf.AddPage();
                 page.Size = PageSize.A4;
-                page.Orientation = PageOrientation.Landscape;
+                page.Orientation = Portrait ? PageOrientation.Portrait : PageOrientation.Landscape;
                 Gfx = XGraphics.FromPdfPage(page);
                 ContentWidth = page.Width.Point - Margin * 2;
                 Bottom = page.Height.Point - Margin - FooterHeight;
@@ -264,6 +310,7 @@ namespace CoinTrace.WPF.Services
             public XFont Body { get; } = new XFont(FontFamily, 8.5, XFontStyleEx.Regular);
             public XFont Bold { get; } = new XFont(FontFamily, 8.5, XFontStyleEx.Bold);
             public XFont Small { get; } = new XFont(FontFamily, 8, XFontStyleEx.Regular);
+            public XFont Text { get; } = new XFont(FontFamily, 9.5, XFontStyleEx.Regular);
             public XFont FactValue { get; } = new XFont(FontFamily, 12.5, XFontStyleEx.Bold);
         }
 

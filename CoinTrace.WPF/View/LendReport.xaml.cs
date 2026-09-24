@@ -52,6 +52,7 @@ namespace CoinTrace.WPF.View
                 TxtRangeInfo.Text = $"Couldn't load all data: {ex.Message}";
             }
 
+            _deposits.RefreshIfDayChanged();
             var today = DateTime.Today;
             var r = ReportCalculator.BuildLending(_loans.Loans, _deposits.Deposits, SelectedPeriod, today);
             _last = r;
@@ -149,9 +150,9 @@ namespace CoinTrace.WPF.View
             foreach (var t in r.TopBorrowers) top.AddRow(t.Label, t.Sub, t.Amount, t.Percent);
 
             var attention = document.AddSection("Needs attention");
-            attention.AddColumn("Loan", ExportKind.Text, 1.6).AddColumn("Borrower", ExportKind.Text, 1.4).AddColumn("Left", ExportKind.Money)
-                     .AddColumn("End", ExportKind.Date).AddColumn("Due", ExportKind.Text, 1.2);
-            foreach (var l in r.NeedsAttention) attention.AddRow(l.DisplayName, l.Borrower?.Name ?? string.Empty, l.Remaining, l.EndDate, l.DueText);
+            attention.AddColumn("Loan", ExportKind.Text, 1.6).AddColumn("Borrower", ExportKind.Text, 1.4).AddColumn("Next payment", ExportKind.Money)
+                     .AddColumn("Due on", ExportKind.Date).AddColumn("When", ExportKind.Text, 1.2);
+            foreach (var l in r.NeedsAttention) attention.AddRow(l.DisplayName, l.Borrower?.Name ?? string.Empty, l.NextAmountDue, l.NextDueDate, l.DueText);
 
             return document;
         }

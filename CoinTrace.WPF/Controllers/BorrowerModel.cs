@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
+using CoinTrace.WPF.Services;
 using Newtonsoft.Json;   // [JsonIgnore] / [JsonProperty] - data files are read/written with Newtonsoft
 
 namespace CoinTrace.WPF.Models
@@ -58,6 +61,7 @@ namespace CoinTrace.WPF.Models
         private int _loanCount;
         private decimal _balance;
         private string _legacyId;
+        private BorrowerReliability _reliability = BorrowerReliability.None;
 
         public int Id
         {
@@ -139,6 +143,14 @@ namespace CoinTrace.WPF.Models
             set => Set(ref _balance, value);
         }
 
+        /// <summary>How reliably this borrower pays, from their payment history. Kept up to date by DepositManager; not saved.</summary>
+        [JsonIgnore]
+        public BorrowerReliability Reliability
+        {
+            get => _reliability;
+            set => Set(ref _reliability, value ?? BorrowerReliability.None);
+        }
+
         /// <summary>Shallow copy - used by BorrowerManager to roll back a failed save.</summary>
         public Borrower Clone() => (Borrower)MemberwiseClone();
 
@@ -173,6 +185,16 @@ namespace CoinTrace.WPF.Models
         Overdue
     }
 
+    /// <summary>How often instalments fall due.</summary>
+    public enum PaymentFrequency
+    {
+        Monthly,
+        TwiceAMonth,     // e.g. the 15th and the 30th ("kinsenas")
+        EveryTwoWeeks,
+        Weekly,
+        Daily
+    }
+
     /// <summary>How urgently a loan needs attention - picked by the user. Sorts Low &lt; Medium &lt; High.</summary>
     public enum LoanPriority
     {
@@ -193,6 +215,17 @@ namespace CoinTrace.WPF.Models
     ///
     /// Interest is a flat, one-time percentage of the principal (not
     /// monthly/compounding). Saved to loans.json by LoanManager.
+    ///
+    /// Payment plan: with InstallmentCount of 2 or more, TotalDue is split into
+    /// that many instalments, the first due on FirstDueDate and then every
+    /// Frequency (e.g. 6 monthly payments of 3,325). With 0 or 1 the whole
+    /// amount is one payment due on EndDate. Either way the live schedule -
+    /// which instalment is paid, partly paid or late, plus any late fees -
+    /// is worked out from the deposits by LoanSchedule and set with
+    /// ApplySchedule; it is never saved, so it can't drift from the deposits.
+    ///
+    ///   TotalOwed  = TotalDue + LateFees
+    ///   Remaining  = TotalOwed - AmountPaid
     /// </summary>
     public class Loan : ObservableObject
     {
@@ -208,6 +241,13 @@ namespace CoinTrace.WPF.Models
         private DateTime? _lastPaymentDate;
         private string _notes = string.Empty;
         private Borrower _borrower;
+        private int _installmentCount;
+        private PaymentFrequency _frequency = PaymentFrequency.Monthly;
+        private DateTime? _firstDueDate;
+        private decimal _lateFee;
+        private int _lateFeeGraceDays = 3;
+        private IReadOnlyList<Installment> _schedule;
+        private decimal _lateFees;
 
         public int Id
         {
@@ -313,6 +353,105 @@ namespace CoinTrace.WPF.Models
             set => Set(ref _notes, value ?? string.Empty);
         }
 
+        // ---------------------------------------------------------------- payment plan (saved)
+
+        /// <summary>Number of instalments. 0 or 1 = one payment on EndDate.</summary>
+        public int InstallmentCount
+        {
+            get => _installmentCount;
+            set
+            {
+                if (Set(ref _installmentCount, Math.Max(0, value)))
+                    OnPropertyChanged(nameof(HasInstallments));
+            }
+        }
+
+        public PaymentFrequency Frequency
+        {
+            get => _frequency;
+            set => Set(ref _frequency, value);
+        }
+
+        /// <summary>Due date of the first instalment (only used with 2+ instalments).</summary>
+        public DateTime? FirstDueDate
+        {
+            get => _firstDueDate;
+            set => Set(ref _firstDueDate, value?.Date);
+        }
+
+        /// <summary>Flat fee added once to an instalment still unpaid after the grace days. 0 = no late fees.</summary>
+        public decimal LateFee
+        {
+            get => _lateFee;
+            set => Set(ref _lateFee, Math.Max(0m, value));
+        }
+
+        /// <summary>Days after the due date before the late fee is added (e.g. 3: due on the 15th, fee from the 19th).</summary>
+        public int LateFeeGraceDays
+        {
+            get => _lateFeeGraceDays;
+            set => Set(ref _lateFeeGraceDays, Math.Max(0, value));
+        }
+
+        [JsonIgnore]
+        public bool HasInstallments => InstallmentCount > 1;
+
+        // ---------------------------------------------------------------- live schedule (not saved)
+
+        /// <summary>
+        /// Every instalment with what's been paid on it (oldest first), or null
+        /// until LoanSchedule has run. A loan without a plan has one instalment.
+        /// </summary>
+        [JsonIgnore]
+        public IReadOnlyList<Installment> Schedule => _schedule;
+
+        /// <summary>Late fees charged so far (part of what's owed).</summary>
+        [JsonIgnore]
+        public decimal LateFees => _lateFees;
+
+        /// <summary>Sets the schedule worked out by LoanSchedule and refreshes everything that depends on it.</summary>
+        public void ApplySchedule(IReadOnlyList<Installment> schedule, decimal lateFees)
+        {
+            _schedule = schedule;
+            _lateFees = lateFees;
+            OnPropertyChanged(nameof(Schedule));
+            OnPropertyChanged(nameof(LateFees));
+            OnPropertyChanged(nameof(TotalOwed));
+            OnPropertyChanged(nameof(NextInstallment));
+            OnPropertyChanged(nameof(NextDueDate));
+            OnPropertyChanged(nameof(NextAmountDue));
+            OnPropertyChanged(nameof(LateInstallmentCount));
+            OnPropertyChanged(nameof(LateAmount));
+            OnPropertyChanged(nameof(PlanText));
+            RaiseAmountsChanged();
+        }
+
+        /// <summary>The first instalment not fully paid yet, or null when everything's paid.</summary>
+        [JsonIgnore]
+        public Installment NextInstallment => _schedule?.FirstOrDefault(i => !i.IsPaid);
+
+        /// <summary>When the next payment is due: the next instalment, or EndDate before a schedule exists.</summary>
+        [JsonIgnore]
+        public DateTime? NextDueDate => _schedule != null ? NextInstallment?.DueDate : EndDate;
+
+        /// <summary>What's left on the next instalment (including its late fee).</summary>
+        [JsonIgnore]
+        public decimal NextAmountDue => NextInstallment?.Left ?? Remaining;
+
+        /// <summary>What's overdue right now: the unpaid part of the late instalments (with their fees).</summary>
+        [JsonIgnore]
+        public decimal LateAmount => _schedule != null
+            ? _schedule.Where(i => i.IsLate).Sum(i => i.Left)
+            : (IsPastEndDate ? Remaining : 0m);
+
+        /// <summary>Instalments past their due date and not fully paid.</summary>
+        [JsonIgnore]
+        public int LateInstallmentCount => _schedule?.Count(i => i.IsLate) ?? 0;
+
+        /// <summary>"6 monthly payments of ₱3,325.00" / "One payment".</summary>
+        [JsonIgnore]
+        public string PlanText => LoanSchedule.DescribePlan(this);
+
         /// <summary>
         /// Resolved from BorrowerId by LoanManager (not saved). Bind to
         /// Borrower.Name so a renamed borrower updates in the Loans grid too.
@@ -339,8 +478,12 @@ namespace CoinTrace.WPF.Models
         [JsonIgnore]
         public decimal TotalDue => Principal + InterestAmount;
 
+        /// <summary>TotalDue plus any late fees charged.</summary>
         [JsonIgnore]
-        public decimal Remaining => Math.Max(0m, TotalDue - AmountPaid);
+        public decimal TotalOwed => TotalDue + LateFees;
+
+        [JsonIgnore]
+        public decimal Remaining => Math.Max(0m, TotalOwed - AmountPaid);
 
         [JsonIgnore]
         public LoanStatus Status =>
@@ -349,17 +492,22 @@ namespace CoinTrace.WPF.Models
             : AmountPaid <= 0m ? LoanStatus.Unpaid
             : LoanStatus.Partial;
 
-        /// <summary>Past the end date with money still owed.</summary>
-        [JsonIgnore]
-        public bool IsPastEndDate => EndDate.HasValue && Remaining > 0m && DateTime.Today > EndDate.Value;
-
         /// <summary>
-        /// Days until the end date (negative = days late). Null when there's
-        /// no end date or the loan is fully paid.
+        /// A payment is late: an instalment past its due date and not fully paid
+        /// (before the schedule exists: past the end date with money owed).
         /// </summary>
         [JsonIgnore]
-        public int? DaysLeft => EndDate.HasValue && Remaining > 0m
-            ? (int)(EndDate.Value - DateTime.Today).TotalDays
+        public bool IsPastEndDate => Remaining > 0m && (_schedule != null
+            ? LateInstallmentCount > 0
+            : EndDate.HasValue && DateTime.Today > EndDate.Value);
+
+        /// <summary>
+        /// Days until the next payment is due (negative = days late). Null when
+        /// there's no due date or the loan is fully paid.
+        /// </summary>
+        [JsonIgnore]
+        public int? DaysLeft => NextDueDate.HasValue && Remaining > 0m
+            ? (int)(NextDueDate.Value - DateTime.Today).TotalDays
             : (int?)null;
 
         /// <summary>Not overdue yet, but due within the next 7 days.</summary>
@@ -375,17 +523,19 @@ namespace CoinTrace.WPF.Models
                 if (Remaining <= 0m && AmountPaid > 0m) return "Paid off";
                 if (!DaysLeft.HasValue) return "No end date";
                 int days = DaysLeft.Value;
-                if (days == 0) return "Due today";
-                if (days == 1) return "Due tomorrow";
-                if (days > 1) return $"In {days} days";
-                return days == -1 ? "1 day late" : $"{-days} days late";
+                string text = days == 0 ? "Due today"
+                    : days == 1 ? "Due tomorrow"
+                    : days > 1 ? $"In {days} days"
+                    : days == -1 ? "1 day late" : $"{-days} days late";
+                // With instalments, say which one: "#3 · In 5 days".
+                return HasInstallments && NextInstallment != null ? $"#{NextInstallment.Number} · {text}" : text;
             }
         }
 
         /// <summary>0-100, for the progress bar / tooltip.</summary>
         [JsonIgnore]
         public double PaidPercent =>
-            TotalDue <= 0m ? 0 : (double)Math.Min(100m, Math.Round(AmountPaid / TotalDue * 100m, 1));
+            TotalOwed <= 0m ? 0 : (double)Math.Min(100m, Math.Round(AmountPaid / TotalOwed * 100m, 1));
 
         public static decimal CalculateInterest(decimal principal, decimal ratePercent)
             => Math.Round(principal * ratePercent / 100m, 2, MidpointRounding.AwayFromZero);
@@ -397,6 +547,7 @@ namespace CoinTrace.WPF.Models
         {
             OnPropertyChanged(nameof(InterestAmount));
             OnPropertyChanged(nameof(TotalDue));
+            OnPropertyChanged(nameof(TotalOwed));
             OnPropertyChanged(nameof(Remaining));
             OnPropertyChanged(nameof(PaidPercent));
             RaiseDatesChanged();   // paying off / owing again changes Status and DueText too
@@ -409,6 +560,7 @@ namespace CoinTrace.WPF.Models
             OnPropertyChanged(nameof(DaysLeft));
             OnPropertyChanged(nameof(IsDueSoon));
             OnPropertyChanged(nameof(DueText));
+            OnPropertyChanged(nameof(NextDueDate));
         }
 
         /// <summary>Shallow copy - used by LoanManager to roll back a failed save.</summary>
@@ -429,6 +581,146 @@ namespace CoinTrace.WPF.Models
             EndDate = other.EndDate;
             LastPaymentDate = other.LastPaymentDate;
             Notes = other.Notes;
+            InstallmentCount = other.InstallmentCount;
+            Frequency = other.Frequency;
+            FirstDueDate = other.FirstDueDate;
+            LateFee = other.LateFee;
+            LateFeeGraceDays = other.LateFeeGraceDays;
+        }
+    }
+
+    // =====================================================================
+    //  Instalment (worked out, never saved)
+    // =====================================================================
+
+    public enum InstallmentState
+    {
+        Upcoming,    // not due yet
+        DueSoon,     // due within 7 days
+        Late,        // past due, not fully paid
+        Paid,        // paid by the due date
+        PaidLate     // paid, but after the due date
+    }
+
+    /// <summary>
+    /// One scheduled payment of a loan, with what's been paid on it. Built by
+    /// LoanSchedule from the loan and its deposits (payments fill the oldest
+    /// instalment first); a snapshot, replaced whenever anything changes.
+    /// </summary>
+    public sealed class Installment
+    {
+        public int Number { get; set; }
+        /// <summary>Null only for a one-payment loan without an end date.</summary>
+        public DateTime? DueDate { get; set; }
+        /// <summary>The instalment's share of principal + interest.</summary>
+        public decimal Amount { get; set; }
+        /// <summary>Late fee charged on this instalment (0 if none).</summary>
+        public decimal Fee { get; set; }
+        public decimal Paid { get; set; }
+        /// <summary>The day the payment that completed it was made.</summary>
+        public DateTime? PaidOn { get; set; }
+        /// <summary>Set by LoanSchedule: the day the schedule was worked out for.</summary>
+        public DateTime Today { get; set; } = DateTime.Today;
+
+        public decimal Owed => Amount + Fee;
+        public decimal Left => Math.Max(0m, Owed - Paid);
+        public bool IsPaid => Left <= 0m;
+
+        /// <summary>Past the due date and not fully paid.</summary>
+        public bool IsLate => !IsPaid && DueDate.HasValue && Today > DueDate.Value;
+
+        /// <summary>Days late: until it was paid, or until today if still unpaid. 0 = on time.</summary>
+        public int DaysLate
+        {
+            get
+            {
+                if (!DueDate.HasValue) return 0;
+                var end = IsPaid ? (PaidOn ?? DueDate.Value) : Today;
+                return Math.Max(0, (int)(end - DueDate.Value).TotalDays);
+            }
+        }
+
+        public InstallmentState State
+        {
+            get
+            {
+                if (IsPaid) return DaysLate > 0 ? InstallmentState.PaidLate : InstallmentState.Paid;
+                if (IsLate) return InstallmentState.Late;
+                if (DueDate.HasValue && (DueDate.Value - Today).TotalDays <= 7) return InstallmentState.DueSoon;
+                return InstallmentState.Upcoming;
+            }
+        }
+
+        public string StateLabel
+        {
+            get
+            {
+                switch (State)
+                {
+                    case InstallmentState.Paid: return "Paid";
+                    case InstallmentState.PaidLate: return DaysLate == 1 ? "Paid 1 day late" : $"Paid {DaysLate} days late";
+                    case InstallmentState.Late: return (Paid > 0m ? "Part paid · " : string.Empty) + (DaysLate == 1 ? "1 day late" : $"{DaysLate} days late");
+                    case InstallmentState.DueSoon:
+                        int days = (int)(DueDate.Value - Today).TotalDays;
+                        return (Paid > 0m ? "Part paid · " : string.Empty) + (days == 0 ? "Due today" : days == 1 ? "Due tomorrow" : $"Due in {days} days");
+                    default: return Paid > 0m ? "Part paid" : "Upcoming";
+                }
+            }
+        }
+    }
+
+    // =====================================================================
+    //  Borrower reliability (worked out, never saved)
+    // =====================================================================
+
+    public enum ReliabilityRating
+    {
+        New,             // nothing has fallen due yet
+        OnTime,          // pays on time
+        SometimesLate,
+        OftenLate
+    }
+
+    /// <summary>How reliably a borrower has paid, from every instalment that has fallen due.</summary>
+    public sealed class BorrowerReliability
+    {
+        public static readonly BorrowerReliability None = new BorrowerReliability();
+
+        public ReliabilityRating Rating { get; set; } = ReliabilityRating.New;
+        /// <summary>Share of due instalments paid on time, 0-100; null when nothing is due yet.</summary>
+        public int? Score { get; set; }
+        public int DueCount { get; set; }
+        public int OnTimeCount { get; set; }
+        public int LateCount { get; set; }
+        public int CurrentlyLate { get; set; }
+        public double AverageDaysLate { get; set; }
+        public int WorstDaysLate { get; set; }
+
+        public string Label
+        {
+            get
+            {
+                switch (Rating)
+                {
+                    case ReliabilityRating.OnTime: return "Pays on time";
+                    case ReliabilityRating.SometimesLate: return "Sometimes late";
+                    case ReliabilityRating.OftenLate: return "Often late";
+                    default: return "New";
+                }
+            }
+        }
+
+        /// <summary>"9 of 10 payments on time · late ones by 4 days on average".</summary>
+        public string Summary
+        {
+            get
+            {
+                if (DueCount == 0) return "No payments have fallen due yet.";
+                string text = $"{OnTimeCount} of {DueCount} payment{(DueCount == 1 ? "" : "s")} on time";
+                if (LateCount > 0) text += $" · late ones by {AverageDaysLate:0.#} day{(Math.Abs(AverageDaysLate - 1) < 0.05 ? "" : "s")} on average";
+                if (CurrentlyLate > 0) text += $" · {CurrentlyLate} late right now";
+                return text;
+            }
         }
     }
 

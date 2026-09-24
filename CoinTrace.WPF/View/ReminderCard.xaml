@@ -1,0 +1,130 @@
+<UserControl
+    x:Class="CoinTrace.WPF.View.ReminderCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+
+    <!--
+        A ready-made payment reminder for one loan: pick a tone, tweak the text
+        if you like, and copy it to paste into SMS, Messenger, Viber...
+        Hosted over a page's scrim; raises CloseRequested when done.
+    -->
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="DialogStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Border Width="480" Style="{StaticResource DialogCard}">
+        <StackPanel Margin="20">
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border
+                    Width="36"
+                    Height="36"
+                    Margin="0,0,12,0"
+                    VerticalAlignment="Top"
+                    Background="{DynamicResource AccentColorSubtle}"
+                    CornerRadius="18">
+                    <materialDesign:PackIcon
+                        Width="18"
+                        Height="18"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource AccentColor}"
+                        Kind="MessageTextOutline" />
+                </Border>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Style="{StaticResource DialogTitle}" Text="Payment reminder" />
+                    <TextBlock x:Name="TxtReminderSubtitle" Style="{StaticResource DialogSubtitle}" />
+                </StackPanel>
+                <Button
+                    Grid.Column="2"
+                    Width="26"
+                    Height="26"
+                    VerticalAlignment="Top"
+                    Click="BtnClose_Click"
+                    Content="✕"
+                    Foreground="{DynamicResource SidebarText}"
+                    Style="{StaticResource NeutralIconButtonStyle}"
+                    ToolTip="Close (Esc)" />
+            </Grid>
+
+            <!--  Tone  -->
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <RadioButton
+                    x:Name="RbFriendly"
+                    Checked="Tone_Checked"
+                    GroupName="ReminderTone"
+                    IsChecked="True"
+                    Style="{StaticResource ModeToggleButtonStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="EmoticonHappyOutline" />
+                        <TextBlock VerticalAlignment="Center" Text="Friendly" />
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton
+                    x:Name="RbFirm"
+                    Grid.Column="2"
+                    Checked="Tone_Checked"
+                    GroupName="ReminderTone"
+                    Style="{StaticResource ModeToggleButtonStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="AlertCircleOutline" />
+                        <TextBlock VerticalAlignment="Center" Text="Firm" />
+                    </StackPanel>
+                </RadioButton>
+            </Grid>
+
+            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Message (you can edit it)" />
+            <TextBox
+                x:Name="TxtMessage"
+                Height="140"
+                FontSize="12.5"
+                Style="{StaticResource MultilineTextBoxStyle}" />
+
+            <TextBlock
+                x:Name="TxtCopied"
+                Margin="0,8,0,0"
+                FontSize="11.5"
+                Foreground="#16A34A"
+                Text="Copied - paste it into SMS, Messenger or Viber."
+                TextWrapping="Wrap"
+                Visibility="Collapsed" />
+
+            <StackPanel
+                Margin="0,18,0,0"
+                HorizontalAlignment="Right"
+                Orientation="Horizontal">
+                <Button
+                    Width="90"
+                    Margin="0,0,8,0"
+                    Click="BtnClose_Click"
+                    Content="Close" />
+                <Button
+                    x:Name="BtnCopy"
+                    MinWidth="130"
+                    Click="BtnCopy_Click"
+                    Style="{StaticResource PrimaryButtonStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ContentCopy" />
+                        <TextBlock VerticalAlignment="Center" Text="Copy message" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

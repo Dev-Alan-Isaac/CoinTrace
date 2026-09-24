@@ -38,6 +38,27 @@ namespace CoinTrace.WPF.View
 
         private Loan _editing;          // null while the editor is in "New Loan" mode
         private Loan _pendingDelete;    // loan waiting on the delete confirmation
+        private Loan _returnToDetails;  // editor opened from the details panel: go back there after
+
+        // First instalment date: follows "start + one period" until the user picks it by hand.
+        private bool _firstDueSuggested = true;
+
+        private sealed class FrequencyChoice
+        {
+            public FrequencyChoice(PaymentFrequency value, string label) { Value = value; Label = label; }
+            public PaymentFrequency Value { get; }
+            public string Label { get; }
+            public override string ToString() => Label;
+        }
+
+        private static readonly FrequencyChoice[] Frequencies =
+        {
+            new FrequencyChoice(PaymentFrequency.Monthly, "Monthly"),
+            new FrequencyChoice(PaymentFrequency.TwiceAMonth, "Twice a month"),
+            new FrequencyChoice(PaymentFrequency.EveryTwoWeeks, "Every 2 weeks"),
+            new FrequencyChoice(PaymentFrequency.Weekly, "Weekly"),
+            new FrequencyChoice(PaymentFrequency.Daily, "Daily")
+        };
 
         // Suggested end date: follows "start + term" until the user picks an end
         // date by hand; the Term buttons (1 month, 3 months, ...) set the term.
@@ -59,6 +80,15 @@ namespace CoinTrace.WPF.View
 
             CmbLoanBorrower.ItemsSource = _borrowers.Borrowers;
             CmbLoanPriority.ItemsSource = Enum.GetValues(typeof(LoanPriority));
+            CmbFrequency.ItemsSource = Frequencies;
+            CmbFrequency.SelectedIndex = 0;
+
+            LoanDetails.CloseRequested += (s, e) => CloseOverlay();
+            LoanDetails.EditRequested += (s, e) =>
+            {
+                _returnToDetails = e.Loan;
+                OpenEditor(e.Loan);
+            };
 
             Loaded += LoansView_Loaded;
             Unloaded += LoansView_Unloaded;
@@ -95,7 +125,12 @@ namespace CoinTrace.WPF.View
             _loans.Loans.CollectionChanged -= Loans_CollectionChanged;
             _loans.Loans.CollectionChanged += Loans_CollectionChanged;
 
+            _deposits.RefreshIfDayChanged();   // after midnight, payments can turn late and fees fall due
             RefreshAll();
+
+            // Back from the Deposits page with the details open: show the new payments.
+            if (LoanDetails.Visibility == Visibility.Visible)
+                LoanDetails.Refresh();
         }
 
         private void LoansView_Unloaded(object sender, RoutedEventArgs e)
@@ -165,8 +200,8 @@ namespace CoinTrace.WPF.View
             TxtSummaryScope.Text = visible.Count == total ? "All loans" : $"Filtered: {visible.Count} of {total} loans";
             TxtSumCount.Text = visible.Count.ToString();
             TxtSumLent.Text = visible.Sum(l => l.Principal).ToMoney();
-            TxtSumExpected.Text = visible.Sum(l => l.TotalDue).ToMoney();
-            TxtSumCollected.Text = visible.Sum(l => Math.Min(l.AmountPaid, l.TotalDue)).ToMoney();
+            TxtSumExpected.Text = visible.Sum(l => l.TotalOwed).ToMoney();   // includes late fees charged
+            TxtSumCollected.Text = visible.Sum(l => Math.Min(l.AmountPaid, l.TotalOwed)).ToMoney();
             TxtSumOutstanding.Text = visible.Sum(l => l.Remaining).ToMoney();
             TxtSumOverdue.Text = visible.Count(l => l.Status == LoanStatus.Overdue).ToString();
 
@@ -205,7 +240,7 @@ namespace CoinTrace.WPF.View
             if (ItemsControl.ContainerFromElement(DataGridLoans, source) is DataGridRow row
                 && row.Item is Loan loan)
             {
-                OpenEditor(loan);
+                OpenDetails(loan);
             }
         }
 
@@ -214,16 +249,20 @@ namespace CoinTrace.WPF.View
             var loan = DataGridLoans.SelectedItem as Loan;
             bool hasSelection = loan != null;
 
+            BtnDetailsLoan.IsEnabled = hasSelection;
             BtnEditLoan.IsEnabled = hasSelection;
             BtnDeleteLoan.IsEnabled = hasSelection;
 
             if (!hasSelection)
-                TxtHeaderHint.Text = "Select a loan to edit or remove it. Payments are added on the Deposits page.";
+                TxtHeaderHint.Text = "Select a loan, or double-click one to see its schedule, payments and collateral. Payments are added on the Deposits page.";
             else if (loan.Status == LoanStatus.Paid)
                 TxtHeaderHint.Text = $"{loan.DisplayName} · {loan.Borrower?.Name} - fully paid.";
             else
-                TxtHeaderHint.Text = $"{loan.DisplayName} · {loan.Borrower?.Name} - {loan.Remaining.ToMoney()} left of {loan.TotalDue.ToMoney()}"
-                    + (loan.EndDate.HasValue ? $" · {loan.DueText.ToLowerInvariant()} ({loan.EndDate.ToDateText()})." : ".");
+                TxtHeaderHint.Text = $"{loan.DisplayName} · {loan.Borrower?.Name} - {loan.Remaining.ToMoney()} left of {loan.TotalOwed.ToMoney()}"
+                    + (loan.NextDueDate.HasValue
+                        ? $" · next {loan.NextAmountDue.ToMoney()} {loan.DueText.ToLowerInvariant()} ({loan.NextDueDate.ToDateText()})."
+                        : ".")
+                    + (loan.LateFees > 0m ? $" Includes {loan.LateFees.ToMoney()} in late fees." : string.Empty);
         }
 
         private void SelectAndReveal(Loan loan)
@@ -236,6 +275,17 @@ namespace CoinTrace.WPF.View
         // ================================================================ header buttons
 
         private void BtnAddLoan_Click(object sender, RoutedEventArgs e) => OpenEditor(null);
+
+        private void BtnDetailsLoan_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataGridLoans.SelectedItem is Loan loan) OpenDetails(loan);
+        }
+
+        private void OpenDetails(Loan loan)
+        {
+            LoanDetails.ShowLoan(loan);
+            ShowOverlay(LoanDetails);
+        }
 
         private void BtnEditLoan_Click(object sender, RoutedEventArgs e)
         {
@@ -251,20 +301,36 @@ namespace CoinTrace.WPF.View
 
         private bool IsOverlayOpen => OverlayScrim.Visibility == Visibility.Visible;
 
-        private void ShowOverlay(Border card)
+        private void ShowOverlay(FrameworkElement card)
         {
             LoanEditorCard.Visibility = card == LoanEditorCard ? Visibility.Visible : Visibility.Collapsed;
             DeleteConfirmCard.Visibility = card == DeleteConfirmCard ? Visibility.Visible : Visibility.Collapsed;
+            LoanDetails.Visibility = card == LoanDetails ? Visibility.Visible : Visibility.Collapsed;
             OverlayScrim.Visibility = Visibility.Visible;
         }
 
         private void CloseOverlay()
         {
+            // The editor was opened from the details panel: go back there instead.
+            if (_returnToDetails != null && LoanEditorCard.Visibility == Visibility.Visible)
+            {
+                var back = _returnToDetails;
+                _returnToDetails = null;
+                _editing = null;
+                if (_loans.Loans.Contains(back))
+                {
+                    OpenDetails(back);
+                    return;
+                }
+            }
+
             OverlayScrim.Visibility = Visibility.Collapsed;
             LoanEditorCard.Visibility = Visibility.Collapsed;
             DeleteConfirmCard.Visibility = Visibility.Collapsed;
+            LoanDetails.Visibility = Visibility.Collapsed;
             _editing = null;
             _pendingDelete = null;
+            _returnToDetails = null;
             DataGridLoans.Focus();
         }
 
@@ -289,6 +355,13 @@ namespace CoinTrace.WPF.View
                 return;
             }
 
+            // The details panel handles its own keys (its inner dialogs first).
+            if (LoanDetails.Visibility == Visibility.Visible)
+            {
+                if (LoanDetails.HandleKey(e)) e.Handled = true;
+                return;
+            }
+
             if (e.Key == Key.Escape)
             {
                 CloseOverlay();
@@ -308,8 +381,10 @@ namespace CoinTrace.WPF.View
                 && !TxtLoanNotes.IsKeyboardFocusWithin
                 && !CmbLoanBorrower.IsDropDownOpen
                 && !CmbLoanPriority.IsDropDownOpen
+                && !CmbFrequency.IsDropDownOpen
                 && !DpStartDate.IsKeyboardFocusWithin
-                && !DpEndDate.IsKeyboardFocusWithin)
+                && !DpEndDate.IsKeyboardFocusWithin
+                && !DpFirstDue.IsKeyboardFocusWithin)
             {
                 SaveLoan();
                 e.Handled = true;
@@ -400,6 +475,20 @@ namespace CoinTrace.WPF.View
                     : $"From {depositCount} deposit{(depositCount == 1 ? "" : "s")} - add, edit or remove payments on the Deposits page.";
             TxtLoanNotes.Text = loan?.Notes ?? string.Empty;
 
+            // Payment plan + late fee
+            _settingDates = true;
+            bool plan = loan?.HasInstallments == true;
+            RbPlanInstallments.IsChecked = plan;
+            RbPlanSingle.IsChecked = !plan;
+            TxtInstallmentCount.Text = plan ? loan.InstallmentCount.ToString(CultureInfo.CurrentCulture) : "6";
+            CmbFrequency.SelectedItem = Frequencies.First(f => f.Value == (loan?.Frequency ?? PaymentFrequency.Monthly));
+            _firstDueSuggested = !plan;
+            DpFirstDue.SelectedDate = plan ? loan.FirstDueDate : SuggestFirstDue(DpStartDate.SelectedDate ?? DateTime.Today, SelectedFrequency);
+            TxtLateFee.Text = loan != null && loan.LateFee > 0m ? FormatInput(loan.LateFee) : string.Empty;
+            TxtGraceDays.Text = (loan?.LateFeeGraceDays ?? 3).ToString(CultureInfo.CurrentCulture);
+            _settingDates = false;
+            UpdatePlanPanels();
+
             ValidateEditor();
             ShowOverlay(LoanEditorCard);
 
@@ -417,6 +506,8 @@ namespace CoinTrace.WPF.View
             // Moving the start moves a suggested end with it (a hand-picked end stays put).
             if (_endIsSuggested)
                 ApplySuggestedEndDate();
+            if (_firstDueSuggested)
+                ApplySuggestedFirstDue();
 
             ValidateEditor();
         }
@@ -449,9 +540,73 @@ namespace CoinTrace.WPF.View
             _settingDates = false;
         }
 
+        // ---------------------------------------------------------------- payment plan
+
+        private PaymentFrequency SelectedFrequency
+            => (CmbFrequency.SelectedItem as FrequencyChoice)?.Value ?? PaymentFrequency.Monthly;
+
+        private bool PlanIsInstallments => RbPlanInstallments.IsChecked == true;
+
+        /// <summary>One period after the start: a month, half a month, 2 weeks, a week or a day.</summary>
+        private static DateTime SuggestFirstDue(DateTime start, PaymentFrequency frequency)
+        {
+            switch (frequency)
+            {
+                case PaymentFrequency.TwiceAMonth: return start.AddDays(15);
+                case PaymentFrequency.EveryTwoWeeks: return start.AddDays(14);
+                case PaymentFrequency.Weekly: return start.AddDays(7);
+                case PaymentFrequency.Daily: return start.AddDays(1);
+                default: return start.AddMonths(1);
+            }
+        }
+
+        private void ApplySuggestedFirstDue()
+        {
+            _settingDates = true;
+            DpFirstDue.SelectedDate = SuggestFirstDue(DpStartDate.SelectedDate ?? DateTime.Today, SelectedFrequency);
+            _settingDates = false;
+        }
+
+        private void Plan_Checked(object sender, RoutedEventArgs e)
+        {
+            if (!IsLoaded || _settingDates) return;
+            UpdatePlanPanels();
+            ValidateEditor();
+        }
+
+        /// <summary>Instalments: show their fields; the end date then follows the last instalment.</summary>
+        private void UpdatePlanPanels()
+        {
+            bool installments = PlanIsInstallments;
+            PanelInstallments.Visibility = installments ? Visibility.Visible : Visibility.Collapsed;
+            PanelTerms.Visibility = installments ? Visibility.Collapsed : Visibility.Visible;
+            DpEndDate.IsEnabled = !installments;
+            LblEndDate.Text = installments ? "Last payment due" : "Suggested end date";
+        }
+
+        private void CmbFrequency_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!IsLoaded || _settingDates) return;
+            if (_firstDueSuggested) ApplySuggestedFirstDue();
+            ValidateEditor();
+        }
+
+        private void DpFirstDue_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!IsLoaded || _settingDates) return;
+            _firstDueSuggested = false;   // picked by hand
+            ValidateEditor();
+        }
+
         /// <summary>The line under the dates: how long the loan runs and whether the end is suggested or custom.</summary>
         private void UpdateTermHint(DateTime? start, DateTime? end)
         {
+            if (PlanIsInstallments)
+            {
+                TxtTermHint.Text = end.HasValue ? "Set by the payment plan below." : string.Empty;
+                return;
+            }
+
             if (end == null)
             {
                 TxtTermHint.Text = "No end date - this loan will never show as Overdue.";
@@ -560,6 +715,40 @@ namespace CoinTrace.WPF.View
                 return null;
             }
 
+            // Payment plan
+            bool installments = PlanIsInstallments;
+            int count = 0;
+            if (installments)
+            {
+                if (!int.TryParse((TxtInstallmentCount.Text ?? string.Empty).Trim(), NumberStyles.Integer, CultureInfo.CurrentCulture, out count) || count < 2)
+                {
+                    SetMessage(TxtLoanValidation, "Enter how many payments (2 or more), or choose One payment.", ErrorBrush);
+                    return null;
+                }
+                if (DpFirstDue.SelectedDate == null)
+                {
+                    SetMessage(TxtLoanValidation, "Pick when the first payment is due.", ErrorBrush);
+                    return null;
+                }
+                endDate = LoanSchedule.LastDueDate(count, SelectedFrequency, DpFirstDue.SelectedDate);
+                _settingDates = true;
+                DpEndDate.SelectedDate = endDate;   // shows where the plan ends
+                _settingDates = false;
+            }
+
+            if (!TryParseAmount(TxtLateFee.Text, emptyIsZero: true, out var lateFee) || lateFee < 0m)
+            {
+                SetMessage(TxtLoanValidation, "Late fee isn't a valid amount.", ErrorBrush);
+                return null;
+            }
+            var graceText = (TxtGraceDays.Text ?? string.Empty).Trim();
+            int grace = 3;
+            if (graceText.Length > 0 && !int.TryParse(graceText, NumberStyles.Integer, CultureInfo.CurrentCulture, out grace))
+            {
+                SetMessage(TxtLoanValidation, "Grace days must be a whole number.", ErrorBrush);
+                return null;
+            }
+
             var details = new Loan
             {
                 BorrowerId = borrower?.Id ?? 0,
@@ -570,8 +759,19 @@ namespace CoinTrace.WPF.View
                 AmountPaid = paid,
                 StartDate = startDate.Value,
                 EndDate = endDate,
-                Notes = TxtLoanNotes.Text
+                Notes = TxtLoanNotes.Text,
+                InstallmentCount = installments ? count : 0,
+                Frequency = SelectedFrequency,
+                FirstDueDate = installments ? DpFirstDue.SelectedDate : null,
+                LateFee = lateFee,
+                LateFeeGraceDays = grace
             };
+
+            // Late fees already charged on this loan may already have been paid.
+            if (_editing != null)
+                details.ApplySchedule(_editing.Schedule, _editing.LateFees);
+
+            UpdatePlanPreview(details);
 
             var error = _loans.Validate(details);
             if (error != null)
@@ -580,15 +780,34 @@ namespace CoinTrace.WPF.View
                 return null;
             }
 
-            var total = Loan.CalculateTotal(principal, rate);
+            var total = Loan.CalculateTotal(principal, rate) + details.LateFees;
             var left = total - paid;
             SetMessage(TxtLoanValidation, left <= 0m
                 ? $"{borrower.Name} has paid this loan in full."
                 : $"{borrower.Name} will pay {total.ToMoney()} in total · {left.ToMoney()} left"
-                  + (endDate.HasValue ? $" · due {endDate.Value.ToDateText()}." : "."));
+                  + (endDate.HasValue ? $" · {(installments ? "last payment" : "due")} {endDate.Value.ToDateText()}." : "."));
 
             BtnConfirmLoan.IsEnabled = true;
             return details;
+        }
+
+        /// <summary>The plan line ("6 monthly payments of ₱3,325.00 · Oct 15 to Mar 15") and the late-fee line.</summary>
+        private void UpdatePlanPreview(Loan details)
+        {
+            if (details.HasInstallments && details.FirstDueDate.HasValue)
+            {
+                var last = LoanSchedule.LastDueDate(details.InstallmentCount, details.Frequency, details.FirstDueDate);
+                TxtPlanPreview.Text = $"{LoanSchedule.DescribePlan(details)} · {details.FirstDueDate.ToDateText()} to {last.ToDateText()}";
+            }
+            else
+            {
+                TxtPlanPreview.Text = $"One payment of {details.TotalDue.ToMoney()}"
+                    + (details.EndDate.HasValue ? $", due {details.EndDate.ToDateText()}" : " - no due date");
+            }
+
+            TxtLateFeeHint.Text = details.LateFee > 0m
+                ? $"{details.LateFee.ToMoney()} is added once to any payment still unpaid {details.LateFeeGraceDays} day{(details.LateFeeGraceDays == 1 ? "" : "s")} after its due date."
+                : "No late fee. Enter an amount to charge one automatically when a payment is late.";
         }
 
         private void BtnConfirmLoan_Click(object sender, RoutedEventArgs e) => SaveLoan();
@@ -617,9 +836,12 @@ namespace CoinTrace.WPF.View
                 return;
             }
 
-            CloseOverlay();
+            bool backToDetails = _returnToDetails != null;
+            CloseOverlay();   // returns to the details panel if the editor came from there
             RefreshAll();
             SelectAndReveal(saved);
+            if (backToDetails && LoanDetails.Visibility == Visibility.Visible)
+                LoanDetails.Refresh();
         }
 
         // ================================================================ delete
@@ -633,6 +855,11 @@ namespace CoinTrace.WPF.View
             string depositsLine = depositCount == 0
                 ? string.Empty
                 : $"\n\nIts {depositCount} deposit{(depositCount == 1 ? "" : "s")} on the Deposits page will be removed too.";
+
+            int collateralCount = 0;
+            try { CollateralManager.Instance.EnsureLoaded(); collateralCount = CollateralManager.Instance.ForLoan(loan).Count(); } catch { }
+            if (collateralCount > 0)
+                depositsLine += $"\n\nIts {collateralCount} collateral record{(collateralCount == 1 ? "" : "s")} (and photos) will be removed too.";
 
             TxtDeleteMessage.Text = (loan.Remaining > 0m
                 ? $"\"{loan.DisplayName}\" for {who} still has {loan.Remaining.ToMoney()} left to pay. Removing it deletes the record permanently."
@@ -652,9 +879,10 @@ namespace CoinTrace.WPF.View
                 return;
             }
 
+            var removed = _pendingDelete;
             try
             {
-                _deposits.DeleteLoanWithDeposits(_pendingDelete);   // the loan + its deposits, together
+                _deposits.DeleteLoanWithDeposits(removed);   // the loan + its deposits, together
             }
             catch (Exception ex)
             {
@@ -662,6 +890,11 @@ namespace CoinTrace.WPF.View
                 TxtDeleteError.Visibility = Visibility.Visible;
                 return;
             }
+
+            // Its collateral (and photos) go too. The loan is already gone, so a
+            // failure here only leaves an orphaned record - not worth blocking on.
+            try { CollateralManager.Instance.DeleteForLoan(removed); }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[LoansView] Couldn't remove collateral: {ex.Message}"); }
 
             CloseOverlay();
             RefreshAll();
@@ -708,14 +941,15 @@ namespace CoinTrace.WPF.View
                  .AddColumn("Left", ExportKind.Money, 1.1)
                  .AddColumn("Status", ExportKind.Text, 0.7)
                  .AddColumn("Start", ExportKind.Date, 0.9)
-                 .AddColumn("End", ExportKind.Date, 0.9);
+                 .AddColumn("Next due", ExportKind.Date, 0.9);
             foreach (var l in rows)
                 table.AddRow(l.DisplayId, l.DisplayName, l.Borrower?.Name ?? string.Empty, l.Priority.ToString(),
-                    l.Principal, l.InterestRate, l.TotalDue, l.AmountPaid, l.Remaining, l.Status.ToString(), l.StartDate, l.EndDate);
+                    l.Principal, l.InterestRate, l.TotalOwed, l.AmountPaid, l.Remaining, l.Status.ToString(), l.StartDate,
+                    l.Remaining > 0m ? l.NextDueDate : null);
             table.Totals = new object[]
             {
                 null, "Total", null, null, rows.Sum(l => l.Principal), null,
-                rows.Sum(l => l.TotalDue), rows.Sum(l => l.AmountPaid), rows.Sum(l => l.Remaining), null, null, null
+                rows.Sum(l => l.TotalOwed), rows.Sum(l => l.AmountPaid), rows.Sum(l => l.Remaining), null, null, null
             };
             return document;
         }

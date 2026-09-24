@@ -34,8 +34,25 @@ namespace CoinTrace.WPF.Services
             "deposits.json",
             "expenses.json",
             "savings.json",
-            "savings-entries.json"
+            "savings-entries.json",
+            CollateralManager.FileName
         };
+
+        /// <summary>Collateral photos go in the zip as "Photos/&lt;name&gt;" (only names the app itself creates).</summary>
+        public const string PhotoPrefix = CollateralManager.PhotosFolderName + "/";
+
+        public static bool IsPhotoEntry(string entryName)
+            => entryName != null
+               && entryName.StartsWith(PhotoPrefix, StringComparison.OrdinalIgnoreCase)
+               && CollateralManager.PhotoNamePattern.IsMatch(entryName.Substring(PhotoPrefix.Length));
+
+        private string PhotosFolder => Path.Combine(DataFolder, CollateralManager.PhotosFolderName);
+
+        /// <summary>Photo file names currently in the Photos folder.</summary>
+        private List<string> PhotosOnDisk()
+            => Directory.Exists(PhotosFolder)
+                ? Directory.GetFiles(PhotosFolder).Select(Path.GetFileName).Where(n => CollateralManager.PhotoNamePattern.IsMatch(n)).ToList()
+                : new List<string>();
 
         public enum BackupKind { Manual, Auto, BeforeRestore }
 
@@ -126,7 +143,16 @@ namespace CoinTrace.WPF.Services
                         source.CopyTo(entry);
                 }
 
-                var manifest = new Manifest { Created = DateTime.Now, Kind = kind.ToString(), Files = present };
+                // Collateral photos (already compressed - stored as they are).
+                var photos = PhotosOnDisk();
+                foreach (var photo in photos)
+                {
+                    using (var source = new FileStream(Path.Combine(PhotosFolder, photo), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                    using (var entry = zip.CreateEntry(PhotoPrefix + photo, CompressionLevel.NoCompression).Open())
+                        source.CopyTo(entry);
+                }
+
+                var manifest = new Manifest { Created = DateTime.Now, Kind = kind.ToString(), Files = present.Concat(photos.Select(p => PhotoPrefix + p)).ToList() };
                 using (var writer = new StreamWriter(zip.CreateEntry(ManifestName).Open()))
                     writer.Write(JsonConvert.SerializeObject(manifest, Formatting.Indented));
             }
@@ -243,6 +269,9 @@ namespace CoinTrace.WPF.Services
 
                     if (found.Count == 0)
                         throw new InvalidDataException("This zip isn't a Coin Trace backup - it has none of the data files.");
+
+                    // Photos: only entries named the way the app names them.
+                    found.AddRange(zip.Entries.Select(e => e.FullName.Replace('\\', '/')).Where(IsPhotoEntry).Distinct(StringComparer.OrdinalIgnoreCase));
                     return found;
                 }
             }
@@ -275,13 +304,17 @@ namespace CoinTrace.WPF.Services
             try
             {
                 // 1. Extract everything to a staging folder first (only known names).
+                Directory.CreateDirectory(Path.Combine(staging, CollateralManager.PhotosFolderName));
                 using (var zip = ZipFile.OpenRead(zipPath))
                 {
                     foreach (var name in files)
                     {
-                        var entry = zip.Entries.First(e => string.Equals(e.FullName, name, StringComparison.OrdinalIgnoreCase));
+                        var entry = zip.Entries.First(e => string.Equals(e.FullName.Replace('\\', '/'), name, StringComparison.OrdinalIgnoreCase));
+                        var target = IsPhotoEntry(name)
+                            ? Path.Combine(staging, CollateralManager.PhotosFolderName, name.Substring(PhotoPrefix.Length))
+                            : Path.Combine(staging, name);
                         using (var input = entry.Open())
-                        using (var output = File.Create(Path.Combine(staging, name)))
+                        using (var output = File.Create(target))
                             input.CopyTo(output);
                     }
                 }
@@ -296,6 +329,18 @@ namespace CoinTrace.WPF.Services
                     else if (File.Exists(target))
                         File.Delete(target);
                 }
+
+                // 3. Photos: the backup's set replaces the current one.
+                var stagedPhotos = Path.Combine(staging, CollateralManager.PhotosFolderName);
+                foreach (var photo in PhotosOnDisk())
+                {
+                    if (!File.Exists(Path.Combine(stagedPhotos, photo)))
+                        File.Delete(Path.Combine(PhotosFolder, photo));
+                }
+                var incoming = Directory.GetFiles(stagedPhotos);
+                if (incoming.Length > 0) Directory.CreateDirectory(PhotosFolder);
+                foreach (var photo in incoming)
+                    File.Move(photo, Path.Combine(PhotosFolder, Path.GetFileName(photo)), true);
             }
             finally
             {

@@ -1,13 +1,12 @@
-using System;
+using CoinTrace.WPF.Services;
+using Microsoft.Win32;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using CoinTrace.WPF.Services;
-using Microsoft.Win32;
 
-namespace CoinTrace.WPF.View
+namespace CoinTrace.WPF.Controllers
 {
     /// <summary>
     /// The "Export" button every page shares. Clicking it drops down a small
@@ -105,6 +104,50 @@ namespace CoinTrace.WPF.View
                 MessageBoxButton.YesNo, MessageBoxImage.Information);
             if (open == MessageBoxResult.Yes)
                 OpenWithShell(path, owner);
+        }
+
+        /// <summary>
+        /// Straight to a PDF (no CSV choice) - for statements and receipts.
+        /// Asks where to save, writes it and offers to open it. Returns true when saved.
+        /// </summary>
+        public static bool SavePdf(FrameworkElement anchor, ExportDocument document)
+        {
+            var owner = Window.GetWindow(anchor);
+            var dialog = new SaveFileDialog
+            {
+                Title = $"Save {document.Title.ToLowerInvariant()} as PDF",
+                FileName = document.FileBaseName,
+                DefaultExt = ".pdf",
+                Filter = "PDF document (*.pdf)|*.pdf",
+                AddExtension = true,
+                OverwritePrompt = true,
+                InitialDirectory = _lastFolder ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+            };
+            if (dialog.ShowDialog(owner) != true) return false;
+
+            try
+            {
+                PdfExporter.Save(document, dialog.FileName);
+                _lastFolder = Path.GetDirectoryName(dialog.FileName);
+            }
+            catch (IOException ex)
+            {
+                MessageBox.Show(owner,
+                    $"Couldn't write the file - if it's open in a PDF viewer, close it and try again.\n\n{ex.Message}",
+                    document.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(owner, $"Couldn't make the PDF:\n\n{ex.Message}", document.Title,
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+                return false;
+            }
+
+            if (MessageBox.Show(owner, $"Saved to:\n{dialog.FileName}\n\nOpen it now?", document.Title,
+                    MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
+                OpenWithShell(dialog.FileName, owner);
+            return true;
         }
 
         /// <summary>Subtitle line: "All 12 borrowers" or "8 of 12 borrowers (filtered)".</summary>

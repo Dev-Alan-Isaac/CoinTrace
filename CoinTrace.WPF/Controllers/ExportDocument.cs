@@ -45,7 +45,11 @@ namespace CoinTrace.WPF.Services
         /// <summary>Label / value pairs shown as tiles in the PDF (report headlines).</summary>
         public List<KeyValuePair<string, string>> Facts { get; } = new List<KeyValuePair<string, string>>();
 
+        /// <summary>Plain paragraphs (statement address block, receipt wording, notes).</summary>
+        public List<string> Paragraphs { get; } = new List<string>();
+
         public bool IsFacts => Facts.Count > 0;
+        public bool IsText => Paragraphs.Count > 0 && Facts.Count == 0 && Columns.Count == 0;
 
         public ExportSection AddColumn(string header, ExportKind kind = ExportKind.Text, double weight = 1)
         {
@@ -64,6 +68,12 @@ namespace CoinTrace.WPF.Services
             Facts.Add(new KeyValuePair<string, string>(label, value));
             return this;
         }
+
+        public ExportSection AddText(string paragraph)
+        {
+            Paragraphs.Add(paragraph ?? string.Empty);
+            return this;
+        }
     }
 
     /// <summary>
@@ -77,15 +87,26 @@ namespace CoinTrace.WPF.Services
         public string Subtitle { get; set; } = string.Empty;
         public List<ExportSection> Sections { get; } = new List<ExportSection>();
 
+        /// <summary>A4 portrait instead of landscape (statements, receipts).</summary>
+        public bool Portrait { get; set; }
+
+        /// <summary>Overrides the suggested file name (without extension).</summary>
+        public string FileName { get; set; }
+
         /// <summary>Suggested file name without extension, e.g. "CoinTrace-Loans-2026-09-24".</summary>
         public string FileBaseName
         {
             get
             {
-                var safe = new string(Title.Where(ch => char.IsLetterOrDigit(ch) || ch == ' ' || ch == '-').ToArray()).Trim().Replace(' ', '-');
-                return $"CoinTrace-{safe}-{DateTime.Today:yyyy-MM-dd}";
+                if (!string.IsNullOrWhiteSpace(FileName))
+                    return SafeName(FileName);
+                return $"CoinTrace-{SafeName(Title)}-{DateTime.Today:yyyy-MM-dd}";
             }
         }
+
+        /// <summary>Letters, digits and dashes only - safe as a file name.</summary>
+        public static string SafeName(string text)
+            => new string((text ?? string.Empty).Where(ch => char.IsLetterOrDigit(ch) || ch == ' ' || ch == '-').ToArray()).Trim().Replace(' ', '-');
 
         public ExportSection AddSection(string heading = "")
         {
@@ -131,7 +152,7 @@ namespace CoinTrace.WPF.Services
         public static string ToCsv(ExportDocument document)
         {
             var sb = new StringBuilder();
-            bool single = document.Sections.Count == 1 && !document.Sections[0].IsFacts;
+            bool single = document.Sections.Count == 1 && !document.Sections[0].IsFacts && !document.Sections[0].IsText;
 
             if (!single)
             {
@@ -149,6 +170,11 @@ namespace CoinTrace.WPF.Services
                 {
                     foreach (var fact in section.Facts)
                         Line(sb, fact.Key, fact.Value);
+                }
+                else if (section.IsText)
+                {
+                    foreach (var paragraph in section.Paragraphs)
+                        Line(sb, paragraph);
                 }
                 else
                 {

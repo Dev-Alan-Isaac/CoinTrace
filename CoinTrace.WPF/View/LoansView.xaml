@@ -339,7 +339,7 @@
 
                             <Button
                                 x:Name="BtnAddLoan"
-                                Width="170"
+                                Width="240"
                                 Height="40"
                                 Click="BtnAddLoan_Click"
                                 Content="New Loan"
@@ -351,21 +351,33 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="8" />
                                     <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
 
                                 <Button
-                                    x:Name="BtnEditLoan"
+                                    x:Name="BtnDetailsLoan"
                                     Grid.Column="0"
+                                    Height="30"
+                                    Click="BtnDetailsLoan_Click"
+                                    Content="Details"
+                                    IsEnabled="False"
+                                    Style="{StaticResource SuccessButtonStyle}"
+                                    ToolTip="Schedule, payments, collateral, reminder and statement (or double-click a row)" />
+
+                                <Button
+                                    x:Name="BtnEditLoan"
+                                    Grid.Column="2"
                                     Height="30"
                                     Click="BtnEditLoan_Click"
                                     Content="Edit"
                                     IsEnabled="False"
                                     Style="{StaticResource PrimaryButtonStyle}"
-                                    ToolTip="Edit the selected loan (or double-click a row)" />
+                                    ToolTip="Edit the selected loan" />
 
                                 <Button
                                     x:Name="BtnDeleteLoan"
-                                    Grid.Column="2"
+                                    Grid.Column="4"
                                     Height="30"
                                     Click="BtnDeleteLoan_Click"
                                     Content="Remove"
@@ -603,7 +615,7 @@
                         ScrollViewer.CanContentScroll="True"
                         SelectionChanged="DataGridLoans_SelectionChanged"
                         SelectionMode="Single"
-                        ToolTip="Double-click a loan to edit"
+                        ToolTip="Double-click a loan for its schedule, payments and collateral"
                         VerticalScrollBarVisibility="Auto"
                         VirtualizingPanel.IsVirtualizing="True"
                         VirtualizingPanel.ScrollUnit="Pixel"
@@ -1067,7 +1079,10 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="2">
-                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Suggested end date" />
+                            <TextBlock
+                                x:Name="LblEndDate"
+                                Style="{StaticResource DialogFieldLabel}"
+                                Text="Suggested end date" />
                             <DatePicker
                                 x:Name="DpEndDate"
                                 SelectedDateChanged="DpEndDate_SelectedDateChanged"
@@ -1077,7 +1092,10 @@
                     </Grid>
 
                     <!--  Quick terms: set the end date relative to the start  -->
-                    <WrapPanel Margin="0,8,0,0" VerticalAlignment="Center">
+                    <WrapPanel
+                        x:Name="PanelTerms"
+                        Margin="0,8,0,0"
+                        VerticalAlignment="Center">
                         <TextBlock
                             Margin="0,0,8,0"
                             VerticalAlignment="Center"
@@ -1133,6 +1151,111 @@
                         </Grid>
                     </Border>
 
+                    <!--  Payment plan: one payment on the end date, or instalments  -->
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="How will it be paid?" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <RadioButton
+                            x:Name="RbPlanSingle"
+                            Checked="Plan_Checked"
+                            GroupName="PaymentPlan"
+                            IsChecked="True"
+                            Style="{StaticResource ModeToggleButtonStyle}"
+                            ToolTip="The whole amount is due on the end date">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="CashFast" />
+                                <TextBlock VerticalAlignment="Center" Text="One payment" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton
+                            x:Name="RbPlanInstallments"
+                            Grid.Column="2"
+                            Checked="Plan_Checked"
+                            GroupName="PaymentPlan"
+                            Style="{StaticResource ModeToggleButtonStyle}"
+                            ToolTip="Split into equal payments, each with its own due date">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="CalendarMultiselect" />
+                                <TextBlock VerticalAlignment="Center" Text="Instalments" />
+                            </StackPanel>
+                        </RadioButton>
+                    </Grid>
+
+                    <Grid x:Name="PanelInstallments" Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="100" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Payments *" />
+                            <TextBox
+                                x:Name="TxtInstallmentCount"
+                                MaxLength="3"
+                                Style="{StaticResource AmountTextBoxStyle}"
+                                TextChanged="LoanEditor_Changed"
+                                ToolTip="How many payments, e.g. 6" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="How often" />
+                            <ComboBox x:Name="CmbFrequency" SelectionChanged="CmbFrequency_SelectionChanged" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="First payment due *" />
+                            <DatePicker
+                                x:Name="DpFirstDue"
+                                SelectedDateChanged="DpFirstDue_SelectedDateChanged"
+                                Style="{StaticResource DialogDatePickerStyle}"
+                                ToolTip="The rest follow at the chosen interval" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock
+                        x:Name="TxtPlanPreview"
+                        Margin="0,8,0,0"
+                        FontSize="11.5"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource AccentColor}"
+                        TextWrapping="Wrap" />
+
+                    <!--  Late fee  -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="130" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Late fee per late payment" />
+                            <TextBox
+                                x:Name="TxtLateFee"
+                                Style="{StaticResource AmountTextBoxStyle}"
+                                TextChanged="LoanEditor_Changed"
+                                ToolTip="Added once to a payment that's still unpaid after the grace days. Leave empty for no late fee." />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Grace days" />
+                            <TextBox
+                                x:Name="TxtGraceDays"
+                                MaxLength="2"
+                                Style="{StaticResource AmountTextBoxStyle}"
+                                TextChanged="LoanEditor_Changed"
+                                ToolTip="Days after the due date before the fee is added" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock
+                        x:Name="TxtLateFeeHint"
+                        Margin="0,4,0,0"
+                        FontSize="11"
+                        Foreground="{DynamicResource SidebarTextMuted}"
+                        TextWrapping="Wrap" />
+
                     <TextBlock
                         x:Name="LblLoanPaid"
                         Style="{StaticResource DialogFieldLabel}"
@@ -1186,6 +1309,12 @@
                 </StackPanel>
             </ScrollViewer>
         </Border>
+
+        <!--  Loan details: schedule, payments, collateral, reminder, statement  -->
+        <local:LoanDetailsPanel
+            x:Name="LoanDetails"
+            Grid.RowSpan="2"
+            Visibility="Collapsed" />
 
         <!--  Delete confirmation  -->
         <Border

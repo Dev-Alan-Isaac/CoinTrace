@@ -157,8 +157,8 @@ namespace CoinTrace.WPF.Services
             var periodLoans = loans.Where(l => range.Contains(l.StartDate)).ToList();
             var periodDeposits = deposits.Where(d => range.Contains(d.Date)).ToList();
 
-            decimal expected = loans.Sum(l => l.TotalDue);
-            decimal collected = loans.Sum(l => Math.Min(l.AmountPaid, l.TotalDue));
+            decimal expected = loans.Sum(l => l.TotalOwed);   // includes late fees charged
+            decimal collected = loans.Sum(l => Math.Min(l.AmountPaid, l.TotalOwed));
             var overdue = loans.Where(l => l.Status == LoanStatus.Overdue).ToList();
 
             var report = new LendingReport
@@ -176,7 +176,7 @@ namespace CoinTrace.WPF.Services
                 CollectionRate = expected <= 0m ? 0 : (double)Math.Round(collected / expected * 100m, 1),
                 ActiveLoans = loans.Count(l => l.Remaining > 0m),
                 OverdueLoans = overdue.Count,
-                OverdueAmount = overdue.Sum(l => l.Remaining),
+                OverdueAmount = overdue.Sum(l => l.LateAmount),   // only the late instalments, not the whole balance
                 BorrowersOwing = loans.Where(l => l.Remaining > 0m).Select(l => l.BorrowerId).Distinct().Count()
             };
 
@@ -222,8 +222,8 @@ namespace CoinTrace.WPF.Services
                 .ToList();
 
             report.NeedsAttention = loans
-                .Where(l => l.Remaining > 0m && l.EndDate.HasValue && l.EndDate.Value <= today.AddDays(AttentionWindowDays))
-                .OrderBy(l => l.EndDate)   // most overdue first, then soonest due
+                .Where(l => l.Remaining > 0m && l.NextDueDate.HasValue && l.NextDueDate.Value <= today.AddDays(AttentionWindowDays))
+                .OrderBy(l => l.NextDueDate)   // most overdue first, then soonest due
                 .ThenByDescending(l => l.Priority)
                 .ToList();
 

@@ -173,7 +173,7 @@
 
                             <Button
                                 x:Name="BtnAddBorrower"
-                                Width="170"
+                                Width="220"
                                 Height="40"
                                 Click="BtnAddBorrower_Click"
                                 Content="Register"
@@ -207,6 +207,39 @@
                                     Style="{StaticResource DangerButtonStyle}"
                                     ToolTip="Remove the selected borrower (Del)" />
 
+                            </Grid>
+
+                            <!--  For the selected borrower: printable statement, payment reminder  -->
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button
+                                    x:Name="BtnStatement"
+                                    Grid.Column="0"
+                                    Height="30"
+                                    Click="BtnStatement_Click"
+                                    IsEnabled="False"
+                                    ToolTip="A printable PDF for this borrower: their loans, payments and balance">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" Kind="FileAccountOutline" />
+                                        <TextBlock VerticalAlignment="Center" Text="Statement" />
+                                    </StackPanel>
+                                </Button>
+                                <Button
+                                    x:Name="BtnReminder"
+                                    Grid.Column="2"
+                                    Height="30"
+                                    Click="BtnReminder_Click"
+                                    IsEnabled="False"
+                                    ToolTip="A ready-made message about their next (or late) payment, to copy">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" Kind="MessageTextOutline" />
+                                        <TextBlock VerticalAlignment="Center" Text="Reminder" />
+                                    </StackPanel>
+                                </Button>
                             </Grid>
                         </StackPanel>
 
@@ -541,6 +574,49 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
+                            <!--  How reliably they pay, from their payment history  -->
+                            <DataGridTemplateColumn
+                                Width="125"
+                                CanUserSort="True"
+                                SortMemberPath="Reliability.Score">
+                                <DataGridTemplateColumn.Header>
+                                    <TextBlock Text="Record" ToolTip="Pays on time / sometimes late / often late - from every payment that has fallen due" />
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border
+                                            x:Name="Pill"
+                                            Padding="8,2"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            Background="#2664748B"
+                                            CornerRadius="9"
+                                            ToolTip="{Binding Reliability.Summary}">
+                                            <TextBlock
+                                                x:Name="PillText"
+                                                FontSize="11"
+                                                FontWeight="SemiBold"
+                                                Foreground="#64748B"
+                                                Text="{Binding Reliability.Label}" />
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Reliability.Rating}" Value="OnTime">
+                                                <Setter TargetName="Pill" Property="Background" Value="#2616A34A" />
+                                                <Setter TargetName="PillText" Property="Foreground" Value="#16A34A" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Reliability.Rating}" Value="SometimesLate">
+                                                <Setter TargetName="Pill" Property="Background" Value="#26F59E0B" />
+                                                <Setter TargetName="PillText" Property="Foreground" Value="#D97706" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Reliability.Rating}" Value="OftenLate">
+                                                <Setter TargetName="Pill" Property="Background" Value="#26EF4444" />
+                                                <Setter TargetName="PillText" Property="Foreground" Value="#EF4444" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
                             <DataGridTextColumn
                                 Width="2*"
                                 MinWidth="140"
@@ -835,6 +911,14 @@
 
             </StackPanel>
         </Border>
+
+        <!--  Payment reminder for the selected borrower  -->
+        <local:ReminderCard
+            x:Name="BorrowerReminder"
+            Grid.RowSpan="2"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Visibility="Collapsed" />
 
     </Grid>
 </UserControl>

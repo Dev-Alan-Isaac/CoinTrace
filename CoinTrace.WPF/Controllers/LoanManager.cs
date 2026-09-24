@@ -38,6 +38,15 @@ namespace CoinTrace.WPF.Services
 
         public string FilePath { get; }
 
+        /// <summary>
+        /// Called after loans are loaded or changed. DepositManager hooks in here to
+        /// recompute schedules, late fees and reliability (it has the payments).
+        /// </summary>
+        public Action LoansChanged { get; set; }
+
+        /// <summary>The borrower list these loans belong to.</summary>
+        public BorrowerManager Borrowers => _borrowers;
+
         public LoanManager(BorrowerManager borrowers)
             : this(borrowers, Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
@@ -102,6 +111,13 @@ namespace CoinTrace.WPF.Services
                     UpgradeFile();
             }
 
+            AfterChange();
+        }
+
+        /// <summary>Schedules first (they change Remaining), then the borrower totals.</summary>
+        private void AfterChange()
+        {
+            LoansChanged?.Invoke();
             RefreshBorrowerTotals();
         }
 
@@ -127,7 +143,12 @@ namespace CoinTrace.WPF.Services
                              ?? DateTime.Today).Date,
                 EndDate = JsonDataFile.Date(record, "EndDate", "SuggestedEndDate", "DueDate", "Due", "MaturityDate", "Deadline")?.Date,
                 LastPaymentDate = JsonDataFile.Date(record, "LastPaymentDate", "LastPaid", "LastPayment", "DatePaid"),
-                Notes = JsonDataFile.Str(record, "Notes", "Note", "Remarks", "Comment", "Description", "Purpose")
+                Notes = JsonDataFile.Str(record, "Notes", "Note", "Remarks", "Comment", "Description", "Purpose"),
+                InstallmentCount = Math.Min(LoanSchedule.MaxInstallments, Math.Max(0, JsonDataFile.Int(record, "InstallmentCount", "Installments", "Instalments", "Terms") ?? 0)),
+                Frequency = ParseFrequency(JsonDataFile.Str(record, "Frequency", "PaymentFrequency")),
+                FirstDueDate = JsonDataFile.Date(record, "FirstDueDate", "FirstPaymentDate")?.Date,
+                LateFee = Math.Max(0m, JsonDataFile.Dec(record, "LateFee", "Penalty")),
+                LateFeeGraceDays = Math.Min(LoanSchedule.MaxGraceDays, Math.Max(0, JsonDataFile.Int(record, "LateFeeGraceDays", "GraceDays") ?? 3))
             };
 
             // Loan's own Id: numbers are kept; GUID/text ones become 0 and get a
@@ -162,6 +183,10 @@ namespace CoinTrace.WPF.Services
 
             return loan;
         }
+
+        private static PaymentFrequency ParseFrequency(string text)
+            => Enum.TryParse(text, ignoreCase: true, out PaymentFrequency f) && Enum.IsDefined(typeof(PaymentFrequency), f)
+                ? f : PaymentFrequency.Monthly;
 
         /// <summary>"High"/"high"/2, plus synonyms like "urgent" or "normal"; anything unknown = Medium.</summary>
         private static LoanPriority ParsePriority(JToken token)
@@ -289,7 +314,7 @@ namespace CoinTrace.WPF.Services
                 throw;
             }
 
-            RefreshBorrowerTotals();
+            AfterChange();
             return loan;
         }
 
@@ -309,6 +334,7 @@ namespace CoinTrace.WPF.Services
             // Validate as it will actually be saved: with what's really been paid.
             var check = details.Clone();
             check.AmountPaid = target.AmountPaid;
+            check.ApplySchedule(target.Schedule, target.LateFees);   // fees already charged count as owed
             var error = Validate(check);
             if (error != null)
             {
@@ -335,7 +361,7 @@ namespace CoinTrace.WPF.Services
                 throw;
             }
 
-            RefreshBorrowerTotals();
+            AfterChange();
         }
 
         public void Delete(Loan loan)
@@ -357,7 +383,7 @@ namespace CoinTrace.WPF.Services
                 throw;
             }
 
-            RefreshBorrowerTotals();
+            AfterChange();
         }
 
         // ---------------------------------------------------------------- queries
@@ -368,8 +394,8 @@ namespace CoinTrace.WPF.Services
             => borrower == null ? 0 : Loans.Count(l => l.BorrowerId == borrower.Id);
 
         public decimal TotalLent => Loans.Sum(l => l.Principal);
-        public decimal TotalExpected => Loans.Sum(l => l.TotalDue);
-        public decimal TotalCollected => Loans.Sum(l => Math.Min(l.AmountPaid, l.TotalDue));
+        public decimal TotalExpected => Loans.Sum(l => l.TotalOwed);
+        public decimal TotalCollected => Loans.Sum(l => Math.Min(l.AmountPaid, l.TotalOwed));
         public decimal TotalOutstanding => Loans.Sum(l => l.Remaining);
         public int OverdueCount => Loans.Count(l => l.Status == LoanStatus.Overdue);
 
@@ -420,7 +446,22 @@ namespace CoinTrace.WPF.Services
             if (details.EndDate.HasValue && details.StartDate != default && details.EndDate.Value.Date < details.StartDate.Date)
                 return "The end date can't be before the start date.";
 
-            var total = Loan.CalculateTotal(details.Principal, details.InterestRate);
+            if (details.InstallmentCount < 0 || details.InstallmentCount > LoanSchedule.MaxInstallments)
+                return $"Use 2 to {LoanSchedule.MaxInstallments} instalments (or one payment).";
+            if (details.HasInstallments)
+            {
+                if (!details.FirstDueDate.HasValue)
+                    return "Pick when the first instalment is due.";
+                if (details.StartDate != default && details.FirstDueDate.Value.Date < details.StartDate.Date)
+                    return "The first instalment can't be due before the loan starts.";
+            }
+            if (details.LateFee < 0m)
+                return "The late fee can't be negative.";
+            if (details.LateFeeGraceDays < 0 || details.LateFeeGraceDays > LoanSchedule.MaxGraceDays)
+                return $"Grace days must be between 0 and {LoanSchedule.MaxGraceDays}.";
+
+            // Late fees already charged count as owed too, so they may already have been paid.
+            var total = Loan.CalculateTotal(details.Principal, details.InterestRate) + details.LateFees;
             if (details.AmountPaid > total)
                 return $"Amount paid can't be more than the total to pay ({total.ToMoney()}).";
 
@@ -433,20 +474,30 @@ namespace CoinTrace.WPF.Services
             if (error != null) throw new ArgumentException(error);
         }
 
-        private Loan Normalize(Loan details) => new Loan
+        private Loan Normalize(Loan details)
         {
-            BorrowerId = details.BorrowerId,
-            Borrower = _borrowers.FindById(details.BorrowerId),
-            Name = (details.Name ?? string.Empty).Trim(),
-            Priority = details.Priority,
-            EndDate = details.EndDate,
-            Principal = Math.Round(details.Principal, 2),
-            InterestRate = Math.Round(details.InterestRate, 2),
-            AmountPaid = Math.Round(details.AmountPaid, 2),
-            StartDate = details.StartDate == default ? DateTime.Today : details.StartDate,
-            LastPaymentDate = details.LastPaymentDate,
-            Notes = (details.Notes ?? string.Empty).Trim()
-        };
+            bool plan = details.InstallmentCount > 1 && details.FirstDueDate.HasValue;
+            return new Loan
+            {
+                BorrowerId = details.BorrowerId,
+                Borrower = _borrowers.FindById(details.BorrowerId),
+                Name = (details.Name ?? string.Empty).Trim(),
+                Priority = details.Priority,
+                // With instalments, the end date is simply the last one's due date.
+                EndDate = plan ? LoanSchedule.LastDueDate(details.InstallmentCount, details.Frequency, details.FirstDueDate) : details.EndDate,
+                InstallmentCount = plan ? details.InstallmentCount : 0,
+                Frequency = details.Frequency,
+                FirstDueDate = plan ? details.FirstDueDate : null,
+                LateFee = Math.Round(details.LateFee, 2),
+                LateFeeGraceDays = details.LateFeeGraceDays,
+                Principal = Math.Round(details.Principal, 2),
+                InterestRate = Math.Round(details.InterestRate, 2),
+                AmountPaid = Math.Round(details.AmountPaid, 2),
+                StartDate = details.StartDate == default ? DateTime.Today : details.StartDate,
+                LastPaymentDate = details.LastPaymentDate,
+                Notes = (details.Notes ?? string.Empty).Trim()
+            };
+        }
 
         /// <summary>On-disk shape of loans.json.</summary>
         private class LoanStore

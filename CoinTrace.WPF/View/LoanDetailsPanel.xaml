@@ -1,0 +1,862 @@
+<UserControl
+    x:Class="CoinTrace.WPF.View.LoanDetailsPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:CoinTrace.WPF.View"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+
+    <!--
+        Everything about one loan, over the Loans page's scrim:
+          header + five figures (owed, paid, left, next payment, borrower record)
+          actions: copy a reminder, borrower statement PDF, edit the loan
+          tabs: Schedule (each instalment), Payments (with receipts), Collateral (with photos)
+        Its own small dialogs (reminder, collateral editor, remove) sit on an inner scrim.
+    -->
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="DialogStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <local:PhotoThumbConverter x:Key="PhotoThumb" />
+
+            <!--  One figure in the summary strip  -->
+            <Style x:Key="FigureValue" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,3,0,0" />
+                <Setter Property="FontFamily" Value="Consolas" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Foreground" Value="{DynamicResource SidebarText}" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+            <Style x:Key="FigureSub" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,2,0,0" />
+                <Setter Property="FontSize" Value="10.5" />
+                <Setter Property="Foreground" Value="{DynamicResource SidebarTextMuted}" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+
+            <!--  Small outlined action button with an icon  -->
+            <Style
+                x:Key="ActionButton"
+                BasedOn="{StaticResource {x:Type Button}}"
+                TargetType="Button">
+                <Setter Property="Height" Value="32" />
+                <Setter Property="Margin" Value="0,0,8,0" />
+            </Style>
+
+            <!--  Colored status text for an instalment  -->
+            <Style
+                x:Key="InstallmentStatus"
+                BasedOn="{StaticResource ListCell}"
+                TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource SidebarTextMuted}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding State}" Value="Paid">
+                        <Setter Property="Foreground" Value="#16A34A" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding State}" Value="PaidLate">
+                        <Setter Property="Foreground" Value="#D97706" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding State}" Value="DueSoon">
+                        <Setter Property="Foreground" Value="#F59E0B" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding State}" Value="Late">
+                        <Setter Property="Foreground" Value="#EF4444" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <!--  One instalment row  -->
+            <DataTemplate x:Key="InstallmentRow">
+                <Border
+                    Padding="10,7"
+                    BorderBrush="{DynamicResource SidebarBorder}"
+                    BorderThickness="0,0,0,1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36" />
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="105" />
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="105" />
+                            <ColumnDefinition Width="105" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource ListCell}" Text="{Binding Number, StringFormat='#{0}'}" />
+                        <TextBlock
+                            Grid.Column="1"
+                            Style="{StaticResource ListCell}"
+                            Text="{Binding DueDate, Converter={StaticResource Date}, ConverterParameter='No due date'}" />
+                        <TextBlock
+                            Grid.Column="2"
+                            Style="{StaticResource ListAmount}"
+                            Text="{Binding Amount, Converter={StaticResource Money}}" />
+                        <TextBlock Grid.Column="3" Text="{Binding Fee, Converter={StaticResource Money}}">
+                            <TextBlock.Style>
+                                <Style BasedOn="{StaticResource ListAmount}" TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="#EF4444" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Fee}" Value="0">
+                                            <Setter Property="Foreground" Value="{DynamicResource SidebarTextMuted}" />
+                                            <Setter Property="Opacity" Value="0.5" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock
+                            Grid.Column="4"
+                            Style="{StaticResource ListAmount}"
+                            Text="{Binding Paid, Converter={StaticResource Money}}" />
+                        <TextBlock
+                            Grid.Column="5"
+                            FontWeight="SemiBold"
+                            Style="{StaticResource ListAmount}"
+                            Text="{Binding Left, Converter={StaticResource Money}}" />
+                        <TextBlock
+                            Grid.Column="6"
+                            Margin="18,0,0,0"
+                            Style="{StaticResource InstallmentStatus}"
+                            Text="{Binding StateLabel}"
+                            ToolTip="{Binding PaidOn, Converter={StaticResource Date}, ConverterParameter='Not fully paid yet'}" />
+                    </Grid>
+                </Border>
+            </DataTemplate>
+
+            <!--  One payment row  -->
+            <DataTemplate x:Key="PaymentRow">
+                <Border
+                    Padding="10,5"
+                    BorderBrush="{DynamicResource SidebarBorder}"
+                    BorderThickness="0,0,0,1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="80" />
+                            <ColumnDefinition Width="115" />
+                            <ColumnDefinition Width="115" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource ListCell}" Text="{Binding DisplayId}" />
+                        <TextBlock
+                            Grid.Column="1"
+                            Style="{StaticResource ListCell}"
+                            Text="{Binding Date, Converter={StaticResource Date}}" />
+                        <TextBlock
+                            Grid.Column="2"
+                            FontWeight="SemiBold"
+                            Style="{StaticResource ListAmount}"
+                            Text="{Binding Amount, Converter={StaticResource Money}}" />
+                        <TextBlock
+                            Grid.Column="3"
+                            Margin="18,0,8,0"
+                            Style="{StaticResource ListCell}"
+                            Text="{Binding Note}"
+                            ToolTip="{Binding Note}" />
+                        <Button
+                            Grid.Column="4"
+                            Height="26"
+                            Padding="10,0"
+                            Click="BtnReceipt_Click"
+                            ToolTip="Save a printable receipt for this payment (PDF)">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" Kind="ReceiptTextOutline" />
+                                <TextBlock VerticalAlignment="Center" Text="Receipt" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+            </DataTemplate>
+
+            <!--  One collateral item  -->
+            <DataTemplate x:Key="CollateralRow">
+                <Border
+                    Margin="0,0,0,8"
+                    Padding="10"
+                    Background="{DynamicResource SidebarCardBg}"
+                    BorderBrush="{DynamicResource SidebarBorder}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <!--  Photo (click to open full size) or a placeholder  -->
+                        <Button
+                            Width="72"
+                            Height="72"
+                            Margin="0,0,12,0"
+                            Click="BtnOpenPhoto_Click"
+                            Cursor="Hand"
+                            ToolTip="Open the photo">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border
+                                        Background="{DynamicResource ContentBg}"
+                                        BorderBrush="{DynamicResource SidebarBorder}"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        ClipToBounds="True">
+                                        <Grid>
+                                            <materialDesign:PackIcon
+                                                Width="26"
+                                                Height="26"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                Foreground="{DynamicResource SidebarTextMuted}"
+                                                Kind="ImageOffOutline" />
+                                            <Image Source="{Binding PhotoPath, Converter={StaticResource PhotoThumb}, ConverterParameter=160}" Stretch="UniformToFill" />
+                                        </Grid>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource SidebarText}"
+                                Text="{Binding Description}"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="{Binding Description}" />
+                            <TextBlock Margin="0,3,0,0" Style="{StaticResource DialogHint}">
+                                <Run Text="{Binding DisplayId, Mode=OneWay}" />
+                                <Run Text=" · worth about " />
+                                <Run Text="{Binding EstimatedValue, Converter={StaticResource Money}, Mode=OneWay}" />
+                                <Run Text=" · received " />
+                                <Run Text="{Binding ReceivedDate, Converter={StaticResource Date}, Mode=OneWay}" />
+                            </TextBlock>
+                            <TextBlock
+                                Margin="0,2,0,0"
+                                Style="{StaticResource DialogHint}"
+                                Text="{Binding Notes}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="NoWrap" />
+                            <Border
+                                x:Name="StatusPill"
+                                Margin="0,6,0,0"
+                                Padding="8,2"
+                                HorizontalAlignment="Left"
+                                Background="#26F59E0B"
+                                CornerRadius="9">
+                                <TextBlock
+                                    x:Name="StatusText"
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Foreground="#D97706"
+                                    Text="{Binding StatusLabel}" />
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel
+                            Grid.Column="2"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+                            <Button
+                                x:Name="BtnReturned"
+                                Height="28"
+                                Margin="0,0,6,0"
+                                Padding="10,0"
+                                Click="BtnCollateralReturned_Click"
+                                Content="Returned"
+                                ToolTip="Mark it as given back to the borrower today" />
+                            <Button
+                                x:Name="BtnKept"
+                                Height="28"
+                                Margin="0,0,6,0"
+                                Padding="10,0"
+                                Click="BtnCollateralKept_Click"
+                                Content="Kept"
+                                ToolTip="Mark it as kept because the loan wasn't paid" />
+                            <Button
+                                Width="28"
+                                Height="28"
+                                Margin="0,0,4,0"
+                                Click="BtnEditCollateral_Click"
+                                Style="{StaticResource NeutralIconButtonStyle}"
+                                ToolTip="Edit">
+                                <materialDesign:PackIcon
+                                    Width="15"
+                                    Height="15"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Kind="PencilOutline" />
+                            </Button>
+                            <Button
+                                Width="28"
+                                Height="28"
+                                Click="BtnRemoveCollateral_Click"
+                                Style="{StaticResource IconButtonStyle}"
+                                ToolTip="Remove">
+                                <materialDesign:PackIcon
+                                    Width="15"
+                                    Height="15"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Kind="DeleteOutline" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding Status}" Value="Returned">
+                        <Setter TargetName="StatusPill" Property="Background" Value="#2616A34A" />
+                        <Setter TargetName="StatusText" Property="Foreground" Value="#16A34A" />
+                        <Setter TargetName="BtnReturned" Property="Visibility" Value="Collapsed" />
+                        <Setter TargetName="BtnKept" Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Status}" Value="Kept">
+                        <Setter TargetName="StatusPill" Property="Background" Value="#2664748B" />
+                        <Setter TargetName="StatusText" Property="Foreground" Value="#64748B" />
+                        <Setter TargetName="BtnReturned" Property="Visibility" Value="Collapsed" />
+                        <Setter TargetName="BtnKept" Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!--  Transparent root: a click outside the card falls through to the page's scrim (closes)  -->
+    <Grid>
+
+        <Border
+            x:Name="DetailsCard"
+            Width="880"
+            Margin="0,20"
+            Style="{StaticResource DialogCard}">
+            <Grid Margin="20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!--  ===== Header =====  -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border
+                        Width="40"
+                        Height="40"
+                        Margin="0,0,12,0"
+                        VerticalAlignment="Top"
+                        Background="{DynamicResource AccentGradient}"
+                        CornerRadius="10">
+                        <materialDesign:PackIcon
+                            Width="20"
+                            Height="20"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Foreground="White"
+                            Kind="FileDocumentOutline" />
+                    </Border>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="TxtLoanTitle" Style="{StaticResource DialogTitle}" />
+                        <TextBlock x:Name="TxtLoanSubtitle" Style="{StaticResource DialogSubtitle}" />
+                        <TextBlock
+                            x:Name="TxtPlan"
+                            Margin="0,4,0,0"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource AccentColor}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Border
+                        x:Name="StatusBadge"
+                        Grid.Column="2"
+                        Margin="12,2,10,0"
+                        Padding="10,3"
+                        VerticalAlignment="Top"
+                        CornerRadius="10">
+                        <TextBlock
+                            x:Name="TxtStatus"
+                            FontSize="11.5"
+                            FontWeight="SemiBold" />
+                    </Border>
+                    <Button
+                        Grid.Column="3"
+                        Width="26"
+                        Height="26"
+                        VerticalAlignment="Top"
+                        Click="BtnClose_Click"
+                        Content="✕"
+                        Foreground="{DynamicResource SidebarText}"
+                        Style="{StaticResource NeutralIconButtonStyle}"
+                        ToolTip="Close (Esc)" />
+                </Grid>
+
+                <!--  ===== Figures =====  -->
+                <UniformGrid
+                    Grid.Row="1"
+                    Margin="0,16,0,0"
+                    Columns="5">
+                    <Border Margin="0,0,8,0" Style="{StaticResource StatBox}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource StatLabel}" Text="TOTAL OWED" />
+                            <TextBlock x:Name="TxtOwed" Style="{StaticResource FigureValue}" />
+                            <TextBlock x:Name="TxtOwedSub" Style="{StaticResource FigureSub}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Margin="0,0,8,0" Style="{StaticResource StatBox}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource StatLabel}" Text="PAID" />
+                            <TextBlock x:Name="TxtPaid" Style="{StaticResource FigureValue}" />
+                            <TextBlock x:Name="TxtPaidSub" Style="{StaticResource FigureSub}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Margin="0,0,8,0" Style="{StaticResource StatBox}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource StatLabel}" Text="LEFT TO PAY" />
+                            <TextBlock
+                                x:Name="TxtLeft"
+                                Foreground="{DynamicResource AccentColor}"
+                                Style="{StaticResource FigureValue}" />
+                            <TextBlock x:Name="TxtLeftSub" Style="{StaticResource FigureSub}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Margin="0,0,8,0" Style="{StaticResource StatBox}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource StatLabel}" Text="NEXT PAYMENT" />
+                            <TextBlock x:Name="TxtNext" Style="{StaticResource FigureValue}" />
+                            <TextBlock x:Name="TxtNextSub" Style="{StaticResource FigureSub}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatBox}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource StatLabel}" Text="BORROWER RECORD" />
+                            <TextBlock
+                                x:Name="TxtReliability"
+                                FontFamily="Segoe UI"
+                                Style="{StaticResource FigureValue}" />
+                            <TextBlock x:Name="TxtReliabilitySub" Style="{StaticResource FigureSub}" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <!--  ===== Actions =====  -->
+                <WrapPanel Grid.Row="2" Margin="0,14,0,0">
+                    <Button
+                        x:Name="BtnReminder"
+                        Click="BtnReminder_Click"
+                        Style="{StaticResource ActionButton}"
+                        ToolTip="A ready-made message about the next payment, to paste into SMS or Messenger">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="MessageTextOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="Reminder message" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        Click="BtnStatement_Click"
+                        Style="{StaticResource ActionButton}"
+                        ToolTip="A printable PDF for the borrower: all their loans, payments and balance">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FileAccountOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="Borrower statement" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        Click="BtnEdit_Click"
+                        Style="{StaticResource ActionButton}"
+                        ToolTip="Change the amount, dates, payment plan or late fee">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="PencilOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="Edit loan" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock
+                        x:Name="TxtActionMessage"
+                        Margin="4,0,0,0"
+                        VerticalAlignment="Center"
+                        FontSize="11.5"
+                        TextWrapping="Wrap" />
+                </WrapPanel>
+
+                <!--  ===== Tabs =====  -->
+                <UniformGrid
+                    Grid.Row="3"
+                    Margin="0,16,0,10"
+                    Columns="3">
+                    <RadioButton
+                        x:Name="RbTabSchedule"
+                        Margin="0,0,6,0"
+                        Checked="Tab_Checked"
+                        GroupName="LoanDetailsTab"
+                        IsChecked="True"
+                        Style="{StaticResource ModeToggleButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="CalendarCheckOutline" />
+                            <TextBlock x:Name="TxtTabSchedule" VerticalAlignment="Center" Text="Schedule" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton
+                        x:Name="RbTabPayments"
+                        Margin="3,0"
+                        Checked="Tab_Checked"
+                        GroupName="LoanDetailsTab"
+                        Style="{StaticResource ModeToggleButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="CashCheck" />
+                            <TextBlock x:Name="TxtTabPayments" VerticalAlignment="Center" Text="Payments" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton
+                        x:Name="RbTabCollateral"
+                        Margin="6,0,0,0"
+                        Checked="Tab_Checked"
+                        GroupName="LoanDetailsTab"
+                        Style="{StaticResource ModeToggleButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ShieldCheckOutline" />
+                            <TextBlock x:Name="TxtTabCollateral" VerticalAlignment="Center" Text="Collateral" />
+                        </StackPanel>
+                    </RadioButton>
+                </UniformGrid>
+
+                <!--  ===== Tab content =====  -->
+                <Grid Grid.Row="4" MinHeight="180">
+
+                    <!--  Schedule  -->
+                    <DockPanel x:Name="PanelSchedule">
+                        <Border
+                            Padding="10,6"
+                            Background="{DynamicResource SidebarCardBg}"
+                            CornerRadius="6"
+                            DockPanel.Dock="Top">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="36" />
+                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="105" />
+                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="105" />
+                                    <ColumnDefinition Width="105" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource ListHeader}" Text="#" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource ListHeader}" Text="DUE" />
+                                <TextBlock Grid.Column="2" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="AMOUNT" />
+                                <TextBlock Grid.Column="3" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="LATE FEE" />
+                                <TextBlock Grid.Column="4" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="PAID" />
+                                <TextBlock Grid.Column="5" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="LEFT" />
+                                <TextBlock Grid.Column="6" Margin="18,0,0,0" Style="{StaticResource ListHeader}" Text="STATUS" />
+                            </Grid>
+                        </Border>
+                        <TextBlock
+                            x:Name="TxtScheduleNote"
+                            Margin="10,8,0,0"
+                            DockPanel.Dock="Bottom"
+                            Style="{StaticResource DialogHint}" />
+                        <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl x:Name="ListSchedule" ItemTemplate="{StaticResource InstallmentRow}" />
+                        </ScrollViewer>
+                    </DockPanel>
+
+                    <!--  Payments  -->
+                    <DockPanel x:Name="PanelPayments" Visibility="Collapsed">
+                        <Border
+                            Padding="10,6"
+                            Background="{DynamicResource SidebarCardBg}"
+                            CornerRadius="6"
+                            DockPanel.Dock="Top">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="80" />
+                                    <ColumnDefinition Width="115" />
+                                    <ColumnDefinition Width="115" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource ListHeader}" Text="RECEIPT" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource ListHeader}" Text="DATE PAID" />
+                                <TextBlock Grid.Column="2" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="AMOUNT" />
+                                <TextBlock Grid.Column="3" Margin="18,0,0,0" Style="{StaticResource ListHeader}" Text="NOTE" />
+                            </Grid>
+                        </Border>
+                        <TextBlock
+                            x:Name="TxtPaymentsNote"
+                            Margin="10,8,0,0"
+                            DockPanel.Dock="Bottom"
+                            Style="{StaticResource DialogHint}" />
+                        <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl x:Name="ListPayments" ItemTemplate="{StaticResource PaymentRow}" />
+                        </ScrollViewer>
+                    </DockPanel>
+
+                    <!--  Collateral  -->
+                    <DockPanel x:Name="PanelCollateral" Visibility="Collapsed">
+                        <Grid Margin="0,0,0,10" DockPanel.Dock="Top">
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                Style="{StaticResource DialogHint}"
+                                Text="What the borrower left as security, with a photo. Mark it Returned when the loan is paid." />
+                            <Button
+                                HorizontalAlignment="Right"
+                                Click="BtnAddCollateral_Click"
+                                Style="{StaticResource PrimaryButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Plus" />
+                                    <TextBlock VerticalAlignment="Center" Text="Add item" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                        <TextBlock
+                            x:Name="TxtCollateralNote"
+                            Margin="2,0,0,8"
+                            DockPanel.Dock="Top"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="#16A34A"
+                            TextWrapping="Wrap"
+                            Visibility="Collapsed" />
+                        <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl x:Name="ListCollateral" ItemTemplate="{StaticResource CollateralRow}" />
+                        </ScrollViewer>
+                    </DockPanel>
+
+                    <!--  Empty message for the Payments / Collateral tabs  -->
+                    <TextBlock
+                        x:Name="TxtEmptyTab"
+                        Margin="0,60,0,0"
+                        HorizontalAlignment="Center"
+                        FontSize="12.5"
+                        Foreground="{DynamicResource SidebarTextMuted}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap"
+                        Visibility="Collapsed" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!--  ================= INNER DIALOGS =================  -->
+
+        <Border
+            x:Name="InnerScrim"
+            Background="#80000000"
+            CornerRadius="12"
+            MouseDown="InnerScrim_MouseDown"
+            Visibility="Collapsed" />
+
+        <local:ReminderCard x:Name="Reminder" Visibility="Collapsed" />
+
+        <!--  Add / edit collateral  -->
+        <Border
+            x:Name="CollateralEditorCard"
+            Width="500"
+            Margin="0,20"
+            Style="{StaticResource DialogCard}"
+            Visibility="Collapsed">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="20">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock
+                                x:Name="TxtCollateralTitle"
+                                Style="{StaticResource DialogTitle}"
+                                Text="Add collateral" />
+                            <TextBlock
+                                x:Name="TxtCollateralSubtitle"
+                                Style="{StaticResource DialogSubtitle}" />
+                        </StackPanel>
+                        <Button
+                            Grid.Column="1"
+                            Width="26"
+                            Height="26"
+                            VerticalAlignment="Top"
+                            Click="BtnCloseInner_Click"
+                            Content="✕"
+                            Foreground="{DynamicResource SidebarText}"
+                            Style="{StaticResource NeutralIconButtonStyle}"
+                            ToolTip="Close (Esc)" />
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="What is it? *" />
+                    <TextBox
+                        x:Name="TxtColDescription"
+                        MaxLength="200"
+                        TextChanged="CollateralEditor_Changed"
+                        ToolTip="e.g. iPhone 13 blue with charger, Honda Click OR/CR, gold necklace" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Worth about" />
+                            <TextBox
+                                x:Name="TxtColValue"
+                                Style="{StaticResource AmountTextBoxStyle}"
+                                TextChanged="CollateralEditor_Changed"
+                                ToolTip="Rough value (optional)" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Received on *" />
+                            <DatePicker
+                                x:Name="DpColReceived"
+                                SelectedDateChanged="CollateralEditor_Changed"
+                                Style="{StaticResource DialogDatePickerStyle}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Status" />
+                            <ComboBox x:Name="CmbColStatus" SelectionChanged="CollateralEditor_Changed" />
+                        </StackPanel>
+                        <StackPanel x:Name="PanelColReturned" Grid.Column="2">
+                            <TextBlock
+                                x:Name="LblColReturned"
+                                Style="{StaticResource DialogFieldLabel}"
+                                Text="Returned on" />
+                            <DatePicker
+                                x:Name="DpColReturned"
+                                SelectedDateChanged="CollateralEditor_Changed"
+                                Style="{StaticResource DialogDatePickerStyle}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Photo" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border
+                            Width="120"
+                            Height="90"
+                            Margin="0,0,12,0"
+                            Background="{DynamicResource ContentBg}"
+                            BorderBrush="{DynamicResource SidebarBorder}"
+                            BorderThickness="1"
+                            ClipToBounds="True"
+                            CornerRadius="6">
+                            <Grid>
+                                <materialDesign:PackIcon
+                                    Width="28"
+                                    Height="28"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    Kind="ImagePlus" />
+                                <Image x:Name="ImgColPhoto" Stretch="UniformToFill" />
+                            </Grid>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <Button
+                                    Height="30"
+                                    Margin="0,0,8,0"
+                                    Click="BtnChoosePhoto_Click"
+                                    Content="Choose photo..." />
+                                <Button
+                                    x:Name="BtnRemovePhoto"
+                                    Height="30"
+                                    Click="BtnRemovePhoto_Click"
+                                    Content="Remove photo" />
+                            </StackPanel>
+                            <TextBlock
+                                x:Name="TxtPhotoHint"
+                                Style="{StaticResource DialogHint}"
+                                Text="A copy is kept with your data (and in backups), so the original can be moved or deleted." />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Notes" />
+                    <TextBox
+                        x:Name="TxtColNotes"
+                        MaxLength="500"
+                        Style="{StaticResource MultilineTextBoxStyle}"
+                        ToolTip="Condition, serial number, where it's kept..." />
+
+                    <TextBlock
+                        x:Name="TxtColValidation"
+                        Margin="0,8,0,0"
+                        Style="{StaticResource DialogHint}" />
+
+                    <StackPanel
+                        Margin="0,18,0,0"
+                        HorizontalAlignment="Right"
+                        Orientation="Horizontal">
+                        <Button
+                            Width="90"
+                            Margin="0,0,8,0"
+                            Click="BtnCloseInner_Click"
+                            Content="Cancel" />
+                        <Button
+                            x:Name="BtnSaveCollateral"
+                            Width="90"
+                            Click="BtnSaveCollateral_Click"
+                            Content="Add"
+                            IsEnabled="False"
+                            Style="{StaticResource PrimaryButtonStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!--  Remove collateral  -->
+        <Border
+            x:Name="RemoveCollateralCard"
+            Width="420"
+            Style="{StaticResource DialogCard}"
+            Visibility="Collapsed">
+            <StackPanel Margin="20">
+                <TextBlock Style="{StaticResource DialogTitle}" Text="Remove this item?" />
+                <TextBlock
+                    x:Name="TxtRemoveCollateral"
+                    Margin="0,6,0,0"
+                    FontSize="12"
+                    Foreground="{DynamicResource SidebarTextMuted}"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    x:Name="TxtRemoveCollateralError"
+                    Margin="0,8,0,0"
+                    FontSize="11.5"
+                    Foreground="#EF4444"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
+                <StackPanel
+                    Margin="0,18,0,0"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal">
+                    <Button
+                        x:Name="BtnCancelRemoveCollateral"
+                        Width="90"
+                        Margin="0,0,8,0"
+                        Click="BtnCloseInner_Click"
+                        Content="Cancel" />
+                    <Button
+                        Width="90"
+                        Click="BtnConfirmRemoveCollateral_Click"
+                        Content="Remove"
+                        Style="{StaticResource DangerButtonStyle}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
