@@ -270,99 +270,41 @@
                     BorderBrush="{DynamicResource SidebarBorder}"
                     BorderThickness="0,0,0,1"
                     DockPanel.Dock="Top">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                    <StackPanel Margin="-10,0,0,0" Orientation="Horizontal">
 
-                        <StackPanel
-                            Grid.Column="0"
-                            Margin="-10,0,0,0"
-                            Orientation="Horizontal">
-
-                            <!--  Gradient brand badge - purely decorative, no code-behind reference  -->
-                            <Border
-                                Width="34"
-                                Height="34"
-                                Margin="0,0,10,0"
-                                VerticalAlignment="Top"
-                                Background="{DynamicResource AccentGradient}"
-                                CornerRadius="9">
-                                <materialDesign:PackIcon
-                                    Width="19"
-                                    Height="19"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Foreground="White"
-                                    Kind="cash" />
-                            </Border>
-
-                            <StackPanel>
-                                <TextBlock
-                                    x:Name="TxtAppTitle"
-                                    FontSize="18"
-                                    FontWeight="Bold"
-                                    Foreground="{DynamicResource SidebarText}"
-                                    MouseLeftButtonDown="TxtAppTitle_MouseLeftButtonDown"
-                                    Text="Coin Trace" />
-                                <TextBlock
-                                    x:Name="TxtAppSubtitle"
-                                    Margin="0,2,0,0"
-                                    FontSize="11"
-                                    Foreground="{DynamicResource SidebarTextMuted}"
-                                    Text="Lending Tracker" />
-                            </StackPanel>
-                        </StackPanel>
-
-                        <StackPanel
-                            Grid.Column="1"
+                        <!--  Gradient brand badge - purely decorative, no code-behind reference  -->
+                        <Border
+                            Width="34"
+                            Height="34"
+                            Margin="0,0,10,0"
                             VerticalAlignment="Top"
-                            Orientation="Horizontal">
+                            Background="{DynamicResource AccentGradient}"
+                            CornerRadius="9">
+                            <materialDesign:PackIcon
+                                Width="19"
+                                Height="19"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Foreground="White"
+                                Kind="cash" />
+                        </Border>
 
-                            <Button
-                                x:Name="BtnContactDeveloper"
-                                Click="BtnContactDeveloper_Click"
-                                Style="{StaticResource SidebarIconButtonStyle}"
-                                ToolTip="Contact Developer">
-                                <materialDesign:PackIcon
-                                    Width="17"
-                                    Height="17"
-                                    Foreground="{DynamicResource SidebarText}"
-                                    Kind="EmailOutline" />
-                            </Button>
-
-                            <Button
-                                x:Name="BtnThemeToggle"
-                                Margin="2,0,0,0"
-                                Click="BtnThemeToggle_Click"
-                                Style="{StaticResource SidebarIconButtonStyle}"
-                                ToolTip="Switch between light and dark theme">
-                                <materialDesign:PackIcon
-                                    x:Name="IconThemeToggle"
-                                    Width="18"
-                                    Height="18"
-                                    Foreground="{DynamicResource SidebarText}"
-                                    Kind="WeatherNight" />
-                            </Button>
-
-                            <Button
-                                x:Name="BtnLock"
-                                Margin="2,0,0,0"
-                                Click="BtnLock_Click"
-                                Style="{StaticResource SidebarIconButtonStyle}"
-                                ToolTip="Lock Coin Trace (Ctrl+L)"
-                                Visibility="Collapsed">
-                                <materialDesign:PackIcon
-                                    Width="17"
-                                    Height="17"
-                                    Foreground="{DynamicResource SidebarText}"
-                                    Kind="LockOutline" />
-                            </Button>
-
+                        <StackPanel>
+                            <TextBlock
+                                x:Name="TxtAppTitle"
+                                FontSize="18"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource SidebarText}"
+                                MouseLeftButtonDown="TxtAppTitle_MouseLeftButtonDown"
+                                Text="Coin Trace" />
+                            <TextBlock
+                                x:Name="TxtAppSubtitle"
+                                Margin="0,2,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="Lending Tracker" />
                         </StackPanel>
-
-                    </Grid>
+                    </StackPanel>
                 </Border>
 
                 <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -580,33 +522,87 @@
                     Background="{DynamicResource CardBg}"
                     BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="0,0,0,1">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="12.5"
+                                Foreground="{DynamicResource TextSecondary}"
+                                Text="Coin Trace" />
+                            <TextBlock
+                                Margin="8,0"
+                                VerticalAlignment="Center"
+                                FontSize="12.5"
+                                Foreground="{DynamicResource TextSecondary}"
+                                Text="›" />
+                            <Border
+                                Width="6"
+                                Height="6"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center"
+                                Background="{DynamicResource AccentGradient}"
+                                CornerRadius="3" />
+                            <TextBlock
+                                x:Name="TxtBreadcrumbActive"
+                                VerticalAlignment="Center"
+                                FontSize="12.5"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextPrimary}"
+                                Text="Borrowers" />
+                        </StackPanel>
+
+                        <StackPanel
+                            Grid.Column="1"
                             VerticalAlignment="Center"
-                            FontSize="12.5"
-                            Foreground="{DynamicResource TextSecondary}"
-                            Text="Coin Trace" />
-                        <TextBlock
-                            Margin="8,0"
-                            VerticalAlignment="Center"
-                            FontSize="12.5"
-                            Foreground="{DynamicResource TextSecondary}"
-                            Text="›" />
-                        <Border
-                            Width="6"
-                            Height="6"
-                            Margin="0,0,8,0"
-                            VerticalAlignment="Center"
-                            Background="{DynamicResource AccentGradient}"
-                            CornerRadius="3" />
-                        <TextBlock
-                            x:Name="TxtBreadcrumbActive"
-                            VerticalAlignment="Center"
-                            FontSize="12.5"
-                            FontWeight="SemiBold"
-                            Foreground="{DynamicResource TextPrimary}"
-                            Text="Borrowers" />
-                    </StackPanel>
+                            Orientation="Horizontal">
+
+                            <Button
+                                x:Name="BtnContactDeveloper"
+                                Click="BtnContactDeveloper_Click"
+                                Style="{StaticResource SidebarIconButtonStyle}"
+                                ToolTip="Contact Developer">
+                                <materialDesign:PackIcon
+                                    Width="17"
+                                    Height="17"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Kind="EmailOutline" />
+                            </Button>
+
+                            <Button
+                                x:Name="BtnThemeToggle"
+                                Margin="2,0,0,0"
+                                Click="BtnThemeToggle_Click"
+                                Style="{StaticResource SidebarIconButtonStyle}"
+                                ToolTip="Switch between light and dark theme">
+                                <materialDesign:PackIcon
+                                    x:Name="IconThemeToggle"
+                                    Width="18"
+                                    Height="18"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Kind="WeatherNight" />
+                            </Button>
+
+                            <Button
+                                x:Name="BtnLock"
+                                Margin="2,0,0,0"
+                                Click="BtnLock_Click"
+                                Style="{StaticResource SidebarIconButtonStyle}"
+                                ToolTip="Lock Coin Trace (Ctrl+L)"
+                                Visibility="Collapsed">
+                                <materialDesign:PackIcon
+                                    Width="17"
+                                    Height="17"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Kind="LockOutline" />
+                            </Button>
+
+                        </StackPanel>
+                    </Grid>
                 </Border>
 
                 <!--
@@ -709,9 +705,7 @@
                         Margin="0,14,0,0"
                         HorizontalAlignment="Center"
                         FontSize="11.5">
-                        <Hyperlink
-                            Click="LinkForgotPin_Click"
-                            Foreground="{DynamicResource TextSecondary}">
+                        <Hyperlink Click="LinkForgotPin_Click" Foreground="{DynamicResource TextSecondary}">
                             Forgot your PIN?
                         </Hyperlink>
                     </TextBlock>
