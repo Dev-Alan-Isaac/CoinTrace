@@ -63,15 +63,10 @@ namespace CoinTrace.WPF
 
         private readonly ExpensesView _expensesView = new ExpensesView();
 
-        private readonly UIElement _savingsView = new PlaceholderView(
-            "Savings",
-            "Set savings goals and track how close you are to each one.",
-            PackIconKind.PiggyBankOutline);
+        private readonly SavingsView _savingsView = new SavingsView();
 
-        private readonly UIElement _reportsView = new PlaceholderView(
-            "Reports",
-            "Totals and trends across your loans, payments, expenses and savings.",
-            PackIconKind.ChartBar);
+        private readonly PersonalReport _reportsView = new PersonalReport();
+        private readonly LendReport _lendReportView = new LendReport();
 
         private readonly UIElement _settingsView = new PlaceholderView(
             "Settings",
@@ -98,6 +93,7 @@ namespace CoinTrace.WPF
             _navButtonForView[_borrowerView] = BtnBorrower;
             _navButtonForView[_loansView] = BtnLoans;
             _navButtonForView[_depositsView] = BtnDeposits;
+            _navButtonForView[_lendReportView] = BtnLendReport;
             _navButtonForView[_expensesView] = BtnExpenses;
             _navButtonForView[_savingsView] = BtnSavings;
             _navButtonForView[_reportsView] = BtnReports;
@@ -176,11 +172,13 @@ namespace CoinTrace.WPF
 
         private void BtnDeposits_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_depositsView, "Deposits");
 
+        private void BtnLendReport_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_lendReportView, "Lending Report");
+
         private void BtnExpenses_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_expensesView, "Expenses");
 
         private void BtnSavings_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_savingsView, "Savings");
 
-        private void BtnReports_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_reportsView, "Reports");
+        private void BtnReports_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_reportsView, "Personal Report");
 
         private void BtnSettings_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_settingsView, "Settings");
 

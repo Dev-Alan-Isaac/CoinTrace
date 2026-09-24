@@ -420,6 +420,27 @@
                             </StackPanel>
                         </RadioButton>
 
+                        <RadioButton
+                            x:Name="BtnLendReport"
+                            Checked="BtnLendReport_Click"
+                            GroupName="MainNav"
+                            Style="{StaticResource SidebarNavButtonStyle}"
+                            ToolTip="Lent, collected, interest and what needs attention">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon
+                                    Width="18"
+                                    Height="18"
+                                    Margin="0,0,10,0"
+                                    VerticalAlignment="Center"
+                                    Kind="ChartBar" />
+                                <TextBlock
+                                    x:Name="LblLendReport"
+                                    VerticalAlignment="Center"
+                                    Text="Lending Report"
+                                    TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </RadioButton>
+
                         <!--  PERSONAL FINANCE SECTION  -->
                         <TextBlock
                             x:Name="HeaderPersonal"
@@ -473,18 +494,18 @@
                             Checked="BtnReports_Click"
                             GroupName="MainNav"
                             Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="Totals and trends across everything">
+                            ToolTip="Spending, bills and savings">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon
                                     Width="18"
                                     Height="18"
                                     Margin="0,0,10,0"
                                     VerticalAlignment="Center"
-                                    Kind="ChartBar" />
+                                    Kind="ChartDonut" />
                                 <TextBlock
                                     x:Name="LblReports"
                                     VerticalAlignment="Center"
-                                    Text="Reports"
+                                    Text="Personal Report"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </RadioButton>
