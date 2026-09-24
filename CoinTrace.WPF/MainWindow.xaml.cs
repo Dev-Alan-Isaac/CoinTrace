@@ -75,6 +75,8 @@ namespace CoinTrace.WPF
         private readonly AccountsView _accountsView = new AccountsView();
         private readonly DebtsView _debtsView = new DebtsView();
         private readonly NetWorthView _netWorthView = new NetWorthView();
+        private readonly CalculatorsView _calculatorsView = new CalculatorsView();
+        private readonly ProjectsView _projectsView = new ProjectsView();
 
         private readonly PersonalReport _reportsView = new PersonalReport();
         private readonly LendReport _lendReportView = new LendReport();
@@ -128,6 +130,7 @@ namespace CoinTrace.WPF
             ThemeManager.ThemeChanged += ThemeManager_ThemeChanged;
             Fmt.FormatChanged += Fmt_FormatChanged;
             PinService.Instance.PinChanged += Pin_PinChanged;
+            ToolsNavigation.Requested += ToolsNavigation_Requested;
             PinService.Instance.LockRequested += Pin_LockRequested;
 
             // Ctrl+L locks right away (when a PIN is set).
@@ -162,6 +165,8 @@ namespace CoinTrace.WPF
             _navButtonForView[_accountsView] = BtnAccounts;
             _navButtonForView[_debtsView] = BtnDebts;
             _navButtonForView[_netWorthView] = BtnNetWorth;
+            _navButtonForView[_calculatorsView] = BtnCalculators;
+            _navButtonForView[_projectsView] = BtnProjects;
             _navButtonForView[_reportsView] = BtnReports;
             _navButtonForView[_settingsView] = BtnSettings;
 
@@ -193,6 +198,7 @@ namespace CoinTrace.WPF
             ThemeManager.ThemeChanged -= ThemeManager_ThemeChanged;
             Fmt.FormatChanged -= Fmt_FormatChanged;
             PinService.Instance.PinChanged -= Pin_PinChanged;
+            ToolsNavigation.Requested -= ToolsNavigation_Requested;
             PinService.Instance.LockRequested -= Pin_LockRequested;
             InputManager.Current.PreProcessInput -= InputManager_PreProcessInput;
             _idleTimer.Stop();
@@ -281,6 +287,24 @@ namespace CoinTrace.WPF
         private void BtnDebts_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_debtsView, "Debts");
 
         private void BtnNetWorth_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_netWorthView, "Net Worth");
+
+        private void BtnCalculators_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_calculatorsView, "Calculators");
+
+        private void BtnProjects_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_projectsView, "Project Estimator");
+
+        /// <summary>The Calculators and Projects pages link to each other.</summary>
+        private void ToolsNavigation_Requested(string page)
+        {
+            var target = page == ToolsNavigation.Projects ? BtnProjects : page == ToolsNavigation.Calculators ? BtnCalculators : null;
+            if (target == null) return;
+            if (target.IsChecked == true)
+            {
+                // Already there - Checked won't fire again.
+                NavigateFromSidebar(page == ToolsNavigation.Projects ? (UIElement)_projectsView : _calculatorsView, page == ToolsNavigation.Projects ? "Project Estimator" : "Calculators");
+                return;
+            }
+            target.IsChecked = true;
+        }
 
         private void BtnReports_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_reportsView, "Personal Report");
 

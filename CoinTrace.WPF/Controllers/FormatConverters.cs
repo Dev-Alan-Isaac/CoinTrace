@@ -1,6 +1,7 @@
-using CoinTrace.WPF.Services;
+using System;
 using System.Globalization;
 using System.Windows.Data;
+using CoinTrace.WPF.Services;
 
 namespace CoinTrace.WPF.Controllers
 {

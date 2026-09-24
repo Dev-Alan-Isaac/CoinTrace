@@ -612,6 +612,55 @@
                         </RadioButton>
 
 
+                        <!--  TOOLS SECTION  -->
+                        <TextBlock
+                            x:Name="HeaderTools"
+                            Style="{StaticResource SidebarHeaderStyle}"
+                            Text="TOOLS" />
+
+                        <RadioButton
+                            x:Name="BtnCalculators"
+                            Checked="BtnCalculators_Click"
+                            GroupName="MainNav"
+                            Style="{StaticResource SidebarNavButtonStyle}"
+                            ToolTip="Home &amp; construction, loan, vehicle and household calculators">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon
+                                    Width="18"
+                                    Height="18"
+                                    Margin="0,0,10,0"
+                                    VerticalAlignment="Center"
+                                    Kind="Calculator" />
+                                <TextBlock
+                                    x:Name="LblCalculators"
+                                    VerticalAlignment="Center"
+                                    Text="Calculators"
+                                    TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton
+                            x:Name="BtnProjects"
+                            Checked="BtnProjects_Click"
+                            GroupName="MainNav"
+                            Style="{StaticResource SidebarNavButtonStyle}"
+                            ToolTip="Project estimates: materials + labor = total, with a quotation PDF">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon
+                                    Width="18"
+                                    Height="18"
+                                    Margin="0,0,10,0"
+                                    VerticalAlignment="Center"
+                                    Kind="ClipboardTextOutline" />
+                                <TextBlock
+                                    x:Name="LblProjects"
+                                    VerticalAlignment="Center"
+                                    Text="Project Estimator"
+                                    TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </RadioButton>
+
+
                         <!--  OPTIONS SECTION  -->
                         <TextBlock
                             x:Name="HeaderOptions"

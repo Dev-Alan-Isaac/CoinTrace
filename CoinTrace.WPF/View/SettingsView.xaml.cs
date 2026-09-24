@@ -721,6 +721,13 @@ namespace CoinTrace.WPF.View
                 parts.Add(Count(DebtManager.Instance.Debts.Count, "debt", "debts"));
             }
             catch (Exception ex) { parts.Add($"Income / accounts / debts couldn't be read ({ex.Message})"); }
+            try
+            {
+                ProjectManager.Instance.EnsureLoaded();
+                int projects = ProjectManager.Instance.Projects.Count;
+                if (projects > 0) parts.Add(Count(projects, "project estimate", "project estimates"));
+            }
+            catch (Exception ex) { parts.Add($"Projects couldn't be read ({ex.Message})"); }
 
             long bytes = 0;
             try

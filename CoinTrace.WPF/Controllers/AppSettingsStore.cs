@@ -91,6 +91,20 @@ namespace CoinTrace.WPF.Services
             set => _data.DateFormat = NormalizeDateFormat(value);
         }
 
+        // ---------------------------------------------------------------- units
+
+        public const string UnitsMetric = "Metric";
+        public const string UnitsImperial = "Imperial";
+
+        /// <summary>"Metric" (m, m², L, km, kg) or "Imperial" (ft, ft², gal, mi, lb) - used by the calculators.</summary>
+        public static string UnitSystem
+        {
+            get => _data.UnitSystem == UnitsImperial ? UnitsImperial : UnitsMetric;
+            set => _data.UnitSystem = string.Equals(value, UnitsImperial, StringComparison.OrdinalIgnoreCase) ? UnitsImperial : UnitsMetric;
+        }
+
+        public static bool IsImperial => UnitSystem == UnitsImperial;
+
         // ---------------------------------------------------------------- backups
 
         /// <summary>Make one automatic backup per day when the app starts.</summary>
@@ -252,6 +266,8 @@ namespace CoinTrace.WPF.Services
             public int BackupKeepCount { get; set; } = 14;
             public string BackupFolder { get; set; } = string.Empty;
             public DateTime? LastAutoBackup { get; set; }
+
+            public string UnitSystem { get; set; } = UnitsMetric;
 
             public string PinHash { get; set; } = string.Empty;
             public string PinSalt { get; set; } = string.Empty;

@@ -42,7 +42,8 @@ namespace CoinTrace.WPF.Services
             BudgetManager.FileName,
             DebtManager.DebtsFile,
             "debt-entries.json",
-            NetWorthHistory.FileName
+            NetWorthHistory.FileName,
+            ProjectManager.FileName
         };
 
         /// <summary>Collateral photos go in the zip as "Photos/&lt;name&gt;" (only names the app itself creates).</summary>
