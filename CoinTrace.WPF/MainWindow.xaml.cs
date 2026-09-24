@@ -61,10 +61,7 @@ namespace CoinTrace.WPF
         // change needed, the nav wiring below already points here.
         private readonly DepositsView _depositsView = new DepositsView();
 
-        private readonly UIElement _expensesView = new PlaceholderView(
-            "Expenses",
-            "Log your own spending and see where your money goes each month.",
-            PackIconKind.CartOutline);
+        private readonly ExpensesView _expensesView = new ExpensesView();
 
         private readonly UIElement _savingsView = new PlaceholderView(
             "Savings",
