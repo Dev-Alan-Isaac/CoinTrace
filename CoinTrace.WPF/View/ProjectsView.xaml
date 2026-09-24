@@ -37,7 +37,10 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource PageHeaderIconBadgeStyle}">
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Style="{StaticResource PageHeaderIconBadgeStyle}">
                     <materialDesign:PackIcon
                         Width="20"
                         Height="20"
@@ -179,9 +182,9 @@
                                 <TextBlock Style="{StaticResource SidebarGroupLabel}" Text="PROJECTS" />
                                 <ListBox
                                     x:Name="ListProjects"
+                                    Padding="0"
                                     Background="Transparent"
                                     BorderThickness="0"
-                                    Padding="0"
                                     PreviewMouseWheel="List_PreviewMouseWheel"
                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                     SelectionChanged="ListProjects_SelectionChanged">
@@ -221,9 +224,21 @@
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
                                             <StackPanel>
-                                                <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock FontFamily="Consolas" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource SidebarText}" Text="{Binding GrandTotal, Converter={StaticResource Money}}" />
-                                                <TextBlock FontSize="10.5" Foreground="{DynamicResource SidebarTextMuted}" TextTrimming="CharacterEllipsis">
+                                                <TextBlock
+                                                    FontWeight="SemiBold"
+                                                    Foreground="{DynamicResource SidebarText}"
+                                                    Text="{Binding Name}"
+                                                    TextTrimming="CharacterEllipsis" />
+                                                <TextBlock
+                                                    FontFamily="Consolas"
+                                                    FontSize="13"
+                                                    FontWeight="Bold"
+                                                    Foreground="{DynamicResource SidebarText}"
+                                                    Text="{Binding GrandTotal, Converter={StaticResource Money}}" />
+                                                <TextBlock
+                                                    FontSize="10.5"
+                                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                                    TextTrimming="CharacterEllipsis">
                                                     <Run Text="{Binding DisplayId, Mode=OneWay}" />
                                                     <Run Text="·" />
                                                     <Run Text="{Binding LineCount, Mode=OneWay}" />
@@ -233,68 +248,182 @@
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
                                 </ListBox>
-                                <TextBlock x:Name="TxtNoProjects" FontSize="11.5" Foreground="{DynamicResource SidebarTextMuted}" Text="No projects yet." TextWrapping="Wrap" />
+                                <TextBlock
+                                    x:Name="TxtNoProjects"
+                                    FontSize="11.5"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    Text="No projects yet."
+                                    TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource SidebarGroupCardStyle}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource SidebarGroupLabel}" Text="ESTIMATE" />
-                        <TextBlock
-                            x:Name="TxtSumScope"
-                            Margin="0,-4,0,6"
-                            FontSize="10.5"
-                            Foreground="{DynamicResource SidebarTextMuted}" />
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <TextBlock Grid.Row="0" Style="{StaticResource SummaryLabel}" Text="Materials" />
-                                <TextBlock x:Name="TxtSumMaterials" Grid.Row="0" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="-" />
-                                <TextBlock Grid.Row="1" Style="{StaticResource SummaryLabel}" Text="Labor" />
-                                <TextBlock x:Name="TxtSumLabor" Grid.Row="1" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="-" />
-                                <TextBlock Grid.Row="2" Style="{StaticResource SummaryLabel}" Text="Equipment" />
-                                <TextBlock x:Name="TxtSumEquipment" Grid.Row="2" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="-" />
-                                <TextBlock Grid.Row="3" Style="{StaticResource SummaryLabel}" Text="Other" />
-                                <TextBlock x:Name="TxtSumOther" Grid.Row="3" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="-" />
-                                <TextBlock Grid.Row="4" Style="{StaticResource SummaryLabel}" Text="Subtotal" />
-                                <TextBlock x:Name="TxtSumSubtotal" Grid.Row="4" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="-" />
-                                <TextBlock Grid.Row="5" Style="{StaticResource SummaryLabel}" Text="Delivery" />
-                                <TextBlock x:Name="TxtSumDelivery" Grid.Row="5" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="-" />
-                                <TextBlock Grid.Row="6" Style="{StaticResource SummaryLabel}" Text="Contingency" />
-                                <TextBlock x:Name="TxtSumContingency" Grid.Row="6" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="-" />
-                                <TextBlock Grid.Row="7" Style="{StaticResource SummaryLabel}" Text="Discount" />
-                                <TextBlock x:Name="TxtSumDiscount" Grid.Row="7" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="-" />
-                                <TextBlock Grid.Row="8" Style="{StaticResource SummaryLabel}" Text="Tax" />
-                                <TextBlock x:Name="TxtSumTax" Grid.Row="8" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="-" />
-                            </Grid>
+                                <TextBlock
+                                    x:Name="TxtSumScope"
+                                    Margin="0,-4,0,6"
+                                    FontSize="10.5"
+                                    Foreground="{DynamicResource SidebarTextMuted}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock
+                                        Grid.Row="0"
+                                        Style="{StaticResource SummaryLabel}"
+                                        Text="Materials" />
+                                    <TextBlock
+                                        x:Name="TxtSumMaterials"
+                                        Grid.Row="0"
+                                        Grid.Column="1"
+                                        Style="{StaticResource SummaryValue}"
+                                        Text="-" />
+                                    <TextBlock
+                                        Grid.Row="1"
+                                        Style="{StaticResource SummaryLabel}"
+                                        Text="Labor" />
+                                    <TextBlock
+                                        x:Name="TxtSumLabor"
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        Style="{StaticResource SummaryValue}"
+                                        Text="-" />
+                                    <TextBlock
+                                        Grid.Row="2"
+                                        Style="{StaticResource SummaryLabel}"
+                                        Text="Equipment" />
+                                    <TextBlock
+                                        x:Name="TxtSumEquipment"
+                                        Grid.Row="2"
+                                        Grid.Column="1"
+                                        Style="{StaticResource SummaryValue}"
+                                        Text="-" />
+                                    <TextBlock
+                                        Grid.Row="3"
+                                        Style="{StaticResource SummaryLabel}"
+                                        Text="Other" />
+                                    <TextBlock
+                                        x:Name="TxtSumOther"
+                                        Grid.Row="3"
+                                        Grid.Column="1"
+                                        Style="{StaticResource SummaryValue}"
+                                        Text="-" />
+                                    <TextBlock
+                                        Grid.Row="4"
+                                        Style="{StaticResource SummaryLabel}"
+                                        Text="Subtotal" />
+                                    <TextBlock
+                                        x:Name="TxtSumSubtotal"
+                                        Grid.Row="4"
+                                        Grid.Column="1"
+                                        Style="{StaticResource SummaryValue}"
+                                        Text="-" />
+                                    <TextBlock
+                                        Grid.Row="5"
+                                        Style="{StaticResource SummaryLabel}"
+                                        Text="Delivery" />
+                                    <TextBlock
+                                        x:Name="TxtSumDelivery"
+                                        Grid.Row="5"
+                                        Grid.Column="1"
+                                        Style="{StaticResource SummaryValue}"
+                                        Text="-" />
+                                    <TextBlock
+                                        Grid.Row="6"
+                                        Style="{StaticResource SummaryLabel}"
+                                        Text="Contingency" />
+                                    <TextBlock
+                                        x:Name="TxtSumContingency"
+                                        Grid.Row="6"
+                                        Grid.Column="1"
+                                        Style="{StaticResource SummaryValue}"
+                                        Text="-" />
+                                    <TextBlock
+                                        Grid.Row="7"
+                                        Style="{StaticResource SummaryLabel}"
+                                        Text="Discount" />
+                                    <TextBlock
+                                        x:Name="TxtSumDiscount"
+                                        Grid.Row="7"
+                                        Grid.Column="1"
+                                        Style="{StaticResource SummaryValue}"
+                                        Text="-" />
+                                    <TextBlock
+                                        Grid.Row="8"
+                                        Style="{StaticResource SummaryLabel}"
+                                        Text="Tax" />
+                                    <TextBlock
+                                        x:Name="TxtSumTax"
+                                        Grid.Row="8"
+                                        Grid.Column="1"
+                                        Style="{StaticResource SummaryValue}"
+                                        Text="-" />
+                                </Grid>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource SidebarGroupCardStyle}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource SidebarGroupLabel}" Text="TOTAL PROJECT" />
-                                <TextBlock x:Name="TxtGrandTotal" FontFamily="Consolas" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource SidebarText}" Text="-" />
-                                <TextBlock x:Name="TxtGrandSub" Margin="0,2,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" TextWrapping="Wrap" />
-                                <Button x:Name="BtnQuotePdf" Height="34" Margin="0,12,0,0" HorizontalAlignment="Stretch" Click="BtnQuotePdf_Click" IsEnabled="False" Style="{StaticResource AccentPrimaryButtonStyle}" ToolTip="A quotation with your line items, totals and a validity date - ready to send">
+                                <TextBlock
+                                    x:Name="TxtGrandTotal"
+                                    FontFamily="Consolas"
+                                    FontSize="22"
+                                    FontWeight="Bold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="-" />
+                                <TextBlock
+                                    x:Name="TxtGrandSub"
+                                    Margin="0,2,0,0"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    TextWrapping="Wrap" />
+                                <Button
+                                    x:Name="BtnQuotePdf"
+                                    Height="34"
+                                    Margin="0,12,0,0"
+                                    HorizontalAlignment="Stretch"
+                                    Click="BtnQuotePdf_Click"
+                                    IsEnabled="False"
+                                    Style="{StaticResource AccentPrimaryButtonStyle}"
+                                    ToolTip="A quotation with your line items, totals and a validity date - ready to send">
                                     <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FilePdfBox" />
+                                        <materialDesign:PackIcon
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="FilePdfBox" />
                                         <TextBlock VerticalAlignment="Center" Text="Quotation PDF" />
                                     </StackPanel>
                                 </Button>
-                                <Button x:Name="BtnProjectGoal" Height="34" Margin="0,8,0,0" HorizontalAlignment="Stretch" Click="BtnProjectGoal_Click" IsEnabled="False" Style="{StaticResource SuccessButtonStyle}" ToolTip="Save up for this project on the Savings page">
+                                <Button
+                                    x:Name="BtnProjectGoal"
+                                    Height="34"
+                                    Margin="0,8,0,0"
+                                    HorizontalAlignment="Stretch"
+                                    Click="BtnProjectGoal_Click"
+                                    IsEnabled="False"
+                                    Style="{StaticResource SuccessButtonStyle}"
+                                    ToolTip="Save up for this project on the Savings page">
                                     <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="PiggyBankOutline" />
+                                        <materialDesign:PackIcon
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="PiggyBankOutline" />
                                         <TextBlock VerticalAlignment="Center" Text="Create savings goal" />
                                     </StackPanel>
                                 </Button>
@@ -309,147 +438,234 @@
                 Grid.Column="2"
                 Padding="14"
                 Style="{StaticResource CardStyle}">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <Grid Margin="0,0,0,10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock x:Name="TxtProjectName" Style="{StaticResource ListTitle}" Text="Project" />
-                            <Border Style="{StaticResource CountPill}">
-                                <TextBlock x:Name="TxtLineCount" Style="{StaticResource CountPillText}" Text="0" />
-                            </Border>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock
+                                    x:Name="TxtProjectName"
+                                    Style="{StaticResource ListTitle}"
+                                    Text="Project" />
+                                <Border Style="{StaticResource CountPill}">
+                                    <TextBlock
+                                        x:Name="TxtLineCount"
+                                        Style="{StaticResource CountPillText}"
+                                        Text="0" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock
+                                x:Name="TxtProjectInfo"
+                                Margin="0,2,0,0"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextSecondary}"
+                                TextTrimming="CharacterEllipsis" />
                         </StackPanel>
-                        <TextBlock x:Name="TxtProjectInfo" Margin="0,2,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+                        <Button
+                            x:Name="BtnOpenCalculators"
+                            Grid.Column="1"
+                            Height="32"
+                            VerticalAlignment="Center"
+                            Click="BtnOpenCalculators_Click"
+                            ToolTip="Work out quantities with a calculator, then use Add to project">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon
+                                    Width="15"
+                                    Height="15"
+                                    Margin="0,0,6,0"
+                                    VerticalAlignment="Center"
+                                    Kind="Calculator" />
+                                <TextBlock VerticalAlignment="Center" Text="Calculators" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <StackPanel
+                        Grid.Row="1"
+                        Margin="0,0,0,10"
+                        Orientation="Horizontal">
+                        <Button
+                            x:Name="BtnAddLine"
+                            Height="30"
+                            Margin="0,0,8,0"
+                            Click="BtnAddLine_Click"
+                            IsEnabled="False"
+                            Style="{StaticResource SuccessButtonStyle}"
+                            ToolTip="Type in a material, labor, equipment or other cost">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon
+                                    Width="14"
+                                    Height="14"
+                                    Margin="0,0,6,0"
+                                    VerticalAlignment="Center"
+                                    Kind="Plus" />
+                                <TextBlock VerticalAlignment="Center" Text="Add line" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            x:Name="BtnEditLine"
+                            Width="80"
+                            Height="30"
+                            Margin="0,0,8,0"
+                            Click="BtnEditLine_Click"
+                            Content="Edit"
+                            IsEnabled="False"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            ToolTip="Edit the selected line (or double-click it)" />
+                        <Button
+                            x:Name="BtnDeleteLine"
+                            Width="80"
+                            Height="30"
+                            Click="BtnDeleteLine_Click"
+                            Content="Remove"
+                            IsEnabled="False"
+                            Style="{StaticResource DangerButtonStyle}"
+                            ToolTip="Remove the selected lines (Delete)" />
                     </StackPanel>
-                    <Button x:Name="BtnOpenCalculators" Grid.Column="1" Height="32" VerticalAlignment="Center" Click="BtnOpenCalculators_Click" ToolTip="Work out quantities with a calculator, then use Add to project">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Calculator" />
-                            <TextBlock VerticalAlignment="Center" Text="Calculators" />
-                        </StackPanel>
-                    </Button>
-                </Grid>
-                <StackPanel Grid.Row="1" Margin="0,0,0,10" Orientation="Horizontal">
-                    <Button x:Name="BtnAddLine" Height="30" Margin="0,0,8,0" Click="BtnAddLine_Click" IsEnabled="False" Style="{StaticResource SuccessButtonStyle}" ToolTip="Type in a material, labor, equipment or other cost">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Plus" />
-                            <TextBlock VerticalAlignment="Center" Text="Add line" />
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="BtnEditLine" Width="80" Height="30" Margin="0,0,8,0" Click="BtnEditLine_Click" Content="Edit" IsEnabled="False" Style="{StaticResource PrimaryButtonStyle}" ToolTip="Edit the selected line (or double-click it)" />
-                    <Button x:Name="BtnDeleteLine" Width="80" Height="30" Click="BtnDeleteLine_Click" Content="Remove" IsEnabled="False" Style="{StaticResource DangerButtonStyle}" ToolTip="Remove the selected lines (Delete)" />
-                </StackPanel>
-                <DataGrid
-                    x:Name="DataGridLines"
-                    Grid.Row="2"
-                    AutoGenerateColumns="False"
-                    CanUserAddRows="False"
-                    CanUserDeleteRows="False"
-                    EnableRowVirtualization="True"
-                    FontSize="12"
-                    HorizontalScrollBarVisibility="Auto"
-                    IsReadOnly="True"
-                    RowHeight="42"
-                    SelectionMode="Extended"
-                    VerticalScrollBarVisibility="Auto"
-                    VirtualizingPanel.IsVirtualizing="True"
-                    VirtualizingPanel.ScrollUnit="Pixel"
-                    VirtualizingPanel.VirtualizationMode="Recycling"
-                    KeyDown="DataGridLines_KeyDown"
-                    MouseDoubleClick="DataGridLines_MouseDoubleClick"
-                    SelectionChanged="DataGridLines_SelectionChanged">
-                    <DataGrid.Columns>
-                        <DataGridTemplateColumn Width="120" Header="Category" SortMemberPath="Category">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
-                                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{Binding CategoryColor}" Kind="{Binding CategoryIcon}" />
-                                        <TextBlock VerticalAlignment="Center" Text="{Binding CategoryLabel}" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Width="2*" MinWidth="160" Header="Item" SortMemberPath="Description">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock FontWeight="SemiBold" Text="{Binding Description}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock x:Name="Src" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Text="{Binding Source, StringFormat='from {0}'}" />
-                                    </StackPanel>
-                                    <DataTemplate.Triggers>
-                                        <DataTrigger Binding="{Binding Source}" Value="">
-                                            <Setter TargetName="Src" Property="Visibility" Value="Collapsed" />
-                                        </DataTrigger>
-                                    </DataTemplate.Triggers>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTextColumn Width="80" Binding="{Binding Quantity, StringFormat={}{0:#,##0.###}}" SortMemberPath="Quantity">
-                            <DataGridTextColumn.Header>
-                                <TextBlock Style="{StaticResource AmountHeader}" Text="Qty" />
-                            </DataGridTextColumn.Header>
-                            <DataGridTextColumn.ElementStyle>
-                                <Style BasedOn="{StaticResource AmountCell}" TargetType="TextBlock" />
-                            </DataGridTextColumn.ElementStyle>
-                        </DataGridTextColumn>
-                        <DataGridTextColumn Width="80" Binding="{Binding Unit}" Header="Unit" ElementStyle="{StaticResource MutedCellText}" />
-                        <DataGridTextColumn Width="110" Binding="{Binding UnitCost, Converter={StaticResource Money}}" SortMemberPath="UnitCost">
-                            <DataGridTextColumn.Header>
-                                <TextBlock Style="{StaticResource AmountHeader}" Text="Unit cost" />
-                            </DataGridTextColumn.Header>
-                            <DataGridTextColumn.ElementStyle>
-                                <Style BasedOn="{StaticResource AmountCell}" TargetType="TextBlock" />
-                            </DataGridTextColumn.ElementStyle>
-                        </DataGridTextColumn>
-                        <DataGridTextColumn Width="130" Binding="{Binding Total, Converter={StaticResource Money}}" SortMemberPath="Total">
-                            <DataGridTextColumn.Header>
-                                <TextBlock Style="{StaticResource AmountHeader}" Text="Amount" />
-                            </DataGridTextColumn.Header>
-                            <DataGridTextColumn.ElementStyle>
-                                <Style BasedOn="{StaticResource AmountCell}" TargetType="TextBlock">
-                                    <Setter Property="FontWeight" Value="Bold" />
-                                </Style>
-                            </DataGridTextColumn.ElementStyle>
-                        </DataGridTextColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-                <StackPanel
-                    x:Name="EmptyState"
-                    Grid.Row="2"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    IsHitTestVisible="False"
-                    Visibility="Collapsed">
-                    <materialDesign:PackIcon
-                        Width="40"
-                        Height="40"
-                        HorizontalAlignment="Center"
-                        Foreground="{DynamicResource TextSecondary}"
-                        Kind="ClipboardTextOutline" />
-                    <TextBlock
-                        x:Name="TxtEmptyTitle"
-                        Margin="0,10,0,0"
-                        HorizontalAlignment="Center"
-                        FontSize="14"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextPrimary}" />
-                    <TextBlock
-                        x:Name="TxtEmptyHint"
-                        Margin="0,4,0,0"
-                        HorizontalAlignment="Center"
+                    <DataGrid
+                        x:Name="DataGridLines"
+                        Grid.Row="2"
+                        AutoGenerateColumns="False"
+                        CanUserAddRows="False"
+                        CanUserDeleteRows="False"
+                        EnableRowVirtualization="True"
                         FontSize="12"
-                        Foreground="{DynamicResource TextSecondary}"
-                        TextAlignment="Center"
-                        TextWrapping="Wrap" />
-                </StackPanel>
-            </Grid>
+                        HorizontalScrollBarVisibility="Auto"
+                        IsReadOnly="True"
+                        KeyDown="DataGridLines_KeyDown"
+                        MouseDoubleClick="DataGridLines_MouseDoubleClick"
+                        RowHeight="42"
+                        SelectionChanged="DataGridLines_SelectionChanged"
+                        SelectionMode="Extended"
+                        VerticalScrollBarVisibility="Auto"
+                        VirtualizingPanel.IsVirtualizing="True"
+                        VirtualizingPanel.ScrollUnit="Pixel"
+                        VirtualizingPanel.VirtualizationMode="Recycling">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn
+                                Width="120"
+                                Header="Category"
+                                SortMemberPath="Category">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                            <materialDesign:PackIcon
+                                                Width="15"
+                                                Height="15"
+                                                Margin="0,0,6,0"
+                                                VerticalAlignment="Center"
+                                                Foreground="{Binding CategoryColor}"
+                                                Kind="{Binding CategoryIcon}" />
+                                            <TextBlock VerticalAlignment="Center" Text="{Binding CategoryLabel}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn
+                                Width="2*"
+                                MinWidth="160"
+                                Header="Item"
+                                SortMemberPath="Description">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock
+                                                FontWeight="SemiBold"
+                                                Text="{Binding Description}"
+                                                TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                x:Name="Src"
+                                                FontSize="10.5"
+                                                Foreground="{DynamicResource TextSecondary}"
+                                                Text="{Binding Source, StringFormat='from {0}'}" />
+                                        </StackPanel>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Source}" Value="">
+                                                <Setter TargetName="Src" Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn
+                                Width="80"
+                                Binding="{Binding Quantity, StringFormat={}{0:#,##0.###}}"
+                                SortMemberPath="Quantity">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Style="{StaticResource AmountHeader}" Text="Qty" />
+                                </DataGridTextColumn.Header>
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style BasedOn="{StaticResource AmountCell}" TargetType="TextBlock" />
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn
+                                Width="80"
+                                Binding="{Binding Unit}"
+                                ElementStyle="{StaticResource MutedCellText}"
+                                Header="Unit" />
+                            <DataGridTextColumn
+                                Width="110"
+                                Binding="{Binding UnitCost, Converter={StaticResource Money}}"
+                                SortMemberPath="UnitCost">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Style="{StaticResource AmountHeader}" Text="Unit cost" />
+                                </DataGridTextColumn.Header>
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style BasedOn="{StaticResource AmountCell}" TargetType="TextBlock" />
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn
+                                Width="130"
+                                Binding="{Binding Total, Converter={StaticResource Money}}"
+                                SortMemberPath="Total">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Style="{StaticResource AmountHeader}" Text="Amount" />
+                                </DataGridTextColumn.Header>
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style BasedOn="{StaticResource AmountCell}" TargetType="TextBlock">
+                                        <Setter Property="FontWeight" Value="Bold" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <StackPanel
+                        x:Name="EmptyState"
+                        Grid.Row="2"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        IsHitTestVisible="False"
+                        Visibility="Collapsed">
+                        <materialDesign:PackIcon
+                            Width="40"
+                            Height="40"
+                            HorizontalAlignment="Center"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Kind="ClipboardTextOutline" />
+                        <TextBlock
+                            x:Name="TxtEmptyTitle"
+                            Margin="0,10,0,0"
+                            HorizontalAlignment="Center"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextPrimary}" />
+                        <TextBlock
+                            x:Name="TxtEmptyHint"
+                            Margin="0,4,0,0"
+                            HorizontalAlignment="Center"
+                            FontSize="12"
+                            Foreground="{DynamicResource TextSecondary}"
+                            TextAlignment="Center"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
             </Border>
         </Grid>
 
@@ -476,7 +692,10 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock x:Name="TxtProjTitle" Style="{StaticResource DialogTitle}" Text="New Project" />
+                            <TextBlock
+                                x:Name="TxtProjTitle"
+                                Style="{StaticResource DialogTitle}"
+                                Text="New Project" />
                             <TextBlock x:Name="TxtProjSubtitle" Style="{StaticResource DialogSubtitle}" />
                         </StackPanel>
                         <Button
@@ -491,7 +710,11 @@
                             ToolTip="Close (Esc)" />
                     </Grid>
                     <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Project name *" />
-                    <TextBox x:Name="TxtProjName" MaxLength="80" TextChanged="ProjectEditor_Changed" ToolTip="e.g. Kitchen floor, Garage slab, 2-storey house" />
+                    <TextBox
+                        x:Name="TxtProjName"
+                        MaxLength="80"
+                        TextChanged="ProjectEditor_Changed"
+                        ToolTip="e.g. Kitchen floor, Garage slab, 2-storey house" />
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -499,12 +722,18 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Client" />
-                            <TextBox x:Name="TxtProjClient" MaxLength="120" ToolTip="Who the estimate is for (optional)" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Client" />
+                            <TextBox
+                                x:Name="TxtProjClient"
+                                MaxLength="120"
+                                ToolTip="Who the estimate is for (optional)" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Location" />
-                            <TextBox x:Name="TxtProjLocation" MaxLength="120" ToolTip="Site address (optional)" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Location" />
+                            <TextBox
+                                x:Name="TxtProjLocation"
+                                MaxLength="120"
+                                ToolTip="Site address (optional)" />
                         </StackPanel>
                     </Grid>
                     <Grid>
@@ -514,12 +743,20 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Contingency %" />
-                            <TextBox x:Name="TxtProjContingency" Style="{StaticResource AmountTextBoxStyle}" TextChanged="ProjectEditor_Changed" ToolTip="A buffer for price changes and surprises - often 5-10%" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Contingency %" />
+                            <TextBox
+                                x:Name="TxtProjContingency"
+                                Style="{StaticResource AmountTextBoxStyle}"
+                                TextChanged="ProjectEditor_Changed"
+                                ToolTip="A buffer for price changes and surprises - often 5-10%" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Tax %" />
-                            <TextBox x:Name="TxtProjTax" Style="{StaticResource AmountTextBoxStyle}" TextChanged="ProjectEditor_Changed" ToolTip="e.g. 12 for VAT (leave empty for none)" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Tax %" />
+                            <TextBox
+                                x:Name="TxtProjTax"
+                                Style="{StaticResource AmountTextBoxStyle}"
+                                TextChanged="ProjectEditor_Changed"
+                                ToolTip="e.g. 12 for VAT (leave empty for none)" />
                         </StackPanel>
                     </Grid>
                     <Grid>
@@ -529,16 +766,27 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Delivery / hauling" />
-                            <TextBox x:Name="TxtProjDelivery" Style="{StaticResource AmountTextBoxStyle}" TextChanged="ProjectEditor_Changed" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Delivery / hauling" />
+                            <TextBox
+                                x:Name="TxtProjDelivery"
+                                Style="{StaticResource AmountTextBoxStyle}"
+                                TextChanged="ProjectEditor_Changed" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Discount" />
-                            <TextBox x:Name="TxtProjDiscount" Style="{StaticResource AmountTextBoxStyle}" TextChanged="ProjectEditor_Changed" ToolTip="An amount taken off before tax" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Discount" />
+                            <TextBox
+                                x:Name="TxtProjDiscount"
+                                Style="{StaticResource AmountTextBoxStyle}"
+                                TextChanged="ProjectEditor_Changed"
+                                ToolTip="An amount taken off before tax" />
                         </StackPanel>
                     </Grid>
                     <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Notes (printed on the quotation)" />
-                    <TextBox x:Name="TxtProjNotes" MaxLength="1000" Style="{StaticResource MultilineTextBoxStyle}" ToolTip="Scope of work, payment terms, exclusions..." />
+                    <TextBox
+                        x:Name="TxtProjNotes"
+                        MaxLength="1000"
+                        Style="{StaticResource MultilineTextBoxStyle}"
+                        ToolTip="Scope of work, payment terms, exclusions..." />
                     <TextBlock
                         x:Name="TxtProjValidation"
                         Margin="0,10,0,0"
@@ -579,7 +827,10 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock x:Name="TxtLineTitle" Style="{StaticResource DialogTitle}" Text="Add line" />
+                            <TextBlock
+                                x:Name="TxtLineTitle"
+                                Style="{StaticResource DialogTitle}"
+                                Text="Add line" />
                             <TextBlock x:Name="TxtLineSubtitle" Style="{StaticResource DialogSubtitle}" />
                         </StackPanel>
                         <Button
@@ -600,16 +851,26 @@
                             <ColumnDefinition Width="140" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Category" />
-                            <ComboBox x:Name="CmbLineCategory" ItemTemplate="{StaticResource IconLabelItem}" SelectionChanged="LineEditor_Changed" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Category" />
+                            <ComboBox
+                                x:Name="CmbLineCategory"
+                                ItemTemplate="{StaticResource IconLabelItem}"
+                                SelectionChanged="LineEditor_Changed" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Unit" />
-                            <ComboBox x:Name="CmbLineUnit" IsEditable="True" ToolTip="pc, box, bag, m², m³, day, lot..." />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Unit" />
+                            <ComboBox
+                                x:Name="CmbLineUnit"
+                                IsEditable="True"
+                                ToolTip="pc, box, bag, m², m³, day, lot..." />
                         </StackPanel>
                     </Grid>
                     <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Description *" />
-                    <TextBox x:Name="TxtLineDescription" MaxLength="120" TextChanged="LineEditor_Changed" ToolTip="e.g. Floor tiles 60x60, Mason (daily), Mixer rental" />
+                    <TextBox
+                        x:Name="TxtLineDescription"
+                        MaxLength="120"
+                        TextChanged="LineEditor_Changed"
+                        ToolTip="e.g. Floor tiles 60x60, Mason (daily), Mixer rental" />
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -617,12 +878,18 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Quantity *" />
-                            <TextBox x:Name="TxtLineQuantity" Style="{StaticResource AmountTextBoxStyle}" TextChanged="LineEditor_Changed" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Quantity *" />
+                            <TextBox
+                                x:Name="TxtLineQuantity"
+                                Style="{StaticResource AmountTextBoxStyle}"
+                                TextChanged="LineEditor_Changed" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Unit cost *" />
-                            <TextBox x:Name="TxtLineUnitCost" Style="{StaticResource AmountTextBoxStyle}" TextChanged="LineEditor_Changed" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Unit cost *" />
+                            <TextBox
+                                x:Name="TxtLineUnitCost"
+                                Style="{StaticResource AmountTextBoxStyle}"
+                                TextChanged="LineEditor_Changed" />
                         </StackPanel>
                     </Grid>
                     <TextBlock
@@ -665,7 +932,10 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock x:Name="TxtGoalTitle" Style="{StaticResource DialogTitle}" Text="Create savings goal" />
+                            <TextBlock
+                                x:Name="TxtGoalTitle"
+                                Style="{StaticResource DialogTitle}"
+                                Text="Create savings goal" />
                             <TextBlock x:Name="TxtGoalSubtitle" Style="{StaticResource DialogSubtitle}" />
                         </StackPanel>
                         <Button
@@ -680,7 +950,10 @@
                             ToolTip="Close (Esc)" />
                     </Grid>
                     <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Goal name *" />
-                    <TextBox x:Name="TxtGoalName" MaxLength="80" TextChanged="GoalEditor_Changed" />
+                    <TextBox
+                        x:Name="TxtGoalName"
+                        MaxLength="80"
+                        TextChanged="GoalEditor_Changed" />
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -688,12 +961,18 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Target amount *" />
-                            <TextBox x:Name="TxtGoalTarget" Style="{StaticResource AmountTextBoxStyle}" TextChanged="GoalEditor_Changed" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Target amount *" />
+                            <TextBox
+                                x:Name="TxtGoalTarget"
+                                Style="{StaticResource AmountTextBoxStyle}"
+                                TextChanged="GoalEditor_Changed" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Target date" />
-                            <DatePicker x:Name="DpGoalDate" SelectedDateChanged="GoalEditor_Changed" Style="{StaticResource DialogDatePickerStyle}" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Target date" />
+                            <DatePicker
+                                x:Name="DpGoalDate"
+                                SelectedDateChanged="GoalEditor_Changed"
+                                Style="{StaticResource DialogDatePickerStyle}" />
                         </StackPanel>
                     </Grid>
                     <TextBlock
@@ -750,7 +1029,10 @@
                             Kind="DeleteOutline" />
                     </Border>
                     <StackPanel Grid.Column="1">
-                        <TextBlock x:Name="TxtDeleteTitle" Style="{StaticResource DialogTitle}" Text="Remove?" />
+                        <TextBlock
+                            x:Name="TxtDeleteTitle"
+                            Style="{StaticResource DialogTitle}"
+                            Text="Remove?" />
                         <TextBlock
                             x:Name="TxtDeleteMessage"
                             Margin="0,4,0,0"

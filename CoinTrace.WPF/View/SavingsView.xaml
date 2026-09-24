@@ -226,8 +226,14 @@
         <!--  Goal-type chip: icon on a soft tint of its color (Icon/Color are strings - WPF converts)  -->
         <DataTemplate x:Key="GoalTypePickerItem">
             <StackPanel Orientation="Horizontal">
-                <Grid Width="22" Height="22" Margin="0,0,8,0">
-                    <Border Background="{Binding Color}" CornerRadius="6" Opacity="0.18" />
+                <Grid
+                    Width="22"
+                    Height="22"
+                    Margin="0,0,8,0">
+                    <Border
+                        Background="{Binding Color}"
+                        CornerRadius="6"
+                        Opacity="0.18" />
                     <materialDesign:PackIcon
                         Width="14"
                         Height="14"
@@ -570,20 +576,62 @@
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
 
-                                        <TextBlock Grid.Row="0" Style="{StaticResource SummaryLabel}" Text="Goals" />
-                                        <TextBlock x:Name="TxtSumCount" Grid.Row="0" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="0" />
+                                        <TextBlock
+                                            Grid.Row="0"
+                                            Style="{StaticResource SummaryLabel}"
+                                            Text="Goals" />
+                                        <TextBlock
+                                            x:Name="TxtSumCount"
+                                            Grid.Row="0"
+                                            Grid.Column="1"
+                                            Style="{StaticResource SummaryValue}"
+                                            Text="0" />
 
-                                        <TextBlock Grid.Row="1" Style="{StaticResource SummaryLabel}" Text="Target" />
-                                        <TextBlock x:Name="TxtSumTarget" Grid.Row="1" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="0.00" />
+                                        <TextBlock
+                                            Grid.Row="1"
+                                            Style="{StaticResource SummaryLabel}"
+                                            Text="Target" />
+                                        <TextBlock
+                                            x:Name="TxtSumTarget"
+                                            Grid.Row="1"
+                                            Grid.Column="1"
+                                            Style="{StaticResource SummaryValue}"
+                                            Text="0.00" />
 
-                                        <TextBlock Grid.Row="2" Style="{StaticResource SummaryLabel}" Text="Saved" />
-                                        <TextBlock x:Name="TxtSumSaved" Grid.Row="2" Grid.Column="1" Foreground="#22C55E" Style="{StaticResource SummaryValue}" Text="0.00" />
+                                        <TextBlock
+                                            Grid.Row="2"
+                                            Style="{StaticResource SummaryLabel}"
+                                            Text="Saved" />
+                                        <TextBlock
+                                            x:Name="TxtSumSaved"
+                                            Grid.Row="2"
+                                            Grid.Column="1"
+                                            Foreground="#22C55E"
+                                            Style="{StaticResource SummaryValue}"
+                                            Text="0.00" />
 
-                                        <TextBlock Grid.Row="3" Style="{StaticResource SummaryLabel}" Text="Still to save" />
-                                        <TextBlock x:Name="TxtSumLeft" Grid.Row="3" Grid.Column="1" Foreground="#F59E0B" Style="{StaticResource SummaryValue}" Text="0.00" />
+                                        <TextBlock
+                                            Grid.Row="3"
+                                            Style="{StaticResource SummaryLabel}"
+                                            Text="Still to save" />
+                                        <TextBlock
+                                            x:Name="TxtSumLeft"
+                                            Grid.Row="3"
+                                            Grid.Column="1"
+                                            Foreground="#F59E0B"
+                                            Style="{StaticResource SummaryValue}"
+                                            Text="0.00" />
 
-                                        <TextBlock Grid.Row="4" Style="{StaticResource SummaryLabel}" Text="Goals reached" />
-                                        <TextBlock x:Name="TxtSumReached" Grid.Row="4" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="0" />
+                                        <TextBlock
+                                            Grid.Row="4"
+                                            Style="{StaticResource SummaryLabel}"
+                                            Text="Goals reached" />
+                                        <TextBlock
+                                            x:Name="TxtSumReached"
+                                            Grid.Row="4"
+                                            Grid.Column="1"
+                                            Style="{StaticResource SummaryValue}"
+                                            Text="0" />
                                     </Grid>
 
                                     <!--  Overall progress  -->
@@ -683,8 +731,14 @@
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
-                                                <Grid Width="30" Height="30" Margin="0,0,10,0">
-                                                    <Border Background="{Binding TypeColor}" CornerRadius="8" Opacity="0.18" />
+                                                <Grid
+                                                    Width="30"
+                                                    Height="30"
+                                                    Margin="0,0,10,0">
+                                                    <Border
+                                                        Background="{Binding TypeColor}"
+                                                        CornerRadius="8"
+                                                        Opacity="0.18" />
                                                     <materialDesign:PackIcon
                                                         Width="17"
                                                         Height="17"
@@ -929,7 +983,10 @@
                                     IsEnabled="False"
                                     Style="{StaticResource NeutralIconButtonStyle}"
                                     ToolTip="Edit the selected entry (or double-click it)">
-                                    <materialDesign:PackIcon Width="15" Height="15" Kind="PencilOutline" />
+                                    <materialDesign:PackIcon
+                                        Width="15"
+                                        Height="15"
+                                        Kind="PencilOutline" />
                                 </Button>
                                 <Button
                                     x:Name="BtnDeleteEntry"
@@ -937,7 +994,10 @@
                                     IsEnabled="False"
                                     Style="{StaticResource IconButtonStyle}"
                                     ToolTip="Remove the selected entry">
-                                    <materialDesign:PackIcon Width="15" Height="15" Kind="DeleteOutline" />
+                                    <materialDesign:PackIcon
+                                        Width="15"
+                                        Height="15"
+                                        Kind="DeleteOutline" />
                                 </Button>
                             </StackPanel>
                         </Grid>
@@ -1169,11 +1229,31 @@
                             FontSize="11"
                             Foreground="{DynamicResource SidebarTextMuted}"
                             Text="By:" />
-                        <Button Click="BtnGoalTerm_Click" Content="3 months" Style="{StaticResource TermChipStyle}" Tag="3" />
-                        <Button Click="BtnGoalTerm_Click" Content="6 months" Style="{StaticResource TermChipStyle}" Tag="6" />
-                        <Button Click="BtnGoalTerm_Click" Content="1 year" Style="{StaticResource TermChipStyle}" Tag="12" />
-                        <Button Click="BtnGoalTerm_Click" Content="2 years" Style="{StaticResource TermChipStyle}" Tag="24" />
-                        <Button Click="BtnGoalTerm_Click" Content="No date" Style="{StaticResource TermChipStyle}" Tag="0" />
+                        <Button
+                            Click="BtnGoalTerm_Click"
+                            Content="3 months"
+                            Style="{StaticResource TermChipStyle}"
+                            Tag="3" />
+                        <Button
+                            Click="BtnGoalTerm_Click"
+                            Content="6 months"
+                            Style="{StaticResource TermChipStyle}"
+                            Tag="6" />
+                        <Button
+                            Click="BtnGoalTerm_Click"
+                            Content="1 year"
+                            Style="{StaticResource TermChipStyle}"
+                            Tag="12" />
+                        <Button
+                            Click="BtnGoalTerm_Click"
+                            Content="2 years"
+                            Style="{StaticResource TermChipStyle}"
+                            Tag="24" />
+                        <Button
+                            Click="BtnGoalTerm_Click"
+                            Content="No date"
+                            Style="{StaticResource TermChipStyle}"
+                            Tag="0" />
                     </WrapPanel>
 
                     <!--  Starting amount - only when creating  -->
@@ -1294,7 +1374,12 @@
                             GroupName="MoneyKind"
                             Style="{StaticResource ModeToggleButtonStyle}">
                             <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="CashPlus" />
+                                <materialDesign:PackIcon
+                                    Width="15"
+                                    Height="15"
+                                    Margin="0,0,6,0"
+                                    VerticalAlignment="Center"
+                                    Kind="CashPlus" />
                                 <TextBlock VerticalAlignment="Center" Text="Add money" />
                             </StackPanel>
                         </RadioButton>
@@ -1305,7 +1390,12 @@
                             GroupName="MoneyKind"
                             Style="{StaticResource ModeToggleButtonStyle}">
                             <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="CashMinus" />
+                                <materialDesign:PackIcon
+                                    Width="15"
+                                    Height="15"
+                                    Margin="0,0,6,0"
+                                    VerticalAlignment="Center"
+                                    Kind="CashMinus" />
                                 <TextBlock VerticalAlignment="Center" Text="Withdraw" />
                             </StackPanel>
                         </RadioButton>
@@ -1328,19 +1418,30 @@
                         <Border Grid.Column="0" Style="{StaticResource StatBox}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource StatLabel}" Text="TARGET" />
-                                <TextBlock x:Name="TxtMoneyTarget" Style="{StaticResource StatValue}" Text="0.00" />
+                                <TextBlock
+                                    x:Name="TxtMoneyTarget"
+                                    Style="{StaticResource StatValue}"
+                                    Text="0.00" />
                             </StackPanel>
                         </Border>
                         <Border Grid.Column="2" Style="{StaticResource StatBox}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource StatLabel}" Text="SAVED" />
-                                <TextBlock x:Name="TxtMoneySaved" Foreground="#22C55E" Style="{StaticResource StatValue}" Text="0.00" />
+                                <TextBlock
+                                    x:Name="TxtMoneySaved"
+                                    Foreground="#22C55E"
+                                    Style="{StaticResource StatValue}"
+                                    Text="0.00" />
                             </StackPanel>
                         </Border>
                         <Border Grid.Column="4" Style="{StaticResource StatBox}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource StatLabel}" Text="LEFT" />
-                                <TextBlock x:Name="TxtMoneyLeft" Foreground="#F59E0B" Style="{StaticResource StatValue}" Text="0.00" />
+                                <TextBlock
+                                    x:Name="TxtMoneyLeft"
+                                    Foreground="#F59E0B"
+                                    Style="{StaticResource StatValue}"
+                                    Text="0.00" />
                             </StackPanel>
                         </Border>
                     </Grid>
