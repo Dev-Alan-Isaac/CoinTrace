@@ -1,4 +1,4 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--
         ============================================================
@@ -32,11 +32,11 @@
     <SolidColorBrush x:Key="InputText" Color="#EDEFF4" />
 
     <!--
-        Accent — brightened slightly relative to Light.xaml's #3D6FE0 so
-        it keeps the same visual weight/contrast against a near-black
-        background instead of looking muddy.
+        Accent — brand green, brightened slightly relative to Light.xaml's
+        #99C966 so it keeps the same visual weight/contrast against a
+        near-black background instead of looking muddy.
     -->
-    <SolidColorBrush x:Key="AccentColor" Color="#5C86E8" />
+    <SolidColorBrush x:Key="AccentColor" Color="#A3D073" />
 
     <!--
         ============ SEMANTIC STATUS COLORS ============
@@ -57,37 +57,37 @@
 
     <!--
         ============ SIDEBAR (options panel present in every view) ============
-        Was a flat #1B2530. Same vertical-gradient treatment as
-        Light.xaml, tuned a touch darker so it still reads as "the
-        darkest surface in the app" next to the new deep ContentBg.
+        Neutral charcoal (#45464B) instead of the old navy-blue tint,
+        tuned a touch darker so it still reads as "the darkest surface
+        in the app" next to the near-black ContentBg.
     -->
     <LinearGradientBrush x:Key="SidebarBg" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Offset="0" Color="#1E2731" />
-        <GradientStop Offset="1" Color="#141920" />
+        <GradientStop Offset="0" Color="#2A2B2F" />
+        <GradientStop Offset="1" Color="#1C1D20" />
     </LinearGradientBrush>
 
     <!--  Nested "step"/filter cards that sit ON the sidebar  -->
-    <SolidColorBrush x:Key="SidebarCardBg" Color="#2C3547" />
+    <SolidColorBrush x:Key="SidebarCardBg" Color="#3A3B40" />
 
     <!--  Hover background for sidebar nav buttons (MainWindow)  -->
-    <SolidColorBrush x:Key="SidebarItemHoverBg" Color="#313B4E" />
+    <SolidColorBrush x:Key="SidebarItemHoverBg" Color="#45464B" />
 
     <!--
         A further-recessed sub-panel inside a sidebar card (e.g. "Group
         Unknown Extensions" panel nested inside a step card)
     -->
-    <SolidColorBrush x:Key="SidebarSubPanelBg" Color="#1A202B" />
+    <SolidColorBrush x:Key="SidebarSubPanelBg" Color="#17181A" />
 
     <!--  Text sitting directly on the (always-dark) sidebar  -->
     <SolidColorBrush x:Key="SidebarText" Color="#EDEFF4" />
-    <SolidColorBrush x:Key="SidebarTextMuted" Color="#93A0B4" />
+    <SolidColorBrush x:Key="SidebarTextMuted" Color="#A9ABB0" />
 
     <!--
         Inputs that sit ON the sidebar — separate from InputBg/InputBorder
         above, which are for inputs sitting on the main CardBg surface
     -->
-    <SolidColorBrush x:Key="SidebarInputBg" Color="#171D27" />
-    <SolidColorBrush x:Key="SidebarInputBorder" Color="#3C4759" />
+    <SolidColorBrush x:Key="SidebarInputBg" Color="#1C1D20" />
+    <SolidColorBrush x:Key="SidebarInputBorder" Color="#4A4B50" />
     <SolidColorBrush x:Key="SidebarInputText" Color="#EDEFF4" />
 
     <!--
@@ -109,13 +109,13 @@
         Additive only — tuned lighter than Light.xaml's equivalents so
         hover/pressed states stay visible against dark surfaces.
     -->
-    <SolidColorBrush x:Key="AccentColorHover" Color="#729AEF" />
-    <SolidColorBrush x:Key="AccentColorPressed" Color="#4670C9" />
-    <SolidColorBrush x:Key="AccentColorSubtle" Color="#1C2A47" />
+    <SolidColorBrush x:Key="AccentColorHover" Color="#B4DC8E" />
+    <SolidColorBrush x:Key="AccentColorPressed" Color="#7FAE55" />
+    <SolidColorBrush x:Key="AccentColorSubtle" Color="#23301A" />
 
     <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Offset="0" Color="#6E96EE" />
-        <GradientStop Offset="1" Color="#3D62C4" />
+        <GradientStop Offset="0" Color="#B4DC8E" />
+        <GradientStop Offset="1" Color="#7CAE4C" />
     </LinearGradientBrush>
 
     <!--
@@ -146,6 +146,6 @@
         shared Effect resource. Lighter than Light.xaml's version so the
         hover glow still reads against a near-black card.
     -->
-    <Color x:Key="ButtonHoverGlowColor">#6E96EE</Color>
+    <Color x:Key="ButtonHoverGlowColor">#A3D073</Color>
 
 </ResourceDictionary>
