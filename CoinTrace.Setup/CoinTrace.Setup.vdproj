@@ -139,7 +139,7 @@
         "Product"
         {
         "Name" = "8:Microsoft Visual Studio"
-        "ProductName" = "8:co"
+        "ProductName" = "8:CoinTrace.Setup"
         "ProductCode" = "8:{9F58EB00-0DC1-40D3-A8D9-AB1755403B89}"
         "PackageCode" = "8:{CA9BC367-DFE1-4BA1-8E36-3A25D9FEF85F}"
         "UpgradeCode" = "8:{97B91C67-7514-429A-8208-06AC0E4941CA}"
