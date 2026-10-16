@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
@@ -25,7 +25,7 @@ namespace CoinTrace.WPF.View
     /// </summary>
     public partial class LoansView : UserControl
     {
-        private const double ExpandedSidebarWidth = 300;
+        private const double ExpandedSidebarWidth = 280;
         private const double CollapsedSidebarWidth = 56;
 
         private static readonly Brush ErrorBrush = Freeze(new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44)));
@@ -66,6 +66,8 @@ namespace CoinTrace.WPF.View
         private bool _endIsSuggested = true;
         private bool _settingDates;                    // true while code (not the user) changes the pickers
 
+        private Loan _payingLoan;      // loan the payment dialog is for
+
         private bool _sidebarCollapsed;
 
         public LoansView()
@@ -83,6 +85,11 @@ namespace CoinTrace.WPF.View
             CmbFrequency.SelectedIndex = 0;
 
             LoanDetails.CloseRequested += (s, e) => CloseOverlay();
+            LoanDetails.PaymentRequested += (s, e) =>
+            {
+                _returnToDetails = e.Loan;
+                OpenPayment(e.Loan);
+            };
             LoanDetails.EditRequested += (s, e) =>
             {
                 _returnToDetails = e.Loan;
@@ -249,11 +256,12 @@ namespace CoinTrace.WPF.View
             bool hasSelection = loan != null;
 
             BtnDetailsLoan.IsEnabled = hasSelection;
+            BtnPayLoan.IsEnabled = hasSelection && loan.Remaining > 0m;
             BtnEditLoan.IsEnabled = hasSelection;
             BtnDeleteLoan.IsEnabled = hasSelection;
 
             if (!hasSelection)
-                TxtHeaderHint.Text = "Select a loan, or double-click one to see its schedule, payments and collateral. Payments are added on the Deposits page.";
+                TxtHeaderHint.Text = "Select a loan, or double-click one, to see its schedule, payments and collateral.";
             else if (loan.Status == LoanStatus.Paid)
                 TxtHeaderHint.Text = $"{loan.DisplayName} · {loan.Borrower?.Name} - fully paid.";
             else
@@ -303,6 +311,7 @@ namespace CoinTrace.WPF.View
         private void ShowOverlay(FrameworkElement card)
         {
             LoanEditorCard.Visibility = card == LoanEditorCard ? Visibility.Visible : Visibility.Collapsed;
+            PaymentCard.Visibility = card == PaymentCard ? Visibility.Visible : Visibility.Collapsed;
             DeleteConfirmCard.Visibility = card == DeleteConfirmCard ? Visibility.Visible : Visibility.Collapsed;
             LoanDetails.Visibility = card == LoanDetails ? Visibility.Visible : Visibility.Collapsed;
             OverlayScrim.Visibility = Visibility.Visible;
@@ -311,11 +320,13 @@ namespace CoinTrace.WPF.View
         private void CloseOverlay()
         {
             // The editor was opened from the details panel: go back there instead.
-            if (_returnToDetails != null && LoanEditorCard.Visibility == Visibility.Visible)
+            if (_returnToDetails != null
+                && (LoanEditorCard.Visibility == Visibility.Visible || PaymentCard.Visibility == Visibility.Visible))
             {
                 var back = _returnToDetails;
                 _returnToDetails = null;
                 _editing = null;
+                _payingLoan = null;
                 if (_loans.Loans.Contains(back))
                 {
                     OpenDetails(back);
@@ -325,9 +336,11 @@ namespace CoinTrace.WPF.View
 
             OverlayScrim.Visibility = Visibility.Collapsed;
             LoanEditorCard.Visibility = Visibility.Collapsed;
+            PaymentCard.Visibility = Visibility.Collapsed;
             DeleteConfirmCard.Visibility = Visibility.Collapsed;
             LoanDetails.Visibility = Visibility.Collapsed;
             _editing = null;
+            _payingLoan = null;
             _pendingDelete = null;
             _returnToDetails = null;
             DataGridLoans.Focus();
@@ -349,6 +362,15 @@ namespace CoinTrace.WPF.View
                     && DataGridLoans.SelectedItem is Loan selected)
                 {
                     OpenDeleteConfirm(selected);
+                    e.Handled = true;
+                }
+                else if (e.Key == Key.P
+                    && Keyboard.Modifiers == ModifierKeys.None
+                    && DataGridLoans.IsKeyboardFocusWithin
+                    && DataGridLoans.SelectedItem is Loan toPay
+                    && toPay.Remaining > 0m)
+                {
+                    OpenPayment(toPay);
                     e.Handled = true;
                 }
                 return;
@@ -374,6 +396,17 @@ namespace CoinTrace.WPF.View
             // starts on Cancel.
             if (e.Key != Key.Enter || Keyboard.FocusedElement is Button) return;
 
+            if (PaymentCard.Visibility == Visibility.Visible
+                && BtnConfirmPayment.IsEnabled
+                && !TxtPayNote.IsKeyboardFocusWithin
+                && !CmbPayAccount.IsDropDownOpen
+                && !DpPayDate.IsKeyboardFocusWithin)
+            {
+                SavePayment();
+                e.Handled = true;
+                return;
+            }
+
             // Date boxes are left out too: Enter there commits the typed date first.
             if (LoanEditorCard.Visibility == Visibility.Visible
                 && BtnConfirmLoan.IsEnabled
@@ -389,6 +422,144 @@ namespace CoinTrace.WPF.View
                 SaveLoan();
                 e.Handled = true;
             }
+        }
+
+
+        // ================================================================ record a payment
+
+        private void BtnPayLoan_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataGridLoans.SelectedItem is Loan loan) OpenPayment(loan);
+        }
+
+        /// <summary>Opens the payment dialog for <paramref name="loan"/> (same rules and storage as the Deposits page).</summary>
+        private void OpenPayment(Loan loan)
+        {
+            if (loan == null) return;
+            _payingLoan = loan;
+
+            TxtPaySubtitle.Text = $"{loan.DisplayName} · money received on this loan.";
+            TxtPayPerson.Text = loan.Borrower == null
+                ? "(unknown borrower)"
+                : $"{loan.Borrower.Name}  ·  {loan.Borrower.DisplayId}";
+            TxtPayTotal.Text = loan.TotalOwed.ToMoney();
+            TxtPayPaid.Text = loan.AmountPaid.ToMoney();
+            TxtPayLeft.Text = _deposits.AvailableFor(loan).ToMoney();
+
+            TxtPayAmount.Text = string.Empty;
+            DpPayDate.SelectedDate = DateTime.Today;
+            TxtPayNote.Text = string.Empty;
+
+            // Suggest the account used for the last payment.
+            var lastAccount = _deposits.Deposits.Where(d => d.AccountId.HasValue).OrderByDescending(d => d.Id).FirstOrDefault()?.AccountId;
+            Finance.Refresh();
+            AccountPicker.Fill(CmbPayAccount, lastAccount);
+
+            ValidatePayment();
+            ShowOverlay(PaymentCard);
+            FocusLater(TxtPayAmount);
+        }
+
+        private void Payment_Changed(object sender, EventArgs e)
+        {
+            if (!IsLoaded || _payingLoan == null) return;
+            ValidatePayment();
+        }
+
+        private void DpPayDate_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!IsLoaded || _payingLoan == null) return;
+            ValidatePayment();
+        }
+
+        private void BtnPayFull_Click(object sender, RoutedEventArgs e)
+        {
+            if (_payingLoan == null) return;
+            TxtPayAmount.Text = FormatInput(_deposits.AvailableFor(_payingLoan));
+            TxtPayAmount.Focus();
+            TxtPayAmount.SelectAll();
+        }
+
+        private void ShowPayMessage(string message, string brushKey = "SidebarTextMuted")
+        {
+            TxtPayValidation.Text = message;
+            TxtPayValidation.SetResourceReference(TextBlock.ForegroundProperty, brushKey);
+        }
+
+        /// <summary>Reads the form into a Deposit (or null if something is missing or wrong) and sets the message line.</summary>
+        private Deposit ValidatePayment()
+        {
+            BtnConfirmPayment.IsEnabled = false;
+            var loan = _payingLoan;
+            if (loan == null) return null;
+
+            if (string.IsNullOrWhiteSpace(TxtPayAmount.Text))
+            {
+                ShowPayMessage("Enter the amount received.");
+                return null;
+            }
+            if (!TryParseAmount(TxtPayAmount.Text, false, out var amount))
+            {
+                ShowPayMessage("The amount is not a valid number.", "StatusErrorFg");
+                return null;
+            }
+            if (DpPayDate.SelectedDate == null)
+            {
+                ShowPayMessage("Pick the date it was paid (or type one, e.g. " + DateTime.Today.ToString("d") + ").", "StatusErrorFg");
+                return null;
+            }
+
+            var details = new Deposit
+            {
+                LoanId = loan.Id,
+                Amount = amount,
+                Date = DpPayDate.SelectedDate.Value,
+                Note = TxtPayNote.Text,
+                AccountId = AccountPicker.SelectedId(CmbPayAccount)
+            };
+
+            var error = _deposits.Validate(details);
+            if (error != null)
+            {
+                ShowPayMessage(error, "StatusErrorFg");
+                return null;
+            }
+
+            var leftAfter = _deposits.AvailableFor(loan) - amount;
+            if (leftAfter <= 0m)
+                ShowPayMessage("This pays the loan off in full - its status will change to Paid.", "StatusSuccessFg");
+            else
+                ShowPayMessage($"{leftAfter.ToMoney()} will be left on {loan.DisplayName} after this payment.");
+
+            BtnConfirmPayment.IsEnabled = true;
+            return details;
+        }
+
+        private void BtnConfirmPayment_Click(object sender, RoutedEventArgs e) => SavePayment();
+
+        private void SavePayment()
+        {
+            var details = ValidatePayment();
+            if (details == null) return;
+
+            var loan = _payingLoan;
+            try
+            {
+                _deposits.Add(details);
+            }
+            catch (Exception ex)
+            {
+                // Keep the dialog open so nothing typed is lost.
+                ShowPayMessage($"Couldn't save: {ex.Message}", "StatusErrorFg");
+                return;
+            }
+
+            CloseOverlay();      // back to the details panel if the payment started there
+            RefreshAll();
+            UpdateSelectionState();
+            if (LoanDetails.Visibility == Visibility.Visible)
+                LoanDetails.Refresh();
+            SelectAndReveal(loan);
         }
 
         // ================================================================ number parsing

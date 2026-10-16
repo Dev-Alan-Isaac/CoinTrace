@@ -20,7 +20,7 @@ namespace CoinTrace.WPF.View
     /// </summary>
     public partial class BorrowerView : UserControl
     {
-        private const double ExpandedSidebarWidth = 300;
+        private const double ExpandedSidebarWidth = 280;
         private const double CollapsedSidebarWidth = 56;
 
         private static readonly Brush ErrorBrush = new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44));

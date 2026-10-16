@@ -1,4 +1,4 @@
-<UserControl
+﻿<UserControl
     x:Class="CoinTrace.WPF.View.LoanDetailsPanel"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -468,6 +468,15 @@
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FileAccountOutline" />
                             <TextBlock VerticalAlignment="Center" Text="Borrower statement" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        Click="BtnPay_Click"
+                        Style="{StaticResource ActionButton}"
+                        ToolTip="Record a payment received on this loan">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="CashPlus" />
+                            <TextBlock VerticalAlignment="Center" Text="Record payment" />
                         </StackPanel>
                     </Button>
                     <Button

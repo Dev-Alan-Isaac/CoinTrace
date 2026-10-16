@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.Linq;
 using System.Windows;
@@ -40,6 +40,7 @@ namespace CoinTrace.WPF.View
 
         public event EventHandler CloseRequested;
         public event EventHandler<LoanEventArgs> EditRequested;
+        public event EventHandler<LoanEventArgs> PaymentRequested;
 
         public Loan Loan => _loan;
 
@@ -154,7 +155,7 @@ namespace CoinTrace.WPF.View
             TxtTabPayments.Text = payments.Count == 0 ? "Payments" : $"Payments ({payments.Count})";
             decimal untracked = loan.AmountPaid - payments.Sum(d => d.Amount);
             TxtPaymentsNote.Text = (untracked > 0m ? $"Plus {untracked.ToMoney()} paid before payments were recorded. " : string.Empty)
-                + "New payments are added on the Deposits page.";
+                + "Use Record payment to add a new one.";
 
             // Collateral
             var items = _collateral.ForLoan(loan).OrderBy(c => c.Status).ThenBy(c => c.ReceivedDate).ToList();
@@ -215,7 +216,7 @@ namespace CoinTrace.WPF.View
             if (payments && ListPayments.Items.Count == 0)
                 empty = _loan.AmountPaid > 0m
                     ? "No payments recorded one by one - the amount paid was entered with the loan."
-                    : "No payments yet.\nRecord them on the Deposits page.";
+                    : "No payments yet.\nUse Record payment to add one.";
             if (collateral && ListCollateral.Items.Count == 0)
                 empty = "Nothing held as security for this loan.\nClick Add item to record something (with a photo).";
 
@@ -226,6 +227,11 @@ namespace CoinTrace.WPF.View
         // ================================================================ actions
 
         private void BtnClose_Click(object sender, RoutedEventArgs e) => CloseRequested?.Invoke(this, EventArgs.Empty);
+
+        private void BtnPay_Click(object sender, RoutedEventArgs e)
+        {
+            if (_loan != null) PaymentRequested?.Invoke(this, new LoanEventArgs(_loan));
+        }
 
         private void BtnEdit_Click(object sender, RoutedEventArgs e)
         {
