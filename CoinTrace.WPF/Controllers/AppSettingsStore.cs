@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using Newtonsoft.Json;
@@ -56,6 +56,21 @@ namespace CoinTrace.WPF.Services
         {
             get => _data.Theme;
             set => _data.Theme = NormalizeTheme(value);
+        }
+
+        /// <summary>"en" or "es". First run: Spanish when Windows is in Spanish, otherwise English.</summary>
+        public static string Language
+        {
+            get => _data.Language;
+            set => _data.Language = NormalizeLanguage(value);
+        }
+
+        public static string NormalizeLanguage(string? language)
+        {
+            if (string.Equals(language, "es", StringComparison.OrdinalIgnoreCase)) return "es";
+            if (string.Equals(language, "en", StringComparison.OrdinalIgnoreCase)) return "en";
+            return string.Equals(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, "es", StringComparison.OrdinalIgnoreCase)
+                ? "es" : "en";
         }
 
         /// <summary>
@@ -214,6 +229,7 @@ namespace CoinTrace.WPF.Services
 
                 // Clean up anything hand-edited or left by an older version.
                 data.Theme = NormalizeTheme(data.Theme);
+                data.Language = NormalizeLanguage(data.Language);
                 data.LastPage ??= string.Empty;
                 data.CurrencySymbol = (data.CurrencySymbol ?? string.Empty).Trim();
                 data.DateFormat = NormalizeDateFormat(data.DateFormat);
@@ -258,6 +274,7 @@ namespace CoinTrace.WPF.Services
         private class SettingsData
         {
             public string Theme { get; set; } = ThemeSystem;
+            public string Language { get; set; } = NormalizeLanguage(null);
             public string LastPage { get; set; } = string.Empty;
             public string CurrencySymbol { get; set; } = string.Empty;
             public string DateFormat { get; set; } = DateFormatSystem;

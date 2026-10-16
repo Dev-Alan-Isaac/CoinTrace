@@ -1,4 +1,4 @@
-<Window
+﻿<Window
     x:Class="CoinTrace.WPF.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -250,10 +250,18 @@
             panel gently floating above the content instead of a flat
             block of color butted up against it.
         -->
+        <!--
+            Shadow caster for the sidebar. Kept as an EMPTY sibling rather than an
+            Effect on the sidebar itself: an Effect on the panel would render every
+            nav item (and each hover animation) through an offscreen bitmap and
+            drop their text to greyscale anti-aliasing.
+        -->
         <Border
-            x:Name="SidebarRoot"
+            x:Name="SidebarShadow"
             Grid.Column="0"
-            Background="{DynamicResource SidebarBg}">
+            Panel.ZIndex="1"
+            Background="{DynamicResource SidebarBg}"
+            IsHitTestVisible="False">
             <Border.Effect>
                 <DropShadowEffect
                     BlurRadius="18"
@@ -262,6 +270,30 @@
                     ShadowDepth="3"
                     Color="Black" />
             </Border.Effect>
+        </Border>
+
+        <Border
+            x:Name="SidebarRoot"
+            Grid.Column="0"
+            Panel.ZIndex="2"
+            Background="{DynamicResource SidebarBg}">
+            <Grid>
+
+                <!--  Soft accent glow behind the brand area, fading out downward  -->
+                <Border
+                    Height="170"
+                    VerticalAlignment="Top"
+                    Background="{DynamicResource AccentGradient}"
+                    IsHitTestVisible="False"
+                    Opacity="0.10">
+                    <Border.OpacityMask>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Offset="0" Color="Black" />
+                            <GradientStop Offset="1" Color="Transparent" />
+                        </LinearGradientBrush>
+                    </Border.OpacityMask>
+                </Border>
+
             <DockPanel>
 
                 <!--  App title / logo area  -->
@@ -270,41 +302,111 @@
                     BorderBrush="{DynamicResource SidebarBorder}"
                     BorderThickness="0,0,0,1"
                     DockPanel.Dock="Top">
-                    <StackPanel Margin="-10,0,0,0" Orientation="Horizontal">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-                        <!--  Gradient brand badge - purely decorative, no code-behind reference  -->
-                        <Border
-                            Width="34"
-                            Height="34"
-                            Margin="0,0,10,0"
-                            VerticalAlignment="Top"
-                            Background="{DynamicResource AccentGradient}"
-                            CornerRadius="9">
-                            <materialDesign:PackIcon
-                                Width="19"
-                                Height="19"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Foreground="White"
-                                Kind="cash" />
-                        </Border>
+                        <StackPanel
+                            Grid.Column="0"
+                            Margin="-10,0,0,0"
+                            Orientation="Horizontal">
 
-                        <StackPanel>
-                            <TextBlock
-                                x:Name="TxtAppTitle"
-                                FontSize="18"
-                                FontWeight="Bold"
-                                Foreground="{DynamicResource SidebarText}"
-                                MouseLeftButtonDown="TxtAppTitle_MouseLeftButtonDown"
-                                Text="Coin Trace" />
-                            <TextBlock
-                                x:Name="TxtAppSubtitle"
-                                Margin="0,2,0,0"
-                                FontSize="11"
-                                Foreground="{DynamicResource SidebarTextMuted}"
-                                Text="Lending Tracker" />
+                            <!--  Gradient brand badge - purely decorative, no code-behind reference  -->
+                            <Border
+                                Width="34"
+                                Height="34"
+                                Margin="0,0,10,0"
+                                VerticalAlignment="Top"
+                                Background="{DynamicResource AccentGradient}"
+                                CornerRadius="9">
+                                <materialDesign:PackIcon
+                                    Width="19"
+                                    Height="19"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Foreground="White"
+                                    Kind="cash" />
+                            </Border>
+
+                            <StackPanel>
+                                <TextBlock
+                                    x:Name="TxtAppTitle"
+                                    FontSize="18"
+                                    FontWeight="Bold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    MouseLeftButtonDown="TxtAppTitle_MouseLeftButtonDown"
+                                    Text="Coin Trace" />
+                                <TextBlock
+                                    x:Name="TxtAppSubtitle"
+                                    Margin="0,2,0,0"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    Text="Lending Tracker" />
+                            </StackPanel>
                         </StackPanel>
-                    </StackPanel>
+
+                        <!--  Quick actions: contact the developer, light/dark theme  -->
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Top"
+                            Orientation="Horizontal">
+                                <Button
+                                    x:Name="BtnContactDeveloper"
+                                    Click="BtnContactDeveloper_Click"
+                                    Style="{StaticResource SidebarIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Main_ContactTip}">
+                                    <materialDesign:PackIcon
+                                        Width="17"
+                                        Height="17"
+                                        Foreground="{DynamicResource SidebarText}"
+                                        Kind="EmailOutline" />
+                                </Button>
+
+                                <Button
+                                    x:Name="BtnThemeToggle"
+                                    Margin="2,0,0,0"
+                                    Click="BtnThemeToggle_Click"
+                                    Style="{StaticResource SidebarIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Main_ThemeTip}">
+                                    <materialDesign:PackIcon
+                                        x:Name="IconThemeToggle"
+                                        Width="18"
+                                        Height="18"
+                                        Foreground="{DynamicResource SidebarText}"
+                                        Kind="WeatherNight" />
+                                </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!--  Settings pinned at the bottom  -->
+                <Border
+                    Padding="0,6,0,10"
+                    BorderBrush="{DynamicResource SidebarBorder}"
+                    BorderThickness="0,1,0,0"
+                    DockPanel.Dock="Bottom">
+                    <RadioButton
+                        x:Name="BtnSettings"
+                        Checked="BtnSettings_Click"
+                        GroupName="MainNav"
+                        Style="{StaticResource SidebarNavButtonStyle}"
+                        ToolTip="Settings">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="18"
+                                Height="18"
+                                Margin="0,0,10,0"
+                                VerticalAlignment="Center"
+                                Kind="Cog" />
+                            <TextBlock
+                                x:Name="LblSettings"
+                                VerticalAlignment="Center"
+                                Text="Settings"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </RadioButton>
                 </Border>
 
                 <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -602,37 +704,11 @@
                             </StackPanel>
                         </RadioButton>
 
-                        <!--  OPTIONS SECTION  -->
-                        <TextBlock
-                            x:Name="HeaderOptions"
-                            Style="{StaticResource SidebarHeaderStyle}"
-                            Text="OPTIONS" />
-
-                        <RadioButton
-                            x:Name="BtnSettings"
-                            Checked="BtnSettings_Click"
-                            GroupName="MainNav"
-                            Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="Settings">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center"
-                                    Kind="Cog" />
-                                <TextBlock
-                                    x:Name="LblSettings"
-                                    VerticalAlignment="Center"
-                                    Text="Settings"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </RadioButton>
-
                     </StackPanel>
                 </ScrollViewer>
 
             </DockPanel>
+            </Grid>
         </Border>
 
         <!--  ================= CONTENT AREA =================  -->
@@ -673,6 +749,7 @@
                                 Foreground="{DynamicResource TextSecondary}"
                                 Text="›" />
                             <Border
+                                x:Name="BreadcrumbDot"
                                 Width="6"
                                 Height="6"
                                 Margin="0,0,8,0"
@@ -694,37 +771,11 @@
                             Orientation="Horizontal">
 
                             <Button
-                                x:Name="BtnContactDeveloper"
-                                Click="BtnContactDeveloper_Click"
-                                Style="{StaticResource SidebarIconButtonStyle}"
-                                ToolTip="Contact Developer">
-                                <materialDesign:PackIcon
-                                    Width="17"
-                                    Height="17"
-                                    Foreground="{DynamicResource SidebarText}"
-                                    Kind="EmailOutline" />
-                            </Button>
-
-                            <Button
-                                x:Name="BtnThemeToggle"
-                                Margin="2,0,0,0"
-                                Click="BtnThemeToggle_Click"
-                                Style="{StaticResource SidebarIconButtonStyle}"
-                                ToolTip="Switch between light and dark theme">
-                                <materialDesign:PackIcon
-                                    x:Name="IconThemeToggle"
-                                    Width="18"
-                                    Height="18"
-                                    Foreground="{DynamicResource SidebarText}"
-                                    Kind="WeatherNight" />
-                            </Button>
-
-                            <Button
                                 x:Name="BtnLock"
                                 Margin="2,0,0,0"
                                 Click="BtnLock_Click"
                                 Style="{StaticResource SidebarIconButtonStyle}"
-                                ToolTip="Lock Coin Trace (Ctrl+L)"
+                                ToolTip="{DynamicResource Str_Main_LockTip}"
                                 Visibility="Collapsed">
                                 <materialDesign:PackIcon
                                     Width="17"
@@ -820,7 +871,7 @@
                         Margin="0,8,0,0"
                         HorizontalAlignment="Center"
                         FontSize="11.5"
-                        Foreground="#EF4444"
+                        Foreground="{DynamicResource StatusErrorFg}"
                         TextAlignment="Center"
                         TextWrapping="Wrap"
                         Visibility="Collapsed" />

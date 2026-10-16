@@ -1,4 +1,4 @@
-<UserControl
+﻿<UserControl
     x:Class="CoinTrace.WPF.View.LendReport"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -103,8 +103,8 @@
                     Grid.Column="1"
                     Margin="0,0,110,0"
                     VerticalAlignment="Center">
-                    <TextBlock Style="{StaticResource PageTitle}" Text="Lending Report" />
-                    <TextBlock Style="{StaticResource PageSubtitle}" Text="How much you've lent, collected and still have out" />
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{DynamicResource Str_LendReport_Title}" />
+                    <TextBlock Style="{StaticResource PageSubtitle}" Text="{DynamicResource Str_LendReport_Subtitle}" />
                 </StackPanel>
 
                 <!--  Export what's on screen to CSV or PDF  -->
@@ -115,7 +115,7 @@
                     HorizontalAlignment="Right"
                     VerticalAlignment="Center"
                     Click="BtnExport_Click"
-                    ToolTip="Save what's shown as a spreadsheet (CSV) or a printable PDF">
+                    ToolTip="{DynamicResource Str_LendReport_ExportTip}">
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon
                             Width="15"
@@ -123,7 +123,7 @@
                             Margin="0,0,6,0"
                             VerticalAlignment="Center"
                             Kind="FileExportOutline" />
-                        <TextBlock VerticalAlignment="Center" Text="Export" />
+                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Common_Export}" />
                     </StackPanel>
                 </Button>
 
@@ -152,18 +152,18 @@
                             FontSize="12"
                             FontWeight="SemiBold"
                             Foreground="{DynamicResource TextPrimary}"
-                            Text="Period" />
+                            Text="{DynamicResource Str_LendReport_Period}" />
                         <ComboBox
                             x:Name="CmbPeriod"
                             Grid.Column="1"
                             Width="170"
                             SelectedIndex="0"
                             SelectionChanged="CmbPeriod_SelectionChanged">
-                            <ComboBoxItem Content="This month" />
-                            <ComboBoxItem Content="Last month" />
-                            <ComboBoxItem Content="This year" />
-                            <ComboBoxItem Content="Last 12 months" />
-                            <ComboBoxItem Content="All time" />
+                            <ComboBoxItem Content="{DynamicResource Str_Report_PeriodThisMonth}" Tag="ThisMonth" />
+                            <ComboBoxItem Content="{DynamicResource Str_Report_PeriodLastMonth}" Tag="LastMonth" />
+                            <ComboBoxItem Content="{DynamicResource Str_Report_PeriodThisYear}" Tag="ThisYear" />
+                            <ComboBoxItem Content="{DynamicResource Str_Report_PeriodLast12}" Tag="Last12Months" />
+                            <ComboBoxItem Content="{DynamicResource Str_Report_PeriodAll}" Tag="AllTime" />
                         </ComboBox>
                         <TextBlock
                             x:Name="TxtRangeInfo"
@@ -179,7 +179,7 @@
                             Grid.Column="3"
                             Height="30"
                             Click="BtnRefresh_Click"
-                            ToolTip="Recalculate with the latest data">
+                            ToolTip="{DynamicResource Str_LendReport_RefreshTip}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon
                                     Width="14"
@@ -187,7 +187,7 @@
                                     Margin="0,0,6,0"
                                     VerticalAlignment="Center"
                                     Kind="Refresh" />
-                                <TextBlock VerticalAlignment="Center" Text="Refresh" />
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_LendReport_Refresh}" />
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -201,11 +201,11 @@
             Margin="16,0,4,16"
             HorizontalScrollBarVisibility="Disabled"
             VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="0,0,12,0">
+            <StackPanel x:Name="DashboardRoot" Margin="0,0,12,0">
 
-                <TextBlock x:Name="TxtPeriodHeading" Style="{StaticResource ReportSectionLabel}" Text="THIS MONTH" />
+                <TextBlock x:Name="TxtPeriodHeading" Style="{StaticResource ReportSectionLabel}" Text="{DynamicResource Str_LendReport_HeadingNow}" />
                 <UniformGrid Columns="4">
-                        <Border Style="{StaticResource KpiTile}" ToolTip="Amount borrowed on loans that started in this period">
+                        <Border Style="{StaticResource KpiTile}" ToolTip="{DynamicResource Str_LendReport_TipLent}">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon
@@ -215,13 +215,13 @@
                                         VerticalAlignment="Center"
                                         Foreground="{DynamicResource TextSecondary}"
                                         Kind="CashFast" />
-                                    <TextBlock Style="{StaticResource KpiLabel}" Text="Lent" />
+                                    <TextBlock Style="{StaticResource KpiLabel}" Text="{DynamicResource Str_LendReport_Lent}" />
                                 </StackPanel>
                                 <TextBlock x:Name="TxtLent" Style="{StaticResource KpiValue}" Text="0.00" />
                                 <TextBlock x:Name="TxtLentSub" Style="{StaticResource KpiSub}" Text="" />
                             </StackPanel>
                         </Border>
-                        <Border Style="{StaticResource KpiTile}" ToolTip="Deposits received in this period">
+                        <Border Style="{StaticResource KpiTile}" ToolTip="{DynamicResource Str_LendReport_TipCollected}">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon
@@ -231,13 +231,13 @@
                                         VerticalAlignment="Center"
                                         Foreground="{DynamicResource TextSecondary}"
                                         Kind="CashCheck" />
-                                    <TextBlock Style="{StaticResource KpiLabel}" Text="Collected" />
+                                    <TextBlock Style="{StaticResource KpiLabel}" Text="{DynamicResource Str_LendReport_Collected}" />
                                 </StackPanel>
                                 <TextBlock x:Name="TxtCollected" Style="{StaticResource KpiValue}" Text="0.00" />
                                 <TextBlock x:Name="TxtCollectedSub" Style="{StaticResource KpiSub}" Text="" />
                             </StackPanel>
                         </Border>
-                        <Border Style="{StaticResource KpiTile}" ToolTip="The interest part of what was collected (in proportion to each loan's interest)">
+                        <Border Style="{StaticResource KpiTile}" ToolTip="{DynamicResource Str_LendReport_TipInterest}">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon
@@ -247,13 +247,13 @@
                                         VerticalAlignment="Center"
                                         Foreground="{DynamicResource TextSecondary}"
                                         Kind="TrendingUp" />
-                                    <TextBlock Style="{StaticResource KpiLabel}" Text="Interest earned" />
+                                    <TextBlock Style="{StaticResource KpiLabel}" Text="{DynamicResource Str_LendReport_Interest}" />
                                 </StackPanel>
                                 <TextBlock x:Name="TxtInterest" Style="{StaticResource KpiValue}" Text="0.00" />
                                 <TextBlock x:Name="TxtInterestSub" Style="{StaticResource KpiSub}" Text="" />
                             </StackPanel>
                         </Border>
-                        <Border Style="{StaticResource KpiTile}" ToolTip="Collected minus lent in this period">
+                        <Border Style="{StaticResource KpiTile}" ToolTip="{DynamicResource Str_LendReport_TipNet}">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon
@@ -263,7 +263,7 @@
                                         VerticalAlignment="Center"
                                         Foreground="{DynamicResource TextSecondary}"
                                         Kind="SwapVertical" />
-                                    <TextBlock Style="{StaticResource KpiLabel}" Text="Net cash flow" />
+                                    <TextBlock Style="{StaticResource KpiLabel}" Text="{DynamicResource Str_LendReport_Net}" />
                                 </StackPanel>
                                 <TextBlock x:Name="TxtNetFlow" Style="{StaticResource KpiValue}" Text="0.00" />
                                 <TextBlock x:Name="TxtNetFlowSub" Style="{StaticResource KpiSub}" Text="" />
@@ -271,9 +271,9 @@
                         </Border>
                 </UniformGrid>
 
-                <TextBlock Style="{StaticResource ReportSectionLabel}" Text="RIGHT NOW" />
+                <TextBlock Style="{StaticResource ReportSectionLabel}" Text="{DynamicResource Str_LendReport_RightNow}" />
                 <UniformGrid Columns="4">
-                        <Border Style="{StaticResource KpiTile}" ToolTip="Still owed across all loans (with interest)">
+                        <Border Style="{StaticResource KpiTile}" ToolTip="{DynamicResource Str_LendReport_TipOutstanding}">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon
@@ -283,13 +283,13 @@
                                         VerticalAlignment="Center"
                                         Foreground="{DynamicResource TextSecondary}"
                                         Kind="ScaleBalance" />
-                                    <TextBlock Style="{StaticResource KpiLabel}" Text="Outstanding" />
+                                    <TextBlock Style="{StaticResource KpiLabel}" Text="{DynamicResource Str_LendReport_Outstanding}" />
                                 </StackPanel>
                                 <TextBlock x:Name="TxtOutstanding" Style="{StaticResource KpiValue}" Text="0.00" />
                                 <TextBlock x:Name="TxtOutstandingSub" Style="{StaticResource KpiSub}" Text="" />
                             </StackPanel>
                         </Border>
-                        <Border Style="{StaticResource KpiTile}" ToolTip="Still owed on loans past their end date">
+                        <Border Style="{StaticResource KpiTile}" ToolTip="{DynamicResource Str_LendReport_TipOverdue}">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon
@@ -299,13 +299,13 @@
                                         VerticalAlignment="Center"
                                         Foreground="{DynamicResource TextSecondary}"
                                         Kind="AlertCircleOutline" />
-                                    <TextBlock Style="{StaticResource KpiLabel}" Text="Overdue" />
+                                    <TextBlock Style="{StaticResource KpiLabel}" Text="{DynamicResource Str_LendReport_Overdue}" />
                                 </StackPanel>
                                 <TextBlock x:Name="TxtOverdue" Style="{StaticResource KpiValue}" Text="0.00" />
                                 <TextBlock x:Name="TxtOverdueSub" Style="{StaticResource KpiSub}" Text="" />
                             </StackPanel>
                         </Border>
-                        <Border Style="{StaticResource KpiTile}" ToolTip="Everything paid back so far, out of everything to collect">
+                        <Border Style="{StaticResource KpiTile}" ToolTip="{DynamicResource Str_LendReport_TipCollectedAll}">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon
@@ -315,13 +315,13 @@
                                         VerticalAlignment="Center"
                                         Foreground="{DynamicResource TextSecondary}"
                                         Kind="PercentOutline" />
-                                    <TextBlock Style="{StaticResource KpiLabel}" Text="Collected so far" />
+                                    <TextBlock Style="{StaticResource KpiLabel}" Text="{DynamicResource Str_LendReport_CollectedAll}" />
                                 </StackPanel>
                                 <TextBlock x:Name="TxtCollectedAll" Style="{StaticResource KpiValue}" Text="0.00" />
                                 <TextBlock x:Name="TxtCollectedAllSub" Style="{StaticResource KpiSub}" Text="" />
                             </StackPanel>
                         </Border>
-                        <Border Style="{StaticResource KpiTile}" ToolTip="People who still owe you money">
+                        <Border Style="{StaticResource KpiTile}" ToolTip="{DynamicResource Str_LendReport_TipOwing}">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon
@@ -331,7 +331,7 @@
                                         VerticalAlignment="Center"
                                         Foreground="{DynamicResource TextSecondary}"
                                         Kind="AccountGroupOutline" />
-                                    <TextBlock Style="{StaticResource KpiLabel}" Text="Borrowers owing" />
+                                    <TextBlock Style="{StaticResource KpiLabel}" Text="{DynamicResource Str_LendReport_Owing}" />
                                 </StackPanel>
                                 <TextBlock x:Name="TxtBorrowersOwing" Style="{StaticResource KpiValue}" Text="0.00" />
                                 <TextBlock x:Name="TxtBorrowersOwingSub" Style="{StaticResource KpiSub}" Text="" />
@@ -350,8 +350,8 @@
                     Padding="16,14"
                     Style="{StaticResource CardStyle}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource CardTitle}" Text="Lent vs collected" />
-                        <TextBlock x:Name="TxtChartSub" Style="{StaticResource CardSubtitle}" Text="Last 12 months. Hover a month for exact amounts." />
+                        <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Str_LendReport_ChartTitle}" />
+                        <TextBlock x:Name="TxtChartSub" Style="{StaticResource CardSubtitle}" Text="{DynamicResource Str_LendReport_ChartSubInit}" />
                         <local:GroupedBarChart x:Name="ChartMonthly" Height="240" />
                     </StackPanel>
                 </Border>
@@ -362,8 +362,8 @@
                     Padding="16,14"
                     Style="{StaticResource CardStyle}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource CardTitle}" Text="Loans by status" />
-                        <TextBlock x:Name="TxtStatusSub" Style="{StaticResource CardSubtitle}" Text="All loans, right now." />
+                        <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Str_LendReport_StatusTitle}" />
+                        <TextBlock x:Name="TxtStatusSub" Style="{StaticResource CardSubtitle}" Text="{DynamicResource Str_LendReport_StatusSubInit}" />
                         <ItemsControl x:Name="ListStatus">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -380,7 +380,7 @@
                                             x:Name="Badge"
                                             Padding="8,2"
                                             HorizontalAlignment="Left"
-                                            Background="#2664748B"
+                                            Background="{DynamicResource RowBg}"
                                             CornerRadius="10">
                                             <StackPanel Orientation="Horizontal">
                                                 <Ellipse
@@ -389,12 +389,12 @@
                                                     Height="6"
                                                     Margin="0,0,5,0"
                                                     VerticalAlignment="Center"
-                                                    Fill="#94A3B8" />
+                                                    Fill="{DynamicResource TextSecondary}" />
                                                 <TextBlock
                                                     x:Name="BadgeText"
                                                     FontSize="10.5"
                                                     FontWeight="SemiBold"
-                                                    Foreground="#94A3B8"
+                                                    Foreground="{DynamicResource TextSecondary}"
                                                     Text="{Binding Label}" />
                                             </StackPanel>
                                         </Border>
@@ -404,7 +404,7 @@
                                             FontFamily="Consolas"
                                             FontSize="12"
                                             Foreground="{DynamicResource TextPrimary}">
-                                            <Run FontWeight="Bold" Text="{Binding Count, Mode=OneWay}" /><Run Foreground="{DynamicResource TextSecondary}" Text=" loans" />
+                                            <Run FontWeight="Bold" Text="{Binding Count, Mode=OneWay}" /><Run Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_LendReport_LoansWord}" />
                                         </TextBlock>
                                         <ProgressBar
                                             x:Name="Bar"
@@ -412,30 +412,30 @@
                                             Grid.ColumnSpan="2"
                                             Height="5"
                                             Margin="0,6,0,0"
-                                            Background="#2664748B"
+                                            Background="{DynamicResource RowBg}"
                                             BorderThickness="0"
-                                            Foreground="#94A3B8"
+                                            Foreground="{DynamicResource TextSecondary}"
                                             Maximum="100"
                                             Value="{Binding Percent, Mode=OneWay}" />
                                     </Grid>
                                     <DataTemplate.Triggers>
                                         <DataTrigger Binding="{Binding Status}" Value="Overdue">
-                                            <Setter TargetName="Badge" Property="Background" Value="#26EF4444" />
-                                            <Setter TargetName="Dot" Property="Fill" Value="#EF4444" />
-                                            <Setter TargetName="BadgeText" Property="Foreground" Value="#EF4444" />
-                                            <Setter TargetName="Bar" Property="Foreground" Value="#EF4444" />
+                                            <Setter TargetName="Badge" Property="Background" Value="{DynamicResource StatusErrorBg}" />
+                                            <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource StatusErrorFg}" />
+                                            <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
+                                            <Setter TargetName="Bar" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding Status}" Value="Partial">
-                                            <Setter TargetName="Badge" Property="Background" Value="#26F59E0B" />
-                                            <Setter TargetName="Dot" Property="Fill" Value="#F59E0B" />
-                                            <Setter TargetName="BadgeText" Property="Foreground" Value="#F59E0B" />
-                                            <Setter TargetName="Bar" Property="Foreground" Value="#F59E0B" />
+                                            <Setter TargetName="Badge" Property="Background" Value="{DynamicResource StatusWarningBg}" />
+                                            <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource StatusWarningFg}" />
+                                            <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
+                                            <Setter TargetName="Bar" Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding Status}" Value="Paid">
-                                            <Setter TargetName="Badge" Property="Background" Value="#2616A34A" />
-                                            <Setter TargetName="Dot" Property="Fill" Value="#22C55E" />
-                                            <Setter TargetName="BadgeText" Property="Foreground" Value="#22C55E" />
-                                            <Setter TargetName="Bar" Property="Foreground" Value="#22C55E" />
+                                            <Setter TargetName="Badge" Property="Background" Value="{DynamicResource StatusSuccessBg}" />
+                                            <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource StatusSuccessFg}" />
+                                            <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
+                                            <Setter TargetName="Bar" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
                                         </DataTrigger>
                                     </DataTemplate.Triggers>
                                 </DataTemplate>
@@ -456,8 +456,8 @@
                     Padding="16,14"
                     Style="{StaticResource CardStyle}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource CardTitle}" Text="Top borrowers" />
-                        <TextBlock x:Name="TxtTopSub" Style="{StaticResource CardSubtitle}" Text="Who still owes you the most, right now." />
+                        <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Str_LendReport_TopTitle}" />
+                        <TextBlock x:Name="TxtTopSub" Style="{StaticResource CardSubtitle}" Text="{DynamicResource Str_LendReport_TopSub}" />
                         <local:RankedBarList x:Name="ListTopBorrowers" EmptyText="Nobody owes you anything right now." />
                     </StackPanel>
                 </Border>
@@ -468,14 +468,14 @@
                     Padding="16,14"
                     Style="{StaticResource CardStyle}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource CardTitle}" Text="Needs attention" />
-                        <TextBlock x:Name="TxtAttentionSub" Style="{StaticResource CardSubtitle}" Text="Overdue loans, and loans ending within the next 14 days." />
+                        <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Str_LendReport_AttentionTitle}" />
+                        <TextBlock x:Name="TxtAttentionSub" Style="{StaticResource CardSubtitle}" Text="{DynamicResource Str_LendReport_AttentionSub}" />
                         <TextBlock
                             x:Name="TxtAttentionEmpty"
                             Margin="0,6"
                             FontSize="12"
                             Foreground="{DynamicResource TextSecondary}"
-                            Text="Nothing overdue or due soon - you're all caught up."
+                            Text="{DynamicResource Str_LendReport_AttentionEmpty}"
                             TextWrapping="Wrap"
                             Visibility="Collapsed" />
                         <ItemsControl x:Name="ListAttention">
@@ -493,7 +493,7 @@
                                             Height="18"
                                             Margin="0,0,10,0"
                                             VerticalAlignment="Center"
-                                            Foreground="#F59E0B"
+                                            Foreground="{DynamicResource StatusWarningFg}"
                                             Kind="ClockAlertOutline" />
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                             <TextBlock
@@ -503,7 +503,7 @@
                                                 Text="{Binding DisplayName}"
                                                 TextTrimming="CharacterEllipsis" />
                                             <TextBlock FontSize="10.5" Foreground="{DynamicResource TextSecondary}">
-                                                <Run Text="{Binding Borrower.Name, Mode=OneWay, FallbackValue='(unknown)'}" /><Run Text=" · due " /><Run Text="{Binding NextDueDate, Converter={StaticResource Date}, Mode=OneWay}" />
+                                                <Run Text="{Binding Borrower.Name, Mode=OneWay, FallbackValue='(unknown)'}" /><Run Text="{DynamicResource Str_LendReport_DueWord}" /><Run Text="{Binding NextDueDate, Converter={StaticResource Date}, Mode=OneWay}" />
                                             </TextBlock>
                                         </StackPanel>
                                         <StackPanel
@@ -523,15 +523,15 @@
                                                 HorizontalAlignment="Right"
                                                 FontSize="10.5"
                                                 FontWeight="SemiBold"
-                                                Foreground="#F59E0B"
+                                                Foreground="{DynamicResource StatusWarningFg}"
                                                 Text="{Binding DueText}" />
                                         </StackPanel>
                                     </Grid>
                                     <DataTemplate.Triggers>
                                         <DataTrigger Binding="{Binding Status}" Value="Overdue">
                                             <Setter TargetName="Icon" Property="Kind" Value="AlertCircleOutline" />
-                                            <Setter TargetName="Icon" Property="Foreground" Value="#EF4444" />
-                                            <Setter TargetName="Due" Property="Foreground" Value="#EF4444" />
+                                            <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
+                                            <Setter TargetName="Due" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
                                         </DataTrigger>
                                     </DataTemplate.Triggers>
                                 </DataTemplate>

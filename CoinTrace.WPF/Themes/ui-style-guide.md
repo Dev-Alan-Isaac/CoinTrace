@@ -1,11 +1,11 @@
-# CoinTrace – UI & structure guide
+﻿# CoinTrace â€“ UI & structure guide
 
 Adapted from Smart Tools (`Smart-Finder/Smart Tools.WPF/Themes/ui-style-guide.md`). The Borrower page is the reference implementation; bring other pages up to this standard as they are touched.
 
 ## Structure (per feature)
-- `Models/<X>Model.cs` – plain data only: enums, records, INotifyPropertyChanged items. No WPF types, no I/O. Namespace `CoinTrace.WPF.Models`. Started with Borrower; other models still live in `Controllers/*Model.cs` and move over one at a time.
-- `Controllers/<X>Manager.cs` – all logic: load/save, rules, filtering (`Matches`), summaries (`Summarize`), export documents. No WPF controls. Namespace `CoinTrace.WPF.Services`.
-- `View/<X>View.xaml(.cs)` – UI only: read controls, call the manager, render. Keep `x:Name` and handler names stable.
+- `Models/<X>Model.cs` â€“ plain data only: enums, records, INotifyPropertyChanged items. No WPF types, no I/O. Namespace `CoinTrace.WPF.Models`. Started with Borrower; other models still live in `Controllers/*Model.cs` and move over one at a time.
+- `Controllers/<X>Manager.cs` â€“ all logic: load/save, rules, filtering (`Matches`), summaries (`Summarize`), export documents. No WPF controls. Namespace `CoinTrace.WPF.Services`.
+- `View/<X>View.xaml(.cs)` â€“ UI only: read controls, call the manager, render. Keep `x:Name` and handler names stable.
 
 ## Layout
 - Content margin `16,8,16,16`. Actions card on top, list card below, options sidebar (280 px, `SidebarPanelStyle` > `SidebarGroupCardStyle` > `SidebarGroupHeader`) on the right, toggled by the `TuneVariant` button.
@@ -27,9 +27,26 @@ Adapted from Smart Tools (`Smart-Finder/Smart Tools.WPF/Themes/ui-style-guide.md
 - Destructive actions confirm, default focus on Cancel, and say why when blocked (e.g. a borrower with loans cannot be removed).
 
 ## Motion (`Themes/UiMotion.cs`)
-- `Pop` when a count/badge value changes, `FadeIn` when content appears (dialogs), `FadeVisibility` for overlays, empty states and the sidebar. All respect Windows reduced-motion; 150–350 ms.
+- `Pop` when a count/badge value changes, `FadeIn` when content appears (dialogs), `FadeVisibility` for overlays, empty states and the sidebar. All respect Windows reduced-motion; 150â€“350 ms.
 
 ## Learned on Borrower
 - A filtered DataGrid is a `ListCollectionView` whose filter calls the manager's `Matches`; call `Refresh()` after any change that can alter statuses/balances.
 - Keep the forgiving JSON reader (`JsonDataFile`, field aliases) untouched when adding fields: add aliases, never break old files.
 - Known gap: strings set in code (header hint, empty state) update on the next refresh after a language switch, not instantly; `Reliability.Label` is still English (it lives in the shared Loan/Deposit model).
+
+## Learned on Loans
+- Dialogs, the details panel and other cards that sit on the always-dark sidebar surface use the `Sidebar{Success,Info,Warning,Error}{Fg,Bg}` tokens (bright in both themes). The normal `Status*` tokens follow the theme and are too dark on that surface in Light.
+- Managers return validation as a code + number (`LoanIssue`), the view translates it (`Str_Loan_Err_*`). Model computed labels (`Loan.DueText`, `Installment.StateLabel`, reliability, collateral status) read their text with `Loc`.
+- One `EnumTextConverter` (`ConverterParameter=Str_Loan_Status_`) shows any enum in the current language in grids and dropdowns.
+- Not yet translated: `LoanSchedule.DescribePlan` / `Loan.PlanText`, the PDFs from `LoanDocuments`, and the reminder card.
+
+## Learned on Deposits and the Lending Report
+- Period filters are an enum (`DepositPeriod`) read from the ComboBoxItem `Tag`; `DepositManager.Matches` takes an optional `now` so the date logic can be checked without the clock.
+- Report labels shared by several pages (`ReportCalculator`: period names, status labels, "N loan(s)") use `Str_Report_*` keys via `Loc`; page-specific text uses `Str_LendReport_*`.
+- Dashboard numbers use `SetText` (pop only when the value changed) and the whole dashboard fades in once per refresh.
+- Status badges and bars in report lists use `Status*` tokens (they sit on the theme card surface, not the sidebar).
+
+## Language and Settings sections
+- The saved language (`AppSettingsStore.Language`, "en"/"es") is applied in the `MainWindow` constructor with `LanguageManager.Apply`, before `InitializeComponent`, like the theme. Without that call no `Str_` key resolves. Only the UI culture follows the language; numbers and dates keep the Windows region and the Settings formats.
+- Settings is split into sections (Appearance, Language, Security, Backup) chosen in a left list (`NavButtonStyle`); each section is a panel shown with `ShowSection`, and the last one stays selected. Backup holds the backups card and the "Your data" card.
+- Every Settings card, dialog and message is localized (`Str_Settings_*`); dropdown entries with text (`FillChoices`) are rebuilt when the language changes. Services that show messages (`BackupService`, `PinService`) and the backup list labels read their text with `Loc`.

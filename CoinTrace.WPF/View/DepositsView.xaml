@@ -1,4 +1,4 @@
-<UserControl
+﻿<UserControl
     x:Class="CoinTrace.WPF.View.DepositsView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -121,7 +121,7 @@
                                     Width="30"
                                     Cursor="Hand"
                                     Focusable="False"
-                                    ToolTip="Pick a date">
+                                    ToolTip="{DynamicResource Str_Deposit_PickDate}">
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button">
                                             <Border Background="Transparent">
@@ -230,7 +230,7 @@
                     Grid.Column="1"
                     Margin="12,0,0,0"
                     FontFamily="Consolas"
-                    Foreground="#F59E0B"
+                    Foreground="{DynamicResource StatusWarningFg}"
                     Text="{Binding Remaining, Converter={StaticResource Money}, ConverterParameter=left}" />
             </Grid>
         </DataTemplate>
@@ -279,8 +279,8 @@
                     Grid.Column="1"
                     Margin="0,0,110,0"
                     VerticalAlignment="Center">
-                    <TextBlock Style="{StaticResource PageTitle}" Text="Deposits" />
-                    <TextBlock Style="{StaticResource PageSubtitle}" Text="Payments received on your loans" />
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{DynamicResource Str_Deposit_Title}" />
+                    <TextBlock Style="{StaticResource PageSubtitle}" Text="{DynamicResource Str_Deposit_Subtitle}" />
                 </StackPanel>
 
                 <!--  Export what's on screen to CSV or PDF  -->
@@ -291,7 +291,7 @@
                     HorizontalAlignment="Right"
                     VerticalAlignment="Center"
                     Click="BtnExport_Click"
-                    ToolTip="Save what's shown as a spreadsheet (CSV) or a printable PDF">
+                    ToolTip="{DynamicResource Str_Deposit_ExportTip}">
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon
                             Width="15"
@@ -299,7 +299,7 @@
                             Margin="0,0,6,0"
                             VerticalAlignment="Center"
                             Kind="FileExportOutline" />
-                        <TextBlock VerticalAlignment="Center" Text="Export" />
+                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Common_Export}" />
                     </StackPanel>
                 </Button>
 
@@ -333,7 +333,7 @@
                                 Height="40"
                                 Click="BtnAddDeposit_Click"
                                 Style="{StaticResource AccentSuccessButtonStyle}"
-                                ToolTip="Record money received on a loan">
+                                ToolTip="{DynamicResource Str_Deposit_NewDepositTip}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon
                                         Width="16"
@@ -341,7 +341,7 @@
                                         Margin="0,0,6,0"
                                         VerticalAlignment="Center"
                                         Kind="CashPlus" />
-                                    <TextBlock VerticalAlignment="Center" Text="New Deposit" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Deposit_NewDeposit}" />
                                 </StackPanel>
                             </Button>
 
@@ -359,29 +359,29 @@
                                     Grid.Column="4"
                                     Height="30"
                                     Click="BtnReceipt_Click"
-                                    Content="Receipt"
+                                    Content="{DynamicResource Str_Deposit_Receipt}"
                                     IsEnabled="False"
-                                    ToolTip="Save a printable receipt for the selected payment (PDF)" />
+                                    ToolTip="{DynamicResource Str_Deposit_ReceiptTip}" />
 
                                 <Button
                                     x:Name="BtnEditDeposit"
                                     Grid.Column="0"
                                     Height="30"
                                     Click="BtnEditDeposit_Click"
-                                    Content="Edit"
+                                    Content="{DynamicResource Str_Common_Edit}"
                                     IsEnabled="False"
                                     Style="{StaticResource PrimaryButtonStyle}"
-                                    ToolTip="Edit the selected deposit (or double-click a row)" />
+                                    ToolTip="{DynamicResource Str_Deposit_EditTip}" />
 
                                 <Button
                                     x:Name="BtnDeleteDeposit"
                                     Grid.Column="2"
                                     Height="30"
                                     Click="BtnDeleteDeposit_Click"
-                                    Content="Remove"
+                                    Content="{DynamicResource Str_Deposit_Remove}"
                                     IsEnabled="False"
                                     Style="{StaticResource DangerButtonStyle}"
-                                    ToolTip="Remove the selected deposit (Del)" />
+                                    ToolTip="{DynamicResource Str_Deposit_RemoveTip}" />
                             </Grid>
                         </StackPanel>
 
@@ -391,7 +391,7 @@
                             VerticalAlignment="Center"
                             FontSize="12"
                             Foreground="{DynamicResource TextSecondary}"
-                            Text="Select a deposit to edit or remove it."
+                            Text="{DynamicResource Str_Deposit_HeaderHintDefault}"
                             TextWrapping="Wrap" />
                     </Grid>
                 </Border>
@@ -468,28 +468,28 @@
                             <!--  Filters  -->
                             <Border Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Style="{StaticResource SidebarGroupLabel}" Text="FILTER" />
+                                    <TextBlock Style="{StaticResource SidebarGroupLabel}" Text="{DynamicResource Str_Deposit_SidebarFilter}" />
 
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="Search" />
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Common_Search}" />
                                     <TextBox
                                         x:Name="TxtSearch"
                                         TextChanged="Filter_Changed"
-                                        ToolTip="Part of a person's name, a loan name, a note, or an ID (D-0001 / L-0001 / B-0001)" />
+                                        ToolTip="{DynamicResource Str_Deposit_SearchTip}" />
 
                                     <TextBlock
                                         Margin="0,10,0,4"
                                         Style="{StaticResource FieldLabel}"
-                                        Text="Paid" />
+                                        Text="{DynamicResource Str_Deposit_FilterPaid}" />
                                     <ComboBox
                                         x:Name="CmbPeriodFilter"
                                         SelectedIndex="0"
                                         SelectionChanged="Filter_Changed">
-                                        <ComboBoxItem Content="Any time" />
-                                        <ComboBoxItem Content="Today" />
-                                        <ComboBoxItem Content="Last 7 days" />
-                                        <ComboBoxItem Content="This month" />
-                                        <ComboBoxItem Content="Last month" />
-                                        <ComboBoxItem Content="This year" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Deposit_PeriodAny}" Tag="AnyTime" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Deposit_PeriodToday}" Tag="Today" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Deposit_PeriodLast7}" Tag="Last7Days" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Deposit_PeriodThisMonth}" Tag="ThisMonth" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Deposit_PeriodLastMonth}" Tag="LastMonth" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Deposit_PeriodThisYear}" Tag="ThisYear" />
                                     </ComboBox>
                                 </StackPanel>
                             </Border>
@@ -497,13 +497,13 @@
                             <!--  Summary of the deposits currently shown  -->
                             <Border Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Style="{StaticResource SidebarGroupLabel}" Text="SUMMARY" />
+                                    <TextBlock Style="{StaticResource SidebarGroupLabel}" Text="{DynamicResource Str_Deposit_SidebarSummary}" />
                                     <TextBlock
                                         x:Name="TxtSummaryScope"
                                         Margin="0,-4,0,6"
                                         FontSize="10.5"
                                         Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="All deposits" />
+                                        Text="{DynamicResource Str_Deposit_SummaryAll}" />
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
@@ -516,17 +516,17 @@
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
 
-                                        <TextBlock Grid.Row="0" Style="{StaticResource SummaryLabel}" Text="Deposits" />
+                                        <TextBlock Grid.Row="0" Style="{StaticResource SummaryLabel}" Text="{DynamicResource Str_Deposit_Title}" />
                                         <TextBlock x:Name="TxtSumCount" Grid.Row="0" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="0" />
 
-                                        <TextBlock Grid.Row="1" Style="{StaticResource SummaryLabel}" Text="Total received" />
-                                        <TextBlock x:Name="TxtSumTotal" Grid.Row="1" Grid.Column="1" Foreground="#22C55E" Style="{StaticResource SummaryValue}" Text="0.00" />
+                                        <TextBlock Grid.Row="1" Style="{StaticResource SummaryLabel}" Text="{DynamicResource Str_Deposit_SumTotal}" />
+                                        <TextBlock x:Name="TxtSumTotal" Grid.Row="1" Grid.Column="1" Foreground="{DynamicResource SidebarSuccessFg}" Style="{StaticResource SummaryValue}" Text="0.00" />
 
-                                        <TextBlock Grid.Row="2" Style="{StaticResource SummaryLabel}" Text="Average deposit" />
+                                        <TextBlock Grid.Row="2" Style="{StaticResource SummaryLabel}" Text="{DynamicResource Str_Deposit_SumAverage}" />
                                         <TextBlock x:Name="TxtSumAverage" Grid.Row="2" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="0.00" />
 
-                                        <TextBlock Grid.Row="3" Style="{StaticResource SummaryLabel}" Text="Still owed (all loans)" />
-                                        <TextBlock x:Name="TxtSumOwed" Grid.Row="3" Grid.Column="1" Foreground="#F59E0B" Style="{StaticResource SummaryValue}" Text="0.00" />
+                                        <TextBlock Grid.Row="3" Style="{StaticResource SummaryLabel}" Text="{DynamicResource Str_Deposit_SumOwed}" />
+                                        <TextBlock x:Name="TxtSumOwed" Grid.Row="3" Grid.Column="1" Foreground="{DynamicResource SidebarWarningFg}" Style="{StaticResource SummaryValue}" Text="0.00" />
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -559,7 +559,7 @@
                             FontSize="15"
                             FontWeight="Bold"
                             Foreground="{DynamicResource TextPrimary}"
-                            Text="Deposit History" />
+                            Text="{DynamicResource Str_Deposit_ListTitle}" />
                         <Border
                             Margin="8,0,0,0"
                             Padding="7,1"
@@ -591,7 +591,7 @@
                         ScrollViewer.CanContentScroll="True"
                         SelectionChanged="DataGridDeposits_SelectionChanged"
                         SelectionMode="Single"
-                        ToolTip="Double-click a deposit to edit"
+                        ToolTip="{DynamicResource Str_Deposit_GridTip}"
                         VerticalScrollBarVisibility="Auto"
                         VirtualizingPanel.IsVirtualizing="True"
                         VirtualizingPanel.ScrollUnit="Pixel"
@@ -603,8 +603,10 @@
                             <DataGridTextColumn
                                 Width="75"
                                 Binding="{Binding DisplayId}"
-                                Header="ID"
                                 SortMemberPath="Id">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Deposit_ColId}" />
+                                </DataGridTextColumn.Header>
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center" />
@@ -618,8 +620,10 @@
                             <DataGridTextColumn
                                 Width="100"
                                 Binding="{Binding Date, Converter={StaticResource Date}}"
-                                Header="Date Paid"
                                 SortMemberPath="Date">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Deposit_ColDate}" />
+                                </DataGridTextColumn.Header>
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center" />
@@ -631,8 +635,10 @@
                             <DataGridTemplateColumn
                                 Width="1.4*"
                                 MinWidth="130"
-                                Header="Loan"
                                 SortMemberPath="Loan.DisplayName">
+                                <DataGridTemplateColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Deposit_ColLoan}" />
+                                </DataGridTemplateColumn.Header>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel VerticalAlignment="Center">
@@ -654,8 +660,10 @@
                             <DataGridTemplateColumn
                                 Width="1.3*"
                                 MinWidth="120"
-                                Header="Person"
                                 SortMemberPath="Loan.Borrower.Name">
+                                <DataGridTemplateColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Deposit_ColPerson}" />
+                                </DataGridTemplateColumn.Header>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel VerticalAlignment="Center">
@@ -676,12 +684,12 @@
                                 Binding="{Binding Amount, Converter={StaticResource Money}}"
                                 SortMemberPath="Amount">
                                 <DataGridTextColumn.Header>
-                                    <TextBlock Style="{StaticResource AmountHeader}" Text="Amount" />
+                                    <TextBlock Style="{StaticResource AmountHeader}" Text="{DynamicResource Str_Deposit_ColAmount}" />
                                 </DataGridTextColumn.Header>
                                 <DataGridTextColumn.ElementStyle>
                                     <Style BasedOn="{StaticResource AmountCell}" TargetType="TextBlock">
                                         <Setter Property="FontWeight" Value="SemiBold" />
-                                        <Setter Property="Foreground" Value="#22C55E" />
+                                        <Setter Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
@@ -690,8 +698,10 @@
                             <DataGridTextColumn
                                 Width="2*"
                                 MinWidth="140"
-                                Binding="{Binding Note}"
-                                Header="Note">
+                                Binding="{Binding Note}">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Deposit_ColNote}" />
+                                </DataGridTextColumn.Header>
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center" />
@@ -728,13 +738,13 @@
                             FontSize="14"
                             FontWeight="SemiBold"
                             Foreground="{DynamicResource TextPrimary}"
-                            Text="No deposits yet" />
+                            Text="{DynamicResource Str_Deposit_EmptyNoneTitle}" />
                         <TextBlock
                             x:Name="TxtEmptyHint"
                             HorizontalAlignment="Center"
                             FontSize="12"
                             Foreground="{DynamicResource TextSecondary}"
-                            Text="Click New Deposit when someone pays on a loan." />
+                            Text="{DynamicResource Str_Deposit_EmptyNoneHint}" />
                     </StackPanel>
 
                 </Grid>
@@ -749,7 +759,8 @@
         <Border
             x:Name="OverlayScrim"
             Grid.RowSpan="2"
-            Background="#B3000000"
+            Background="Black"
+            Opacity="0.7"
             MouseDown="OverlayScrim_MouseDown"
             Visibility="Collapsed" />
 
@@ -790,13 +801,13 @@
                                 FontSize="16"
                                 FontWeight="Bold"
                                 Foreground="{DynamicResource SidebarText}"
-                                Text="New Deposit" />
+                                Text="{DynamicResource Str_Deposit_NewDeposit}" />
                             <TextBlock
                                 x:Name="TxtEditorSubtitle"
                                 Margin="0,2,0,0"
                                 FontSize="11.5"
                                 Foreground="{DynamicResource SidebarTextMuted}"
-                                Text="Record money received on a loan."
+                                Text="{DynamicResource Str_Deposit_EditorNewSubtitle}"
                                 TextWrapping="Wrap" />
                         </StackPanel>
 
@@ -809,15 +820,15 @@
                             Content="✕"
                             Foreground="{DynamicResource SidebarText}"
                             Style="{StaticResource NeutralIconButtonStyle}"
-                            ToolTip="Close (Esc)" />
+                            ToolTip="{DynamicResource Str_Deposit_CloseTip}" />
                     </Grid>
 
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Loan *" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Deposit_FieldLoan}" />
                     <ComboBox
                         x:Name="CmbDepositLoan"
                         ItemTemplate="{StaticResource LoanPickerItem}"
                         SelectionChanged="DepositEditor_Changed"
-                        ToolTip="Only loans that still have money left are listed" />
+                        ToolTip="{DynamicResource Str_Deposit_FieldLoanTip}" />
 
                     <!--  Who the loan is in the name of + where it stands (shown once a loan is picked)  -->
                     <StackPanel x:Name="LoanInfoPanel" Visibility="Collapsed">
@@ -841,7 +852,7 @@
                                     Foreground="{DynamicResource SidebarTextMuted}"
                                     Kind="AccountOutline" />
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Style="{StaticResource StatLabel}" Text="PERSON" />
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="{DynamicResource Str_Deposit_InfoPerson}" />
                                     <TextBlock
                                         x:Name="TxtLoanPerson"
                                         Margin="0,2,0,0"
@@ -864,20 +875,20 @@
 
                             <Border Grid.Column="0" Style="{StaticResource StatBox}">
                                 <StackPanel>
-                                    <TextBlock Style="{StaticResource StatLabel}" Text="TOTAL" />
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="{DynamicResource Str_Deposit_InfoTotal}" />
                                     <TextBlock x:Name="TxtLoanTotal" Style="{StaticResource StatValue}" Text="0.00" />
                                 </StackPanel>
                             </Border>
                             <Border Grid.Column="2" Style="{StaticResource StatBox}">
                                 <StackPanel>
-                                    <TextBlock Style="{StaticResource StatLabel}" Text="PAID" />
-                                    <TextBlock x:Name="TxtLoanPaid" Foreground="#22C55E" Style="{StaticResource StatValue}" Text="0.00" />
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="{DynamicResource Str_Deposit_InfoPaid}" />
+                                    <TextBlock x:Name="TxtLoanPaid" Foreground="{DynamicResource SidebarSuccessFg}" Style="{StaticResource StatValue}" Text="0.00" />
                                 </StackPanel>
                             </Border>
                             <Border Grid.Column="4" Style="{StaticResource StatBox}">
                                 <StackPanel>
-                                    <TextBlock Style="{StaticResource StatLabel}" Text="LEFT" />
-                                    <TextBlock x:Name="TxtLoanLeft" Foreground="#F59E0B" Style="{StaticResource StatValue}" Text="0.00" />
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="{DynamicResource Str_Deposit_InfoLeft}" />
+                                    <TextBlock x:Name="TxtLoanLeft" Foreground="{DynamicResource SidebarWarningFg}" Style="{StaticResource StatValue}" Text="0.00" />
                                 </StackPanel>
                             </Border>
                         </Grid>
@@ -892,7 +903,7 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0">
-                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Amount *" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Deposit_FieldAmount}" />
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -902,45 +913,45 @@
                                     x:Name="TxtDepositAmount"
                                     Style="{StaticResource AmountTextBoxStyle}"
                                     TextChanged="DepositEditor_Changed"
-                                    ToolTip="e.g. 5000 or 5,000" />
+                                    ToolTip="{DynamicResource Str_Deposit_FieldAmountTip}" />
                                 <Button
                                     Grid.Column="1"
                                     Margin="8,0,0,0"
                                     Click="BtnFullBalance_Click"
-                                    Content="Full balance"
-                                    ToolTip="Fill in everything that's left on this loan" />
+                                    Content="{DynamicResource Str_Deposit_FullBalance}"
+                                    ToolTip="{DynamicResource Str_Deposit_FullBalanceTip}" />
                             </Grid>
                         </StackPanel>
 
                         <StackPanel Grid.Column="2">
-                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Date paid *" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Deposit_FieldDate}" />
                             <DatePicker
                                 x:Name="DpDepositDate"
                                 SelectedDateChanged="DpDepositDate_SelectedDateChanged"
                                 Style="{StaticResource DialogDatePickerStyle}"
-                                ToolTip="The day the money was received" />
+                                ToolTip="{DynamicResource Str_Deposit_FieldDateTip}" />
                         </StackPanel>
                     </Grid>
 
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Received into account" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Deposit_FieldAccount}" />
                     <ComboBox
                         x:Name="CmbDepositAccount"
                         SelectionChanged="DepositEditor_Changed"
-                        ToolTip="Adds the payment to that account's balance (Accounts page). Optional." />
+                        ToolTip="{DynamicResource Str_Deposit_FieldAccountTip}" />
 
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Note" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Deposit_ColNote}" />
                     <TextBox
                         x:Name="TxtDepositNote"
                         MaxLength="500"
                         Style="{StaticResource MultilineTextBoxStyle}"
-                        ToolTip="Cash, bank transfer, reference number..." />
+                        ToolTip="{DynamicResource Str_Deposit_FieldNoteTip}" />
 
                     <TextBlock
                         x:Name="TxtDepositValidation"
                         Margin="0,8,0,0"
                         FontSize="11"
                         Foreground="{DynamicResource SidebarTextMuted}"
-                        Text="Pick a loan and enter the amount."
+                        Text="{DynamicResource Str_Deposit_ValidationPrompt}"
                         TextWrapping="Wrap" />
 
                     <StackPanel
@@ -951,12 +962,12 @@
                             Width="90"
                             Margin="0,0,8,0"
                             Click="BtnCloseOverlay_Click"
-                            Content="Cancel" />
+                            Content="{DynamicResource Str_Common_Cancel}" />
                         <Button
                             x:Name="BtnConfirmDeposit"
                             Width="90"
                             Click="BtnConfirmDeposit_Click"
-                            Content="Deposit"
+                            Content="{DynamicResource Str_Deposit_Deposit}"
                             IsEnabled="False"
                             Style="{StaticResource SuccessButtonStyle}" />
                     </StackPanel>
@@ -1000,14 +1011,14 @@
                         Height="36"
                         Margin="0,0,12,0"
                         VerticalAlignment="Top"
-                        Background="#26EF4444"
+                        Background="{DynamicResource SidebarErrorBg}"
                         CornerRadius="18">
                         <materialDesign:PackIcon
                             Width="18"
                             Height="18"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            Foreground="#EF4444"
+                            Foreground="{DynamicResource SidebarErrorFg}"
                             Kind="DeleteOutline" />
                     </Border>
 
@@ -1016,13 +1027,13 @@
                             FontSize="16"
                             FontWeight="Bold"
                             Foreground="{DynamicResource SidebarText}"
-                            Text="Remove Deposit?" />
+                            Text="{DynamicResource Str_Deposit_DeleteTitle}" />
                         <TextBlock
                             x:Name="TxtDeleteMessage"
                             Margin="0,4,0,0"
                             FontSize="12"
                             Foreground="{DynamicResource SidebarTextMuted}"
-                            Text="This deposit will be permanently removed."
+                            Text=""
                             TextWrapping="Wrap" />
                     </StackPanel>
 
@@ -1036,14 +1047,14 @@
                         Content="✕"
                         Foreground="{DynamicResource SidebarText}"
                         Style="{StaticResource NeutralIconButtonStyle}"
-                        ToolTip="Close (Esc)" />
+                        ToolTip="{DynamicResource Str_Deposit_CloseTip}" />
                 </Grid>
 
                 <TextBlock
                     x:Name="TxtDeleteError"
                     Margin="48,8,0,0"
                     FontSize="11"
-                    Foreground="#EF4444"
+                    Foreground="{DynamicResource SidebarErrorFg}"
                     TextWrapping="Wrap"
                     Visibility="Collapsed" />
 
@@ -1056,12 +1067,12 @@
                         Width="90"
                         Margin="0,0,8,0"
                         Click="BtnCloseOverlay_Click"
-                        Content="Cancel" />
+                        Content="{DynamicResource Str_Common_Cancel}" />
                     <Button
                         x:Name="BtnConfirmDelete"
                         Width="90"
                         Click="BtnConfirmDelete_Click"
-                        Content="Remove"
+                        Content="{DynamicResource Str_Deposit_Remove}"
                         Style="{StaticResource DangerButtonStyle}" />
                 </StackPanel>
 

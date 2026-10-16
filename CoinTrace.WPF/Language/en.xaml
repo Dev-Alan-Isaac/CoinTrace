@@ -106,4 +106,736 @@
     <system:String x:Key="Str_Borrower_ExportNoun">borrower</system:String>
     <system:String x:Key="Str_Borrower_ExportTotal">Total</system:String>
 
+    <!--  Loans  -->
+    <system:String x:Key="Str_Loan_NewLoan">New Loan</system:String>
+    <system:String x:Key="Str_Loan_NewLoanTip">Lend money to a borrower</system:String>
+    <system:String x:Key="Str_Loan_HeaderHintDefault">Right-click a loan to record a payment, see its details, edit or remove it. Double-click opens its details.</system:String>
+    <system:String x:Key="Str_Loan_HeaderHintPaid">{0} · {1} - fully paid.</system:String>
+    <system:String x:Key="Str_Loan_HeaderHintLeft">{0} · {1} - {2} left of {3}</system:String>
+    <system:String x:Key="Str_Loan_HeaderHintNext"> · next {0} {1} ({2}).</system:String>
+    <system:String x:Key="Str_Loan_HeaderHintLateFees"> Includes {0} in late fees.</system:String>
+    <system:String x:Key="Str_Loan_ExportTip">Save what's shown as a spreadsheet (CSV) or a printable PDF</system:String>
+    <system:String x:Key="Str_Loan_ToggleSidebarTip">Show or hide the search and filters</system:String>
+    <system:String x:Key="Str_Loan_FindTitle">Find a loan</system:String>
+    <system:String x:Key="Str_Loan_SearchTip">Part of a loan name, a borrower's name, or an ID (L-0001 / B-0001)</system:String>
+    <system:String x:Key="Str_Loan_FilterStatus">Status</system:String>
+    <system:String x:Key="Str_Loan_FilterPriority">Priority</system:String>
+    <system:String x:Key="Str_Loan_All">All</system:String>
+    <system:String x:Key="Str_Loan_NotFullyPaid">Not fully paid</system:String>
+    <system:String x:Key="Str_Loan_Clear">Clear</system:String>
+    <system:String x:Key="Str_Loan_ClearTip">Clear the search and every filter</system:String>
+    <system:String x:Key="Str_Loan_ListTitle">Loan List</system:String>
+    <system:String x:Key="Str_Loan_CountOf">{0} of {1}</system:String>
+    <system:String x:Key="Str_Loan_GridTip">Double-click a loan for its schedule, payments and collateral</system:String>
+    <system:String x:Key="Str_Loan_ColId">ID</system:String>
+    <system:String x:Key="Str_Loan_ColLoan">Loan</system:String>
+    <system:String x:Key="Str_Loan_ColBorrower">Borrower</system:String>
+    <system:String x:Key="Str_Loan_ColPriority">Priority</system:String>
+    <system:String x:Key="Str_Loan_ColBorrowed">Borrowed</system:String>
+    <system:String x:Key="Str_Loan_ColInterest">Interest</system:String>
+    <system:String x:Key="Str_Loan_ColTotal">Total to Pay</system:String>
+    <system:String x:Key="Str_Loan_ColPaid">Paid</system:String>
+    <system:String x:Key="Str_Loan_ColLeft">Left</system:String>
+    <system:String x:Key="Str_Loan_ColStatus">Status</system:String>
+    <system:String x:Key="Str_Loan_ColStart">Start</system:String>
+    <system:String x:Key="Str_Loan_ColEnd">End</system:String>
+    <system:String x:Key="Str_Loan_ColNextDue">Next due</system:String>
+    <system:String x:Key="Str_Loan_UnknownBorrower">(unknown borrower)</system:String>
+    <system:String x:Key="Str_Loan_Status_Unpaid">Unpaid</system:String>
+    <system:String x:Key="Str_Loan_Status_Partial">Partial</system:String>
+    <system:String x:Key="Str_Loan_Status_Paid">Paid</system:String>
+    <system:String x:Key="Str_Loan_Status_Overdue">Overdue</system:String>
+    <system:String x:Key="Str_Loan_Priority_High">High</system:String>
+    <system:String x:Key="Str_Loan_Priority_Medium">Medium</system:String>
+    <system:String x:Key="Str_Loan_Priority_Low">Low</system:String>
+    <system:String x:Key="Str_Loan_Freq_Monthly">Monthly</system:String>
+    <system:String x:Key="Str_Loan_Freq_TwiceAMonth">Twice a month</system:String>
+    <system:String x:Key="Str_Loan_Freq_EveryTwoWeeks">Every 2 weeks</system:String>
+    <system:String x:Key="Str_Loan_Freq_Weekly">Weekly</system:String>
+    <system:String x:Key="Str_Loan_Freq_Daily">Daily</system:String>
+    <system:String x:Key="Str_Loan_DefaultName">Loan {0}</system:String>
+    <system:String x:Key="Str_Loan_DuePaidOff">Paid off</system:String>
+    <system:String x:Key="Str_Loan_DueNoEnd">No end date</system:String>
+    <system:String x:Key="Str_Loan_DueToday">Due today</system:String>
+    <system:String x:Key="Str_Loan_DueTomorrow">Due tomorrow</system:String>
+    <system:String x:Key="Str_Loan_DueInDays">In {0} days</system:String>
+    <system:String x:Key="Str_Loan_DueLateOne">1 day late</system:String>
+    <system:String x:Key="Str_Loan_DueLateDays">{0} days late</system:String>
+    <system:String x:Key="Str_Loan_EmptyNoneTitle">No loans yet</system:String>
+    <system:String x:Key="Str_Loan_EmptyNoneNoBorrowers">Register a borrower first, then click New Loan.</system:String>
+    <system:String x:Key="Str_Loan_EmptyNoneHint">Click New Loan to lend to a borrower.</system:String>
+    <system:String x:Key="Str_Loan_EmptyNoMatchTitle">No loans match the filter</system:String>
+    <system:String x:Key="Str_Loan_EmptyNoMatchHint">Try a different search, status or priority.</system:String>
+    <system:String x:Key="Str_Loan_Summary">Summary</system:String>
+    <system:String x:Key="Str_Loan_SummaryAll">All loans</system:String>
+    <system:String x:Key="Str_Loan_SummaryFiltered">Filtered: {0} of {1} loans</system:String>
+    <system:String x:Key="Str_Loan_SumLoans">LOANS</system:String>
+    <system:String x:Key="Str_Loan_SumLent">LENT</system:String>
+    <system:String x:Key="Str_Loan_SumExpected">TO COLLECT (WITH INTEREST)</system:String>
+    <system:String x:Key="Str_Loan_SumCollected">COLLECTED</system:String>
+    <system:String x:Key="Str_Loan_SumOutstanding">OUTSTANDING</system:String>
+    <system:String x:Key="Str_Loan_SumOverdue">OVERDUE LOANS</system:String>
+    <system:String x:Key="Str_Loan_MenuPay">Record payment</system:String>
+    <system:String x:Key="Str_Loan_MenuDetails">Details</system:String>
+    <system:String x:Key="Str_Loan_MenuEdit">Edit</system:String>
+    <system:String x:Key="Str_Loan_MenuRemove">Remove</system:String>
+    <system:String x:Key="Str_Loan_Title">Loans</system:String>
+    <system:String x:Key="Str_Loan_LoadFailed">Couldn't load your loan data:&#10;&#10;{0}</system:String>
+    <system:String x:Key="Str_Loan_CloseTip">Close (Esc)</system:String>
+    <system:String x:Key="Str_Loan_EditorNewTitle">New Loan</system:String>
+    <system:String x:Key="Str_Loan_EditorEditTitle">Edit Loan</system:String>
+    <system:String x:Key="Str_Loan_EditorNewSubtitle">Lend money to one of your borrowers.</system:String>
+    <system:String x:Key="Str_Loan_EditorEditSubtitle">{0} · started {1}</system:String>
+    <system:String x:Key="Str_Loan_Create">Create</system:String>
+    <system:String x:Key="Str_Loan_GroupWho">WHO IS IT FOR</system:String>
+    <system:String x:Key="Str_Loan_FieldName">Loan name</system:String>
+    <system:String x:Key="Str_Loan_FieldNameTip">What it's for, e.g. Motorcycle, School fees, Store capital (optional)</system:String>
+    <system:String x:Key="Str_Loan_FieldBorrower">Borrower *</system:String>
+    <system:String x:Key="Str_Loan_GroupMoney">MONEY</system:String>
+    <system:String x:Key="Str_Loan_FieldPrincipal">Amount borrowed *</system:String>
+    <system:String x:Key="Str_Loan_FieldPrincipalTip">e.g. 15000 or 15,000</system:String>
+    <system:String x:Key="Str_Loan_FieldRate">Interest %</system:String>
+    <system:String x:Key="Str_Loan_FieldRateTip">Flat interest on the amount borrowed, e.g. 33</system:String>
+    <system:String x:Key="Str_Loan_PreviewInterest">INTEREST</system:String>
+    <system:String x:Key="Str_Loan_PreviewTotal">TOTAL TO PAY</system:String>
+    <system:String x:Key="Str_Loan_GroupDates">DATES</system:String>
+    <system:String x:Key="Str_Loan_FieldStart">Start date *</system:String>
+    <system:String x:Key="Str_Loan_FieldStartTip">When the money was lent</system:String>
+    <system:String x:Key="Str_Loan_FieldEndSuggested">Suggested end date</system:String>
+    <system:String x:Key="Str_Loan_FieldEndLast">Last payment due</system:String>
+    <system:String x:Key="Str_Loan_FieldEndTip">When it should be fully paid - after this, an unpaid loan shows as Overdue</system:String>
+    <system:String x:Key="Str_Loan_PickDate">Pick a date</system:String>
+    <system:String x:Key="Str_Loan_Term">Term:</system:String>
+    <system:String x:Key="Str_Loan_Term1m">1 month</system:String>
+    <system:String x:Key="Str_Loan_Term3m">3 months</system:String>
+    <system:String x:Key="Str_Loan_Term6m">6 months</system:String>
+    <system:String x:Key="Str_Loan_Term1y">1 year</system:String>
+    <system:String x:Key="Str_Loan_TermNone">No end date</system:String>
+    <system:String x:Key="Str_Loan_GroupPlan">PAYMENT PLAN</system:String>
+    <system:String x:Key="Str_Loan_PlanHow">How will it be paid?</system:String>
+    <system:String x:Key="Str_Loan_PlanSingleTip">The whole amount is due on the end date</system:String>
+    <system:String x:Key="Str_Loan_PlanSingle">One payment</system:String>
+    <system:String x:Key="Str_Loan_PlanInstallmentsTip">Split into equal payments, each with its own due date</system:String>
+    <system:String x:Key="Str_Loan_PlanInstallments">Instalments</system:String>
+    <system:String x:Key="Str_Loan_FieldPayments">Payments *</system:String>
+    <system:String x:Key="Str_Loan_FieldPaymentsTip">How many payments, e.g. 6</system:String>
+    <system:String x:Key="Str_Loan_FieldHowOften">How often</system:String>
+    <system:String x:Key="Str_Loan_FieldFirstDue">First payment due *</system:String>
+    <system:String x:Key="Str_Loan_FieldFirstDueTip">The rest follow at the chosen interval</system:String>
+    <system:String x:Key="Str_Loan_FieldLateFee">Late fee per late payment</system:String>
+    <system:String x:Key="Str_Loan_FieldLateFeeTip">Added once to a payment that's still unpaid after the grace days. Leave empty for no late fee.</system:String>
+    <system:String x:Key="Str_Loan_FieldGrace">Grace days</system:String>
+    <system:String x:Key="Str_Loan_FieldGraceTip">Days after the due date before the fee is added</system:String>
+    <system:String x:Key="Str_Loan_GroupExtras">EXTRAS</system:String>
+    <system:String x:Key="Str_Loan_FieldPaidBefore">Already paid before today</system:String>
+    <system:String x:Key="Str_Loan_FieldPaidSoFar">Amount paid so far</system:String>
+    <system:String x:Key="Str_Loan_FieldPaidTip">Usually 0. Only for money paid before you started tracking this loan - record new payments with Record payment.</system:String>
+    <system:String x:Key="Str_Loan_PaidHintNew">Later payments are recorded with Record payment.</system:String>
+    <system:String x:Key="Str_Loan_PaidHintNewLong">Usually 0. Later payments are recorded on the Deposits page.</system:String>
+    <system:String x:Key="Str_Loan_PaidHintNone">Changes only through deposits - add payments on the Deposits page.</system:String>
+    <system:String x:Key="Str_Loan_PaidHintFrom">From {0} deposit(s) - add, edit or remove payments on the Deposits page.</system:String>
+    <system:String x:Key="Str_Loan_FieldAccount">Lent from account</system:String>
+    <system:String x:Key="Str_Loan_FieldAccountTip">The amount borrowed is taken out of that account's balance on the start date (Accounts page). Optional.</system:String>
+    <system:String x:Key="Str_Loan_FieldNotes">Notes</system:String>
+    <system:String x:Key="Str_Loan_FieldNotesTip">Agreed terms, collateral, anything worth remembering...</system:String>
+    <system:String x:Key="Str_Loan_ValidationPrompt">Pick a borrower and enter an amount.</system:String>
+    <system:String x:Key="Str_Loan_TermFollowsPlan">Set by the payment plan below.</system:String>
+    <system:String x:Key="Str_Loan_TermNoEnd">No end date - this loan will never show as Overdue.</system:String>
+    <system:String x:Key="Str_Loan_TermSuggested">Suggested: {0} after the start. Pick another date or term to change it.</system:String>
+    <system:String x:Key="Str_Loan_TermCustom">Custom end date: {0} after the start.</system:String>
+    <system:String x:Key="Str_Loan_Len1Year">1 year</system:String>
+    <system:String x:Key="Str_Loan_LenYears">{0} years</system:String>
+    <system:String x:Key="Str_Loan_Len1Month">1 month</system:String>
+    <system:String x:Key="Str_Loan_LenMonths">{0} months</system:String>
+    <system:String x:Key="Str_Loan_Len1Day">1 day</system:String>
+    <system:String x:Key="Str_Loan_LenDays">{0} days</system:String>
+    <system:String x:Key="Str_Loan_ValRegisterBorrower">Register a borrower on the Borrowers page first.</system:String>
+    <system:String x:Key="Str_Loan_ValEnterPrincipal">Enter the amount borrowed.</system:String>
+    <system:String x:Key="Str_Loan_ValPrincipalInvalid">Amount borrowed isn't a valid number.</system:String>
+    <system:String x:Key="Str_Loan_ValRateInvalid">Interest isn't a valid number.</system:String>
+    <system:String x:Key="Str_Loan_ValPaidInvalid">Amount paid isn't a valid number.</system:String>
+    <system:String x:Key="Str_Loan_ValStartMissing">Pick a start date (or type one, e.g. {0}).</system:String>
+    <system:String x:Key="Str_Loan_ValPaymentsCount">Enter how many payments (2 or more), or choose One payment.</system:String>
+    <system:String x:Key="Str_Loan_ValFirstDueMissing">Pick when the first payment is due.</system:String>
+    <system:String x:Key="Str_Loan_ValLateFeeInvalid">Late fee isn't a valid amount.</system:String>
+    <system:String x:Key="Str_Loan_ValGraceInvalid">Grace days must be a whole number.</system:String>
+    <system:String x:Key="Str_Loan_ValPaidInFull">{0} has paid this loan in full.</system:String>
+    <system:String x:Key="Str_Loan_ValWillPay">{0} will pay {1} in total · {2} left</system:String>
+    <system:String x:Key="Str_Loan_ValLastPayment"> · last payment {0}.</system:String>
+    <system:String x:Key="Str_Loan_ValDue"> · due {0}.</system:String>
+    <system:String x:Key="Str_Loan_PlanOnePayment">One payment of {0}</system:String>
+    <system:String x:Key="Str_Loan_PlanDue">, due {0}</system:String>
+    <system:String x:Key="Str_Loan_PlanNoDue"> - no due date</system:String>
+    <system:String x:Key="Str_Loan_PlanRange">{0} · {1} to {2}</system:String>
+    <system:String x:Key="Str_Loan_LateFeeHint">{0} is added once to any payment still unpaid {1} day(s) after its due date.</system:String>
+    <system:String x:Key="Str_Loan_LateFeeNone">No late fee. Enter an amount to charge one automatically when a payment is late.</system:String>
+    <system:String x:Key="Str_Loan_CouldntSave">Couldn't save: {0}</system:String>
+    <system:String x:Key="Str_Loan_Err_NothingToSave">Nothing to save.</system:String>
+    <system:String x:Key="Str_Loan_Err_PickBorrower">Pick a borrower.</system:String>
+    <system:String x:Key="Str_Loan_Err_PrincipalRequired">Amount borrowed must be more than 0.</system:String>
+    <system:String x:Key="Str_Loan_Err_InterestNegative">Interest can't be negative.</system:String>
+    <system:String x:Key="Str_Loan_Err_InterestTooHigh">Interest can be at most {0}%.</system:String>
+    <system:String x:Key="Str_Loan_Err_PaidNegative">Amount paid can't be negative.</system:String>
+    <system:String x:Key="Str_Loan_Err_NameTooLong">Loan name can be at most {0} characters.</system:String>
+    <system:String x:Key="Str_Loan_Err_EndBeforeStart">The end date can't be before the start date.</system:String>
+    <system:String x:Key="Str_Loan_Err_InstallmentsRange">Use 2 to {0} instalments (or one payment).</system:String>
+    <system:String x:Key="Str_Loan_Err_FirstDueMissing">Pick when the first instalment is due.</system:String>
+    <system:String x:Key="Str_Loan_Err_FirstDueBeforeStart">The first instalment can't be due before the loan starts.</system:String>
+    <system:String x:Key="Str_Loan_Err_LateFeeNegative">The late fee can't be negative.</system:String>
+    <system:String x:Key="Str_Loan_Err_GraceRange">Grace days must be between 0 and {0}.</system:String>
+    <system:String x:Key="Str_Loan_Err_PaidOverTotal">Amount paid can't be more than the total to pay ({0}).</system:String>
+    <system:String x:Key="Str_Loan_PayTitle">Record Payment</system:String>
+    <system:String x:Key="Str_Loan_PaySubtitle">{0} · money received on this loan.</system:String>
+    <system:String x:Key="Str_Loan_PaySubtitleDefault">Money received on this loan.</system:String>
+    <system:String x:Key="Str_Loan_PayPerson">PERSON</system:String>
+    <system:String x:Key="Str_Loan_PayTotal">TOTAL</system:String>
+    <system:String x:Key="Str_Loan_PayPaid">PAID</system:String>
+    <system:String x:Key="Str_Loan_PayLeft">LEFT</system:String>
+    <system:String x:Key="Str_Loan_PayAmount">Amount *</system:String>
+    <system:String x:Key="Str_Loan_PayAmountTip">e.g. 5000 or 5,000</system:String>
+    <system:String x:Key="Str_Loan_PayFull">Full balance</system:String>
+    <system:String x:Key="Str_Loan_PayFullTip">Fill in everything that's left on this loan</system:String>
+    <system:String x:Key="Str_Loan_PayDate">Date paid *</system:String>
+    <system:String x:Key="Str_Loan_PayDateTip">The day the money was received</system:String>
+    <system:String x:Key="Str_Loan_PayAccount">Received into account</system:String>
+    <system:String x:Key="Str_Loan_PayAccountTip">Adds the payment to that account's balance (Accounts page). Optional.</system:String>
+    <system:String x:Key="Str_Loan_PayNote">Note</system:String>
+    <system:String x:Key="Str_Loan_PayNoteTip">Cash, bank transfer, reference number...</system:String>
+    <system:String x:Key="Str_Loan_PayEnter">Enter the amount received.</system:String>
+    <system:String x:Key="Str_Loan_PayInvalid">The amount is not a valid number.</system:String>
+    <system:String x:Key="Str_Loan_PayDateMissing">Pick the date it was paid (or type one, e.g. {0}).</system:String>
+    <system:String x:Key="Str_Loan_PayPaysOff">This pays the loan off in full - its status will change to Paid.</system:String>
+    <system:String x:Key="Str_Loan_PayLeftAfter">{0} will be left on {1} after this payment.</system:String>
+    <system:String x:Key="Str_Loan_Record">Record</system:String>
+    <system:String x:Key="Str_Loan_DeleteTitle">Remove Loan?</system:String>
+    <system:String x:Key="Str_Loan_DeleteOwes">"{0}" for {1} still has {2} left to pay. Removing it deletes the record permanently.</system:String>
+    <system:String x:Key="Str_Loan_DeletePaid">"{0}" for {1} (fully paid) will be permanently removed.</system:String>
+    <system:String x:Key="Str_Loan_DeleteDeposits">Its {0} deposit(s) on the Deposits page will be removed too.</system:String>
+    <system:String x:Key="Str_Loan_DeleteCollateral">Its {0} collateral record(s) (and photos) will be removed too.</system:String>
+    <system:String x:Key="Str_Loan_CouldntRemove">Couldn't remove: {0}</system:String>
+    <system:String x:Key="Str_Loan_Remove">Remove</system:String>
+    <system:String x:Key="Str_Loan_ExportTitle">Loans</system:String>
+    <system:String x:Key="Str_Loan_ExportNoun">loan</system:String>
+    <system:String x:Key="Str_Loan_ExportTotal">Total</system:String>
+
+    <!--  Loan details panel + model labels  -->
+    <system:String x:Key="Str_LoanDetail_ReceiptTip" xml:space="preserve">Save a printable receipt for this payment (PDF)</system:String>
+    <system:String x:Key="Str_LoanDetail_Receipt" xml:space="preserve">Receipt</system:String>
+    <system:String x:Key="Str_LoanDetail_PhotoTip" xml:space="preserve">Open the photo</system:String>
+    <system:String x:Key="Str_LoanDetail_WorthAbout" xml:space="preserve"> · worth about </system:String>
+    <system:String x:Key="Str_LoanDetail_ReceivedOn" xml:space="preserve"> · received </system:String>
+    <system:String x:Key="Str_LoanDetail_Returned" xml:space="preserve">Returned</system:String>
+    <system:String x:Key="Str_LoanDetail_ReturnedTip" xml:space="preserve">Mark it as given back to the borrower today</system:String>
+    <system:String x:Key="Str_LoanDetail_Kept" xml:space="preserve">Kept</system:String>
+    <system:String x:Key="Str_LoanDetail_KeptTip" xml:space="preserve">Mark it as kept because the loan wasn't paid</system:String>
+    <system:String x:Key="Str_LoanDetail_TotalOwed" xml:space="preserve">TOTAL OWED</system:String>
+    <system:String x:Key="Str_LoanDetail_Paid" xml:space="preserve">PAID</system:String>
+    <system:String x:Key="Str_LoanDetail_LeftToPay" xml:space="preserve">LEFT TO PAY</system:String>
+    <system:String x:Key="Str_LoanDetail_NextPayment" xml:space="preserve">NEXT PAYMENT</system:String>
+    <system:String x:Key="Str_LoanDetail_BorrowerRecord" xml:space="preserve">BORROWER RECORD</system:String>
+    <system:String x:Key="Str_LoanDetail_ReminderTip" xml:space="preserve">A ready-made message about the next payment, to paste into SMS or Messenger</system:String>
+    <system:String x:Key="Str_LoanDetail_Reminder" xml:space="preserve">Reminder message</system:String>
+    <system:String x:Key="Str_LoanDetail_StatementTip" xml:space="preserve">A printable PDF for the borrower: all their loans, payments and balance</system:String>
+    <system:String x:Key="Str_LoanDetail_Statement" xml:space="preserve">Borrower statement</system:String>
+    <system:String x:Key="Str_LoanDetail_PayTip" xml:space="preserve">Record a payment received on this loan</system:String>
+    <system:String x:Key="Str_LoanDetail_Pay" xml:space="preserve">Record payment</system:String>
+    <system:String x:Key="Str_LoanDetail_EditTip" xml:space="preserve">Change the amount, dates, payment plan or late fee</system:String>
+    <system:String x:Key="Str_LoanDetail_Edit" xml:space="preserve">Edit loan</system:String>
+    <system:String x:Key="Str_LoanDetail_TabSchedule" xml:space="preserve">Schedule</system:String>
+    <system:String x:Key="Str_LoanDetail_TabPayments" xml:space="preserve">Payments</system:String>
+    <system:String x:Key="Str_LoanDetail_TabCollateral" xml:space="preserve">Collateral</system:String>
+    <system:String x:Key="Str_LoanDetail_ColDue" xml:space="preserve">DUE</system:String>
+    <system:String x:Key="Str_LoanDetail_ColAmount" xml:space="preserve">AMOUNT</system:String>
+    <system:String x:Key="Str_LoanDetail_ColLateFee" xml:space="preserve">LATE FEE</system:String>
+    <system:String x:Key="Str_LoanDetail_ColLeft" xml:space="preserve">LEFT</system:String>
+    <system:String x:Key="Str_LoanDetail_ColStatus" xml:space="preserve">STATUS</system:String>
+    <system:String x:Key="Str_LoanDetail_ColReceipt" xml:space="preserve">RECEIPT</system:String>
+    <system:String x:Key="Str_LoanDetail_ColDatePaid" xml:space="preserve">DATE PAID</system:String>
+    <system:String x:Key="Str_LoanDetail_ColNote" xml:space="preserve">NOTE</system:String>
+    <system:String x:Key="Str_LoanDetail_CollateralIntro" xml:space="preserve">What the borrower left as security, with a photo. Mark it Returned when the loan is paid.</system:String>
+    <system:String x:Key="Str_LoanDetail_AddItem" xml:space="preserve">Add item</system:String>
+    <system:String x:Key="Str_LoanDetail_AddCollateral" xml:space="preserve">Add collateral</system:String>
+    <system:String x:Key="Str_LoanDetail_EditCollateral" xml:space="preserve">Edit collateral</system:String>
+    <system:String x:Key="Str_LoanDetail_ColDescription" xml:space="preserve">What is it? *</system:String>
+    <system:String x:Key="Str_LoanDetail_ColDescriptionTip" xml:space="preserve">e.g. iPhone 13 blue with charger, Honda Click OR/CR, gold necklace</system:String>
+    <system:String x:Key="Str_LoanDetail_ColWorth" xml:space="preserve">Worth about</system:String>
+    <system:String x:Key="Str_LoanDetail_ColWorthTip" xml:space="preserve">Rough value (optional)</system:String>
+    <system:String x:Key="Str_LoanDetail_ColReceived" xml:space="preserve">Received on *</system:String>
+    <system:String x:Key="Str_LoanDetail_ColStatusLabel" xml:space="preserve">Status</system:String>
+    <system:String x:Key="Str_LoanDetail_ColReturnedOn" xml:space="preserve">Returned on</system:String>
+    <system:String x:Key="Str_LoanDetail_ColKeptSince" xml:space="preserve">Kept since</system:String>
+    <system:String x:Key="Str_LoanDetail_ColPhoto" xml:space="preserve">Photo</system:String>
+    <system:String x:Key="Str_LoanDetail_ChoosePhoto" xml:space="preserve">Choose photo...</system:String>
+    <system:String x:Key="Str_LoanDetail_RemovePhoto" xml:space="preserve">Remove photo</system:String>
+    <system:String x:Key="Str_LoanDetail_PhotoNote" xml:space="preserve">A copy is kept with your data (and in backups), so the original can be moved or deleted.</system:String>
+    <system:String x:Key="Str_LoanDetail_Notes" xml:space="preserve">Notes</system:String>
+    <system:String x:Key="Str_LoanDetail_NotesTip" xml:space="preserve">Condition, serial number, where it's kept...</system:String>
+    <system:String x:Key="Str_LoanDetail_Add" xml:space="preserve">Add</system:String>
+    <system:String x:Key="Str_LoanDetail_RemoveItem" xml:space="preserve">Remove this item?</system:String>
+    <system:String x:Key="Str_LoanDetail_Remove" xml:space="preserve">Remove</system:String>
+    <system:String x:Key="Str_LoanDetail_StatusHeld" xml:space="preserve">Held - I still have it</system:String>
+    <system:String x:Key="Str_LoanDetail_StatusReturned" xml:space="preserve">Returned to the borrower</system:String>
+    <system:String x:Key="Str_LoanDetail_StatusKept" xml:space="preserve">Kept (loan not paid)</system:String>
+    <system:String x:Key="Str_LoanDetail_LoadFailed" xml:space="preserve">Couldn't load collateral: {0}</system:String>
+    <system:String x:Key="Str_LoanDetail_SubStarted" xml:space="preserve"> · started {0}</system:String>
+    <system:String x:Key="Str_LoanDetail_SubAt" xml:space="preserve"> · {0} at {1}%</system:String>
+    <system:String x:Key="Str_LoanDetail_PlanLateFee" xml:space="preserve">  ·  late fee {0} after {1} day(s)</system:String>
+    <system:String x:Key="Str_LoanDetail_OwedInclFees" xml:space="preserve">incl. {0} late fees</system:String>
+    <system:String x:Key="Str_LoanDetail_OwedInterest" xml:space="preserve">{0} interest</system:String>
+    <system:String x:Key="Str_LoanDetail_PaidSub" xml:space="preserve">{0}% · last {1}</system:String>
+    <system:String x:Key="Str_LoanDetail_LeftOverdue" xml:space="preserve">{0} overdue</system:String>
+    <system:String x:Key="Str_LoanDetail_LeftNothingOverdue" xml:space="preserve">nothing overdue</system:String>
+    <system:String x:Key="Str_LoanDetail_LeftFullyPaid" xml:space="preserve">fully paid</system:String>
+    <system:String x:Key="Str_LoanDetail_NextNone" xml:space="preserve">Nothing left to pay</system:String>
+    <system:String x:Key="Str_LoanDetail_NextNoDue" xml:space="preserve">no due date</system:String>
+    <system:String x:Key="Str_LoanDetail_RelNothingDue" xml:space="preserve">Nothing due yet</system:String>
+    <system:String x:Key="Str_LoanDetail_RelOnTime" xml:space="preserve">{0} of {1} on time</system:String>
+    <system:String x:Key="Str_LoanDetail_ScheduleNote" xml:space="preserve">Payments fill the oldest unpaid instalment first; anything extra goes to the next one.</system:String>
+    <system:String x:Key="Str_LoanDetail_ScheduleLateFee" xml:space="preserve"> A late fee of {0} is added once to an instalment still unpaid {1} day(s) after it's due.</system:String>
+    <system:String x:Key="Str_LoanDetail_ScheduleSingle" xml:space="preserve">One payment for the whole loan. Edit the loan to split it into instalments.</system:String>
+    <system:String x:Key="Str_LoanDetail_TabPaymentsCount" xml:space="preserve">Payments ({0})</system:String>
+    <system:String x:Key="Str_LoanDetail_PaymentsUntracked" xml:space="preserve">Plus {0} paid before payments were recorded. </system:String>
+    <system:String x:Key="Str_LoanDetail_PaymentsNote" xml:space="preserve">Use Record payment to add a new one.</system:String>
+    <system:String x:Key="Str_LoanDetail_TabCollateralCount" xml:space="preserve">Collateral ({0})</system:String>
+    <system:String x:Key="Str_LoanDetail_ReturnOne" xml:space="preserve">This loan is fully paid - the item below can be returned.</system:String>
+    <system:String x:Key="Str_LoanDetail_ReturnMany" xml:space="preserve">This loan is fully paid - the {0} items below can be returned.</system:String>
+    <system:String x:Key="Str_LoanDetail_BadgePartial" xml:space="preserve">Partly paid</system:String>
+    <system:String x:Key="Str_LoanDetail_EmptyPaymentsEntered" xml:space="preserve">No payments recorded one by one - the amount paid was entered with the loan.</system:String>
+    <system:String x:Key="Str_LoanDetail_EmptyPayments" xml:space="preserve">No payments yet.&#10;Use Record payment to add one.</system:String>
+    <system:String x:Key="Str_LoanDetail_EmptyCollateral" xml:space="preserve">Nothing held as security for this loan.&#10;Click Add item to record something (with a photo).</system:String>
+    <system:String x:Key="Str_LoanDetail_NothingToRemind" xml:space="preserve">This loan is fully paid - nothing to remind about.</system:String>
+    <system:String x:Key="Str_LoanDetail_NoBorrower" xml:space="preserve">This loan isn't linked to a borrower.</system:String>
+    <system:String x:Key="Str_LoanDetail_ReceiptFailed" xml:space="preserve">Couldn't make the receipt: {0}</system:String>
+    <system:String x:Key="Str_LoanDetail_MarkedReturned" xml:space="preserve">Marked "{0}" as returned.</system:String>
+    <system:String x:Key="Str_LoanDetail_MarkedKept" xml:space="preserve">Marked "{0}" as kept.</system:String>
+    <system:String x:Key="Str_LoanDetail_CouldntSave" xml:space="preserve">Couldn't save: {0}</system:String>
+    <system:String x:Key="Str_LoanDetail_RemoveMsg" xml:space="preserve">"{0}" will be removed from this loan.</system:String>
+    <system:String x:Key="Str_LoanDetail_RemoveMsgPhoto" xml:space="preserve">"{0}" will be removed from this loan, together with its photo.</system:String>
+    <system:String x:Key="Str_LoanDetail_CouldntRemove" xml:space="preserve">Couldn't remove: {0}</system:String>
+    <system:String x:Key="Str_LoanDetail_SecurityFor" xml:space="preserve">Security for {0} · {1}</system:String>
+    <system:String x:Key="Str_LoanDetail_ChoosePhotoTitle" xml:space="preserve">Choose a photo of the item</system:String>
+    <system:String x:Key="Str_LoanDetail_PhotoFailed" xml:space="preserve">That file couldn't be opened as a picture.</system:String>
+    <system:String x:Key="Str_LoanDetail_ValDescribe" xml:space="preserve">Describe the item, e.g. "Phone, iPhone 13 blue".</system:String>
+    <system:String x:Key="Str_LoanDetail_ValWorthInvalid" xml:space="preserve">"Worth about" isn't a valid number.</system:String>
+    <system:String x:Key="Str_LoanDetail_ValReceivedMissing" xml:space="preserve">Pick the date you received it.</system:String>
+    <system:String x:Key="Str_Loan_Inst_Paid" xml:space="preserve">Paid</system:String>
+    <system:String x:Key="Str_Loan_Inst_PaidLateOne" xml:space="preserve">Paid 1 day late</system:String>
+    <system:String x:Key="Str_Loan_Inst_PaidLateDays" xml:space="preserve">Paid {0} days late</system:String>
+    <system:String x:Key="Str_Loan_Inst_PartPrefix" xml:space="preserve">Part paid · </system:String>
+    <system:String x:Key="Str_Loan_Inst_LateOne" xml:space="preserve">1 day late</system:String>
+    <system:String x:Key="Str_Loan_Inst_LateDays" xml:space="preserve">{0} days late</system:String>
+    <system:String x:Key="Str_Loan_Inst_DueToday" xml:space="preserve">Due today</system:String>
+    <system:String x:Key="Str_Loan_Inst_DueTomorrow" xml:space="preserve">Due tomorrow</system:String>
+    <system:String x:Key="Str_Loan_Inst_DueInDays" xml:space="preserve">Due in {0} days</system:String>
+    <system:String x:Key="Str_Loan_Inst_PartPaid" xml:space="preserve">Part paid</system:String>
+    <system:String x:Key="Str_Loan_Inst_Upcoming" xml:space="preserve">Upcoming</system:String>
+    <system:String x:Key="Str_Loan_Rel_OnTime" xml:space="preserve">Pays on time</system:String>
+    <system:String x:Key="Str_Loan_Rel_SometimesLate" xml:space="preserve">Sometimes late</system:String>
+    <system:String x:Key="Str_Loan_Rel_OftenLate" xml:space="preserve">Often late</system:String>
+    <system:String x:Key="Str_Loan_Rel_New" xml:space="preserve">New</system:String>
+    <system:String x:Key="Str_Loan_Rel_NoneDue" xml:space="preserve">No payments have fallen due yet.</system:String>
+    <system:String x:Key="Str_Loan_Rel_OnTimeCount" xml:space="preserve">{0} of {1} payment(s) on time</system:String>
+    <system:String x:Key="Str_Loan_Rel_LateBy" xml:space="preserve"> · late ones by {0} day(s) on average</system:String>
+    <system:String x:Key="Str_Loan_Rel_LateNow" xml:space="preserve"> · {0} late right now</system:String>
+    <system:String x:Key="Str_Loan_Col_Returned" xml:space="preserve">Returned</system:String>
+    <system:String x:Key="Str_Loan_Col_Kept" xml:space="preserve">Kept</system:String>
+    <system:String x:Key="Str_Loan_Col_Held" xml:space="preserve">Held</system:String>
+
+    <!--  Deposits  -->
+    <system:String x:Key="Str_Deposit_NewDeposit">New Deposit</system:String>
+    <system:String x:Key="Str_Deposit_NewDepositTip">Record money received on a loan</system:String>
+    <system:String x:Key="Str_Deposit_Title">Deposits</system:String>
+    <system:String x:Key="Str_Deposit_Subtitle">Payments received on your loans</system:String>
+    <system:String x:Key="Str_Deposit_Receipt">Receipt</system:String>
+    <system:String x:Key="Str_Deposit_ReceiptTip">Save a printable receipt for the selected payment (PDF)</system:String>
+    <system:String x:Key="Str_Deposit_EditTip">Edit the selected deposit (or double-click a row)</system:String>
+    <system:String x:Key="Str_Deposit_Remove">Remove</system:String>
+    <system:String x:Key="Str_Deposit_RemoveTip">Remove the selected deposit (Del)</system:String>
+    <system:String x:Key="Str_Deposit_ExportTip">Save what's shown as a spreadsheet (CSV) or a printable PDF</system:String>
+    <system:String x:Key="Str_Deposit_HeaderHintDefault">Select a deposit to edit or remove it.</system:String>
+    <system:String x:Key="Str_Deposit_HeaderHintLoan">{0} · {1} from {2} on {3} · </system:String>
+    <system:String x:Key="Str_Deposit_HeaderHintPlain">{0} · {1} on {2}</system:String>
+    <system:String x:Key="Str_Deposit_HeaderHintLeft">{0} still left on the loan.</system:String>
+    <system:String x:Key="Str_Deposit_HeaderHintPaid">loan fully paid.</system:String>
+    <system:String x:Key="Str_Deposit_SidebarFilter">FILTER</system:String>
+    <system:String x:Key="Str_Deposit_SearchTip">Part of a person's name, a loan name, a note, or an ID (D-0001 / L-0001 / B-0001)</system:String>
+    <system:String x:Key="Str_Deposit_FilterPaid">Paid</system:String>
+    <system:String x:Key="Str_Deposit_PeriodAny">Any time</system:String>
+    <system:String x:Key="Str_Deposit_PeriodToday">Today</system:String>
+    <system:String x:Key="Str_Deposit_PeriodLast7">Last 7 days</system:String>
+    <system:String x:Key="Str_Deposit_PeriodThisMonth">This month</system:String>
+    <system:String x:Key="Str_Deposit_PeriodLastMonth">Last month</system:String>
+    <system:String x:Key="Str_Deposit_PeriodThisYear">This year</system:String>
+    <system:String x:Key="Str_Deposit_SidebarSummary">SUMMARY</system:String>
+    <system:String x:Key="Str_Deposit_SummaryAll">All deposits</system:String>
+    <system:String x:Key="Str_Deposit_SummaryFiltered">Filtered: {0} of {1} deposits</system:String>
+    <system:String x:Key="Str_Deposit_SumDeposits">Deposits</system:String>
+    <system:String x:Key="Str_Deposit_SumTotal">Total received</system:String>
+    <system:String x:Key="Str_Deposit_SumAverage">Average deposit</system:String>
+    <system:String x:Key="Str_Deposit_SumOwed">Still owed (all loans)</system:String>
+    <system:String x:Key="Str_Deposit_ListTitle">Deposit History</system:String>
+    <system:String x:Key="Str_Deposit_CountOf">{0} of {1}</system:String>
+    <system:String x:Key="Str_Deposit_GridTip">Double-click a deposit to edit</system:String>
+    <system:String x:Key="Str_Deposit_ColId">ID</system:String>
+    <system:String x:Key="Str_Deposit_ColDate">Date Paid</system:String>
+    <system:String x:Key="Str_Deposit_ColLoan">Loan</system:String>
+    <system:String x:Key="Str_Deposit_ColPerson">Person</system:String>
+    <system:String x:Key="Str_Deposit_ColAmount">Amount</system:String>
+    <system:String x:Key="Str_Deposit_ColNote">Note</system:String>
+    <system:String x:Key="Str_Deposit_EmptyNoneTitle">No deposits yet</system:String>
+    <system:String x:Key="Str_Deposit_EmptyNoneHint">Click New Deposit when someone pays on a loan.</system:String>
+    <system:String x:Key="Str_Deposit_EmptyNoneNoLoans">Create a loan on the Loans page first, then record payments here.</system:String>
+    <system:String x:Key="Str_Deposit_EmptyNoMatchTitle">No deposits match the filter</system:String>
+    <system:String x:Key="Str_Deposit_EmptyNoMatchHint">Try a different search or time period.</system:String>
+    <system:String x:Key="Str_Deposit_CloseTip">Close (Esc)</system:String>
+    <system:String x:Key="Str_Deposit_EditorNewTitle">New Deposit</system:String>
+    <system:String x:Key="Str_Deposit_EditorEditTitle">Edit Deposit</system:String>
+    <system:String x:Key="Str_Deposit_EditorNewSubtitle">Record money received on a loan.</system:String>
+    <system:String x:Key="Str_Deposit_EditorEditSubtitle">{0} · recorded for {1}</system:String>
+    <system:String x:Key="Str_Deposit_Deposit">Deposit</system:String>
+    <system:String x:Key="Str_Deposit_FieldLoan">Loan *</system:String>
+    <system:String x:Key="Str_Deposit_FieldLoanTip">Only loans that still have money left are listed</system:String>
+    <system:String x:Key="Str_Deposit_InfoPerson">PERSON</system:String>
+    <system:String x:Key="Str_Deposit_InfoTotal">TOTAL</system:String>
+    <system:String x:Key="Str_Deposit_InfoPaid">PAID</system:String>
+    <system:String x:Key="Str_Deposit_InfoLeft">LEFT</system:String>
+    <system:String x:Key="Str_Deposit_FieldAmount">Amount *</system:String>
+    <system:String x:Key="Str_Deposit_FieldAmountTip">e.g. 5000 or 5,000</system:String>
+    <system:String x:Key="Str_Deposit_FullBalance">Full balance</system:String>
+    <system:String x:Key="Str_Deposit_FullBalanceTip">Fill in everything that's left on this loan</system:String>
+    <system:String x:Key="Str_Deposit_FieldDate">Date paid *</system:String>
+    <system:String x:Key="Str_Deposit_FieldDateTip">The day the money was received</system:String>
+    <system:String x:Key="Str_Deposit_FieldAccount">Received into account</system:String>
+    <system:String x:Key="Str_Deposit_FieldAccountTip">Adds the payment to that account's balance (Accounts page). Optional.</system:String>
+    <system:String x:Key="Str_Deposit_FieldNoteTip">Cash, bank transfer, reference number...</system:String>
+    <system:String x:Key="Str_Deposit_PickDate">Pick a date</system:String>
+    <system:String x:Key="Str_Deposit_ValidationPrompt">Pick a loan and enter the amount.</system:String>
+    <system:String x:Key="Str_Deposit_ValNoLoans">There are no loans with money left. Create a loan on the Loans page first.</system:String>
+    <system:String x:Key="Str_Deposit_ValPickLoan">Pick the loan this payment is for.</system:String>
+    <system:String x:Key="Str_Deposit_ValEnterAmount">Enter the amount received.</system:String>
+    <system:String x:Key="Str_Deposit_ValAmountInvalid">The amount isn't a valid number.</system:String>
+    <system:String x:Key="Str_Deposit_ValDateMissing">Pick the date it was paid (or type one, e.g. {0}).</system:String>
+    <system:String x:Key="Str_Deposit_ValPaysOff">This pays the loan off in full - its status will change to Paid.</system:String>
+    <system:String x:Key="Str_Deposit_ValLeftAfter">{0} will be left on {1} after this deposit.</system:String>
+    <system:String x:Key="Str_Deposit_CouldntSave">Couldn't save: {0}</system:String>
+    <system:String x:Key="Str_Deposit_Err_NothingToSave">Nothing to save.</system:String>
+    <system:String x:Key="Str_Deposit_Err_PickLoan">Pick a loan.</system:String>
+    <system:String x:Key="Str_Deposit_Err_AmountRequired">Amount must be more than 0.</system:String>
+    <system:String x:Key="Str_Deposit_Err_AlreadyPaid">{0} is already fully paid.</system:String>
+    <system:String x:Key="Str_Deposit_Err_AmountTooHigh">That's more than what's left on this loan ({0}).</system:String>
+    <system:String x:Key="Str_Deposit_Err_DateMissing">Pick the date it was paid.</system:String>
+    <system:String x:Key="Str_Deposit_Err_DateFuture">The payment date can't be in the future.</system:String>
+    <system:String x:Key="Str_Deposit_Err_DateBeforeLoan">The payment date can't be before the loan started ({0}).</system:String>
+    <system:String x:Key="Str_Deposit_Err_NoteTooLong">Note can be at most {0} characters.</system:String>
+    <system:String x:Key="Str_Deposit_UnknownBorrower">(unknown borrower)</system:String>
+    <system:String x:Key="Str_Deposit_LoanTotalTip">{0} + {1} late fees</system:String>
+    <system:String x:Key="Str_Deposit_LoanNextTip">Next: {0} · {1}. Payments go to the oldest unpaid instalment first.</system:String>
+    <system:String x:Key="Str_Deposit_DeleteTitle">Remove Deposit?</system:String>
+    <system:String x:Key="Str_Deposit_DeletePlain">{0} ({1} on {2}) will be permanently removed.</system:String>
+    <system:String x:Key="Str_Deposit_DeleteLoan">{0}: {1} from {2} on "{3}" ({4}).&#10;&#10;The loan's paid amount goes back down by {1}, so {5} will be left on it.</system:String>
+    <system:String x:Key="Str_Deposit_UnknownShort">(unknown)</system:String>
+    <system:String x:Key="Str_Deposit_CouldntRemove">Couldn't remove: {0}</system:String>
+    <system:String x:Key="Str_Deposit_LoadFailed">Couldn't load deposits from:&#10;{0}&#10;&#10;{1}</system:String>
+    <system:String x:Key="Str_Deposit_ReceiptFailed">Couldn't make the receipt:&#10;&#10;{0}</system:String>
+    <system:String x:Key="Str_Deposit_ExportTitle">Deposits</system:String>
+    <system:String x:Key="Str_Deposit_ExportNoun">deposit</system:String>
+    <system:String x:Key="Str_Deposit_ExportTotal">Total</system:String>
+    <system:String x:Key="Str_Deposit_ColDatePaidExport">Date paid</system:String>
+
+    <!--  Lending report  -->
+    <system:String x:Key="Str_LendReport_Title" xml:space="preserve">Lending Report</system:String>
+    <system:String x:Key="Str_LendReport_Subtitle" xml:space="preserve">How much you've lent, collected and still have out</system:String>
+    <system:String x:Key="Str_LendReport_ExportTip" xml:space="preserve">Save what's shown as a spreadsheet (CSV) or a printable PDF</system:String>
+    <system:String x:Key="Str_LendReport_Period" xml:space="preserve">Period</system:String>
+    <system:String x:Key="Str_LendReport_RefreshTip" xml:space="preserve">Recalculate with the latest data</system:String>
+    <system:String x:Key="Str_LendReport_Refresh" xml:space="preserve">Refresh</system:String>
+    <system:String x:Key="Str_LendReport_HeadingNow" xml:space="preserve">THIS MONTH</system:String>
+    <system:String x:Key="Str_LendReport_TipLent" xml:space="preserve">Amount borrowed on loans that started in this period</system:String>
+    <system:String x:Key="Str_LendReport_Lent" xml:space="preserve">Lent</system:String>
+    <system:String x:Key="Str_LendReport_TipCollected" xml:space="preserve">Deposits received in this period</system:String>
+    <system:String x:Key="Str_LendReport_Collected" xml:space="preserve">Collected</system:String>
+    <system:String x:Key="Str_LendReport_TipInterest" xml:space="preserve">The interest part of what was collected (in proportion to each loan's interest)</system:String>
+    <system:String x:Key="Str_LendReport_Interest" xml:space="preserve">Interest earned</system:String>
+    <system:String x:Key="Str_LendReport_TipNet" xml:space="preserve">Collected minus lent in this period</system:String>
+    <system:String x:Key="Str_LendReport_Net" xml:space="preserve">Net cash flow</system:String>
+    <system:String x:Key="Str_LendReport_RightNow" xml:space="preserve">RIGHT NOW</system:String>
+    <system:String x:Key="Str_LendReport_TipOutstanding" xml:space="preserve">Still owed across all loans (with interest)</system:String>
+    <system:String x:Key="Str_LendReport_Outstanding" xml:space="preserve">Outstanding</system:String>
+    <system:String x:Key="Str_LendReport_TipOverdue" xml:space="preserve">Still owed on loans past their end date</system:String>
+    <system:String x:Key="Str_LendReport_Overdue" xml:space="preserve">Overdue</system:String>
+    <system:String x:Key="Str_LendReport_TipCollectedAll" xml:space="preserve">Everything paid back so far, out of everything to collect</system:String>
+    <system:String x:Key="Str_LendReport_CollectedAll" xml:space="preserve">Collected so far</system:String>
+    <system:String x:Key="Str_LendReport_TipOwing" xml:space="preserve">People who still owe you money</system:String>
+    <system:String x:Key="Str_LendReport_Owing" xml:space="preserve">Borrowers owing</system:String>
+    <system:String x:Key="Str_LendReport_ChartTitle" xml:space="preserve">Lent vs collected</system:String>
+    <system:String x:Key="Str_LendReport_ChartSubInit" xml:space="preserve">Last 12 months. Hover a month for exact amounts.</system:String>
+    <system:String x:Key="Str_LendReport_StatusTitle" xml:space="preserve">Loans by status</system:String>
+    <system:String x:Key="Str_LendReport_StatusSubInit" xml:space="preserve">All loans, right now.</system:String>
+    <system:String x:Key="Str_LendReport_LoansWord" xml:space="preserve"> loans</system:String>
+    <system:String x:Key="Str_LendReport_TopTitle" xml:space="preserve">Top borrowers</system:String>
+    <system:String x:Key="Str_LendReport_TopSub" xml:space="preserve">Who still owes you the most, right now.</system:String>
+    <system:String x:Key="Str_LendReport_AttentionTitle" xml:space="preserve">Needs attention</system:String>
+    <system:String x:Key="Str_LendReport_AttentionSub" xml:space="preserve">Overdue loans, and loans ending within the next 14 days.</system:String>
+    <system:String x:Key="Str_LendReport_AttentionEmpty" xml:space="preserve">Nothing overdue or due soon - you're all caught up.</system:String>
+    <system:String x:Key="Str_LendReport_DueWord" xml:space="preserve"> · due </system:String>
+    <system:String x:Key="Str_LendReport_HeadingAll" xml:space="preserve">ALL TIME</system:String>
+    <system:String x:Key="Str_LendReport_HeadingIn" xml:space="preserve">IN {0}</system:String>
+    <system:String x:Key="Str_LendReport_RangeAll" xml:space="preserve">Everything recorded so far</system:String>
+    <system:String x:Key="Str_LendReport_LoadFailed" xml:space="preserve">Couldn't load all data: {0}</system:String>
+    <system:String x:Key="Str_LendReport_NewLoanOne" xml:space="preserve">1 new loan</system:String>
+    <system:String x:Key="Str_LendReport_NewLoanMany" xml:space="preserve">{0} new loans</system:String>
+    <system:String x:Key="Str_LendReport_DepositOne" xml:space="preserve">1 deposit</system:String>
+    <system:String x:Key="Str_LendReport_DepositMany" xml:space="preserve">{0} deposits</system:String>
+    <system:String x:Key="Str_LendReport_InterestShare" xml:space="preserve">{0}% of what was collected</system:String>
+    <system:String x:Key="Str_LendReport_NothingCollected" xml:space="preserve">Nothing collected in this period</system:String>
+    <system:String x:Key="Str_LendReport_NetPositive" xml:space="preserve">More came back than went out</system:String>
+    <system:String x:Key="Str_LendReport_NetNegative" xml:space="preserve">More went out than came back</system:String>
+    <system:String x:Key="Str_LendReport_NetEven" xml:space="preserve">Even</system:String>
+    <system:String x:Key="Str_LendReport_ActiveOne" xml:space="preserve">Across 1 active loan</system:String>
+    <system:String x:Key="Str_LendReport_ActiveMany" xml:space="preserve">Across {0} active loans</system:String>
+    <system:String x:Key="Str_LendReport_OverdueNone" xml:space="preserve">No loans past their end date</system:String>
+    <system:String x:Key="Str_LendReport_OverdueOne" xml:space="preserve">1 loan past its end date</system:String>
+    <system:String x:Key="Str_LendReport_OverdueMany" xml:space="preserve">{0} loans past their end date</system:String>
+    <system:String x:Key="Str_LendReport_OwingNone" xml:space="preserve">Nobody owes you money</system:String>
+    <system:String x:Key="Str_LendReport_OwingSome" xml:space="preserve">Still owe you money</system:String>
+    <system:String x:Key="Str_LendReport_CollectedOf" xml:space="preserve">{0} of {1}</system:String>
+    <system:String x:Key="Str_LendReport_ChartSub" xml:space="preserve">Last 12 months: {0} lent, {1} collected. Hover a month for exact amounts.</system:String>
+    <system:String x:Key="Str_LendReport_StatusSubOne" xml:space="preserve">1 loan, right now.</system:String>
+    <system:String x:Key="Str_LendReport_StatusSubMany" xml:space="preserve">{0} loans, right now.</system:String>
+    <system:String x:Key="Str_LendReport_SeriesLent" xml:space="preserve">Lent</system:String>
+    <system:String x:Key="Str_LendReport_SeriesCollected" xml:space="preserve">Collected</system:String>
+    <system:String x:Key="Str_LendReport_ExportTitle" xml:space="preserve">Lending Report</system:String>
+    <system:String x:Key="Str_LendReport_ExpInterest" xml:space="preserve">Interest earned</system:String>
+    <system:String x:Key="Str_LendReport_ExpStillOwed" xml:space="preserve">Still owed to you</system:String>
+    <system:String x:Key="Str_LendReport_ExpCollectedSoFar" xml:space="preserve">Collected so far</system:String>
+    <system:String x:Key="Str_LendReport_ExpMonth" xml:space="preserve">Month</system:String>
+    <system:String x:Key="Str_LendReport_ExpTotal" xml:space="preserve">Total</system:String>
+    <system:String x:Key="Str_LendReport_ExpStatus" xml:space="preserve">Status</system:String>
+    <system:String x:Key="Str_LendReport_ExpLoans" xml:space="preserve">Loans</system:String>
+    <system:String x:Key="Str_LendReport_ExpLeft" xml:space="preserve">Left to collect</system:String>
+    <system:String x:Key="Str_LendReport_ExpShare" xml:space="preserve">Share</system:String>
+    <system:String x:Key="Str_LendReport_ExpTop" xml:space="preserve">Who owes the most</system:String>
+    <system:String x:Key="Str_LendReport_ExpBorrower" xml:space="preserve">Borrower</system:String>
+    <system:String x:Key="Str_LendReport_ExpDetails" xml:space="preserve">Details</system:String>
+    <system:String x:Key="Str_LendReport_ExpOwes" xml:space="preserve">Owes</system:String>
+    <system:String x:Key="Str_LendReport_ExpLoan" xml:space="preserve">Loan</system:String>
+    <system:String x:Key="Str_LendReport_ExpNext" xml:space="preserve">Next payment</system:String>
+    <system:String x:Key="Str_LendReport_ExpDueOn" xml:space="preserve">Due on</system:String>
+    <system:String x:Key="Str_LendReport_ExpWhen" xml:space="preserve">When</system:String>
+    <system:String x:Key="Str_Report_PeriodThisMonth" xml:space="preserve">This month</system:String>
+    <system:String x:Key="Str_Report_PeriodLastMonth" xml:space="preserve">Last month</system:String>
+    <system:String x:Key="Str_Report_PeriodThisYear" xml:space="preserve">This year</system:String>
+    <system:String x:Key="Str_Report_PeriodLast12" xml:space="preserve">Last 12 months</system:String>
+    <system:String x:Key="Str_Report_PeriodAll" xml:space="preserve">All time</system:String>
+    <system:String x:Key="Str_Report_BorrowerSub" xml:space="preserve">{0} · {1} loan(s)</system:String>
+    <system:String x:Key="Str_Report_PaymentsSub" xml:space="preserve">{0} payment(s)</system:String>
+    <system:String x:Key="Str_Report_ChartEmpty" xml:space="preserve">Nothing recorded in the last 12 months yet.</system:String>
+    <system:String x:Key="Str_Report_EmptyDefault" xml:space="preserve">Nothing to show yet.</system:String>
+    <system:String x:Key="Str_Report_ShareTip" xml:space="preserve">{0}: {1} ({2}% of the total)</system:String>
+
+    <!--  Main window cards (contact, memorial)  -->
+    <system:String x:Key="Str_Common_Back">Back</system:String>
+    <system:String x:Key="Str_Memorial_Name">In Loving Memory of TOXY</system:String>
+    <system:String x:Key="Str_Memorial_Dates">[July 5, 2019] – [June 23, 2026]</system:String>
+    <system:String x:Key="Str_Memorial_Message">One day I will grow wings, and I will be reunited.</system:String>
+    <system:String x:Key="Str_Contact_Title">Contact the Developer</system:String>
+    <system:String x:Key="Str_Contact_Subtitle">Questions, bug reports, or feature ideas - reach out through any of these.</system:String>
+    <system:String x:Key="Str_Contact_EmailTooltip">Opens your default email app</system:String>
+    <system:String x:Key="Str_Contact_GithubTooltip">Opens in your browser</system:String>
+    <system:String x:Key="Str_ContactDeveloper_ContactalanisaacGmailCom">contactalanisaac@gmail.com</system:String>
+    <system:String x:Key="Str_ContactDeveloper_GithubComDevAlan">github.com/Dev-Alan-Isaac</system:String>
+    <system:String x:Key="Str_Main_ContactTip">Contact Developer</system:String>
+    <system:String x:Key="Str_Main_ThemeTip">Switch between light and dark theme</system:String>
+    <system:String x:Key="Str_Main_LockTip">Lock Coin Trace (Ctrl+L)</system:String>
+
+    <!--  Settings sections  -->
+    <system:String x:Key="Str_Settings_Title">Settings</system:String>
+    <system:String x:Key="Str_Settings_Subtitle">Appearance, language, PIN lock, backups and where your data is kept</system:String>
+    <system:String x:Key="Str_Settings_SectionsLabel">Sections</system:String>
+    <system:String x:Key="Str_Settings_NavAppearance">Appearance</system:String>
+    <system:String x:Key="Str_Settings_NavLanguage">Language</system:String>
+    <system:String x:Key="Str_Settings_NavSecurity">Security</system:String>
+    <system:String x:Key="Str_Settings_NavBackup">Backup</system:String>
+    <system:String x:Key="Str_Settings_NavAppearanceTip">Theme, currency and date format</system:String>
+    <system:String x:Key="Str_Settings_NavLanguageTip">The language of Coin Trace</system:String>
+    <system:String x:Key="Str_Settings_NavSecurityTip">PIN lock and automatic locking</system:String>
+    <system:String x:Key="Str_Settings_NavBackupTip">Backups, restore and where your data is kept</system:String>
+    <system:String x:Key="Str_Settings_LanguageHeading">Language</system:String>
+    <system:String x:Key="Str_Settings_LanguageDescription">The language of menus, buttons and messages. Changes apply straight away.</system:String>
+    <system:String x:Key="Str_Settings_Language">Language</system:String>
+    <system:String x:Key="Str_Settings_LanguageTooltip">Choose the language Coin Trace uses</system:String>
+    <system:String x:Key="Str_Settings_English">English</system:String>
+    <system:String x:Key="Str_Settings_Spanish">Español</system:String>
+    <system:String x:Key="Str_Settings_LanguageNote">Amounts and dates keep following the currency and date format chosen under Appearance, and your Windows region.</system:String>
+    <system:String x:Key="Str_Settings_LanguageSaved">Language saved. Texts set when a page opened update the next time you open it.</system:String>
+
+    <system:String x:Key="Str_Settings_SectionsTooltip">Collapse or expand the section list</system:String>
+
+    <!--  Settings cards, backup and PIN texts  -->
+    <system:String x:Key="Str_Settings_AppearanceDescription" xml:space="preserve">How Coin Trace looks and how it shows money and dates. Changes apply straight away.</system:String>
+    <system:String x:Key="Str_Settings_Theme" xml:space="preserve">Theme</system:String>
+    <system:String x:Key="Str_Settings_ThemeLight" xml:space="preserve">Light</system:String>
+    <system:String x:Key="Str_Settings_ThemeDark" xml:space="preserve">Dark</system:String>
+    <system:String x:Key="Str_Settings_ThemeWindows" xml:space="preserve">Windows</system:String>
+    <system:String x:Key="Str_Settings_ThemeWindowsTip" xml:space="preserve">Follow the Windows light/dark setting</system:String>
+    <system:String x:Key="Str_Settings_CurrencySymbol" xml:space="preserve">Currency symbol</system:String>
+    <system:String x:Key="Str_Settings_CurrencyCustomTip" xml:space="preserve">Your own symbol, up to 4 characters (e.g. RM, kr, CHF)</system:String>
+    <system:String x:Key="Str_Settings_DateFormat" xml:space="preserve">Date format</system:String>
+    <system:String x:Key="Str_Settings_Preview" xml:space="preserve">PREVIEW</system:String>
+    <system:String x:Key="Str_Settings_DatePickerNote" xml:space="preserve">Date pickers in forms keep the Windows date format.</system:String>
+    <system:String x:Key="Str_Settings_PinHeading" xml:space="preserve">PIN lock</system:String>
+    <system:String x:Key="Str_Settings_PinDescription" xml:space="preserve">Ask for a PIN when Coin Trace opens, so nobody else at your computer can see your finances.</system:String>
+    <system:String x:Key="Str_Settings_PinOn" xml:space="preserve">On</system:String>
+    <system:String x:Key="Str_Settings_PinOff" xml:space="preserve">Off</system:String>
+    <system:String x:Key="Str_Settings_PinSetUp" xml:space="preserve">Set up a PIN</system:String>
+    <system:String x:Key="Str_Settings_PinChange" xml:space="preserve">Change PIN</system:String>
+    <system:String x:Key="Str_Settings_LockNowTip" xml:space="preserve">Lock the window right now</system:String>
+    <system:String x:Key="Str_Settings_LockNow" xml:space="preserve">Lock now</system:String>
+    <system:String x:Key="Str_Settings_PinTurnOff" xml:space="preserve">Turn off</system:String>
+    <system:String x:Key="Str_Settings_PinTurnOffTip" xml:space="preserve">Remove the PIN (asks for it first)</system:String>
+    <system:String x:Key="Str_Settings_LockWhenIdle" xml:space="preserve">Lock when idle</system:String>
+    <system:String x:Key="Str_Settings_LockWhenIdleTip" xml:space="preserve">Lock after this long without mouse or keyboard use</system:String>
+    <system:String x:Key="Str_Settings_GoodToKnow" xml:space="preserve">Good to know:</system:String>
+    <system:String x:Key="Str_Settings_PinNote" xml:space="preserve">the PIN keeps this window private. It doesn't encrypt your data files, so anyone who can sign in to your Windows account can still open them. The PIN itself is never stored - only a salted hash of it.</system:String>
+    <system:String x:Key="Str_Settings_BackupHeading" xml:space="preserve">Backup &amp; restore</system:String>
+    <system:String x:Key="Str_Settings_BackupDescription" xml:space="preserve">A backup is one .zip file with all your data. Keep a copy somewhere else too (a USB stick or a cloud folder) - a backup on the same disk won't survive that disk failing.</system:String>
+    <system:String x:Key="Str_Settings_BackupNow" xml:space="preserve">Back up now</system:String>
+    <system:String x:Key="Str_Settings_BackupNowTip" xml:space="preserve">Save a backup zip wherever you like - a USB stick, OneDrive, Google Drive...</system:String>
+    <system:String x:Key="Str_Settings_SaveCopy" xml:space="preserve">Save a copy to...</system:String>
+    <system:String x:Key="Str_Settings_RestoreFileTip" xml:space="preserve">Restore from a backup zip saved anywhere</system:String>
+    <system:String x:Key="Str_Settings_RestoreFile" xml:space="preserve">Restore from a file...</system:String>
+    <system:String x:Key="Str_Settings_DailyBackup" xml:space="preserve">Daily backup</system:String>
+    <system:String x:Key="Str_Settings_DailyBackupCheck" xml:space="preserve">Back up automatically once a day, when Coin Trace opens</system:String>
+    <system:String x:Key="Str_Settings_KeepTheLast" xml:space="preserve">Keep the last</system:String>
+    <system:String x:Key="Str_Settings_DailyBackupsWord" xml:space="preserve">daily backups</system:String>
+    <system:String x:Key="Str_Settings_BackupFolder" xml:space="preserve">Backup folder</system:String>
+    <system:String x:Key="Str_Settings_Change" xml:space="preserve">Change...</system:String>
+    <system:String x:Key="Str_Settings_BackupFolderTip" xml:space="preserve">Keep backups in another folder - ideally one that syncs to the cloud</system:String>
+    <system:String x:Key="Str_Settings_UseDefault" xml:space="preserve">Use default</system:String>
+    <system:String x:Key="Str_Settings_UseDefaultTip" xml:space="preserve">Go back to the Backups folder next to your data</system:String>
+    <system:String x:Key="Str_Settings_OpenBackupFolderTip" xml:space="preserve">Open the backup folder</system:String>
+    <system:String x:Key="Str_Settings_SavedBackups" xml:space="preserve">Saved backups</system:String>
+    <system:String x:Key="Str_Settings_NoBackups" xml:space="preserve">No backups yet. Click "Back up now" to make the first one.</system:String>
+    <system:String x:Key="Str_Settings_RestoreBtn" xml:space="preserve">Restore</system:String>
+    <system:String x:Key="Str_Settings_RestoreRowTip" xml:space="preserve">Replace your current data with this backup</system:String>
+    <system:String x:Key="Str_Settings_DeleteRowTip" xml:space="preserve">Delete this backup file</system:String>
+    <system:String x:Key="Str_Settings_DataHeading" xml:space="preserve">Your data</system:String>
+    <system:String x:Key="Str_Settings_DataDescription" xml:space="preserve">Everything is saved on this computer as plain JSON files - nothing is sent anywhere.</system:String>
+    <system:String x:Key="Str_Settings_DataFolder" xml:space="preserve">Data folder</system:String>
+    <system:String x:Key="Str_Settings_DataFolderTip" xml:space="preserve">Open the folder in File Explorer</system:String>
+    <system:String x:Key="Str_Settings_Open" xml:space="preserve">Open</system:String>
+    <system:String x:Key="Str_Settings_SettingsFile" xml:space="preserve">Settings file</system:String>
+    <system:String x:Key="Str_Settings_SettingsFileTip" xml:space="preserve">Theme, currency, date format, backup options and the PIN hash. Not included in backups.</system:String>
+    <system:String x:Key="Str_Settings_Records" xml:space="preserve">Records</system:String>
+    <system:String x:Key="Str_Settings_PinCurrent" xml:space="preserve">Current PIN</system:String>
+    <system:String x:Key="Str_Settings_PinNew" xml:space="preserve">New PIN (4 to 8 digits)</system:String>
+    <system:String x:Key="Str_Settings_PinAgain" xml:space="preserve">Type it again</system:String>
+    <system:String x:Key="Str_Settings_PinAdvice" xml:space="preserve">Avoid easy ones like 1234 or 0000. There's no way to recover a forgotten PIN from inside the app.</system:String>
+    <system:String x:Key="Str_Settings_PinTurnOn" xml:space="preserve">Turn on</system:String>
+    <system:String x:Key="Str_Settings_RestoreTitleInit" xml:space="preserve">Restore this backup?</system:String>
+    <system:String x:Key="Str_Settings_CurPHP" xml:space="preserve">₱   Philippine peso</system:String>
+    <system:String x:Key="Str_Settings_CurUSD" xml:space="preserve">$   Dollar</system:String>
+    <system:String x:Key="Str_Settings_CurEUR" xml:space="preserve">€   Euro</system:String>
+    <system:String x:Key="Str_Settings_CurGBP" xml:space="preserve">£   British pound</system:String>
+    <system:String x:Key="Str_Settings_CurJPY" xml:space="preserve">¥   Yen / Yuan</system:String>
+    <system:String x:Key="Str_Settings_CurINR" xml:space="preserve">₹   Indian rupee</system:String>
+    <system:String x:Key="Str_Settings_CurNone" xml:space="preserve">No symbol (just the number)</system:String>
+    <system:String x:Key="Str_Settings_CurOther" xml:space="preserve">Other...</system:String>
+    <system:String x:Key="Str_Settings_LockNever" xml:space="preserve">Never</system:String>
+    <system:String x:Key="Str_Settings_LockAfter1" xml:space="preserve">After 1 minute</system:String>
+    <system:String x:Key="Str_Settings_LockAfter60" xml:space="preserve">After 1 hour</system:String>
+    <system:String x:Key="Str_Settings_LockAfterN" xml:space="preserve">After {0} minutes</system:String>
+    <system:String x:Key="Str_Settings_DateWindows" xml:space="preserve">Windows setting  ({0})</system:String>
+    <system:String x:Key="Str_Settings_SaveFailed" xml:space="preserve">Couldn't save your settings to:&#10;{0}&#10;&#10;The change works until Coin Trace closes.</system:String>
+    <system:String x:Key="Str_Settings_PinTitleSet" xml:space="preserve">Set up a PIN</system:String>
+    <system:String x:Key="Str_Settings_PinTitleChange" xml:space="preserve">Change your PIN</system:String>
+    <system:String x:Key="Str_Settings_PinTitleRemove" xml:space="preserve">Turn off the PIN lock?</system:String>
+    <system:String x:Key="Str_Settings_PinSubSet" xml:space="preserve">Coin Trace will ask for it every time it opens.</system:String>
+    <system:String x:Key="Str_Settings_PinSubChange" xml:space="preserve">Enter your current PIN, then the new one.</system:String>
+    <system:String x:Key="Str_Settings_PinSubRemove" xml:space="preserve">Enter your PIN to confirm. Coin Trace will open without asking from now on.</system:String>
+    <system:String x:Key="Str_Settings_PinBtnChange" xml:space="preserve">Change</system:String>
+    <system:String x:Key="Str_Settings_PinTooMany" xml:space="preserve">Too many wrong tries. Try again in {0} seconds.</system:String>
+    <system:String x:Key="Str_Settings_PinWrongOne" xml:space="preserve">That's not your current PIN. 1 try left before a short wait.</system:String>
+    <system:String x:Key="Str_Settings_PinWrongMany" xml:space="preserve">That's not your current PIN. {0} tries left before a short wait.</system:String>
+    <system:String x:Key="Str_Settings_PinWrongWait" xml:space="preserve">That's not your current PIN. Try again in {0} seconds.</system:String>
+    <system:String x:Key="Str_Settings_PinMismatch" xml:space="preserve">The two PINs don't match.</system:String>
+    <system:String x:Key="Str_Settings_PinMsgOff" xml:space="preserve">PIN lock turned off.</system:String>
+    <system:String x:Key="Str_Settings_PinMsgOn" xml:space="preserve">PIN lock is on. Coin Trace will ask for it the next time it opens.</system:String>
+    <system:String x:Key="Str_Settings_PinMsgChanged" xml:space="preserve">PIN changed.</system:String>
+    <system:String x:Key="Str_Settings_LastAuto" xml:space="preserve">daily backups  ·  last one {0}</system:String>
+    <system:String x:Key="Str_Settings_LastAutoToday" xml:space="preserve">today</system:String>
+    <system:String x:Key="Str_Settings_LastAutoNone" xml:space="preserve">daily backups  ·  none made yet</system:String>
+    <system:String x:Key="Str_Settings_BackupFolderUnreadable" xml:space="preserve">Couldn't read the backup folder: {0}</system:String>
+    <system:String x:Key="Str_Settings_BackupsOne" xml:space="preserve">1 backup</system:String>
+    <system:String x:Key="Str_Settings_BackupsMany" xml:space="preserve">{0} backups</system:String>
+    <system:String x:Key="Str_Settings_BackedUpTo" xml:space="preserve">Backed up to {0}.</system:String>
+    <system:String x:Key="Str_Settings_BackupFailed" xml:space="preserve">Backup failed: {0}</system:String>
+    <system:String x:Key="Str_Settings_SaveCopyTitle" xml:space="preserve">Save a Coin Trace backup</system:String>
+    <system:String x:Key="Str_Settings_ZipFilter" xml:space="preserve">Coin Trace backup (*.zip)|*.zip</system:String>
+    <system:String x:Key="Str_Settings_SavedCopyTo" xml:space="preserve">Saved a copy to {0}.</system:String>
+    <system:String x:Key="Str_Settings_CopyFailed" xml:space="preserve">Couldn't save the copy: {0}</system:String>
+    <system:String x:Key="Str_Settings_RestorePickTitle" xml:space="preserve">Pick a Coin Trace backup to restore</system:String>
+    <system:String x:Key="Str_Settings_DeleteConfirmTitle" xml:space="preserve">Delete this backup?</system:String>
+    <system:String x:Key="Str_Settings_DeleteConfirmMsg" xml:space="preserve">{0} backup from {1} ({2}). The file is deleted for good - your current data isn't touched.</system:String>
+    <system:String x:Key="Str_Settings_DeleteConfirmBtn" xml:space="preserve">Delete</system:String>
+    <system:String x:Key="Str_Settings_Deleted" xml:space="preserve">Deleted {0}.</system:String>
+    <system:String x:Key="Str_Settings_RestoreWhenKind" xml:space="preserve">the {0} backup from {1}</system:String>
+    <system:String x:Key="Str_Settings_PhotoOne" xml:space="preserve">, 1 photo</system:String>
+    <system:String x:Key="Str_Settings_PhotosMany" xml:space="preserve">, {0} photos</system:String>
+    <system:String x:Key="Str_Settings_RestoreConfirmTitle" xml:space="preserve">Restore this backup?</system:String>
+    <system:String x:Key="Str_Settings_RestoreConfirmMsg" xml:space="preserve">Your current data will be replaced with {0} ({1}).&#10;&#10;A copy of your current data is saved first ("Before restore" in the list), so you can undo this. Coin Trace will restart to load the restored data. Settings and the PIN stay as they are.</system:String>
+    <system:String x:Key="Str_Settings_RestoreConfirmBtn" xml:space="preserve">Restore and restart</system:String>
+    <system:String x:Key="Str_Settings_RestartFailed" xml:space="preserve">Your data was restored, but Coin Trace couldn't restart itself ({0}).&#10;&#10;Please open it again.</system:String>
+    <system:String x:Key="Str_Settings_RestoreTitleShort" xml:space="preserve">Restore</system:String>
+    <system:String x:Key="Str_Settings_RemovedOne" xml:space="preserve">Removed 1 older automatic backup.</system:String>
+    <system:String x:Key="Str_Settings_RemovedMany" xml:space="preserve">Removed {0} older automatic backups.</system:String>
+    <system:String x:Key="Str_Settings_FolderCant" xml:space="preserve">Can't save backups in that folder: {0}</system:String>
+    <system:String x:Key="Str_Settings_FolderChanged" xml:space="preserve">Backups will be saved in the new folder. Earlier backups stay where they were.</system:String>
+    <system:String x:Key="Str_Settings_FolderDefault" xml:space="preserve">Backups go to the default folder again.</system:String>
+    <system:String x:Key="Str_Settings_PickFolderTitle" xml:space="preserve">Pick a folder for backups</system:String>
+    <system:String x:Key="Str_Settings_CntBorrowerOne" xml:space="preserve">1 borrower</system:String>
+    <system:String x:Key="Str_Settings_CntBorrowerMany" xml:space="preserve">{0} borrowers</system:String>
+    <system:String x:Key="Str_Settings_CntLoanOne" xml:space="preserve">1 loan</system:String>
+    <system:String x:Key="Str_Settings_CntLoanMany" xml:space="preserve">{0} loans</system:String>
+    <system:String x:Key="Str_Settings_CntDepositOne" xml:space="preserve">1 deposit</system:String>
+    <system:String x:Key="Str_Settings_CntDepositMany" xml:space="preserve">{0} deposits</system:String>
+    <system:String x:Key="Str_Settings_CntBillOne" xml:space="preserve">1 bill</system:String>
+    <system:String x:Key="Str_Settings_CntBillMany" xml:space="preserve">{0} bills</system:String>
+    <system:String x:Key="Str_Settings_CntGoalOne" xml:space="preserve">1 savings goal</system:String>
+    <system:String x:Key="Str_Settings_CntGoalMany" xml:space="preserve">{0} savings goals</system:String>
+    <system:String x:Key="Str_Settings_CntEntryOne" xml:space="preserve">1 savings entry</system:String>
+    <system:String x:Key="Str_Settings_CntEntryMany" xml:space="preserve">{0} savings entries</system:String>
+    <system:String x:Key="Str_Settings_CntCollateralOne" xml:space="preserve">1 collateral item</system:String>
+    <system:String x:Key="Str_Settings_CntCollateralMany" xml:space="preserve">{0} collateral items</system:String>
+    <system:String x:Key="Str_Settings_CntIncomeOne" xml:space="preserve">1 income record</system:String>
+    <system:String x:Key="Str_Settings_CntIncomeMany" xml:space="preserve">{0} income records</system:String>
+    <system:String x:Key="Str_Settings_CntAccountOne" xml:space="preserve">1 account</system:String>
+    <system:String x:Key="Str_Settings_CntAccountMany" xml:space="preserve">{0} accounts</system:String>
+    <system:String x:Key="Str_Settings_CntDebtOne" xml:space="preserve">1 debt</system:String>
+    <system:String x:Key="Str_Settings_CntDebtMany" xml:space="preserve">{0} debts</system:String>
+    <system:String x:Key="Str_Settings_CntProjectOne" xml:space="preserve">1 project estimate</system:String>
+    <system:String x:Key="Str_Settings_CntProjectMany" xml:space="preserve">{0} project estimates</system:String>
+    <system:String x:Key="Str_Settings_ReadLending" xml:space="preserve">Lending data couldn't be read ({0})</system:String>
+    <system:String x:Key="Str_Settings_ReadExpenses" xml:space="preserve">Expenses couldn't be read ({0})</system:String>
+    <system:String x:Key="Str_Settings_ReadSavings" xml:space="preserve">Savings couldn't be read ({0})</system:String>
+    <system:String x:Key="Str_Settings_ReadCollateral" xml:space="preserve">Collateral couldn't be read ({0})</system:String>
+    <system:String x:Key="Str_Settings_ReadIncome" xml:space="preserve">Income / accounts / debts couldn't be read ({0})</system:String>
+    <system:String x:Key="Str_Settings_ReadProjects" xml:space="preserve">Projects couldn't be read ({0})</system:String>
+    <system:String x:Key="Str_Settings_OnDisk" xml:space="preserve">{0} on disk</system:String>
+    <system:String x:Key="Str_Settings_BkKindAuto" xml:space="preserve">Automatic</system:String>
+    <system:String x:Key="Str_Settings_BkKindBefore" xml:space="preserve">Before restore</system:String>
+    <system:String x:Key="Str_Settings_BkKindManual" xml:space="preserve">Manual</system:String>
+    <system:String x:Key="Str_Settings_BkPickWhere" xml:space="preserve">Pick where to save the backup.</system:String>
+    <system:String x:Key="Str_Settings_BkNoData" xml:space="preserve">There's no data to back up yet.</system:String>
+    <system:String x:Key="Str_Settings_BkMissing" xml:space="preserve">That backup file doesn't exist any more.</system:String>
+    <system:String x:Key="Str_Settings_BkNotBackup" xml:space="preserve">This zip isn't a Coin Trace backup - it has none of the data files.</system:String>
+    <system:String x:Key="Str_Settings_BkDamaged" xml:space="preserve">A file inside the backup is damaged: {0}</system:String>
+    <system:String x:Key="Str_Settings_BkUnreadable" xml:space="preserve">Couldn't read the backup: {0}</system:String>
+    <system:String x:Key="Str_Settings_PinLength" xml:space="preserve">Use {0} to {1} digits.</system:String>
+    <system:String x:Key="Str_Settings_PinDigits" xml:space="preserve">Use digits only.</system:String>
+    <system:String x:Key="Str_Settings_PinSame" xml:space="preserve">Don't use the same digit all the way through.</system:String>
+    <system:String x:Key="Str_Settings_PinSequence" xml:space="preserve">Avoid a simple sequence like 1234.</system:String>
+    <system:String x:Key="Str_Settings_PinSaveFail" xml:space="preserve">Couldn't save the PIN to settings.json.</system:String>
+    <system:String x:Key="Str_Settings_SettingsSaveFail" xml:space="preserve">Couldn't save settings.json.</system:String>
+
 </ResourceDictionary>

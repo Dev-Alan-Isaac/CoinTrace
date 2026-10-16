@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -43,8 +43,6 @@ namespace CoinTrace.WPF.View
         // What the confirmation card's main button does (restore or delete a backup).
         private Action _confirmAction;
 
-        private static readonly Brush OkBrush = new SolidColorBrush(Color.FromRgb(0x16, 0xA3, 0x4A));
-        private static readonly Brush ErrorBrush = new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44));
 
         /// <summary>One entry of a ComboBox: the stored value and what the user sees.</summary>
         private sealed class Choice
@@ -57,17 +55,7 @@ namespace CoinTrace.WPF.View
 
         private const string CustomCurrency = "\u0001custom";
 
-        private static readonly Choice[] CurrencyChoices =
-        {
-            new Choice("₱", "₱   Philippine peso"),
-            new Choice("$", "$   Dollar"),
-            new Choice("€", "€   Euro"),
-            new Choice("£", "£   British pound"),
-            new Choice("¥", "¥   Yen / Yuan"),
-            new Choice("₹", "₹   Indian rupee"),
-            new Choice("", "No symbol (just the number)"),
-            new Choice(CustomCurrency, "Other...")
-        };
+        private Choice[] _currencyChoices;
 
         private static readonly string[] DatePatterns =
         {
@@ -77,24 +65,35 @@ namespace CoinTrace.WPF.View
         private static readonly int[] AutoLockChoices = { 0, 1, 5, 10, 15, 30, 60 };
         private static readonly int[] KeepChoices = { 7, 14, 30, 60, 90 };
 
-        static SettingsView()
-        {
-            OkBrush.Freeze();
-            ErrorBrush.Freeze();
-        }
-
         public SettingsView()
         {
             InitializeComponent();
 
-            CmbCurrency.ItemsSource = CurrencyChoices;
-            CmbAutoLock.ItemsSource = AutoLockChoices
-                .Select(m => new Choice(m.ToString(), m == 0 ? "Never" : m == 1 ? "After 1 minute" : m == 60 ? "After 1 hour" : $"After {m} minutes"))
-                .ToList();
+            FillChoices();
             CmbKeep.ItemsSource = KeepChoices.Select(n => new Choice(n.ToString(), n.ToString())).ToList();
 
             Loaded += SettingsView_Loaded;
             Unloaded += SettingsView_Unloaded;
+        }
+
+        /// <summary>The dropdown entries that carry translated text (rebuilt when the language changes).</summary>
+        private void FillChoices()
+        {
+            _currencyChoices = new[]
+            {
+                new Choice("₱", Loc.Get("Str_Settings_CurPHP")),
+                new Choice("$", Loc.Get("Str_Settings_CurUSD")),
+                new Choice("€", Loc.Get("Str_Settings_CurEUR")),
+                new Choice("£", Loc.Get("Str_Settings_CurGBP")),
+                new Choice("¥", Loc.Get("Str_Settings_CurJPY")),
+                new Choice("₹", Loc.Get("Str_Settings_CurINR")),
+                new Choice("", Loc.Get("Str_Settings_CurNone")),
+                new Choice(CustomCurrency, Loc.Get("Str_Settings_CurOther"))
+            };
+            CmbCurrency.ItemsSource = _currencyChoices;
+            CmbAutoLock.ItemsSource = AutoLockChoices
+                .Select(m => new Choice(m.ToString(), m == 0 ? Loc.Get("Str_Settings_LockNever") : m == 1 ? Loc.Get("Str_Settings_LockAfter1") : m == 60 ? Loc.Get("Str_Settings_LockAfter60") : Loc.Format("Str_Settings_LockAfterN", m)))
+                .ToList();
         }
 
         private void SettingsView_Loaded(object sender, RoutedEventArgs e)
@@ -117,8 +116,90 @@ namespace CoinTrace.WPF.View
 
         private void Pin_PinChanged(object sender, EventArgs e) => LoadSecurity();
 
+        // The section shown last stays selected when you come back to the page.
+        private static string _lastSection = "Appearance";
+
+        private const double SidebarExpandedWidth = 280;
+        private const double SidebarCollapsedWidth = 56;
+        private bool _optionsCollapsed;
+
+        /// <summary>Shrinks the section list to icons only (and back), like the option sidebars in Smart Tools.</summary>
+        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
+        {
+            _optionsCollapsed = !_optionsCollapsed;
+            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
+            TxtOptionsHeaderLabel.Visibility = visibility;
+            SepHeader.Visibility = visibility;
+            LblNavAppearance.Visibility = visibility;
+            LblNavLanguage.Visibility = visibility;
+            LblNavSecurity.Visibility = visibility;
+            LblNavBackup.Visibility = visibility;
+            SidebarContent.Margin = _optionsCollapsed ? new Thickness(4, 4, 4, 16) : new Thickness(12, 4, 12, 16);
+
+            var padding = _optionsCollapsed ? new Thickness(0, 10, 0, 10) : new Thickness(14, 10, 14, 10);
+            var alignment = _optionsCollapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+            foreach (var nav in new[] { BtnNavAppearance, BtnNavLanguage, BtnNavSecurity, BtnNavBackup })
+            {
+                nav.Padding = padding;
+                nav.HorizontalContentAlignment = alignment;
+            }
+            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
+        }
+
+        private void Nav_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is RadioButton { Tag: string section })
+                ShowSection(section, animate: true);
+        }
+
+        private void ShowSection(string section, bool animate)
+        {
+            _lastSection = section;
+            foreach (var (name, panel) in new (string, FrameworkElement)[]
+            {
+                ("Appearance", PanelAppearance), ("Language", PanelLanguage), ("Security", PanelSecurity), ("Backup", PanelBackup)
+            })
+            {
+                bool show = name == section;
+                panel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+                if (show && animate) UiMotion.FadeIn(panel, risePx: 8);
+            }
+            ContentScroller.ScrollToTop();
+        }
+
+        private void LoadLanguage()
+        {
+            _loading = true;
+            try
+            {
+                string language = AppSettingsStore.NormalizeLanguage(AppSettingsStore.Language);
+                foreach (var radio in LanguageChoices.Children.OfType<RadioButton>())
+                    radio.IsChecked = (string)radio.Tag == language;
+            }
+            finally
+            {
+                _loading = false;
+            }
+        }
+
+        private void RadioLanguage_Click(object sender, RoutedEventArgs e)
+        {
+            if (_loading || !(sender is RadioButton { Tag: string code })) return;
+
+            AppSettingsStore.Language = code;
+            LanguageManager.Apply(AppSettingsStore.Language);
+            FillChoices();
+            LoadAll();
+            bool saved = SaveSettings(this);
+            ShowStatus(TxtLanguageMessage, saved ? Loc.Get("Str_Settings_LanguageSaved") : string.Empty, ok: true);
+        }
+
         private void LoadAll()
         {
+            LoadLanguage();
+            foreach (var nav in new[] { BtnNavAppearance, BtnNavLanguage, BtnNavSecurity, BtnNavBackup })
+                nav.IsChecked = (string)nav.Tag == _lastSection;
+            ShowSection(_lastSection, animate: false);
             LoadTheme();
             LoadFormats();
             LoadSecurity();
@@ -130,15 +211,15 @@ namespace CoinTrace.WPF.View
         {
             if (AppSettingsStore.Save()) return true;
             MessageBox.Show(Window.GetWindow(owner),
-                $"Couldn't save your settings to:\n{AppSettingsStore.FilePath}\n\nThe change works until Coin Trace closes.",
-                "Settings", MessageBoxButton.OK, MessageBoxImage.Warning);
+                Loc.Format("Str_Settings_SaveFailed", AppSettingsStore.FilePath),
+                Loc.Get("Str_Settings_Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 
         private static void ShowStatus(TextBlock target, string text, bool ok)
         {
             target.Text = text;
-            target.Foreground = ok ? OkBrush : ErrorBrush;
+            target.SetResourceReference(TextBlock.ForegroundProperty, ok ? "StatusSuccessFg" : "StatusErrorFg");
             target.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
         }
 
@@ -174,8 +255,8 @@ namespace CoinTrace.WPF.View
 
             // Currency: a preset, or "Other..." with the symbol in the box next to it.
             var symbol = AppSettingsStore.CurrencySymbol ?? string.Empty;
-            var preset = CurrencyChoices.FirstOrDefault(c => c.Value == symbol && c.Value != CustomCurrency);
-            CmbCurrency.SelectedItem = preset ?? CurrencyChoices.Last();
+            var preset = _currencyChoices.FirstOrDefault(c => c.Value == symbol && c.Value != CustomCurrency);
+            CmbCurrency.SelectedItem = preset ?? _currencyChoices.Last();
             TxtCustomCurrency.Text = preset == null ? symbol : string.Empty;
             TxtCustomCurrency.Visibility = preset == null ? Visibility.Visible : Visibility.Collapsed;
 
@@ -183,7 +264,7 @@ namespace CoinTrace.WPF.View
             var today = DateTime.Today;
             var dateChoices = DatePatterns
                 .Select(p => p == AppSettingsStore.DateFormatSystem
-                    ? new Choice(p, $"Windows setting  ({today:d})")
+                    ? new Choice(p, Loc.Format("Str_Settings_DateWindows", today.ToString("d")))
                     : new Choice(p, $"{today.ToString(p)}   ({p})"))
                 .ToList();
             var current = AppSettingsStore.DateFormat;
@@ -252,14 +333,12 @@ namespace CoinTrace.WPF.View
         {
             bool on = _pin.HasPin;
 
-            TxtPinStatus.Text = on ? "On" : "Off";
-            if (on) TxtPinStatus.Foreground = OkBrush;
-            else TxtPinStatus.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");   // follows theme changes
-            PinStatusBadge.Background = on
-                ? new SolidColorBrush(Color.FromArgb(0x26, 0x16, 0xA3, 0x4A))
-                : new SolidColorBrush(Color.FromArgb(0x26, 0x64, 0x74, 0x8B));
+            TxtPinStatus.Text = on ? Loc.Get("Str_Settings_PinOn") : Loc.Get("Str_Settings_PinOff");
+            // Theme tokens, so the badge follows Light/Dark switches.
+            TxtPinStatus.SetResourceReference(TextBlock.ForegroundProperty, on ? "StatusSuccessFg" : "TextSecondary");
+            PinStatusBadge.SetResourceReference(Border.BackgroundProperty, on ? "StatusSuccessBg" : "RowBg");
 
-            BtnSetPin.Content = on ? "Change PIN" : "Set up a PIN";
+            BtnSetPin.Content = on ? Loc.Get("Str_Settings_PinChange") : Loc.Get("Str_Settings_PinSetUp");
             BtnRemovePin.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
             BtnLockNow.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
             PanelAutoLock.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
@@ -290,17 +369,17 @@ namespace CoinTrace.WPF.View
         {
             _pinMode = mode;
 
-            TxtPinTitle.Text = mode == PinMode.Set ? "Set up a PIN" : mode == PinMode.Change ? "Change your PIN" : "Turn off the PIN lock?";
+            TxtPinTitle.Text = mode == PinMode.Set ? Loc.Get("Str_Settings_PinTitleSet") : mode == PinMode.Change ? Loc.Get("Str_Settings_PinTitleChange") : Loc.Get("Str_Settings_PinTitleRemove");
             TxtPinSubtitle.Text = mode == PinMode.Set
-                ? "Coin Trace will ask for it every time it opens."
+                ? Loc.Get("Str_Settings_PinSubSet")
                 : mode == PinMode.Change
-                    ? "Enter your current PIN, then the new one."
-                    : "Enter your PIN to confirm. Coin Trace will open without asking from now on.";
+                    ? Loc.Get("Str_Settings_PinSubChange")
+                    : Loc.Get("Str_Settings_PinSubRemove");
 
             PanelCurrentPin.Visibility = mode == PinMode.Set ? Visibility.Collapsed : Visibility.Visible;
             PanelNewPin.Visibility = mode == PinMode.Remove ? Visibility.Collapsed : Visibility.Visible;
 
-            BtnConfirmPin.Content = mode == PinMode.Set ? "Turn on" : mode == PinMode.Change ? "Change" : "Turn off";
+            BtnConfirmPin.Content = mode == PinMode.Set ? Loc.Get("Str_Settings_PinTurnOn") : mode == PinMode.Change ? Loc.Get("Str_Settings_PinBtnChange") : Loc.Get("Str_Settings_PinTurnOff");
             BtnConfirmPin.Style = (Style)FindResource(mode == PinMode.Remove ? "DangerButtonStyle" : "PrimaryButtonStyle");
 
             PbCurrentPin.Clear();
@@ -335,15 +414,15 @@ namespace CoinTrace.WPF.View
                 int wait = _pin.SecondsUntilRetry();
                 if (wait > 0)
                 {
-                    ShowPinError($"Too many wrong tries. Try again in {wait} seconds.");
+                    ShowPinError(Loc.Format("Str_Settings_PinTooMany", wait));
                     return;
                 }
                 if (!_pin.Verify(PbCurrentPin.Password))
                 {
                     int left = PinService.FreeAttempts - _pin.FailedAttempts;
                     ShowPinError(left > 0
-                        ? $"That's not your current PIN. {left} {(left == 1 ? "try" : "tries")} left before a short wait."
-                        : $"That's not your current PIN. Try again in {_pin.SecondsUntilRetry()} seconds.");
+                        ? (left == 1 ? Loc.Get("Str_Settings_PinWrongOne") : Loc.Format("Str_Settings_PinWrongMany", left))
+                        : Loc.Format("Str_Settings_PinWrongWait", _pin.SecondsUntilRetry()));
                     PbCurrentPin.Clear();
                     PbCurrentPin.Focus();
                     return;
@@ -356,7 +435,7 @@ namespace CoinTrace.WPF.View
                 {
                     _pin.RemovePin();
                     CloseOverlay();
-                    ShowStatus(TxtPinMessage, "PIN lock turned off.", ok: true);
+                    ShowStatus(TxtPinMessage, Loc.Get("Str_Settings_PinMsgOff"), ok: true);
                     return;
                 }
 
@@ -371,7 +450,7 @@ namespace CoinTrace.WPF.View
                 }
                 if (newPin != PbConfirmPin.Password)
                 {
-                    ShowPinError("The two PINs don't match.");
+                    ShowPinError(Loc.Get("Str_Settings_PinMismatch"));
                     PbConfirmPin.Clear();
                     PbConfirmPin.Focus();
                     return;
@@ -381,8 +460,8 @@ namespace CoinTrace.WPF.View
                 var mode = _pinMode;
                 CloseOverlay();
                 ShowStatus(TxtPinMessage, mode == PinMode.Set
-                    ? "PIN lock is on. Coin Trace will ask for it the next time it opens."
-                    : "PIN changed.", ok: true);
+                    ? Loc.Get("Str_Settings_PinMsgOn")
+                    : Loc.Get("Str_Settings_PinMsgChanged"), ok: true);
             }
             catch (Exception ex) when (ex is InvalidOperationException || ex is ArgumentException)
             {
@@ -411,8 +490,8 @@ namespace CoinTrace.WPF.View
 
             var last = AppSettingsStore.LastAutoBackup;
             TxtLastAuto.Text = last.HasValue
-                ? $"daily backups  ·  last one {(last.Value.Date == DateTime.Today ? "today" : Fmt.Date(last.Value))}"
-                : "daily backups  ·  none made yet";
+                ? Loc.Format("Str_Settings_LastAuto", (last.Value.Date == DateTime.Today ? Loc.Get("Str_Settings_LastAutoToday") : Fmt.Date(last.Value)))
+                : Loc.Get("Str_Settings_LastAutoNone");
 
             bool custom = !string.IsNullOrWhiteSpace(AppSettingsStore.BackupFolder);
             TxtBackupFolder.Text = _backups.BackupFolder;
@@ -431,14 +510,14 @@ namespace CoinTrace.WPF.View
             catch (Exception ex)
             {
                 list = new List<BackupService.BackupInfo>();
-                ShowStatus(TxtBackupMessage, $"Couldn't read the backup folder: {ex.Message}", ok: false);
+                ShowStatus(TxtBackupMessage, Loc.Format("Str_Settings_BackupFolderUnreadable", ex.Message), ok: false);
             }
 
             ListBackups.ItemsSource = list;
             TxtNoBackups.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             TxtBackupCount.Text = list.Count == 0 ? string.Empty
-                : list.Count == 1 ? "1 backup"
-                : $"{list.Count} backups";
+                : list.Count == 1 ? Loc.Get("Str_Settings_BackupsOne")
+                : Loc.Format("Str_Settings_BackupsMany", list.Count);
         }
 
         private void BtnBackupNow_Click(object sender, RoutedEventArgs e)
@@ -447,11 +526,11 @@ namespace CoinTrace.WPF.View
             {
                 Mouse.OverrideCursor = Cursors.Wait;
                 var path = _backups.CreateBackup(BackupService.BackupKind.Manual);
-                ShowStatus(TxtBackupMessage, $"Backed up to {Path.GetFileName(path)}.", ok: true);
+                ShowStatus(TxtBackupMessage, Loc.Format("Str_Settings_BackedUpTo", Path.GetFileName(path)), ok: true);
             }
             catch (Exception ex)
             {
-                ShowStatus(TxtBackupMessage, $"Backup failed: {ex.Message}", ok: false);
+                ShowStatus(TxtBackupMessage, Loc.Format("Str_Settings_BackupFailed", ex.Message), ok: false);
             }
             finally
             {
@@ -464,10 +543,10 @@ namespace CoinTrace.WPF.View
         {
             var dialog = new SaveFileDialog
             {
-                Title = "Save a Coin Trace backup",
+                Title = Loc.Get("Str_Settings_SaveCopyTitle"),
                 FileName = $"CoinTrace-backup-{DateTime.Now:yyyyMMdd-HHmmss}",
                 DefaultExt = ".zip",
-                Filter = "Coin Trace backup (*.zip)|*.zip",
+                Filter = Loc.Get("Str_Settings_ZipFilter"),
                 AddExtension = true,
                 OverwritePrompt = true
             };
@@ -477,11 +556,11 @@ namespace CoinTrace.WPF.View
             {
                 Mouse.OverrideCursor = Cursors.Wait;
                 _backups.SaveCopyTo(dialog.FileName);
-                ShowStatus(TxtBackupMessage, $"Saved a copy to {dialog.FileName}.", ok: true);
+                ShowStatus(TxtBackupMessage, Loc.Format("Str_Settings_SavedCopyTo", dialog.FileName), ok: true);
             }
             catch (Exception ex)
             {
-                ShowStatus(TxtBackupMessage, $"Couldn't save the copy: {ex.Message}", ok: false);
+                ShowStatus(TxtBackupMessage, Loc.Format("Str_Settings_CopyFailed", ex.Message), ok: false);
             }
             finally
             {
@@ -494,8 +573,8 @@ namespace CoinTrace.WPF.View
         {
             var dialog = new OpenFileDialog
             {
-                Title = "Pick a Coin Trace backup to restore",
-                Filter = "Coin Trace backup (*.zip)|*.zip",
+                Title = Loc.Get("Str_Settings_RestorePickTitle"),
+                Filter = Loc.Get("Str_Settings_ZipFilter"),
                 CheckFileExists = true,
                 InitialDirectory = Directory.Exists(_backups.BackupFolder) ? _backups.BackupFolder : string.Empty
             };
@@ -514,17 +593,18 @@ namespace CoinTrace.WPF.View
             if (!((sender as FrameworkElement)?.DataContext is BackupService.BackupInfo backup)) return;
 
             ShowConfirm(
-                title: "Delete this backup?",
-                message: $"{backup.KindLabel} backup from {backup.CreatedText} ({backup.SizeText}). The file is deleted for good - your current data isn't touched.",
+                title: Loc.Get("Str_Settings_DeleteConfirmTitle"),
+                message: Loc.Format("Str_Settings_DeleteConfirmMsg", backup.KindLabel, backup.CreatedText, backup.SizeText),
                 icon: PackIconKind.DeleteOutline,
-                color: Color.FromRgb(0xEF, 0x44, 0x44),
-                confirmText: "Delete",
+                fgKey: "SidebarErrorFg",
+                bgKey: "SidebarErrorBg",
+                confirmText: Loc.Get("Str_Settings_DeleteConfirmBtn"),
                 confirmStyle: "DangerButtonStyle",
                 action: () =>
                 {
                     _backups.Delete(backup);
                     CloseOverlay();
-                    ShowStatus(TxtBackupMessage, $"Deleted {backup.FileName}.", ok: true);
+                    ShowStatus(TxtBackupMessage, Loc.Format("Str_Settings_Deleted", backup.FileName), ok: true);
                     RefreshBackupList();
                 });
         }
@@ -542,20 +622,19 @@ namespace CoinTrace.WPF.View
                 return;
             }
 
-            string when = info != null ? $"the {info.KindLabel.ToLowerInvariant()} backup from {info.CreatedText}" : Path.GetFileName(path);
+            string when = info != null ? Loc.Format("Str_Settings_RestoreWhenKind", info.KindLabel.ToLowerInvariant(), info.CreatedText) : Path.GetFileName(path);
             int photos = files.Count(BackupService.IsPhotoEntry);
             string contents = string.Join(", ", files.Where(f => !BackupService.IsPhotoEntry(f))
                                                     .Select(f => Path.GetFileNameWithoutExtension(f).Replace('-', ' ')))
-                              + (photos == 0 ? string.Empty : photos == 1 ? ", 1 photo" : $", {photos} photos");
+                              + (photos == 0 ? string.Empty : photos == 1 ? Loc.Get("Str_Settings_PhotoOne") : Loc.Format("Str_Settings_PhotosMany", photos));
 
             ShowConfirm(
-                title: "Restore this backup?",
-                message: $"Your current data will be replaced with {when} ({contents}).\n\n"
-                       + "A copy of your current data is saved first (\"Before restore\" in the list), so you can undo this. "
-                       + "Coin Trace will restart to load the restored data. Settings and the PIN stay as they are.",
+                title: Loc.Get("Str_Settings_RestoreConfirmTitle"),
+                message: Loc.Format("Str_Settings_RestoreConfirmMsg", when, contents),
                 icon: PackIconKind.BackupRestore,
-                color: Color.FromRgb(0xF5, 0x9E, 0x0B),
-                confirmText: "Restore and restart",
+                fgKey: "SidebarWarningFg",
+                bgKey: "SidebarWarningBg",
+                confirmText: Loc.Get("Str_Settings_RestoreConfirmBtn"),
                 confirmStyle: "WarningButtonStyle",
                 action: () =>
                 {
@@ -584,8 +663,8 @@ namespace CoinTrace.WPF.View
             catch (Exception ex)
             {
                 MessageBox.Show(Window.GetWindow(this),
-                    $"Your data was restored, but Coin Trace couldn't restart itself ({ex.Message}).\n\nPlease open it again.",
-                    "Restore", MessageBoxButton.OK, MessageBoxImage.Information);
+                    Loc.Format("Str_Settings_RestartFailed", ex.Message),
+                    Loc.Get("Str_Settings_RestoreTitleShort"), MessageBoxButton.OK, MessageBoxImage.Information);
             }
             Application.Current.Shutdown();
         }
@@ -606,7 +685,7 @@ namespace CoinTrace.WPF.View
 
             int removed = _backups.PruneAutoBackups(AppSettingsStore.BackupKeepCount);
             if (removed > 0)
-                ShowStatus(TxtBackupMessage, removed == 1 ? "Removed 1 older automatic backup." : $"Removed {removed} older automatic backups.", ok: true);
+                ShowStatus(TxtBackupMessage, removed == 1 ? Loc.Get("Str_Settings_RemovedOne") : Loc.Format("Str_Settings_RemovedMany", removed), ok: true);
             RefreshBackupList();
         }
 
@@ -625,13 +704,13 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                ShowStatus(TxtBackupMessage, $"Can't save backups in that folder: {ex.Message}", ok: false);
+                ShowStatus(TxtBackupMessage, Loc.Format("Str_Settings_FolderCant", ex.Message), ok: false);
                 return;
             }
 
             AppSettingsStore.BackupFolder = folder;
             if (SaveSettings(this))
-                ShowStatus(TxtBackupMessage, "Backups will be saved in the new folder. Earlier backups stay where they were.", ok: true);
+                ShowStatus(TxtBackupMessage, Loc.Get("Str_Settings_FolderChanged"), ok: true);
             LoadBackups();
         }
 
@@ -639,7 +718,7 @@ namespace CoinTrace.WPF.View
         {
             AppSettingsStore.BackupFolder = string.Empty;
             SaveSettings(this);
-            ShowStatus(TxtBackupMessage, "Backups go to the default folder again.", ok: true);
+            ShowStatus(TxtBackupMessage, Loc.Get("Str_Settings_FolderDefault"), ok: true);
             LoadBackups();
         }
 
@@ -655,14 +734,14 @@ namespace CoinTrace.WPF.View
 #if NET8_0_OR_GREATER
             var dialog = new OpenFolderDialog
             {
-                Title = "Pick a folder for backups",
+                Title = Loc.Get("Str_Settings_PickFolderTitle"),
                 InitialDirectory = Directory.Exists(start) ? start : string.Empty
             };
             return dialog.ShowDialog(Window.GetWindow(this)) == true ? dialog.FolderName : null;
 #else
             var dialog = new SaveFileDialog
             {
-                Title = "Open the folder for backups, then click Save",
+                Title = Loc.Get("Str_Settings_PickFolderTitle"),
                 FileName = "Backups go here",
                 Filter = "Folder|*.folder",
                 CheckPathExists = true,
@@ -680,53 +759,53 @@ namespace CoinTrace.WPF.View
             TxtDataFolder.Text = _backups.DataFolder;
             TxtSettingsFile.Text = AppSettingsStore.FilePath;
 
-            string Count(int n, string one, string many) => n == 1 ? $"1 {one}" : $"{n:N0} {many}";
+            string Count(int n, string key) => n == 1 ? Loc.Get($"Str_Settings_Cnt{key}One") : Loc.Format($"Str_Settings_Cnt{key}Many", n.ToString("N0"));
             var parts = new List<string>();
             try
             {
                 DepositManager.Instance.EnsureLoaded();   // also loads borrowers and loans
-                parts.Add(Count(BorrowerManager.Instance.Borrowers.Count, "borrower", "borrowers"));
-                parts.Add(Count(LoanManager.Instance.Loans.Count, "loan", "loans"));
-                parts.Add(Count(DepositManager.Instance.Deposits.Count, "deposit", "deposits"));
+                parts.Add(Count(BorrowerManager.Instance.Borrowers.Count, "Borrower"));
+                parts.Add(Count(LoanManager.Instance.Loans.Count, "Loan"));
+                parts.Add(Count(DepositManager.Instance.Deposits.Count, "Deposit"));
             }
-            catch (Exception ex) { parts.Add($"Lending data couldn't be read ({ex.Message})"); }
+            catch (Exception ex) { parts.Add(Loc.Format("Str_Settings_ReadLending", ex.Message)); }
             try
             {
                 ExpenseManager.Instance.EnsureLoaded();
-                parts.Add(Count(ExpenseManager.Instance.Expenses.Count, "bill", "bills"));
+                parts.Add(Count(ExpenseManager.Instance.Expenses.Count, "Bill"));
             }
-            catch (Exception ex) { parts.Add($"Expenses couldn't be read ({ex.Message})"); }
+            catch (Exception ex) { parts.Add(Loc.Format("Str_Settings_ReadExpenses", ex.Message)); }
             try
             {
                 SavingsManager.Instance.EnsureLoaded();
-                parts.Add(Count(SavingsManager.Instance.Goals.Count, "savings goal", "savings goals"));
-                parts.Add(Count(SavingsManager.Instance.Entries.Count, "savings entry", "savings entries"));
+                parts.Add(Count(SavingsManager.Instance.Goals.Count, "Goal"));
+                parts.Add(Count(SavingsManager.Instance.Entries.Count, "Entry"));
             }
-            catch (Exception ex) { parts.Add($"Savings couldn't be read ({ex.Message})"); }
+            catch (Exception ex) { parts.Add(Loc.Format("Str_Settings_ReadSavings", ex.Message)); }
             try
             {
                 CollateralManager.Instance.EnsureLoaded();
                 int items = CollateralManager.Instance.Items.Count;
-                if (items > 0) parts.Add(Count(items, "collateral item", "collateral items"));
+                if (items > 0) parts.Add(Count(items, "Collateral"));
             }
-            catch (Exception ex) { parts.Add($"Collateral couldn't be read ({ex.Message})"); }
+            catch (Exception ex) { parts.Add(Loc.Format("Str_Settings_ReadCollateral", ex.Message)); }
             try
             {
                 IncomeManager.Instance.EnsureLoaded();
                 AccountManager.Instance.EnsureLoaded();
                 DebtManager.Instance.EnsureLoaded();
-                parts.Add(Count(IncomeManager.Instance.Incomes.Count, "income record", "income records"));
-                parts.Add(Count(AccountManager.Instance.Accounts.Count, "account", "accounts"));
-                parts.Add(Count(DebtManager.Instance.Debts.Count, "debt", "debts"));
+                parts.Add(Count(IncomeManager.Instance.Incomes.Count, "Income"));
+                parts.Add(Count(AccountManager.Instance.Accounts.Count, "Account"));
+                parts.Add(Count(DebtManager.Instance.Debts.Count, "Debt"));
             }
-            catch (Exception ex) { parts.Add($"Income / accounts / debts couldn't be read ({ex.Message})"); }
+            catch (Exception ex) { parts.Add(Loc.Format("Str_Settings_ReadIncome", ex.Message)); }
             try
             {
                 ProjectManager.Instance.EnsureLoaded();
                 int projects = ProjectManager.Instance.Projects.Count;
-                if (projects > 0) parts.Add(Count(projects, "project estimate", "project estimates"));
+                if (projects > 0) parts.Add(Count(projects, "Project"));
             }
-            catch (Exception ex) { parts.Add($"Projects couldn't be read ({ex.Message})"); }
+            catch (Exception ex) { parts.Add(Loc.Format("Str_Settings_ReadProjects", ex.Message)); }
 
             long bytes = 0;
             try
@@ -741,7 +820,7 @@ namespace CoinTrace.WPF.View
             catch (IOException) { }
 
             TxtRecordCounts.Text = string.Join("  ·  ", parts)
-                + $"\n{(bytes < 1024 * 1024 ? $"{bytes / 1024.0:0.#} KB" : $"{bytes / 1024.0 / 1024.0:0.#} MB")} on disk";
+                + "\n" + Loc.Format("Str_Settings_OnDisk", (bytes < 1024 * 1024 ? $"{bytes / 1024.0:0.#} KB" : $"{bytes / 1024.0 / 1024.0:0.#} MB"));
         }
 
         private void BtnOpenDataFolder_Click(object sender, RoutedEventArgs e)
@@ -761,14 +840,14 @@ namespace CoinTrace.WPF.View
             OverlayScrim.Visibility = Visibility.Visible;
         }
 
-        private void ShowConfirm(string title, string message, PackIconKind icon, Color color,
+        private void ShowConfirm(string title, string message, PackIconKind icon, string fgKey, string bgKey,
                                  string confirmText, string confirmStyle, Action action)
         {
             TxtConfirmTitle.Text = title;
             TxtConfirmMessage.Text = message;
             ConfirmIcon.Kind = icon;
-            ConfirmIcon.Foreground = new SolidColorBrush(color);
-            ConfirmIconBadge.Background = new SolidColorBrush(Color.FromArgb(0x26, color.R, color.G, color.B));
+            ConfirmIcon.SetResourceReference(TextBlock.ForegroundProperty, fgKey);
+            ConfirmIconBadge.SetResourceReference(Border.BackgroundProperty, bgKey);
             BtnConfirm.Content = confirmText;
             BtnConfirm.Style = (Style)FindResource(confirmStyle);
             TxtConfirmError.Visibility = Visibility.Collapsed;

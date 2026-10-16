@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Newtonsoft.Json;
 
 namespace CoinTrace.WPF.Models
@@ -134,9 +134,9 @@ namespace CoinTrace.WPF.Models
                 string when = ReturnedDate.HasValue ? " " + CoinTrace.WPF.Services.Fmt.Date(ReturnedDate.Value) : string.Empty;
                 switch (Status)
                 {
-                    case CollateralStatus.Returned: return "Returned" + when;
-                    case CollateralStatus.Kept: return "Kept" + when;
-                    default: return "Held";
+                    case CollateralStatus.Returned: return CoinTrace.WPF.Services.Loc.Get("Str_Loan_Col_Returned") + when;
+                    case CollateralStatus.Kept: return CoinTrace.WPF.Services.Loc.Get("Str_Loan_Col_Kept") + when;
+                    default: return CoinTrace.WPF.Services.Loc.Get("Str_Loan_Col_Held");
                 }
             }
         }

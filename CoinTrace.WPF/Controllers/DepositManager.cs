@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -332,34 +332,123 @@ namespace CoinTrace.WPF.Services
         // ================================================================ validation
 
         /// <summary>
-        /// Returns a user-facing error for the deposit form, or null when it's valid.
-        /// <paramref name="editing"/> is the deposit being changed (its current amount
-        /// counts as available again), or null for a new one.
+        /// Checks the deposit form and says what is wrong (code + the value the message
+        /// mentions), or <see cref="DepositError.None"/>. <paramref name="editing"/> is the
+        /// deposit being changed (its current amount counts as available again), or null.
         /// </summary>
-        public string Validate(Deposit details, Deposit editing = null)
+        public DepositIssue Check(Deposit details, Deposit editing = null)
         {
-            if (details == null) return "Nothing to save.";
+            if (details == null) return new DepositIssue(DepositError.NothingToSave);
 
             var loan = _loans.FindById(details.LoanId);
-            if (loan == null) return "Pick a loan.";
+            if (loan == null) return new DepositIssue(DepositError.PickLoan);
 
-            if (details.Amount <= 0m) return "Amount must be more than 0.";
+            if (details.Amount <= 0m) return new DepositIssue(DepositError.AmountRequired);
 
             decimal available = AvailableFor(loan, editing);
             if (available <= 0m)
-                return $"{loan.DisplayName} is already fully paid.";
+                return new DepositIssue(DepositError.AlreadyPaid, loan.DisplayName);
             if (details.Amount > available)
-                return $"That's more than what's left on this loan ({available.ToMoney()}).";
+                return new DepositIssue(DepositError.AmountTooHigh, available);
 
-            if (details.Date == default) return "Pick the date it was paid.";
-            if (details.Date.Date > DateTime.Today) return "The payment date can't be in the future.";
+            if (details.Date == default) return new DepositIssue(DepositError.DateMissing);
+            if (details.Date.Date > DateTime.Today) return new DepositIssue(DepositError.DateFuture);
             if (details.Date.Date < loan.StartDate.Date)
-                return $"The payment date can't be before the loan started ({loan.StartDate.ToDateText()}).";
+                return new DepositIssue(DepositError.DateBeforeLoan, loan.StartDate);
 
             if ((details.Note ?? string.Empty).Trim().Length > MaxNoteLength)
-                return $"Note can be at most {MaxNoteLength} characters.";
+                return new DepositIssue(DepositError.NoteTooLong, MaxNoteLength);
 
-            return null;
+            return default;
+        }
+
+        /// <summary>Developer-facing English text for an issue (used by the exceptions Add/Update throw).</summary>
+        public static string Describe(DepositIssue issue)
+        {
+            switch (issue.Error)
+            {
+                case DepositError.None: return null;
+                case DepositError.NothingToSave: return "Nothing to save.";
+                case DepositError.PickLoan: return "Pick a loan.";
+                case DepositError.AmountRequired: return "Amount must be more than 0.";
+                case DepositError.AlreadyPaid: return $"{issue.Arg} is already fully paid.";
+                case DepositError.AmountTooHigh: return $"That's more than what's left on this loan ({((decimal)issue.Arg).ToMoney()}).";
+                case DepositError.DateMissing: return "Pick the date it was paid.";
+                case DepositError.DateFuture: return "The payment date can't be in the future.";
+                case DepositError.DateBeforeLoan: return $"The payment date can't be before the loan started ({((DateTime)issue.Arg).ToDateText()}).";
+                case DepositError.NoteTooLong: return $"Note can be at most {issue.Arg} characters.";
+                default: return "Invalid deposit.";
+            }
+        }
+
+        /// <summary>English message or null - kept for callers that only need to know if it is valid.</summary>
+        public string Validate(Deposit details, Deposit editing = null) => Describe(Check(details, editing));
+
+        // ================================================================ find / summary / export
+
+        /// <summary>Does <paramref name="deposit"/> pass the Find choices? (The grid's filter.)</summary>
+        public static bool Matches(Deposit deposit, DepositFilter filter, DateTime? now = null)
+        {
+            if (deposit == null) return false;
+            filter ??= DepositFilter.None;
+            var today = (now ?? DateTime.Today).Date;
+
+            switch (filter.Period)
+            {
+                case DepositPeriod.Today when deposit.Date != today: return false;
+                case DepositPeriod.Last7Days when deposit.Date < today.AddDays(-6): return false;
+                case DepositPeriod.ThisMonth when deposit.Date.Year != today.Year || deposit.Date.Month != today.Month: return false;
+                case DepositPeriod.LastMonth:
+                    var lastMonth = today.AddMonths(-1);
+                    if (deposit.Date.Year != lastMonth.Year || deposit.Date.Month != lastMonth.Month) return false;
+                    break;
+                case DepositPeriod.ThisYear when deposit.Date.Year != today.Year: return false;
+            }
+
+            var search = filter.Text?.Trim();
+            if (string.IsNullOrEmpty(search)) return true;
+
+            static bool Has(string text, string find) => text != null && text.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0;
+            return Has(deposit.DisplayId, search)
+                || Has(deposit.Note, search)
+                || Has(deposit.Loan?.Name, search)
+                || Has(deposit.Loan?.DisplayId, search)
+                || Has(deposit.Loan?.Borrower?.Name, search)
+                || Has(deposit.Loan?.Borrower?.DisplayId, search);
+        }
+
+        /// <summary>Numbers for the sidebar summary over the rows that pass the filter.</summary>
+        public DepositSummary Summarize(IReadOnlyCollection<Deposit> visible)
+        {
+            decimal sum = visible.Sum(d => d.Amount);
+            return new DepositSummary(
+                Total: Deposits.Count,
+                Shown: visible.Count,
+                Sum: sum,
+                Average: visible.Count == 0 ? 0m : Math.Round(sum / visible.Count, 2),
+                StillOwed: _loans.TotalOutstanding);
+        }
+
+        /// <summary>The grid as an export document; <paramref name="text"/> translates a <c>Str_Deposit_*</c> key.</summary>
+        public ExportDocument BuildExport(IReadOnlyList<Deposit> rows, Func<string, string> text)
+        {
+            var document = new ExportDocument
+            {
+                Title = text("Str_Deposit_ExportTitle"),
+                Subtitle = CoinTrace.WPF.View.ExportHelper.ShownText(rows.Count, Deposits.Count, text("Str_Deposit_ExportNoun"))
+            };
+
+            var table = document.AddSection();
+            table.AddColumn(text("Str_Deposit_ColId"), ExportKind.Text, 0.6)
+                 .AddColumn(text("Str_Deposit_ColDatePaidExport"), ExportKind.Date, 0.9)
+                 .AddColumn(text("Str_Deposit_ColLoan"), ExportKind.Text, 1.6)
+                 .AddColumn(text("Str_Deposit_ColPerson"), ExportKind.Text, 1.4)
+                 .AddColumn(text("Str_Deposit_ColAmount"), ExportKind.Money, 1)
+                 .AddColumn(text("Str_Deposit_ColNote"), ExportKind.Text, 2.4);
+            foreach (var d in rows)
+                table.AddRow(d.DisplayId, d.Date, d.Loan?.DisplayName ?? string.Empty, d.Loan?.Borrower?.Name ?? string.Empty, d.Amount, d.Note);
+            table.Totals = new object[] { null, text("Str_Deposit_ExportTotal"), null, null, rows.Sum(d => d.Amount), null };
+            return document;
         }
 
         /// <summary>How much can still be paid on <paramref name="loan"/> - including the deposit being edited, if it's on this loan.</summary>

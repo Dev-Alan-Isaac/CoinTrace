@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -427,46 +427,145 @@ namespace CoinTrace.WPF.Services
 
         // ---------------------------------------------------------------- validation
 
-        /// <summary>Returns a user-facing error for the loan form, or null when it's valid.</summary>
-        public string Validate(Loan details)
+        /// <summary>
+        /// Checks the loan form and says what is wrong (code + the number the message
+        /// mentions), or <see cref="LoanError.None"/>. The view translates it.
+        /// </summary>
+        public LoanIssue Check(Loan details)
         {
-            if (details == null) return "Nothing to save.";
+            if (details == null) return new LoanIssue(LoanError.NothingToSave);
 
             if (_borrowers.FindById(details.BorrowerId) == null)
-                return "Pick a borrower.";
+                return new LoanIssue(LoanError.PickBorrower);
             if (details.Principal <= 0m)
-                return "Amount borrowed must be more than 0.";
+                return new LoanIssue(LoanError.PrincipalRequired);
             if (details.InterestRate < 0m)
-                return "Interest can't be negative.";
+                return new LoanIssue(LoanError.InterestNegative);
             if (details.InterestRate > MaxInterestRate)
-                return $"Interest can be at most {MaxInterestRate:0}%.";
+                return new LoanIssue(LoanError.InterestTooHigh, MaxInterestRate);
             if (details.AmountPaid < 0m)
-                return "Amount paid can't be negative.";
+                return new LoanIssue(LoanError.PaidNegative);
             if ((details.Name ?? string.Empty).Trim().Length > MaxNameLength)
-                return $"Loan name can be at most {MaxNameLength} characters.";
+                return new LoanIssue(LoanError.NameTooLong, MaxNameLength);
             if (details.EndDate.HasValue && details.StartDate != default && details.EndDate.Value.Date < details.StartDate.Date)
-                return "The end date can't be before the start date.";
+                return new LoanIssue(LoanError.EndBeforeStart);
 
             if (details.InstallmentCount < 0 || details.InstallmentCount > LoanSchedule.MaxInstallments)
-                return $"Use 2 to {LoanSchedule.MaxInstallments} instalments (or one payment).";
+                return new LoanIssue(LoanError.InstallmentsRange, LoanSchedule.MaxInstallments);
             if (details.HasInstallments)
             {
                 if (!details.FirstDueDate.HasValue)
-                    return "Pick when the first instalment is due.";
+                    return new LoanIssue(LoanError.FirstDueMissing);
                 if (details.StartDate != default && details.FirstDueDate.Value.Date < details.StartDate.Date)
-                    return "The first instalment can't be due before the loan starts.";
+                    return new LoanIssue(LoanError.FirstDueBeforeStart);
             }
             if (details.LateFee < 0m)
-                return "The late fee can't be negative.";
+                return new LoanIssue(LoanError.LateFeeNegative);
             if (details.LateFeeGraceDays < 0 || details.LateFeeGraceDays > LoanSchedule.MaxGraceDays)
-                return $"Grace days must be between 0 and {LoanSchedule.MaxGraceDays}.";
+                return new LoanIssue(LoanError.GraceRange, LoanSchedule.MaxGraceDays);
 
             // Late fees already charged count as owed too, so they may already have been paid.
             var total = Loan.CalculateTotal(details.Principal, details.InterestRate) + details.LateFees;
             if (details.AmountPaid > total)
-                return $"Amount paid can't be more than the total to pay ({total.ToMoney()}).";
+                return new LoanIssue(LoanError.PaidOverTotal, total);
 
-            return null;
+            return default;
+        }
+
+        /// <summary>Developer-facing English text for an issue (used by the exceptions Add/Update throw).</summary>
+        public static string Describe(LoanIssue issue)
+        {
+            switch (issue.Error)
+            {
+                case LoanError.None: return null;
+                case LoanError.NothingToSave: return "Nothing to save.";
+                case LoanError.PickBorrower: return "Pick a borrower.";
+                case LoanError.PrincipalRequired: return "Amount borrowed must be more than 0.";
+                case LoanError.InterestNegative: return "Interest can't be negative.";
+                case LoanError.InterestTooHigh: return $"Interest can be at most {issue.Arg:0}%.";
+                case LoanError.PaidNegative: return "Amount paid can't be negative.";
+                case LoanError.NameTooLong: return $"Loan name can be at most {issue.Arg} characters.";
+                case LoanError.EndBeforeStart: return "The end date can't be before the start date.";
+                case LoanError.InstallmentsRange: return $"Use 2 to {issue.Arg} instalments (or one payment).";
+                case LoanError.FirstDueMissing: return "Pick when the first instalment is due.";
+                case LoanError.FirstDueBeforeStart: return "The first instalment can't be due before the loan starts.";
+                case LoanError.LateFeeNegative: return "The late fee can't be negative.";
+                case LoanError.GraceRange: return $"Grace days must be between 0 and {issue.Arg}.";
+                case LoanError.PaidOverTotal: return $"Amount paid can't be more than the total to pay ({((decimal)issue.Arg).ToMoney()}).";
+                default: return "Invalid loan.";
+            }
+        }
+
+        /// <summary>English message or null - kept for callers that only need to know if it is valid.</summary>
+        public string Validate(Loan details) => Describe(Check(details));
+
+        // ---------------------------------------------------------------- find / summary / export
+
+        /// <summary>Does <paramref name="loan"/> pass the Find choices? (The grid's filter.)</summary>
+        public static bool Matches(Loan loan, LoanFilter filter)
+        {
+            if (loan == null) return false;
+            filter ??= LoanFilter.None;
+
+            if (filter.Status.HasValue && loan.Status != filter.Status.Value) return false;
+            if (filter.NotFullyPaid && loan.Status == LoanStatus.Paid) return false;
+            if (filter.Priority.HasValue && loan.Priority != filter.Priority.Value) return false;
+
+            var search = filter.Text?.Trim();
+            if (string.IsNullOrEmpty(search)) return true;
+
+            static bool Has(string text, string find) => text != null && text.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0;
+            return Has(loan.Name, search)
+                || Has(loan.Borrower?.Name, search)
+                || Has(loan.Borrower?.DisplayId, search)
+                || Has(loan.DisplayId, search);
+        }
+
+        /// <summary>Totals over <paramref name="visible"/> (the rows that pass the filter).</summary>
+        public LoanSummary Summarize(IReadOnlyCollection<Loan> visible) => new LoanSummary(
+            Total: Loans.Count,
+            Shown: visible.Count,
+            Lent: visible.Sum(l => l.Principal),
+            Expected: visible.Sum(l => l.TotalOwed),   // includes late fees charged
+            Collected: visible.Sum(l => Math.Min(l.AmountPaid, l.TotalOwed)),
+            Outstanding: visible.Sum(l => l.Remaining),
+            Overdue: visible.Count(l => l.Status == LoanStatus.Overdue));
+
+        /// <summary>
+        /// The grid as an export document. <paramref name="text"/> translates a
+        /// <c>Str_Loan_*</c> key so headers follow the app language.
+        /// </summary>
+        public ExportDocument BuildExport(IReadOnlyList<Loan> rows, Func<string, string> text)
+        {
+            var document = new ExportDocument
+            {
+                Title = text("Str_Loan_ExportTitle"),
+                Subtitle = CoinTrace.WPF.View.ExportHelper.ShownText(rows.Count, Loans.Count, text("Str_Loan_ExportNoun"))
+            };
+
+            var table = document.AddSection();
+            table.AddColumn(text("Str_Loan_ColId"), ExportKind.Text, 0.6)
+                 .AddColumn(text("Str_Loan_ColLoan"), ExportKind.Text, 1.6)
+                 .AddColumn(text("Str_Loan_ColBorrower"), ExportKind.Text, 1.4)
+                 .AddColumn(text("Str_Loan_ColPriority"), ExportKind.Text, 0.7)
+                 .AddColumn(text("Str_Loan_ColBorrowed"), ExportKind.Money, 1.1)
+                 .AddColumn(text("Str_Loan_ColInterest"), ExportKind.Percent, 0.7)
+                 .AddColumn(text("Str_Loan_ColTotal"), ExportKind.Money, 1.1)
+                 .AddColumn(text("Str_Loan_ColPaid"), ExportKind.Money, 1.1)
+                 .AddColumn(text("Str_Loan_ColLeft"), ExportKind.Money, 1.1)
+                 .AddColumn(text("Str_Loan_ColStatus"), ExportKind.Text, 0.7)
+                 .AddColumn(text("Str_Loan_ColStart"), ExportKind.Date, 0.9)
+                 .AddColumn(text("Str_Loan_ColNextDue"), ExportKind.Date, 0.9);
+            foreach (var l in rows)
+                table.AddRow(l.DisplayId, l.DisplayName, l.Borrower?.Name ?? string.Empty, text("Str_Loan_Priority_" + l.Priority),
+                    l.Principal, l.InterestRate, l.TotalOwed, l.AmountPaid, l.Remaining, text("Str_Loan_Status_" + l.Status), l.StartDate,
+                    l.Remaining > 0m ? l.NextDueDate : null);
+            table.Totals = new object[]
+            {
+                null, text("Str_Loan_ExportTotal"), null, null, rows.Sum(l => l.Principal), null,
+                rows.Sum(l => l.TotalOwed), rows.Sum(l => l.AmountPaid), rows.Sum(l => l.Remaining), null, null, null
+            };
+            return document;
         }
 
         private void ThrowIfInvalid(Loan details)

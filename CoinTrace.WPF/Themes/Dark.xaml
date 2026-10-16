@@ -169,4 +169,20 @@
     <SolidColorBrush x:Key="ScrollThumb" Color="#475269" />
     <SolidColorBrush x:Key="ScrollThumbHover" Color="#65718B" />
 
+    <!--
+        Status colours for text on the always-dark sidebar surface (dialogs, details
+        panel). The normal Status*Fg tokens follow the theme, so in Light they are
+        dark tones that would be hard to read on this surface; these stay bright
+        in both themes.
+    -->
+    <SolidColorBrush x:Key="SidebarSuccessFg" Color="#4ADE80" />
+    <SolidColorBrush x:Key="SidebarInfoFg" Color="#60A5FA" />
+    <SolidColorBrush x:Key="SidebarWarningFg" Color="#FBBF24" />
+    <SolidColorBrush x:Key="SidebarErrorFg" Color="#F87171" />
+    <SolidColorBrush x:Key="SidebarSuccessBg" Color="#2616A34A" />
+    <SolidColorBrush x:Key="SidebarInfoBg" Color="#263987E5" />
+    <SolidColorBrush x:Key="SidebarErrorBg" Color="#26EF4444" />
+    <SolidColorBrush x:Key="SidebarNeutralBg" Color="#2664748B" />
+    <SolidColorBrush x:Key="SidebarWarningBg" Color="#26F59E0B" />
+
 </ResourceDictionary>

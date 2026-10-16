@@ -1,4 +1,4 @@
-using CoinTrace.WPF.Services;
+﻿using CoinTrace.WPF.Services;
 using CoinTrace.WPF.View;
 using MaterialDesignThemes.Wpf;
 using Smart_Tools.WPF.Views;
@@ -118,6 +118,7 @@ namespace CoinTrace.WPF
         {
             // Apply the saved theme before the window builds its visuals, so it
             // opens in the right colors instead of flashing the default first.
+            LanguageManager.Apply(AppSettingsStore.Language);
             ThemeManager.Apply(AppSettingsStore.Theme);
 
             InitializeComponent();
@@ -257,9 +258,12 @@ namespace CoinTrace.WPF
         private void UpdateThemeToggleIcon()
         {
             // Sun while dark (click for light), moon while light (click for dark).
-            IconThemeToggle.Kind = ThemeManager.CurrentTheme == AppSettingsStore.ThemeDark
+            var kind = ThemeManager.CurrentTheme == AppSettingsStore.ThemeDark
                 ? PackIconKind.WeatherSunny
                 : PackIconKind.WeatherNight;
+            bool changed = IconThemeToggle.Kind != kind;
+            IconThemeToggle.Kind = kind;
+            if (changed && IsLoaded) UiMotion.Pop(IconThemeToggle, fromScale: 0.5);
         }
 
         // ================================================================ sidebar navigation
@@ -406,8 +410,19 @@ namespace CoinTrace.WPF
                 RedrawLists(view);
             _formatVersionShown[view] = _formatVersion;
 
+            bool changed = !ReferenceEquals(MainContentArea.Content, view);
+
             MainContentArea.Content = view;
             TxtBreadcrumbActive.Text = label;
+
+            // Page change: the page fades and rises into place, the breadcrumb
+            // text follows it, and the dot pops. (No-ops under reduced motion.)
+            if (changed && IsLoaded)
+            {
+                UiMotion.FadeIn(MainContentArea, risePx: 10, durationMs: 240);
+                UiMotion.FadeIn(TxtBreadcrumbActive, risePx: 4);
+                UiMotion.Pop(BreadcrumbDot);
+            }
         }
 
         // ================================================================ formats
@@ -490,8 +505,10 @@ namespace CoinTrace.WPF
             _isLocked = true;
 
             SidebarRoot.Visibility = Visibility.Hidden;
+            SidebarShadow.Visibility = Visibility.Hidden;
             ContentRoot.Visibility = Visibility.Hidden;
             LockOverlay.Visibility = Visibility.Visible;
+            UiMotion.FadeIn(LockOverlay, risePx: 0, durationMs: 200);
 
             PbUnlock.Clear();
             TxtForgotPin.Visibility = Visibility.Collapsed;
@@ -505,7 +522,9 @@ namespace CoinTrace.WPF
             _retryTimer.Stop();
             LockOverlay.Visibility = Visibility.Collapsed;
             SidebarRoot.Visibility = Visibility.Visible;
+            SidebarShadow.Visibility = Visibility.Visible;
             ContentRoot.Visibility = Visibility.Visible;
+            UiMotion.FadeIn(ContentRoot, risePx: 0, durationMs: 250);
             PbUnlock.Clear();
             TxtUnlockError.Visibility = Visibility.Collapsed;
             _lastInput = DateTime.Now;

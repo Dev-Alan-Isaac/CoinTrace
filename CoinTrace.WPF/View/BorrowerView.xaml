@@ -386,8 +386,10 @@
                             <DataGridTextColumn
                                 Width="80"
                                 Binding="{Binding DisplayId}"
-                                Header="{DynamicResource Str_Borrower_ColId}"
                                 SortMemberPath="Id">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Borrower_ColId}" />
+                                </DataGridTextColumn.Header>
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center" />
@@ -400,8 +402,10 @@
                             <DataGridTextColumn
                                 Width="1.5*"
                                 MinWidth="120"
-                                Binding="{Binding Name}"
-                                Header="{DynamicResource Str_Borrower_ColName}">
+                                Binding="{Binding Name}">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Borrower_ColName}" />
+                                </DataGridTextColumn.Header>
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center" />
@@ -414,8 +418,10 @@
                             <DataGridTextColumn
                                 Width="2*"
                                 MinWidth="140"
-                                Binding="{Binding Address}"
-                                Header="{DynamicResource Str_Borrower_ColAddress}">
+                                Binding="{Binding Address}">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Borrower_ColAddress}" />
+                                </DataGridTextColumn.Header>
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center" />
@@ -427,8 +433,10 @@
 
                             <DataGridTextColumn
                                 Width="130"
-                                Binding="{Binding Contact}"
-                                Header="{DynamicResource Str_Borrower_ColContact}">
+                                Binding="{Binding Contact}">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Borrower_ColContact}" />
+                                </DataGridTextColumn.Header>
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center" />
@@ -440,8 +448,10 @@
                             <!--  Status - pill badge, color chosen by DataTrigger on the enum value  -->
                             <DataGridTemplateColumn
                                 Width="110"
-                                Header="{DynamicResource Str_Borrower_ColStatus}"
                                 SortMemberPath="Status">
+                                <DataGridTemplateColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Borrower_ColStatus}" />
+                                </DataGridTemplateColumn.Header>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border
@@ -492,8 +502,10 @@
                             <!--  Linked loans - kept up to date by LoanManager (Borrower.LoanCount / Balance)  -->
                             <DataGridTextColumn
                                 Width="60"
-                                Binding="{Binding LoanCount}"
-                                Header="{DynamicResource Str_Borrower_ColLoans}">
+                                Binding="{Binding LoanCount}">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Borrower_ColLoans}" />
+                                </DataGridTextColumn.Header>
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center" />
@@ -576,8 +588,10 @@
                             <DataGridTextColumn
                                 Width="2*"
                                 MinWidth="140"
-                                Binding="{Binding Notes}"
-                                Header="{DynamicResource Str_Borrower_ColNotes}">
+                                Binding="{Binding Notes}">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Borrower_ColNotes}" />
+                                </DataGridTextColumn.Header>
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center" />
@@ -899,7 +913,7 @@
                     x:Name="TxtDeleteError"
                     Margin="48,8,0,0"
                     FontSize="11"
-                    Foreground="{DynamicResource StatusErrorFg}"
+                    Foreground="{DynamicResource SidebarErrorFg}"
                     TextWrapping="Wrap"
                     Visibility="Collapsed" />
 

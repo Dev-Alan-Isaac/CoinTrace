@@ -1,7 +1,7 @@
 ﻿using System.Windows;
 using Application = System.Windows.Application;
 
-namespace Smart_Tools.WPF.Modules
+namespace CoinTrace.WPF.Services
 {
     /// <summary>
     /// Swaps the app's active language at runtime, the same way ThemeManager
@@ -25,6 +25,9 @@ namespace Smart_Tools.WPF.Modules
         };
 
         private const string FallbackCode = "en";
+
+        /// <summary>Raised after a language has been applied.</summary>
+        public static event EventHandler? LanguageChanged;
 
         /// <summary>
         /// en.xaml/es.xaml live in the same /Themes/ folder as
@@ -58,11 +61,13 @@ namespace Smart_Tools.WPF.Modules
 
             appResources.Add(replacement);
 
-            // Also drives number/date formatting for anything that reads
-            // CultureInfo.CurrentUICulture instead of a DynamicResource.
+            // Only the UI culture follows the language. Numbers and dates keep the Windows
+            // region (and the currency / date format chosen in Settings), as before.
             var culture = new System.Globalization.CultureInfo(code);
             Thread.CurrentThread.CurrentUICulture = culture;
-            Thread.CurrentThread.CurrentCulture = culture;
+            System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = culture;
+
+            LanguageChanged?.Invoke(null, EventArgs.Empty);
         }
     }
 }

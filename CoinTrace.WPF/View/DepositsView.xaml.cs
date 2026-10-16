@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
@@ -27,8 +27,11 @@ namespace CoinTrace.WPF.View
         private const double ExpandedSidebarWidth = 300;
         private const double CollapsedSidebarWidth = 56;
 
-        private static readonly Brush ErrorBrush = Freeze(new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44)));
-        private static readonly Brush SuccessBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E)));
+        private static string T(string key) => Loc.Get("Str_Deposit_" + key);
+        private static string T(string key, params object[] args) => Loc.Format("Str_Deposit_" + key, args);
+
+        // Filter handlers can fire during InitializeComponent, before later controls exist.
+        private bool _viewConstructed;
 
         private readonly DepositManager _deposits = DepositManager.Instance;
         private readonly LoanManager _loans = LoanManager.Instance;
@@ -45,7 +48,7 @@ namespace CoinTrace.WPF.View
         {
             InitializeComponent();
 
-            _view = new ListCollectionView(_deposits.Deposits) { Filter = FilterDeposit };
+            _view = new ListCollectionView(_deposits.Deposits) { Filter = item => DepositManager.Matches(item as Deposit, CurrentFilter()) };
             _view.SortDescriptions.Add(new SortDescription(nameof(Deposit.Date), ListSortDirection.Descending));
             _view.SortDescriptions.Add(new SortDescription(nameof(Deposit.Id), ListSortDirection.Descending));
             DataGridDeposits.ItemsSource = _view;
@@ -57,12 +60,8 @@ namespace CoinTrace.WPF.View
 
             Loaded += DepositsView_Loaded;
             Unloaded += DepositsView_Unloaded;
-        }
 
-        private static Brush Freeze(Brush brush)
-        {
-            brush.Freeze();
-            return brush;
+            _viewConstructed = true;
         }
 
         // ================================================================ load
@@ -76,8 +75,8 @@ namespace CoinTrace.WPF.View
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Couldn't load deposits from:\n{_deposits.FilePath}\n\n{ex.Message}",
-                    "Deposits",
+                    T("LoadFailed", _deposits.FilePath, ex.Message),
+                    T("Title"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }
@@ -98,43 +97,30 @@ namespace CoinTrace.WPF.View
 
         // ================================================================ filter + summary
 
-        private bool FilterDeposit(object item)
+        /// <summary>The Find sidebar choices, read from each item's Tag (not its position).</summary>
+        private DepositFilter CurrentFilter()
         {
-            if (!(item is Deposit deposit)) return false;
+            // Called by the grid's filter, which can run before the sidebar controls exist.
+            if (!_viewConstructed) return DepositFilter.None;
 
-            var today = DateTime.Today;
-            switch (CmbPeriodFilter?.SelectedIndex ?? 0)
-            {
-                case 1 when deposit.Date != today: return false;                                     // Today
-                case 2 when deposit.Date < today.AddDays(-6): return false;                           // Last 7 days
-                case 3 when deposit.Date.Year != today.Year || deposit.Date.Month != today.Month:     // This month
-                    return false;
-                case 4:                                                                               // Last month
-                    var lastMonth = today.AddMonths(-1);
-                    if (deposit.Date.Year != lastMonth.Year || deposit.Date.Month != lastMonth.Month) return false;
-                    break;
-                case 5 when deposit.Date.Year != today.Year: return false;                            // This year
-            }
-
-            var search = TxtSearch?.Text?.Trim();
-            if (string.IsNullOrEmpty(search)) return true;
-
-            return Contains(deposit.DisplayId, search)
-                || Contains(deposit.Note, search)
-                || Contains(deposit.Loan?.Name, search)
-                || Contains(deposit.Loan?.DisplayId, search)
-                || Contains(deposit.Loan?.Borrower?.Name, search)
-                || Contains(deposit.Loan?.Borrower?.DisplayId, search);
+            var tag = (CmbPeriodFilter.SelectedItem as ComboBoxItem)?.Tag as string ?? string.Empty;
+            Enum.TryParse(tag, out DepositPeriod period);
+            return new DepositFilter(TxtSearch.Text, period);
         }
-
-        private static bool Contains(string text, string search)
-            => text != null && text.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
 
         private void Filter_Changed(object sender, EventArgs e)
         {
-            // Fires once during InitializeComponent (ComboBox SelectedIndex="0") before _view exists.
-            if (_view == null) return;
+            if (!_viewConstructed) return;
             RefreshAll();
+        }
+
+        /// <summary>Sets a number's text and gives it a small pop when the value really changed.</summary>
+        private void SetText(TextBlock label, string text)
+        {
+            if (label.Text == text) return;
+            label.Text = text;
+            if (IsLoaded && label.IsLoaded)
+                UiMotion.Pop(label);
         }
 
         /// <summary>Re-applies the filter and recomputes the counts, summary and empty state.</summary>
@@ -148,34 +134,26 @@ namespace CoinTrace.WPF.View
                 DataGridDeposits.SelectedItem = selected;
 
             var visible = _view.Cast<Deposit>().ToList();
-            int total = _deposits.Deposits.Count;
-            decimal sum = visible.Sum(d => d.Amount);
+            var summary = _deposits.Summarize(visible);
 
-            TxtDepositCount.Text = visible.Count == total ? total.ToString() : $"{visible.Count} of {total}";
-            TxtSummaryScope.Text = visible.Count == total ? "All deposits" : $"Filtered: {visible.Count} of {total} deposits";
-            TxtSumCount.Text = visible.Count.ToString();
-            TxtSumTotal.Text = sum.ToMoney();
-            TxtSumAverage.Text = (visible.Count == 0 ? 0m : Math.Round(sum / visible.Count, 2)).ToMoney();
-            TxtSumOwed.Text = _loans.TotalOutstanding.ToMoney();
+            SetText(TxtDepositCount, summary.Shown == summary.Total ? summary.Total.ToString() : T("CountOf", summary.Shown, summary.Total));
+            TxtSummaryScope.Text = summary.Shown == summary.Total ? T("SummaryAll") : T("SummaryFiltered", summary.Shown, summary.Total);
+            SetText(TxtSumCount, summary.Shown.ToString());
+            SetText(TxtSumTotal, summary.Sum.ToMoney());
+            SetText(TxtSumAverage, summary.Average.ToMoney());
+            SetText(TxtSumOwed, summary.StillOwed.ToMoney());
 
-            if (total == 0)
+            if (summary.Total == 0)
             {
-                TxtEmptyTitle.Text = "No deposits yet";
-                TxtEmptyHint.Text = _loans.Loans.Any(l => l.Remaining > 0m)
-                    ? "Click New Deposit when someone pays on a loan."
-                    : "Create a loan on the Loans page first, then record payments here.";
-                EmptyState.Visibility = Visibility.Visible;
+                TxtEmptyTitle.Text = T("EmptyNoneTitle");
+                TxtEmptyHint.Text = _loans.Loans.Any(l => l.Remaining > 0m) ? T("EmptyNoneHint") : T("EmptyNoneNoLoans");
             }
             else if (visible.Count == 0)
             {
-                TxtEmptyTitle.Text = "No deposits match the filter";
-                TxtEmptyHint.Text = "Try a different search or time period.";
-                EmptyState.Visibility = Visibility.Visible;
+                TxtEmptyTitle.Text = T("EmptyNoMatchTitle");
+                TxtEmptyHint.Text = T("EmptyNoMatchHint");
             }
-            else
-            {
-                EmptyState.Visibility = Visibility.Collapsed;
-            }
+            UiMotion.FadeVisibility(EmptyState, visible.Count == 0);
 
             UpdateSelectionState();
         }
@@ -208,15 +186,15 @@ namespace CoinTrace.WPF.View
 
             if (!hasSelection)
             {
-                TxtHeaderHint.Text = "Select a deposit to edit or remove it.";
+                TxtHeaderHint.Text = T("HeaderHintDefault");
             }
             else
             {
                 var loan = deposit.Loan;
                 TxtHeaderHint.Text = loan == null
-                    ? $"{deposit.DisplayId} · {deposit.Amount.ToMoney()} on {deposit.Date.ToDateText()}"
-                    : $"{deposit.DisplayId} · {deposit.Amount.ToMoney()} from {loan.Borrower?.Name} on {loan.DisplayName} · "
-                      + (loan.Remaining > 0m ? $"{loan.Remaining.ToMoney()} still left on the loan." : "loan fully paid.");
+                    ? T("HeaderHintPlain", deposit.DisplayId, deposit.Amount.ToMoney(), deposit.Date.ToDateText())
+                    : T("HeaderHintLoan", deposit.DisplayId, deposit.Amount.ToMoney(), loan.Borrower?.Name, loan.DisplayName)
+                      + (loan.Remaining > 0m ? T("HeaderHintLeft", loan.Remaining.ToMoney()) : T("HeaderHintPaid"));
             }
         }
 
@@ -243,18 +221,20 @@ namespace CoinTrace.WPF.View
 
         // ================================================================ overlay plumbing
 
-        private bool IsOverlayOpen => OverlayScrim.Visibility == Visibility.Visible;
+        private bool IsOverlayOpen => DepositEditorCard.Visibility == Visibility.Visible
+            || DeleteConfirmCard.Visibility == Visibility.Visible;
 
         private void ShowOverlay(Border card)
         {
             DepositEditorCard.Visibility = card == DepositEditorCard ? Visibility.Visible : Visibility.Collapsed;
             DeleteConfirmCard.Visibility = card == DeleteConfirmCard ? Visibility.Visible : Visibility.Collapsed;
-            OverlayScrim.Visibility = Visibility.Visible;
+            UiMotion.FadeVisibility(OverlayScrim, true);
+            UiMotion.FadeIn(card, risePx: 10);
         }
 
         private void CloseOverlay()
         {
-            OverlayScrim.Visibility = Visibility.Collapsed;
+            UiMotion.FadeVisibility(OverlayScrim, false);
             DepositEditorCard.Visibility = Visibility.Collapsed;
             DeleteConfirmCard.Visibility = Visibility.Collapsed;
             _editing = null;
@@ -323,13 +303,11 @@ namespace CoinTrace.WPF.View
 
         private static string FormatInput(decimal value) => value.ToString("0.##", CultureInfo.CurrentCulture);
 
-        private static void SetMessage(TextBlock target, string message, Brush brush = null)
+        /// <summary>Message line under a form; the colour is a theme token so it follows Light/Dark.</summary>
+        private static void SetMessage(TextBlock target, string message, string brushKey = null)
         {
             target.Text = message;
-            if (brush != null)
-                target.Foreground = brush;
-            else
-                target.SetResourceReference(TextBlock.ForegroundProperty, "SidebarTextMuted");
+            target.SetResourceReference(TextBlock.ForegroundProperty, brushKey ?? "SidebarTextMuted");
         }
 
         // ================================================================ new / edit deposit
@@ -345,11 +323,11 @@ namespace CoinTrace.WPF.View
 
             _loanPicker.Refresh();   // paid-off loans drop out, the edited deposit's loan stays in
 
-            TxtEditorTitle.Text = isEdit ? "Edit Deposit" : "New Deposit";
+            TxtEditorTitle.Text = isEdit ? T("EditorEditTitle") : T("EditorNewTitle");
             TxtEditorSubtitle.Text = isEdit
-                ? $"{deposit.DisplayId} · recorded for {deposit.Date.ToDateText()}"
-                : "Record money received on a loan.";
-            BtnConfirmDeposit.Content = isEdit ? "Save" : "Deposit";
+                ? T("EditorEditSubtitle", deposit.DisplayId, deposit.Date.ToDateText())
+                : T("EditorNewSubtitle");
+            BtnConfirmDeposit.Content = isEdit ? Loc.Get("Str_Common_Save") : T("Deposit");
 
             CmbDepositLoan.SelectedItem = deposit?.Loan;
             if (!isEdit && _loanPicker.Count == 1)
@@ -403,17 +381,17 @@ namespace CoinTrace.WPF.View
 
             LoanInfoPanel.Visibility = Visibility.Visible;
             TxtLoanPerson.Text = loan.Borrower == null
-                ? "(unknown borrower)"
+                ? T("UnknownBorrower")
                 : $"{loan.Borrower.Name}  ·  {loan.Borrower.DisplayId}";
 
             // While editing, this deposit's own amount isn't "paid" yet from the form's point of view.
             decimal ownAmount = _editing != null && _editing.LoanId == loan.Id ? _editing.Amount : 0m;
             TxtLoanTotal.Text = loan.TotalOwed.ToMoney();   // includes late fees charged
             TxtLoanTotal.ToolTip = loan.LateFees > 0m
-                ? $"{loan.TotalDue.ToMoney()} + {loan.LateFees.ToMoney()} late fees"
+                ? T("LoanTotalTip", loan.TotalDue.ToMoney(), loan.LateFees.ToMoney())
                 : null;
             TxtLoanPerson.ToolTip = loan.NextInstallment != null && loan.Remaining > 0m
-                ? $"Next: {loan.NextAmountDue.ToMoney()} · {loan.DueText.ToLowerInvariant()}. Payments go to the oldest unpaid instalment first."
+                ? T("LoanNextTip", loan.NextAmountDue.ToMoney(), loan.DueText.ToLowerInvariant())
                 : null;
             TxtLoanPaid.Text = (loan.AmountPaid - ownAmount).ToMoney();
             TxtLoanLeft.Text = _deposits.AvailableFor(loan, _editing).ToMoney();
@@ -432,34 +410,34 @@ namespace CoinTrace.WPF.View
 
             if (_loanPicker.Count == 0)
             {
-                SetMessage(TxtDepositValidation, "There are no loans with money left. Create a loan on the Loans page first.", ErrorBrush);
+                SetMessage(TxtDepositValidation, T("ValNoLoans"), "SidebarErrorFg");
                 return null;
             }
 
             // Untouched form - a neutral prompt, not red errors.
             if (loan == null && string.IsNullOrWhiteSpace(TxtDepositAmount.Text))
             {
-                SetMessage(TxtDepositValidation, "Pick a loan and enter the amount.");
+                SetMessage(TxtDepositValidation, T("ValidationPrompt"));
                 return null;
             }
             if (loan == null)
             {
-                SetMessage(TxtDepositValidation, "Pick the loan this payment is for.");
+                SetMessage(TxtDepositValidation, T("ValPickLoan"));
                 return null;
             }
             if (string.IsNullOrWhiteSpace(TxtDepositAmount.Text))
             {
-                SetMessage(TxtDepositValidation, "Enter the amount received.");
+                SetMessage(TxtDepositValidation, T("ValEnterAmount"));
                 return null;
             }
             if (!TryParseAmount(TxtDepositAmount.Text, out var amount))
             {
-                SetMessage(TxtDepositValidation, "The amount isn't a valid number.", ErrorBrush);
+                SetMessage(TxtDepositValidation, T("ValAmountInvalid"), "SidebarErrorFg");
                 return null;
             }
             if (DpDepositDate.SelectedDate == null)
             {
-                SetMessage(TxtDepositValidation, "Pick the date it was paid (or type one, e.g. " + DateTime.Today.ToString("d") + ").", ErrorBrush);
+                SetMessage(TxtDepositValidation, T("ValDateMissing", DateTime.Today.ToString("d")), "SidebarErrorFg");
                 return null;
             }
 
@@ -472,21 +450,34 @@ namespace CoinTrace.WPF.View
                 AccountId = AccountPicker.SelectedId(CmbDepositAccount)
             };
 
-            var error = _deposits.Validate(details, _editing);
-            if (error != null)
+            var issue = _deposits.Check(details, _editing);
+            if (issue.Error != DepositError.None)
             {
-                SetMessage(TxtDepositValidation, error, ErrorBrush);
+                SetMessage(TxtDepositValidation, IssueText(issue), "SidebarErrorFg");
                 return null;
             }
 
             var leftAfter = _deposits.AvailableFor(loan, _editing) - amount;
             if (leftAfter <= 0m)
-                SetMessage(TxtDepositValidation, "This pays the loan off in full - its status will change to Paid.", SuccessBrush);
+                SetMessage(TxtDepositValidation, T("ValPaysOff"), "SidebarSuccessFg");
             else
-                SetMessage(TxtDepositValidation, $"{leftAfter.ToMoney()} will be left on {loan.DisplayName} after this deposit.");
+                SetMessage(TxtDepositValidation, T("ValLeftAfter", leftAfter.ToMoney(), loan.DisplayName));
 
             BtnConfirmDeposit.IsEnabled = true;
             return details;
+        }
+
+        /// <summary>The translated text for a problem found by <see cref="DepositManager.Check"/>.</summary>
+        private static string IssueText(DepositIssue issue)
+        {
+            switch (issue.Error)
+            {
+                case DepositError.AmountTooHigh: return T("Err_AmountTooHigh", ((decimal)issue.Arg).ToMoney());
+                case DepositError.DateBeforeLoan: return T("Err_DateBeforeLoan", ((DateTime)issue.Arg).ToDateText());
+                case DepositError.AlreadyPaid:
+                case DepositError.NoteTooLong: return T("Err_" + issue.Error, issue.Arg);
+                default: return T("Err_" + issue.Error);
+            }
         }
 
         private void BtnConfirmDeposit_Click(object sender, RoutedEventArgs e) => SaveDeposit();
@@ -512,7 +503,7 @@ namespace CoinTrace.WPF.View
             catch (Exception ex)
             {
                 // Keep the dialog open so nothing typed is lost.
-                SetMessage(TxtDepositValidation, $"Couldn't save: {ex.Message}", ErrorBrush);
+                SetMessage(TxtDepositValidation, T("CouldntSave", ex.Message), "SidebarErrorFg");
                 return;
             }
 
@@ -529,9 +520,9 @@ namespace CoinTrace.WPF.View
 
             var loan = deposit.Loan;
             TxtDeleteMessage.Text = loan == null
-                ? $"{deposit.DisplayId} ({deposit.Amount.ToMoney()} on {deposit.Date.ToDateText()}) will be permanently removed."
-                : $"{deposit.DisplayId}: {deposit.Amount.ToMoney()} from {loan.Borrower?.Name ?? "(unknown)"} on \"{loan.DisplayName}\" ({deposit.Date.ToDateText()}).\n\n"
-                  + $"The loan's paid amount goes back down by {deposit.Amount.ToMoney()}, so {(loan.Remaining + deposit.Amount).ToMoney()} will be left on it.";
+                ? T("DeletePlain", deposit.DisplayId, deposit.Amount.ToMoney(), deposit.Date.ToDateText())
+                : T("DeleteLoan", deposit.DisplayId, deposit.Amount.ToMoney(), loan.Borrower?.Name ?? T("UnknownShort"),
+                    loan.DisplayName, deposit.Date.ToDateText(), (loan.Remaining + deposit.Amount).ToMoney());
             TxtDeleteError.Visibility = Visibility.Collapsed;
 
             ShowOverlay(DeleteConfirmCard);
@@ -552,7 +543,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                TxtDeleteError.Text = $"Couldn't remove: {ex.Message}";
+                TxtDeleteError.Text = T("CouldntRemove", ex.Message);
                 TxtDeleteError.Visibility = Visibility.Visible;
                 return;
             }
@@ -582,26 +573,7 @@ namespace CoinTrace.WPF.View
 
         /// <summary>The grid as it is on screen: same filter, same sort order.</summary>
         private ExportDocument BuildExport()
-        {
-            var rows = DataGridDeposits.Items.OfType<Deposit>().ToList();
-            var document = new ExportDocument
-            {
-                Title = "Deposits",
-                Subtitle = ExportHelper.ShownText(rows.Count, _deposits.Deposits.Count, "deposit")
-            };
-
-            var table = document.AddSection();
-            table.AddColumn("ID", ExportKind.Text, 0.6)
-                 .AddColumn("Date paid", ExportKind.Date, 0.9)
-                 .AddColumn("Loan", ExportKind.Text, 1.6)
-                 .AddColumn("Person", ExportKind.Text, 1.4)
-                 .AddColumn("Amount", ExportKind.Money, 1)
-                 .AddColumn("Note", ExportKind.Text, 2.4);
-            foreach (var d in rows)
-                table.AddRow(d.DisplayId, d.Date, d.Loan?.DisplayName ?? string.Empty, d.Loan?.Borrower?.Name ?? string.Empty, d.Amount, d.Note);
-            table.Totals = new object[] { null, "Total", null, null, rows.Sum(d => d.Amount), null };
-            return document;
-        }
+            => _deposits.BuildExport(DataGridDeposits.Items.OfType<Deposit>().ToList(), key => Loc.Get(key));
 
         // ================================================================ receipt
 
@@ -616,7 +588,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Window.GetWindow(this), $"Couldn't make the receipt:\n\n{ex.Message}", "Receipt",
+                MessageBox.Show(Window.GetWindow(this), T("ReceiptFailed", ex.Message), T("Receipt"),
                     MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }

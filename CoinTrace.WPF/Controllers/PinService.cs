@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Security.Cryptography;
 
@@ -50,13 +50,13 @@ namespace CoinTrace.WPF.Services
         {
             pin = pin ?? string.Empty;
             if (pin.Length < MinLength || pin.Length > MaxLength)
-                return $"Use {MinLength} to {MaxLength} digits.";
+                return Loc.Format("Str_Settings_PinLength", MinLength, MaxLength);
             if (!pin.All(char.IsDigit))
-                return "Use digits only.";
+                return Loc.Get("Str_Settings_PinDigits");
             if (pin.Distinct().Count() == 1)
-                return "Don't use the same digit all the way through.";
+                return Loc.Get("Str_Settings_PinSame");
             if (IsSequence(pin))
-                return "Avoid a simple sequence like 1234.";
+                return Loc.Get("Str_Settings_PinSequence");
             return null;
         }
 

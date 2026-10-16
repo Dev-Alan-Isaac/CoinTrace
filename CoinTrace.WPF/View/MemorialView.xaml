@@ -27,77 +27,139 @@
             Visibility="Collapsed" />
 
         <Border
-            Width="480"
-            Padding="32"
+            Width="500"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
             Background="{DynamicResource CardBg}"
             BorderBrush="{DynamicResource CardBorder}"
             BorderThickness="1"
-            CornerRadius="10">
+            CornerRadius="16"
+            SnapsToDevicePixels="True">
 
             <Border.Effect>
                 <DropShadowEffect
-                    BlurRadius="30"
-                    Opacity="0.35"
-                    ShadowDepth="8"
+                    BlurRadius="40"
+                    Opacity="0.4"
+                    ShadowDepth="10"
                     Color="Black" />
             </Border.Effect>
 
-            <StackPanel HorizontalAlignment="Center">
+            <StackPanel>
 
-                <!--
-                    Optional photo of the person, shown as a circle. Same
-                    fallback approach as the background: starts Collapsed,
-                    only shown (in place of the flower icon below) if
-                    PhotoPath resolves to a real image file.
-                -->
-                <Ellipse
-                    x:Name="EllipsePhoto"
-                    Width="96"
-                    Height="96"
-                    Margin="0,0,0,14"
-                    Stroke="{DynamicResource CardBorder}"
-                    StrokeThickness="1"
-                    Visibility="Collapsed" />
+                <!--  Soft accent crown behind the portrait  -->
+                <Border
+                    Height="84"
+                    Background="{DynamicResource AccentGradient}"
+                    CornerRadius="15,15,0,0"
+                    Opacity="0.9">
+                    <materialDesign:PackIcon
+                        Width="110"
+                        Height="110"
+                        Margin="0,-20,-24,-30"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Foreground="White"
+                        Kind="FlowerTulip"
+                        Opacity="0.14" />
+                </Border>
 
-                <materialDesign:PackIcon
-                    x:Name="IconFallback"
-                    Width="32"
-                    Height="32"
-                    Margin="0,0,0,12"
-                    HorizontalAlignment="Center"
-                    Foreground="{DynamicResource TextSecondary}"
-                    Kind="FlowerTulip" />
+                <StackPanel Margin="36,0,36,32" HorizontalAlignment="Stretch">
 
-                <!--  PLACEHOLDER - replace with the real name  -->
-                <TextBlock
-                    x:Name="TxtMemorialName"
-                    HorizontalAlignment="Center"
-                    FontSize="20"
-                    FontWeight="Bold"
-                    Foreground="{DynamicResource TextPrimary}"
-                    Text="{DynamicResource Str_Memorial_Name}"
-                    TextAlignment="Center"
-                    TextWrapping="Wrap" />
+                    <!--
+                        Portrait: ring + optional photo. The photo (circle) starts
+                        Collapsed and is only shown, in place of the flower icon,
+                        if PhotoPath resolves to a real image file.
+                    -->
+                    <Grid
+                        Width="124"
+                        Height="124"
+                        Margin="0,-62,0,18"
+                        HorizontalAlignment="Center">
+                        <Ellipse Fill="{DynamicResource CardBg}" />
+                        <Ellipse
+                            Stroke="{DynamicResource AccentColor}"
+                            StrokeThickness="2"
+                            Opacity="0.55" />
+                        <Ellipse
+                            Margin="8"
+                            Fill="{DynamicResource AccentColorSubtle}" />
+                        <Ellipse
+                            x:Name="EllipsePhoto"
+                            Margin="8"
+                            Visibility="Collapsed" />
+                        <materialDesign:PackIcon
+                            x:Name="IconFallback"
+                            Width="44"
+                            Height="44"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Foreground="{DynamicResource AccentColor}"
+                            Kind="FlowerTulip" />
+                    </Grid>
 
-                <!--  PLACEHOLDER - replace with the real dates  -->
-                <TextBlock
-                    x:Name="TxtMemorialDates"
-                    Margin="0,4,0,16"
-                    HorizontalAlignment="Center"
-                    FontSize="13"
-                    Foreground="{DynamicResource TextSecondary}"
-                    Text="{DynamicResource Str_Memorial_Dates}" />
+                    <!--  PLACEHOLDER - replace with the real name  -->
+                    <TextBlock
+                        x:Name="TxtMemorialName"
+                        HorizontalAlignment="Center"
+                        FontSize="26"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TextPrimary}"
+                        Text="{DynamicResource Str_Memorial_Name}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
 
-                <!--  PLACEHOLDER - replace with the real message  -->
-                <TextBlock
-                    x:Name="TxtMemorialMessage"
-                    FontSize="13"
-                    Foreground="{DynamicResource TextPrimary}"
-                    Text="{DynamicResource Str_Memorial_Message}"
-                    TextAlignment="Center"
-                    TextWrapping="Wrap" />
+                    <!--  PLACEHOLDER - replace with the real dates  -->
+                    <Border
+                        Margin="0,10,0,0"
+                        Padding="14,4"
+                        HorizontalAlignment="Center"
+                        Background="{DynamicResource AccentColorSubtle}"
+                        CornerRadius="12">
+                        <TextBlock
+                            x:Name="TxtMemorialDates"
+                            FontSize="12.5"
+                            FontWeight="Medium"
+                            Foreground="{DynamicResource AccentColor}"
+                            Text="{DynamicResource Str_Memorial_Dates}" />
+                    </Border>
+
+                    <!--  Ornamental divider  -->
+                    <Grid Margin="0,22,0,18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border
+                            Height="1"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource CardBorder}" />
+                        <materialDesign:PackIcon
+                            Grid.Column="1"
+                            Width="16"
+                            Height="16"
+                            Margin="12,0"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Kind="HeartOutline" />
+                        <Border
+                            Grid.Column="2"
+                            Height="1"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource CardBorder}" />
+                    </Grid>
+
+                    <!--  PLACEHOLDER - replace with the real message  -->
+                    <TextBlock
+                        x:Name="TxtMemorialMessage"
+                        FontSize="14"
+                        FontStyle="Italic"
+                        Foreground="{DynamicResource TextPrimary}"
+                        LineHeight="22"
+                        Text="{DynamicResource Str_Memorial_Message}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+
+                </StackPanel>
 
             </StackPanel>
 
@@ -125,12 +187,18 @@
             <Button.Template>
                 <ControlTemplate TargetType="Button">
                     <Border
+                        x:Name="Chrome"
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
                         CornerRadius="18">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Button.Template>
             <materialDesign:PackIcon

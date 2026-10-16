@@ -163,10 +163,10 @@
                             Height="26"
                             Padding="10,0"
                             Click="BtnReceipt_Click"
-                            ToolTip="Save a printable receipt for this payment (PDF)">
+                            ToolTip="{DynamicResource Str_LoanDetail_ReceiptTip}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" Kind="ReceiptTextOutline" />
-                                <TextBlock VerticalAlignment="Center" Text="Receipt" />
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_LoanDetail_Receipt}" />
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -196,7 +196,7 @@
                             Margin="0,0,12,0"
                             Click="BtnOpenPhoto_Click"
                             Cursor="Hand"
-                            ToolTip="Open the photo">
+                            ToolTip="{DynamicResource Str_LoanDetail_PhotoTip}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border
@@ -230,9 +230,9 @@
                                 ToolTip="{Binding Description}" />
                             <TextBlock Margin="0,3,0,0" Style="{StaticResource DialogHint}">
                                 <Run Text="{Binding DisplayId, Mode=OneWay}" />
-                                <Run Text=" · worth about " />
+                                <Run Text="{DynamicResource Str_LoanDetail_WorthAbout}" />
                                 <Run Text="{Binding EstimatedValue, Converter={StaticResource Money}, Mode=OneWay}" />
-                                <Run Text=" · received " />
+                                <Run Text="{DynamicResource Str_LoanDetail_ReceivedOn}" />
                                 <Run Text="{Binding ReceivedDate, Converter={StaticResource Date}, Mode=OneWay}" />
                             </TextBlock>
                             <TextBlock
@@ -267,23 +267,23 @@
                                 Margin="0,0,6,0"
                                 Padding="10,0"
                                 Click="BtnCollateralReturned_Click"
-                                Content="Returned"
-                                ToolTip="Mark it as given back to the borrower today" />
+                                Content="{DynamicResource Str_LoanDetail_Returned}"
+                                ToolTip="{DynamicResource Str_LoanDetail_ReturnedTip}" />
                             <Button
                                 x:Name="BtnKept"
                                 Height="28"
                                 Margin="0,0,6,0"
                                 Padding="10,0"
                                 Click="BtnCollateralKept_Click"
-                                Content="Kept"
-                                ToolTip="Mark it as kept because the loan wasn't paid" />
+                                Content="{DynamicResource Str_LoanDetail_Kept}"
+                                ToolTip="{DynamicResource Str_LoanDetail_KeptTip}" />
                             <Button
                                 Width="28"
                                 Height="28"
                                 Margin="0,0,4,0"
                                 Click="BtnEditCollateral_Click"
                                 Style="{StaticResource NeutralIconButtonStyle}"
-                                ToolTip="Edit">
+                                ToolTip="{DynamicResource Str_Common_Edit}">
                                 <materialDesign:PackIcon
                                     Width="15"
                                     Height="15"
@@ -297,7 +297,7 @@
                                 Height="28"
                                 Click="BtnRemoveCollateral_Click"
                                 Style="{StaticResource IconButtonStyle}"
-                                ToolTip="Remove">
+                                ToolTip="{DynamicResource Str_LoanDetail_Remove}">
                                 <materialDesign:PackIcon
                                     Width="15"
                                     Height="15"
@@ -398,7 +398,7 @@
                         Content="✕"
                         Foreground="{DynamicResource SidebarText}"
                         Style="{StaticResource NeutralIconButtonStyle}"
-                        ToolTip="Close (Esc)" />
+                        ToolTip="{DynamicResource Str_Loan_CloseTip}" />
                 </Grid>
 
                 <!--  ===== Figures =====  -->
@@ -408,21 +408,21 @@
                     Columns="5">
                     <Border Margin="0,0,8,0" Style="{StaticResource StatBox}">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource StatLabel}" Text="TOTAL OWED" />
+                            <TextBlock Style="{StaticResource StatLabel}" Text="{DynamicResource Str_LoanDetail_TotalOwed}" />
                             <TextBlock x:Name="TxtOwed" Style="{StaticResource FigureValue}" />
                             <TextBlock x:Name="TxtOwedSub" Style="{StaticResource FigureSub}" />
                         </StackPanel>
                     </Border>
                     <Border Margin="0,0,8,0" Style="{StaticResource StatBox}">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource StatLabel}" Text="PAID" />
+                            <TextBlock Style="{StaticResource StatLabel}" Text="{DynamicResource Str_LoanDetail_Paid}" />
                             <TextBlock x:Name="TxtPaid" Style="{StaticResource FigureValue}" />
                             <TextBlock x:Name="TxtPaidSub" Style="{StaticResource FigureSub}" />
                         </StackPanel>
                     </Border>
                     <Border Margin="0,0,8,0" Style="{StaticResource StatBox}">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource StatLabel}" Text="LEFT TO PAY" />
+                            <TextBlock Style="{StaticResource StatLabel}" Text="{DynamicResource Str_LoanDetail_LeftToPay}" />
                             <TextBlock
                                 x:Name="TxtLeft"
                                 Foreground="{DynamicResource AccentColor}"
@@ -432,14 +432,14 @@
                     </Border>
                     <Border Margin="0,0,8,0" Style="{StaticResource StatBox}">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource StatLabel}" Text="NEXT PAYMENT" />
+                            <TextBlock Style="{StaticResource StatLabel}" Text="{DynamicResource Str_LoanDetail_NextPayment}" />
                             <TextBlock x:Name="TxtNext" Style="{StaticResource FigureValue}" />
                             <TextBlock x:Name="TxtNextSub" Style="{StaticResource FigureSub}" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource StatBox}">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource StatLabel}" Text="BORROWER RECORD" />
+                            <TextBlock Style="{StaticResource StatLabel}" Text="{DynamicResource Str_LoanDetail_BorrowerRecord}" />
                             <TextBlock
                                 x:Name="TxtReliability"
                                 FontFamily="Segoe UI"
@@ -455,37 +455,37 @@
                         x:Name="BtnReminder"
                         Click="BtnReminder_Click"
                         Style="{StaticResource ActionButton}"
-                        ToolTip="A ready-made message about the next payment, to paste into SMS or Messenger">
+                        ToolTip="{DynamicResource Str_LoanDetail_ReminderTip}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="MessageTextOutline" />
-                            <TextBlock VerticalAlignment="Center" Text="Reminder message" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_LoanDetail_Reminder}" />
                         </StackPanel>
                     </Button>
                     <Button
                         Click="BtnStatement_Click"
                         Style="{StaticResource ActionButton}"
-                        ToolTip="A printable PDF for the borrower: all their loans, payments and balance">
+                        ToolTip="{DynamicResource Str_LoanDetail_StatementTip}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FileAccountOutline" />
-                            <TextBlock VerticalAlignment="Center" Text="Borrower statement" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_LoanDetail_Statement}" />
                         </StackPanel>
                     </Button>
                     <Button
                         Click="BtnPay_Click"
                         Style="{StaticResource ActionButton}"
-                        ToolTip="Record a payment received on this loan">
+                        ToolTip="{DynamicResource Str_LoanDetail_PayTip}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="CashPlus" />
-                            <TextBlock VerticalAlignment="Center" Text="Record payment" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_LoanDetail_Pay}" />
                         </StackPanel>
                     </Button>
                     <Button
                         Click="BtnEdit_Click"
                         Style="{StaticResource ActionButton}"
-                        ToolTip="Change the amount, dates, payment plan or late fee">
+                        ToolTip="{DynamicResource Str_LoanDetail_EditTip}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="PencilOutline" />
-                            <TextBlock VerticalAlignment="Center" Text="Edit loan" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_LoanDetail_Edit}" />
                         </StackPanel>
                     </Button>
                     <TextBlock
@@ -510,7 +510,7 @@
                         Style="{StaticResource ModeToggleButtonStyle}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="CalendarCheckOutline" />
-                            <TextBlock x:Name="TxtTabSchedule" VerticalAlignment="Center" Text="Schedule" />
+                            <TextBlock x:Name="TxtTabSchedule" VerticalAlignment="Center" Text="{DynamicResource Str_LoanDetail_TabSchedule}" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton
@@ -521,7 +521,7 @@
                         Style="{StaticResource ModeToggleButtonStyle}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="CashCheck" />
-                            <TextBlock x:Name="TxtTabPayments" VerticalAlignment="Center" Text="Payments" />
+                            <TextBlock x:Name="TxtTabPayments" VerticalAlignment="Center" Text="{DynamicResource Str_LoanDetail_TabPayments}" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton
@@ -532,7 +532,7 @@
                         Style="{StaticResource ModeToggleButtonStyle}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ShieldCheckOutline" />
-                            <TextBlock x:Name="TxtTabCollateral" VerticalAlignment="Center" Text="Collateral" />
+                            <TextBlock x:Name="TxtTabCollateral" VerticalAlignment="Center" Text="{DynamicResource Str_LoanDetail_TabCollateral}" />
                         </StackPanel>
                     </RadioButton>
                 </UniformGrid>
@@ -558,12 +558,12 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Style="{StaticResource ListHeader}" Text="#" />
-                                <TextBlock Grid.Column="1" Style="{StaticResource ListHeader}" Text="DUE" />
-                                <TextBlock Grid.Column="2" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="AMOUNT" />
-                                <TextBlock Grid.Column="3" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="LATE FEE" />
-                                <TextBlock Grid.Column="4" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="PAID" />
-                                <TextBlock Grid.Column="5" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="LEFT" />
-                                <TextBlock Grid.Column="6" Margin="18,0,0,0" Style="{StaticResource ListHeader}" Text="STATUS" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource ListHeader}" Text="{DynamicResource Str_LoanDetail_ColDue}" />
+                                <TextBlock Grid.Column="2" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="{DynamicResource Str_LoanDetail_ColAmount}" />
+                                <TextBlock Grid.Column="3" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="{DynamicResource Str_LoanDetail_ColLateFee}" />
+                                <TextBlock Grid.Column="4" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="{DynamicResource Str_LoanDetail_Paid}" />
+                                <TextBlock Grid.Column="5" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="{DynamicResource Str_LoanDetail_ColLeft}" />
+                                <TextBlock Grid.Column="6" Margin="18,0,0,0" Style="{StaticResource ListHeader}" Text="{DynamicResource Str_LoanDetail_ColStatus}" />
                             </Grid>
                         </Border>
                         <TextBlock
@@ -590,10 +590,10 @@
                                     <ColumnDefinition Width="115" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource ListHeader}" Text="RECEIPT" />
-                                <TextBlock Grid.Column="1" Style="{StaticResource ListHeader}" Text="DATE PAID" />
-                                <TextBlock Grid.Column="2" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="AMOUNT" />
-                                <TextBlock Grid.Column="3" Margin="18,0,0,0" Style="{StaticResource ListHeader}" Text="NOTE" />
+                                <TextBlock Style="{StaticResource ListHeader}" Text="{DynamicResource Str_LoanDetail_ColReceipt}" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource ListHeader}" Text="{DynamicResource Str_LoanDetail_ColDatePaid}" />
+                                <TextBlock Grid.Column="2" HorizontalAlignment="Right" Style="{StaticResource ListHeader}" Text="{DynamicResource Str_LoanDetail_ColAmount}" />
+                                <TextBlock Grid.Column="3" Margin="18,0,0,0" Style="{StaticResource ListHeader}" Text="{DynamicResource Str_LoanDetail_ColNote}" />
                             </Grid>
                         </Border>
                         <TextBlock
@@ -612,14 +612,14 @@
                             <TextBlock
                                 VerticalAlignment="Center"
                                 Style="{StaticResource DialogHint}"
-                                Text="What the borrower left as security, with a photo. Mark it Returned when the loan is paid." />
+                                Text="{DynamicResource Str_LoanDetail_CollateralIntro}" />
                             <Button
                                 HorizontalAlignment="Right"
                                 Click="BtnAddCollateral_Click"
                                 Style="{StaticResource PrimaryButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Plus" />
-                                    <TextBlock VerticalAlignment="Center" Text="Add item" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_LoanDetail_AddItem}" />
                                 </StackPanel>
                             </Button>
                         </Grid>
@@ -680,7 +680,7 @@
                             <TextBlock
                                 x:Name="TxtCollateralTitle"
                                 Style="{StaticResource DialogTitle}"
-                                Text="Add collateral" />
+                                Text="{DynamicResource Str_LoanDetail_AddCollateral}" />
                             <TextBlock
                                 x:Name="TxtCollateralSubtitle"
                                 Style="{StaticResource DialogSubtitle}" />
@@ -694,15 +694,15 @@
                             Content="✕"
                             Foreground="{DynamicResource SidebarText}"
                             Style="{StaticResource NeutralIconButtonStyle}"
-                            ToolTip="Close (Esc)" />
+                            ToolTip="{DynamicResource Str_Loan_CloseTip}" />
                     </Grid>
 
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="What is it? *" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_LoanDetail_ColDescription}" />
                     <TextBox
                         x:Name="TxtColDescription"
                         MaxLength="200"
                         TextChanged="CollateralEditor_Changed"
-                        ToolTip="e.g. iPhone 13 blue with charger, Honda Click OR/CR, gold necklace" />
+                        ToolTip="{DynamicResource Str_LoanDetail_ColDescriptionTip}" />
 
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -711,15 +711,15 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Worth about" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_LoanDetail_ColWorth}" />
                             <TextBox
                                 x:Name="TxtColValue"
                                 Style="{StaticResource AmountTextBoxStyle}"
                                 TextChanged="CollateralEditor_Changed"
-                                ToolTip="Rough value (optional)" />
+                                ToolTip="{DynamicResource Str_LoanDetail_ColWorthTip}" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Received on *" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_LoanDetail_ColReceived}" />
                             <DatePicker
                                 x:Name="DpColReceived"
                                 SelectedDateChanged="CollateralEditor_Changed"
@@ -734,14 +734,14 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Status" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_LoanDetail_ColStatusLabel}" />
                             <ComboBox x:Name="CmbColStatus" SelectionChanged="CollateralEditor_Changed" />
                         </StackPanel>
                         <StackPanel x:Name="PanelColReturned" Grid.Column="2">
                             <TextBlock
                                 x:Name="LblColReturned"
                                 Style="{StaticResource DialogFieldLabel}"
-                                Text="Returned on" />
+                                Text="{DynamicResource Str_LoanDetail_ColReturnedOn}" />
                             <DatePicker
                                 x:Name="DpColReturned"
                                 SelectedDateChanged="CollateralEditor_Changed"
@@ -749,7 +749,7 @@
                         </StackPanel>
                     </Grid>
 
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Photo" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_LoanDetail_ColPhoto}" />
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -781,26 +781,26 @@
                                     Height="30"
                                     Margin="0,0,8,0"
                                     Click="BtnChoosePhoto_Click"
-                                    Content="Choose photo..." />
+                                    Content="{DynamicResource Str_LoanDetail_ChoosePhoto}" />
                                 <Button
                                     x:Name="BtnRemovePhoto"
                                     Height="30"
                                     Click="BtnRemovePhoto_Click"
-                                    Content="Remove photo" />
+                                    Content="{DynamicResource Str_LoanDetail_RemovePhoto}" />
                             </StackPanel>
                             <TextBlock
                                 x:Name="TxtPhotoHint"
                                 Style="{StaticResource DialogHint}"
-                                Text="A copy is kept with your data (and in backups), so the original can be moved or deleted." />
+                                Text="{DynamicResource Str_LoanDetail_PhotoNote}" />
                         </StackPanel>
                     </Grid>
 
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Notes" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_LoanDetail_Notes}" />
                     <TextBox
                         x:Name="TxtColNotes"
                         MaxLength="500"
                         Style="{StaticResource MultilineTextBoxStyle}"
-                        ToolTip="Condition, serial number, where it's kept..." />
+                        ToolTip="{DynamicResource Str_LoanDetail_NotesTip}" />
 
                     <TextBlock
                         x:Name="TxtColValidation"
@@ -815,12 +815,12 @@
                             Width="90"
                             Margin="0,0,8,0"
                             Click="BtnCloseInner_Click"
-                            Content="Cancel" />
+                            Content="{DynamicResource Str_Common_Cancel}" />
                         <Button
                             x:Name="BtnSaveCollateral"
                             Width="90"
                             Click="BtnSaveCollateral_Click"
-                            Content="Add"
+                            Content="{DynamicResource Str_LoanDetail_Add}"
                             IsEnabled="False"
                             Style="{StaticResource PrimaryButtonStyle}" />
                     </StackPanel>
@@ -835,7 +835,7 @@
             Style="{StaticResource DialogCard}"
             Visibility="Collapsed">
             <StackPanel Margin="20">
-                <TextBlock Style="{StaticResource DialogTitle}" Text="Remove this item?" />
+                <TextBlock Style="{StaticResource DialogTitle}" Text="{DynamicResource Str_LoanDetail_RemoveItem}" />
                 <TextBlock
                     x:Name="TxtRemoveCollateral"
                     Margin="0,6,0,0"
@@ -858,11 +858,11 @@
                         Width="90"
                         Margin="0,0,8,0"
                         Click="BtnCloseInner_Click"
-                        Content="Cancel" />
+                        Content="{DynamicResource Str_Common_Cancel}" />
                     <Button
                         Width="90"
                         Click="BtnConfirmRemoveCollateral_Click"
-                        Content="Remove"
+                        Content="{DynamicResource Str_LoanDetail_Remove}"
                         Style="{StaticResource DangerButtonStyle}" />
                 </StackPanel>
             </StackPanel>

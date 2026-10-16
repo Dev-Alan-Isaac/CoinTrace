@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -72,7 +72,7 @@ namespace CoinTrace.WPF.Services
             public BackupKind Kind { get; set; }
             public long SizeBytes { get; set; }
 
-            public string KindLabel => Kind == BackupKind.Auto ? "Automatic" : Kind == BackupKind.BeforeRestore ? "Before restore" : "Manual";
+            public string KindLabel => Loc.Get(Kind == BackupKind.Auto ? "Str_Settings_BkKindAuto" : Kind == BackupKind.BeforeRestore ? "Str_Settings_BkKindBefore" : "Str_Settings_BkKindManual");
             public string SizeText => SizeBytes < 1024 ? $"{SizeBytes} B" : SizeBytes < 1024 * 1024 ? $"{SizeBytes / 1024.0:0.#} KB" : $"{SizeBytes / 1024.0 / 1024.0:0.#} MB";
             public string CreatedText => $"{Fmt.Date(Created)} {Created:HH:mm}";
         }
@@ -125,7 +125,7 @@ namespace CoinTrace.WPF.Services
         /// <summary>Writes a backup straight to <paramref name="zipPath"/> (e.g. a USB stick or cloud folder picked in a Save dialog).</summary>
         public void SaveCopyTo(string zipPath)
         {
-            if (string.IsNullOrWhiteSpace(zipPath)) throw new ArgumentException("Pick where to save the backup.");
+            if (string.IsNullOrWhiteSpace(zipPath)) throw new ArgumentException(Loc.Get("Str_Settings_BkPickWhere"));
             var folder = Path.GetDirectoryName(zipPath);
             if (!string.IsNullOrEmpty(folder)) Directory.CreateDirectory(folder);
             WriteZip(zipPath, BackupKind.Manual);
@@ -135,7 +135,7 @@ namespace CoinTrace.WPF.Services
         {
             var present = DataFiles.Where(f => File.Exists(Path.Combine(DataFolder, f))).ToList();
             if (present.Count == 0)
-                throw new InvalidOperationException("There's no data to back up yet.");
+                throw new InvalidOperationException(Loc.Get("Str_Settings_BkNoData"));
 
             // Build in a temp file, then move into place - a failed backup never leaves a broken zip behind.
             string temp = zipPath + ".tmp";
@@ -254,7 +254,7 @@ namespace CoinTrace.WPF.Services
         /// </summary>
         public List<string> Inspect(string zipPath)
         {
-            if (!File.Exists(zipPath)) throw new InvalidDataException("That backup file doesn't exist any more.");
+            if (!File.Exists(zipPath)) throw new InvalidDataException(Loc.Get("Str_Settings_BkMissing"));
 
             try
             {
@@ -276,7 +276,7 @@ namespace CoinTrace.WPF.Services
                     }
 
                     if (found.Count == 0)
-                        throw new InvalidDataException("This zip isn't a Coin Trace backup - it has none of the data files.");
+                        throw new InvalidDataException(Loc.Get("Str_Settings_BkNotBackup"));
 
                     // Photos: only entries named the way the app names them.
                     found.AddRange(zip.Entries.Select(e => e.FullName.Replace('\\', '/')).Where(IsPhotoEntry).Distinct(StringComparer.OrdinalIgnoreCase));
@@ -284,10 +284,10 @@ namespace CoinTrace.WPF.Services
                 }
             }
             catch (InvalidDataException) { throw; }
-            catch (JsonException ex) { throw new InvalidDataException($"A file inside the backup is damaged: {ex.Message}"); }
+            catch (JsonException ex) { throw new InvalidDataException(Loc.Format("Str_Settings_BkDamaged", ex.Message)); }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                throw new InvalidDataException($"Couldn't read the backup: {ex.Message}");
+                throw new InvalidDataException(Loc.Format("Str_Settings_BkUnreadable", ex.Message));
             }
         }
 

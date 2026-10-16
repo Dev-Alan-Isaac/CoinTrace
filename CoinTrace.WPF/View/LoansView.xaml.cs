@@ -26,7 +26,11 @@ namespace CoinTrace.WPF.View
     public partial class LoansView : UserControl
     {
 
-        private static readonly Brush ErrorBrush = Freeze(new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44)));
+        private static string T(string key) => Loc.Get("Str_Loan_" + key);
+        private static string T(string key, params object[] args) => Loc.Format("Str_Loan_" + key, args);
+
+        // Filter handlers can fire during InitializeComponent, before later controls exist.
+        private bool _viewConstructed;
 
         private readonly LoanManager _loans = LoanManager.Instance;
         private readonly BorrowerManager _borrowers = BorrowerManager.Instance;
@@ -48,14 +52,10 @@ namespace CoinTrace.WPF.View
             public override string ToString() => Label;
         }
 
-        private static readonly FrequencyChoice[] Frequencies =
-        {
-            new FrequencyChoice(PaymentFrequency.Monthly, "Monthly"),
-            new FrequencyChoice(PaymentFrequency.TwiceAMonth, "Twice a month"),
-            new FrequencyChoice(PaymentFrequency.EveryTwoWeeks, "Every 2 weeks"),
-            new FrequencyChoice(PaymentFrequency.Weekly, "Weekly"),
-            new FrequencyChoice(PaymentFrequency.Daily, "Daily")
-        };
+        private static readonly FrequencyChoice[] Frequencies = Enum.GetValues(typeof(PaymentFrequency))
+            .Cast<PaymentFrequency>()
+            .Select(f => new FrequencyChoice(f, T("Freq_" + f)))
+            .ToArray();
 
         // Suggested end date: follows "start + term" until the user picks an end
         // date by hand; the Term buttons (1 month, 3 months, ...) set the term.
@@ -73,11 +73,12 @@ namespace CoinTrace.WPF.View
 
             // Own view (not the collection's shared default view), so this page's
             // filter/sort never leaks into anything else bound to the same list.
-            _view = new ListCollectionView(_loans.Loans) { Filter = FilterLoan };
+            _view = new ListCollectionView(_loans.Loans) { Filter = item => LoanManager.Matches(item as Loan, CurrentFilter()) };
             DataGridLoans.ItemsSource = _view;
 
             CmbLoanBorrower.ItemsSource = _borrowers.Borrowers;
             CmbLoanPriority.ItemsSource = Enum.GetValues(typeof(LoanPriority));
+            CmbLoanPriority.ItemTemplate = BuildTextTemplate("Str_Loan_Priority_");
             CmbFrequency.ItemsSource = Frequencies;
             CmbFrequency.SelectedIndex = 0;
 
@@ -95,16 +96,20 @@ namespace CoinTrace.WPF.View
 
             Loaded += LoansView_Loaded;
             Unloaded += LoansView_Unloaded;
+
+            _viewConstructed = true;
+        }
+
+        /// <summary>Dropdown items showing the translated name of an enum value.</summary>
+        private static DataTemplate BuildTextTemplate(string prefix)
+        {
+            var text = new FrameworkElementFactory(typeof(TextBlock));
+            text.SetBinding(TextBlock.TextProperty, new Binding { Converter = new EnumTextConverter(), ConverterParameter = prefix });
+            return new DataTemplate { VisualTree = text };
         }
 
         private void Loans_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
             => RefreshAll();
-
-        private static Brush Freeze(Brush brush)
-        {
-            brush.Freeze();
-            return brush;
-        }
 
         // ================================================================ load
 
@@ -117,8 +122,8 @@ namespace CoinTrace.WPF.View
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Couldn't load your loan data:\n\n{ex.Message}",
-                    "Loans",
+                    T("LoadFailed", ex.Message),
+                    T("Title"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }
@@ -141,44 +146,24 @@ namespace CoinTrace.WPF.View
 
         // ================================================================ filter + summary
 
-        private bool FilterLoan(object item)
+        /// <summary>The Find sidebar choices, read from each item's Tag (not its position).</summary>
+        private LoanFilter CurrentFilter()
         {
-            if (!(item is Loan loan)) return false;
+            // Called by the grid's filter, which can run before the sidebar controls exist.
+            if (!_viewConstructed) return LoanFilter.None;
 
-            // Status filter: 0 All, 1 Unpaid, 2 Partial, 3 Paid, 4 Overdue, 5 Not fully paid
-            switch (CmbStatusFilter?.SelectedIndex ?? 0)
-            {
-                case 1 when loan.Status != LoanStatus.Unpaid: return false;
-                case 2 when loan.Status != LoanStatus.Partial: return false;
-                case 3 when loan.Status != LoanStatus.Paid: return false;
-                case 4 when loan.Status != LoanStatus.Overdue: return false;
-                case 5 when loan.Status == LoanStatus.Paid: return false;
-            }
+            static string TagOf(ComboBox box) => (box.SelectedItem as ComboBoxItem)?.Tag as string ?? string.Empty;
 
-            // Priority filter: 0 All, 1 High, 2 Medium, 3 Low
-            switch (CmbPriorityFilter?.SelectedIndex ?? 0)
-            {
-                case 1 when loan.Priority != LoanPriority.High: return false;
-                case 2 when loan.Priority != LoanPriority.Medium: return false;
-                case 3 when loan.Priority != LoanPriority.Low: return false;
-            }
+            var statusTag = TagOf(CmbStatusFilter);
+            LoanStatus? status = Enum.TryParse(statusTag, out LoanStatus parsedStatus) ? parsedStatus : null;
+            LoanPriority? priority = Enum.TryParse(TagOf(CmbPriorityFilter), out LoanPriority parsedPriority) ? parsedPriority : null;
 
-            var search = TxtSearch?.Text?.Trim();
-            if (string.IsNullOrEmpty(search)) return true;
-
-            return Contains(loan.Name, search)
-                || Contains(loan.Borrower?.Name, search)
-                || Contains(loan.Borrower?.DisplayId, search)
-                || Contains(loan.DisplayId, search);
+            return new LoanFilter(TxtSearch.Text, status, statusTag == "NotFullyPaid", priority);
         }
-
-        private static bool Contains(string text, string search)
-            => text != null && text.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
 
         private void Filter_Changed(object sender, EventArgs e)
         {
-            // Fires once during InitializeComponent (ComboBox SelectedIndex="0") before _view exists.
-            if (_view == null) return;
+            if (!_viewConstructed) return;
             RefreshAll();
         }
 
@@ -194,40 +179,41 @@ namespace CoinTrace.WPF.View
                 DataGridLoans.SelectedItem = selected;
 
             var visible = _view.Cast<Loan>().ToList();
-            int total = _loans.Loans.Count;
+            var summary = _loans.Summarize(visible);
+            int total = summary.Total;
 
-            TxtLoanCount.Text = visible.Count == total
-                ? total.ToString()
-                : $"{visible.Count} of {total}";
+            SetText(TxtLoanCount, summary.Shown == total ? total.ToString() : T("CountOf", summary.Shown, total));
 
-            TxtSummaryScope.Text = visible.Count == total ? "All loans" : $"Filtered: {visible.Count} of {total} loans";
-            TxtSumCount.Text = visible.Count.ToString();
-            TxtSumLent.Text = visible.Sum(l => l.Principal).ToMoney();
-            TxtSumExpected.Text = visible.Sum(l => l.TotalOwed).ToMoney();   // includes late fees charged
-            TxtSumCollected.Text = visible.Sum(l => Math.Min(l.AmountPaid, l.TotalOwed)).ToMoney();
-            TxtSumOutstanding.Text = visible.Sum(l => l.Remaining).ToMoney();
-            TxtSumOverdue.Text = visible.Count(l => l.Status == LoanStatus.Overdue).ToString();
+            TxtSummaryScope.Text = summary.Shown == total ? T("SummaryAll") : T("SummaryFiltered", summary.Shown, total);
+            SetText(TxtSumCount, summary.Shown.ToString());
+            SetText(TxtSumLent, summary.Lent.ToMoney());
+            SetText(TxtSumExpected, summary.Expected.ToMoney());
+            SetText(TxtSumCollected, summary.Collected.ToMoney());
+            SetText(TxtSumOutstanding, summary.Outstanding.ToMoney());
+            SetText(TxtSumOverdue, summary.Overdue.ToString());
 
             if (total == 0)
             {
-                TxtEmptyTitle.Text = "No loans yet";
-                TxtEmptyHint.Text = _borrowers.Borrowers.Count == 0
-                    ? "Register a borrower first, then click New Loan."
-                    : "Click New Loan to lend to a borrower.";
-                EmptyState.Visibility = Visibility.Visible;
+                TxtEmptyTitle.Text = T("EmptyNoneTitle");
+                TxtEmptyHint.Text = _borrowers.Borrowers.Count == 0 ? T("EmptyNoneNoBorrowers") : T("EmptyNoneHint");
             }
             else if (visible.Count == 0)
             {
-                TxtEmptyTitle.Text = "No loans match the filter";
-                TxtEmptyHint.Text = "Try a different search, status or priority.";
-                EmptyState.Visibility = Visibility.Visible;
+                TxtEmptyTitle.Text = T("EmptyNoMatchTitle");
+                TxtEmptyHint.Text = T("EmptyNoMatchHint");
             }
-            else
-            {
-                EmptyState.Visibility = Visibility.Collapsed;
-            }
+            UiMotion.FadeVisibility(EmptyState, visible.Count == 0);
 
             UpdateSelectionState();
+        }
+
+        /// <summary>Sets a number/label's text and gives it a small pop when the value really changed.</summary>
+        private void SetText(TextBlock label, string text)
+        {
+            if (label.Text == text) return;
+            label.Text = text;
+            if (IsLoaded && label.IsLoaded)
+                UiMotion.Pop(label);
         }
 
         // ================================================================ grid
@@ -253,15 +239,15 @@ namespace CoinTrace.WPF.View
             bool hasSelection = loan != null;
 
             if (!hasSelection)
-                TxtHeaderHint.Text = "Right-click a loan to record a payment, see its details, edit or remove it. Double-click opens its details.";
+                TxtHeaderHint.Text = T("HeaderHintDefault");
             else if (loan.Status == LoanStatus.Paid)
-                TxtHeaderHint.Text = $"{loan.DisplayName} · {loan.Borrower?.Name} - fully paid.";
+                TxtHeaderHint.Text = T("HeaderHintPaid", loan.DisplayName, loan.Borrower?.Name);
             else
-                TxtHeaderHint.Text = $"{loan.DisplayName} · {loan.Borrower?.Name} - {loan.Remaining.ToMoney()} left of {loan.TotalOwed.ToMoney()}"
+                TxtHeaderHint.Text = T("HeaderHintLeft", loan.DisplayName, loan.Borrower?.Name, loan.Remaining.ToMoney(), loan.TotalOwed.ToMoney())
                     + (loan.NextDueDate.HasValue
-                        ? $" · next {loan.NextAmountDue.ToMoney()} {loan.DueText.ToLowerInvariant()} ({loan.NextDueDate.ToDateText()})."
+                        ? T("HeaderHintNext", loan.NextAmountDue.ToMoney(), loan.DueText.ToLowerInvariant(), loan.NextDueDate.ToDateText())
                         : ".")
-                    + (loan.LateFees > 0m ? $" Includes {loan.LateFees.ToMoney()} in late fees." : string.Empty);
+                    + (loan.LateFees > 0m ? T("HeaderHintLateFees", loan.LateFees.ToMoney()) : string.Empty);
         }
 
         private void SelectAndReveal(Loan loan)
@@ -305,15 +291,15 @@ namespace CoinTrace.WPF.View
 
             var menu = new ContextMenu();
 
-            var pay = MenuEntry("Record payment", "CashPlus", () => OpenPayment(loan));
+            var pay = MenuEntry(T("MenuPay"), "CashPlus", () => OpenPayment(loan));
             pay.IsEnabled = loan.Remaining > 0m;
             pay.InputGestureText = "P";
             menu.Items.Add(pay);
-            menu.Items.Add(MenuEntry("Details", "TextBoxSearchOutline", () => OpenDetails(loan)));
+            menu.Items.Add(MenuEntry(T("MenuDetails"), "TextBoxSearchOutline", () => OpenDetails(loan)));
             menu.Items.Add(new Separator());
-            menu.Items.Add(MenuEntry("Edit", "PencilOutline", () => OpenEditor(loan)));
+            menu.Items.Add(MenuEntry(T("MenuEdit"), "PencilOutline", () => OpenEditor(loan)));
 
-            var remove = MenuEntry("Remove", "DeleteOutline", () => OpenDeleteConfirm(loan));
+            var remove = MenuEntry(T("MenuRemove"), "DeleteOutline", () => OpenDeleteConfirm(loan));
             remove.InputGestureText = "Del";
             menu.Items.Add(remove);
 
@@ -338,7 +324,10 @@ namespace CoinTrace.WPF.View
 
         // ================================================================ overlay plumbing
 
-        private bool IsOverlayOpen => OverlayScrim.Visibility == Visibility.Visible;
+        private bool IsOverlayOpen => LoanEditorCard.Visibility == Visibility.Visible
+            || PaymentCard.Visibility == Visibility.Visible
+            || DeleteConfirmCard.Visibility == Visibility.Visible
+            || LoanDetails.Visibility == Visibility.Visible;
 
         private void ShowOverlay(FrameworkElement card)
         {
@@ -346,7 +335,8 @@ namespace CoinTrace.WPF.View
             PaymentCard.Visibility = card == PaymentCard ? Visibility.Visible : Visibility.Collapsed;
             DeleteConfirmCard.Visibility = card == DeleteConfirmCard ? Visibility.Visible : Visibility.Collapsed;
             LoanDetails.Visibility = card == LoanDetails ? Visibility.Visible : Visibility.Collapsed;
-            OverlayScrim.Visibility = Visibility.Visible;
+            UiMotion.FadeVisibility(OverlayScrim, true);
+            UiMotion.FadeIn(card, risePx: 10);
         }
 
         private void CloseOverlay()
@@ -366,7 +356,7 @@ namespace CoinTrace.WPF.View
                 }
             }
 
-            OverlayScrim.Visibility = Visibility.Collapsed;
+            UiMotion.FadeVisibility(OverlayScrim, false);
             LoanEditorCard.Visibility = Visibility.Collapsed;
             PaymentCard.Visibility = Visibility.Collapsed;
             DeleteConfirmCard.Visibility = Visibility.Collapsed;
@@ -465,9 +455,9 @@ namespace CoinTrace.WPF.View
             if (loan == null) return;
             _payingLoan = loan;
 
-            TxtPaySubtitle.Text = $"{loan.DisplayName} · money received on this loan.";
+            TxtPaySubtitle.Text = T("PaySubtitle", loan.DisplayName);
             TxtPayPerson.Text = loan.Borrower == null
-                ? "(unknown borrower)"
+                ? T("UnknownBorrower")
                 : $"{loan.Borrower.Name}  ·  {loan.Borrower.DisplayId}";
             TxtPayTotal.Text = loan.TotalOwed.ToMoney();
             TxtPayPaid.Text = loan.AmountPaid.ToMoney();
@@ -522,17 +512,17 @@ namespace CoinTrace.WPF.View
 
             if (string.IsNullOrWhiteSpace(TxtPayAmount.Text))
             {
-                ShowPayMessage("Enter the amount received.");
+                ShowPayMessage(T("PayEnter"));
                 return null;
             }
             if (!TryParseAmount(TxtPayAmount.Text, false, out var amount))
             {
-                ShowPayMessage("The amount is not a valid number.", "StatusErrorFg");
+                ShowPayMessage(T("PayInvalid"), "SidebarErrorFg");
                 return null;
             }
             if (DpPayDate.SelectedDate == null)
             {
-                ShowPayMessage("Pick the date it was paid (or type one, e.g. " + DateTime.Today.ToString("d") + ").", "StatusErrorFg");
+                ShowPayMessage(T("PayDateMissing", DateTime.Today.ToString("d")), "SidebarErrorFg");
                 return null;
             }
 
@@ -548,15 +538,15 @@ namespace CoinTrace.WPF.View
             var error = _deposits.Validate(details);
             if (error != null)
             {
-                ShowPayMessage(error, "StatusErrorFg");
+                ShowPayMessage(error, "SidebarErrorFg");
                 return null;
             }
 
             var leftAfter = _deposits.AvailableFor(loan) - amount;
             if (leftAfter <= 0m)
-                ShowPayMessage("This pays the loan off in full - its status will change to Paid.", "StatusSuccessFg");
+                ShowPayMessage(T("PayPaysOff"), "SidebarSuccessFg");
             else
-                ShowPayMessage($"{leftAfter.ToMoney()} will be left on {loan.DisplayName} after this payment.");
+                ShowPayMessage(T("PayLeftAfter", leftAfter.ToMoney(), loan.DisplayName));
 
             BtnConfirmPayment.IsEnabled = true;
             return details;
@@ -577,7 +567,7 @@ namespace CoinTrace.WPF.View
             catch (Exception ex)
             {
                 // Keep the dialog open so nothing typed is lost.
-                ShowPayMessage($"Couldn't save: {ex.Message}", "StatusErrorFg");
+                ShowPayMessage(T("CouldntSave", ex.Message), "SidebarErrorFg");
                 return;
             }
 
@@ -611,13 +601,11 @@ namespace CoinTrace.WPF.View
 
         private static string FormatInput(decimal value) => value.ToString("0.##", CultureInfo.CurrentCulture);
 
-        private static void SetMessage(TextBlock target, string message, Brush brush = null)
+        /// <summary>Message line under a form; the colour is a theme token so it follows Light/Dark.</summary>
+        private static void SetMessage(TextBlock target, string message, string brushKey = null)
         {
             target.Text = message;
-            if (brush != null)
-                target.Foreground = brush;
-            else
-                target.SetResourceReference(TextBlock.ForegroundProperty, "SidebarTextMuted");
+            target.SetResourceReference(TextBlock.ForegroundProperty, brushKey ?? "SidebarTextMuted");
         }
 
         // ================================================================ new / edit loan
@@ -627,11 +615,11 @@ namespace CoinTrace.WPF.View
             _editing = loan;
             bool isEdit = loan != null;
 
-            TxtEditorTitle.Text = isEdit ? "Edit Loan" : "New Loan";
+            TxtEditorTitle.Text = isEdit ? T("EditorEditTitle") : T("EditorNewTitle");
             TxtEditorSubtitle.Text = isEdit
-                ? $"{loan.DisplayId} · started {loan.StartDate.ToDateText()}"
-                : "Lend money to one of your borrowers.";
-            BtnConfirmLoan.Content = isEdit ? "Save" : "Create";
+                ? T("EditorEditSubtitle", loan.DisplayId, loan.StartDate.ToDateText())
+                : T("EditorNewSubtitle");
+            BtnConfirmLoan.Content = isEdit ? Loc.Get("Str_Common_Save") : T("Create");
 
             TxtLoanName.Text = loan?.Name ?? string.Empty;
             CmbLoanPriority.SelectedItem = loan?.Priority ?? LoanPriority.Medium;
@@ -664,13 +652,13 @@ namespace CoinTrace.WPF.View
             TxtLoanPaid.Text = isEdit ? FormatInput(loan.AmountPaid) : "0";
             TxtLoanPaid.IsReadOnly = isEdit;
             TxtLoanPaid.Focusable = !isEdit;
-            LblLoanPaid.Text = isEdit ? "Amount paid so far" : "Already paid before today";
+            LblLoanPaid.Text = isEdit ? T("FieldPaidSoFar") : T("FieldPaidBefore");
             int depositCount = isEdit ? _deposits.CountForLoan(loan) : 0;
             TxtLoanPaidHint.Text = !isEdit
-                ? "Usually 0. Later payments are recorded on the Deposits page."
+                ? T("PaidHintNewLong")
                 : depositCount == 0
-                    ? "Changes only through deposits - add payments on the Deposits page."
-                    : $"From {depositCount} deposit{(depositCount == 1 ? "" : "s")} - add, edit or remove payments on the Deposits page.";
+                    ? T("PaidHintNone")
+                    : T("PaidHintFrom", depositCount);
             TxtLoanNotes.Text = loan?.Notes ?? string.Empty;
 
             // Payment plan + late fee
@@ -781,7 +769,7 @@ namespace CoinTrace.WPF.View
             PanelInstallments.Visibility = installments ? Visibility.Visible : Visibility.Collapsed;
             PanelTerms.Visibility = installments ? Visibility.Collapsed : Visibility.Visible;
             DpEndDate.IsEnabled = !installments;
-            LblEndDate.Text = installments ? "Last payment due" : "Suggested end date";
+            LblEndDate.Text = installments ? T("FieldEndLast") : T("FieldEndSuggested");
         }
 
         private void CmbFrequency_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -803,13 +791,13 @@ namespace CoinTrace.WPF.View
         {
             if (PlanIsInstallments)
             {
-                TxtTermHint.Text = end.HasValue ? "Set by the payment plan below." : string.Empty;
+                TxtTermHint.Text = end.HasValue ? T("TermFollowsPlan") : string.Empty;
                 return;
             }
 
             if (end == null)
             {
-                TxtTermHint.Text = "No end date - this loan will never show as Overdue.";
+                TxtTermHint.Text = T("TermNoEnd");
                 return;
             }
 
@@ -820,9 +808,7 @@ namespace CoinTrace.WPF.View
             }
 
             string length = DescribeTerm(start.Value, end.Value);
-            TxtTermHint.Text = _endIsSuggested
-                ? $"Suggested: {length} after the start. Pick another date or term to change it."
-                : $"Custom end date: {length} after the start.";
+            TxtTermHint.Text = _endIsSuggested ? T("TermSuggested", length) : T("TermCustom", length);
         }
 
         /// <summary>"1 month", "6 months", "1 year", or "45 days" when it isn't a whole number of months.</summary>
@@ -833,13 +819,13 @@ namespace CoinTrace.WPF.View
                 if (start.AddMonths(months).Date == end.Date)
                 {
                     if (months % 12 == 0)
-                        return months == 12 ? "1 year" : $"{months / 12} years";
-                    return months == 1 ? "1 month" : $"{months} months";
+                        return months == 12 ? T("Len1Year") : T("LenYears", months / 12);
+                    return months == 1 ? T("Len1Month") : T("LenMonths", months);
                 }
             }
 
             int days = (int)(end.Date - start.Date).TotalDays;
-            return days == 1 ? "1 day" : $"{days} days";
+            return days == 1 ? T("Len1Day") : T("LenDays", days);
         }
 
         private void LoanEditor_Changed(object sender, EventArgs e)
@@ -881,37 +867,37 @@ namespace CoinTrace.WPF.View
 
             if (_borrowers.Borrowers.Count == 0)
             {
-                SetMessage(TxtLoanValidation, "Register a borrower on the Borrowers page first.", ErrorBrush);
+                SetMessage(TxtLoanValidation, T("ValRegisterBorrower"), "SidebarErrorFg");
                 return null;
             }
 
             // A fresh, untouched form gets a neutral prompt rather than red errors.
             if (borrower == null && string.IsNullOrWhiteSpace(TxtLoanPrincipal.Text))
             {
-                SetMessage(TxtLoanValidation, "Pick a borrower and enter an amount.");
+                SetMessage(TxtLoanValidation, T("ValidationPrompt"));
                 return null;
             }
 
             if (!principalOk)
             {
                 SetMessage(TxtLoanValidation,
-                    string.IsNullOrWhiteSpace(TxtLoanPrincipal.Text) ? "Enter the amount borrowed." : "Amount borrowed isn't a valid number.",
-                    string.IsNullOrWhiteSpace(TxtLoanPrincipal.Text) ? null : ErrorBrush);
+                    string.IsNullOrWhiteSpace(TxtLoanPrincipal.Text) ? T("ValEnterPrincipal") : T("ValPrincipalInvalid"),
+                    string.IsNullOrWhiteSpace(TxtLoanPrincipal.Text) ? null : "SidebarErrorFg");
                 return null;
             }
             if (!rateOk)
             {
-                SetMessage(TxtLoanValidation, "Interest isn't a valid number.", ErrorBrush);
+                SetMessage(TxtLoanValidation, T("ValRateInvalid"), "SidebarErrorFg");
                 return null;
             }
             if (!paidOk)
             {
-                SetMessage(TxtLoanValidation, "Amount paid isn't a valid number.", ErrorBrush);
+                SetMessage(TxtLoanValidation, T("ValPaidInvalid"), "SidebarErrorFg");
                 return null;
             }
             if (startDate == null)
             {
-                SetMessage(TxtLoanValidation, "Pick a start date (or type one, e.g. " + DateTime.Today.ToString("d") + ").", ErrorBrush);
+                SetMessage(TxtLoanValidation, T("ValStartMissing", DateTime.Today.ToString("d")), "SidebarErrorFg");
                 return null;
             }
 
@@ -922,12 +908,12 @@ namespace CoinTrace.WPF.View
             {
                 if (!int.TryParse((TxtInstallmentCount.Text ?? string.Empty).Trim(), NumberStyles.Integer, CultureInfo.CurrentCulture, out count) || count < 2)
                 {
-                    SetMessage(TxtLoanValidation, "Enter how many payments (2 or more), or choose One payment.", ErrorBrush);
+                    SetMessage(TxtLoanValidation, T("ValPaymentsCount"), "SidebarErrorFg");
                     return null;
                 }
                 if (DpFirstDue.SelectedDate == null)
                 {
-                    SetMessage(TxtLoanValidation, "Pick when the first payment is due.", ErrorBrush);
+                    SetMessage(TxtLoanValidation, T("ValFirstDueMissing"), "SidebarErrorFg");
                     return null;
                 }
                 endDate = LoanSchedule.LastDueDate(count, SelectedFrequency, DpFirstDue.SelectedDate);
@@ -938,14 +924,14 @@ namespace CoinTrace.WPF.View
 
             if (!TryParseAmount(TxtLateFee.Text, emptyIsZero: true, out var lateFee) || lateFee < 0m)
             {
-                SetMessage(TxtLoanValidation, "Late fee isn't a valid amount.", ErrorBrush);
+                SetMessage(TxtLoanValidation, T("ValLateFeeInvalid"), "SidebarErrorFg");
                 return null;
             }
             var graceText = (TxtGraceDays.Text ?? string.Empty).Trim();
             int grace = 3;
             if (graceText.Length > 0 && !int.TryParse(graceText, NumberStyles.Integer, CultureInfo.CurrentCulture, out grace))
             {
-                SetMessage(TxtLoanValidation, "Grace days must be a whole number.", ErrorBrush);
+                SetMessage(TxtLoanValidation, T("ValGraceInvalid"), "SidebarErrorFg");
                 return null;
             }
 
@@ -974,22 +960,36 @@ namespace CoinTrace.WPF.View
 
             UpdatePlanPreview(details);
 
-            var error = _loans.Validate(details);
-            if (error != null)
+            var issue = _loans.Check(details);
+            if (issue.Error != LoanError.None)
             {
-                SetMessage(TxtLoanValidation, error, ErrorBrush);
+                SetMessage(TxtLoanValidation, IssueText(issue), "SidebarErrorFg");
                 return null;
             }
 
             var total = Loan.CalculateTotal(principal, rate) + details.LateFees;
             var left = total - paid;
             SetMessage(TxtLoanValidation, left <= 0m
-                ? $"{borrower.Name} has paid this loan in full."
-                : $"{borrower.Name} will pay {total.ToMoney()} in total · {left.ToMoney()} left"
-                  + (endDate.HasValue ? $" · {(installments ? "last payment" : "due")} {endDate.Value.ToDateText()}." : "."));
+                ? T("ValPaidInFull", borrower.Name)
+                : T("ValWillPay", borrower.Name, total.ToMoney(), left.ToMoney())
+                  + (endDate.HasValue ? T(installments ? "ValLastPayment" : "ValDue", endDate.Value.ToDateText()) : "."));
 
             BtnConfirmLoan.IsEnabled = true;
             return details;
+        }
+
+        /// <summary>The translated text for a validation problem found by <see cref="LoanManager.Check"/>.</summary>
+        private static string IssueText(LoanIssue issue)
+        {
+            switch (issue.Error)
+            {
+                case LoanError.PaidOverTotal: return T("Err_PaidOverTotal", ((decimal)issue.Arg).ToMoney());
+                case LoanError.InterestTooHigh: return T("Err_InterestTooHigh", ((decimal)issue.Arg).ToString("0"));
+                case LoanError.NameTooLong:
+                case LoanError.InstallmentsRange:
+                case LoanError.GraceRange: return T("Err_" + issue.Error, issue.Arg);
+                default: return T("Err_" + issue.Error);
+            }
         }
 
         /// <summary>The plan line ("6 monthly payments of ₱3,325.00 · Oct 15 to Mar 15") and the late-fee line.</summary>
@@ -998,17 +998,17 @@ namespace CoinTrace.WPF.View
             if (details.HasInstallments && details.FirstDueDate.HasValue)
             {
                 var last = LoanSchedule.LastDueDate(details.InstallmentCount, details.Frequency, details.FirstDueDate);
-                TxtPlanPreview.Text = $"{LoanSchedule.DescribePlan(details)} · {details.FirstDueDate.ToDateText()} to {last.ToDateText()}";
+                TxtPlanPreview.Text = T("PlanRange", LoanSchedule.DescribePlan(details), details.FirstDueDate.ToDateText(), last.ToDateText());
             }
             else
             {
-                TxtPlanPreview.Text = $"One payment of {details.TotalDue.ToMoney()}"
-                    + (details.EndDate.HasValue ? $", due {details.EndDate.ToDateText()}" : " - no due date");
+                TxtPlanPreview.Text = T("PlanOnePayment", details.TotalDue.ToMoney())
+                    + (details.EndDate.HasValue ? T("PlanDue", details.EndDate.ToDateText()) : T("PlanNoDue"));
             }
 
             TxtLateFeeHint.Text = details.LateFee > 0m
-                ? $"{details.LateFee.ToMoney()} is added once to any payment still unpaid {details.LateFeeGraceDays} day{(details.LateFeeGraceDays == 1 ? "" : "s")} after its due date."
-                : "No late fee. Enter an amount to charge one automatically when a payment is late.";
+                ? T("LateFeeHint", details.LateFee.ToMoney(), details.LateFeeGraceDays)
+                : T("LateFeeNone");
         }
 
         private void BtnConfirmLoan_Click(object sender, RoutedEventArgs e) => SaveLoan();
@@ -1033,7 +1033,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                SetMessage(TxtLoanValidation, $"Couldn't save: {ex.Message}", ErrorBrush);
+                SetMessage(TxtLoanValidation, T("CouldntSave", ex.Message), "SidebarErrorFg");
                 return;
             }
 
@@ -1051,20 +1051,20 @@ namespace CoinTrace.WPF.View
         {
             _pendingDelete = loan;
 
-            var who = loan.Borrower?.Name ?? "(unknown borrower)";
+            var who = loan.Borrower?.Name ?? T("UnknownBorrower");
             int depositCount = _deposits.CountForLoan(loan);
             string depositsLine = depositCount == 0
                 ? string.Empty
-                : $"\n\nIts {depositCount} deposit{(depositCount == 1 ? "" : "s")} on the Deposits page will be removed too.";
+                : "\n\n" + T("DeleteDeposits", depositCount);
 
             int collateralCount = 0;
             try { CollateralManager.Instance.EnsureLoaded(); collateralCount = CollateralManager.Instance.ForLoan(loan).Count(); } catch { }
             if (collateralCount > 0)
-                depositsLine += $"\n\nIts {collateralCount} collateral record{(collateralCount == 1 ? "" : "s")} (and photos) will be removed too.";
+                depositsLine += "\n\n" + T("DeleteCollateral", collateralCount);
 
             TxtDeleteMessage.Text = (loan.Remaining > 0m
-                ? $"\"{loan.DisplayName}\" for {who} still has {loan.Remaining.ToMoney()} left to pay. Removing it deletes the record permanently."
-                : $"\"{loan.DisplayName}\" for {who} (fully paid) will be permanently removed.")
+                ? T("DeleteOwes", loan.DisplayName, who, loan.Remaining.ToMoney())
+                : T("DeletePaid", loan.DisplayName, who))
                 + depositsLine;
             TxtDeleteError.Visibility = Visibility.Collapsed;
 
@@ -1087,7 +1087,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                TxtDeleteError.Text = $"Couldn't remove: {ex.Message}";
+                TxtDeleteError.Text = T("CouldntRemove", ex.Message);
                 TxtDeleteError.Visibility = Visibility.Visible;
                 return;
             }
@@ -1111,6 +1111,9 @@ namespace CoinTrace.WPF.View
             TxtSearch.Focus();
         }
 
+        private void BtnToggleFind_Click(object sender, RoutedEventArgs e)
+            => UiMotion.FadeVisibility(FindSidebar, FindSidebar.Visibility != Visibility.Visible);
+
         // ================================================================ export
 
         private void BtnExport_Click(object sender, RoutedEventArgs e)
@@ -1118,37 +1121,19 @@ namespace CoinTrace.WPF.View
 
         /// <summary>The grid as it is on screen: same filter, same sort order.</summary>
         private ExportDocument BuildExport()
-        {
-            var rows = DataGridLoans.Items.OfType<Loan>().ToList();
-            var document = new ExportDocument
-            {
-                Title = "Loans",
-                Subtitle = ExportHelper.ShownText(rows.Count, _loans.Loans.Count, "loan")
-            };
+            => _loans.BuildExport(DataGridLoans.Items.OfType<Loan>().ToList(), key => Loc.Get(key));
+    }
 
-            var table = document.AddSection();
-            table.AddColumn("ID", ExportKind.Text, 0.6)
-                 .AddColumn("Loan", ExportKind.Text, 1.6)
-                 .AddColumn("Borrower", ExportKind.Text, 1.4)
-                 .AddColumn("Priority", ExportKind.Text, 0.7)
-                 .AddColumn("Borrowed", ExportKind.Money, 1.1)
-                 .AddColumn("Interest", ExportKind.Percent, 0.7)
-                 .AddColumn("Total", ExportKind.Money, 1.1)
-                 .AddColumn("Paid", ExportKind.Money, 1.1)
-                 .AddColumn("Left", ExportKind.Money, 1.1)
-                 .AddColumn("Status", ExportKind.Text, 0.7)
-                 .AddColumn("Start", ExportKind.Date, 0.9)
-                 .AddColumn("Next due", ExportKind.Date, 0.9);
-            foreach (var l in rows)
-                table.AddRow(l.DisplayId, l.DisplayName, l.Borrower?.Name ?? string.Empty, l.Priority.ToString(),
-                    l.Principal, l.InterestRate, l.TotalOwed, l.AmountPaid, l.Remaining, l.Status.ToString(), l.StartDate,
-                    l.Remaining > 0m ? l.NextDueDate : null);
-            table.Totals = new object[]
-            {
-                null, "Total", null, null, rows.Sum(l => l.Principal), null,
-                rows.Sum(l => l.TotalOwed), rows.Sum(l => l.AmountPaid), rows.Sum(l => l.Remaining), null, null, null
-            };
-            return document;
-        }
+    /// <summary>
+    /// Shows an enum value in the current language: looks up
+    /// <c>{ConverterParameter}{value}</c> (e.g. Str_Loan_Status_Paid).
+    /// </summary>
+    public sealed class EnumTextConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+            => value == null ? string.Empty : Loc.Get((parameter as string ?? string.Empty) + value);
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            => Binding.DoNothing;
     }
 }

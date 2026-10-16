@@ -381,8 +381,8 @@ namespace CoinTrace.WPF.View
 
             // Theme tokens via SetResourceReference so the colour follows Light/Dark switches.
             TxtBorrowerValidation.SetResourceReference(TextBlock.ForegroundProperty,
-                level == ValidationLevel.Error ? "StatusErrorFg"
-                : level == ValidationLevel.Warning ? "StatusWarningFg"
+                level == ValidationLevel.Error ? "SidebarErrorFg"
+                : level == ValidationLevel.Warning ? "SidebarWarningFg"
                 : "SidebarTextMuted");
         }
 

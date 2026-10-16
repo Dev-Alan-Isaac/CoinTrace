@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -158,7 +158,7 @@ namespace CoinTrace.WPF.Controllers
 
             if (max <= 0m)
             {
-                var empty = MutedText("Nothing recorded in the last 12 months yet.", 12);
+                var empty = MutedText(CoinTrace.WPF.Services.Loc.Get("Str_Report_ChartEmpty"), 12);
                 empty.HorizontalAlignment = HorizontalAlignment.Center;
                 empty.VerticalAlignment = VerticalAlignment.Center;
                 plot.Children.Add(empty);
@@ -243,7 +243,7 @@ namespace CoinTrace.WPF.Controllers
     /// </summary>
     public class RankedBarList : UserControl
     {
-        public string EmptyText { get; set; } = "Nothing to show yet.";
+        public string EmptyText { get; set; } = CoinTrace.WPF.Services.Loc.Get("Str_Report_EmptyDefault");
 
         public void SetData(IEnumerable<ReportCalculator.RankedRow> rows, bool showPercent = true)
         {
@@ -316,7 +316,7 @@ namespace CoinTrace.WPF.Controllers
                 Grid.SetColumnSpan(bar, 2);
                 item.Children.Add(bar);
 
-                item.ToolTip = $"{row.Label}: {row.Amount.ToMoney()} ({row.Percent:0.#}% of the total)";
+                item.ToolTip = CoinTrace.WPF.Services.Loc.Format("Str_Report_ShareTip", row.Label, row.Amount.ToMoney(), row.Percent.ToString("0.#"));
                 stack.Children.Add(item);
             }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -70,9 +70,9 @@ namespace CoinTrace.WPF.Services
                 case ReportPeriod.ThisYear:
                     return new DateRange { From = new DateTime(today.Year, 1, 1), To = new DateTime(today.Year, 12, 31), Label = today.Year.ToString(CultureInfo.CurrentCulture) };
                 case ReportPeriod.Last12Months:
-                    return new DateRange { From = monthStart.AddMonths(-11), To = today, Label = "Last 12 months" };
+                    return new DateRange { From = monthStart.AddMonths(-11), To = today, Label = Loc.Get("Str_Report_PeriodLast12") };
                 default:
-                    return new DateRange { Label = "All time" };
+                    return new DateRange { Label = Loc.Get("Str_Report_PeriodAll") };
             }
         }
 
@@ -193,8 +193,8 @@ namespace CoinTrace.WPF.Services
                     int count = g.Count();
                     return new RankedRow
                     {
-                        Label = borrower?.Name ?? "(unknown borrower)",
-                        Sub = $"{borrower?.DisplayId} · {count} loan{(count == 1 ? "" : "s")}",
+                        Label = borrower?.Name ?? Loc.Get("Str_Loan_UnknownBorrower"),
+                        Sub = Loc.Format("Str_Report_BorrowerSub", borrower?.DisplayId, count),
                         Amount = g.Sum(l => l.Remaining),
                         Icon = "AccountOutline",
                         Color = "#3987E5"
@@ -213,7 +213,7 @@ namespace CoinTrace.WPF.Services
                     return new StatusRow
                     {
                         Status = s,
-                        Label = s.ToString(),
+                        Label = Loc.Get("Str_Loan_Status_" + s),
                         Count = inStatus.Count,
                         Remaining = inStatus.Sum(l => l.Remaining),
                         Percent = loanCount == 0 ? 0 : inStatus.Count * 100.0 / loanCount
@@ -317,7 +317,7 @@ namespace CoinTrace.WPF.Services
                     return new RankedRow
                     {
                         Label = info.Label,
-                        Sub = $"{count} payment{(count == 1 ? "" : "s")}",
+                        Sub = Loc.Format("Str_Report_PaymentsSub", count),
                         Amount = g.Sum(e => e.Amount),
                         Icon = info.Icon,
                         Color = info.Color

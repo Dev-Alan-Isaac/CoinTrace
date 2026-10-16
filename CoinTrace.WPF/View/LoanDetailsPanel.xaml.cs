@@ -26,8 +26,8 @@ namespace CoinTrace.WPF.View
         private readonly LoanManager _loans = LoanManager.Instance;
         private readonly CollateralManager _collateral = CollateralManager.Instance;
 
-        private static readonly Brush ErrorBrush = Frozen(Color.FromRgb(0xEF, 0x44, 0x44));
-        private static readonly Brush OkBrush = Frozen(Color.FromRgb(0x16, 0xA3, 0x4A));
+        private static string T(string key) => Loc.Get("Str_LoanDetail_" + key);
+        private static string T(string key, params object[] args) => Loc.Format("Str_LoanDetail_" + key, args);
 
         private Loan _loan;
 
@@ -50,9 +50,9 @@ namespace CoinTrace.WPF.View
 
             CmbColStatus.ItemsSource = new[]
             {
-                new KeyValuePairItem(CollateralStatus.Held, "Held - I still have it"),
-                new KeyValuePairItem(CollateralStatus.Returned, "Returned to the borrower"),
-                new KeyValuePairItem(CollateralStatus.Kept, "Kept (loan not paid)")
+                new KeyValuePairItem(CollateralStatus.Held, T("StatusHeld")),
+                new KeyValuePairItem(CollateralStatus.Returned, T("StatusReturned")),
+                new KeyValuePairItem(CollateralStatus.Kept, T("StatusKept"))
             };
 
             Reminder.CloseRequested += (s, e) => CloseInner();
@@ -81,7 +81,7 @@ namespace CoinTrace.WPF.View
         {
             _loan = loan ?? throw new ArgumentNullException(nameof(loan));
             try { _collateral.EnsureLoaded(); }
-            catch (Exception ex) { ShowActionMessage($"Couldn't load collateral: {ex.Message}", ok: false); }
+            catch (Exception ex) { ShowActionMessage(T("LoadFailed", ex.Message), ok: false); }
 
             CloseInner();
             ShowActionMessage(null, true);
@@ -100,44 +100,45 @@ namespace CoinTrace.WPF.View
 
             var borrower = loan.Borrower;
             TxtLoanTitle.Text = $"{loan.DisplayName}  ·  {loan.DisplayId}";
-            TxtLoanSubtitle.Text = (borrower?.Name ?? "(unknown borrower)")
+            TxtLoanSubtitle.Text = (borrower?.Name ?? Loc.Get("Str_Loan_UnknownBorrower"))
                 + (string.IsNullOrWhiteSpace(borrower?.Contact) ? string.Empty : $" · {borrower.Contact.Trim()}")
-                + $" · started {loan.StartDate.ToDateText()}"
-                + (loan.InterestRate > 0m ? $" · {loan.Principal.ToMoney()} at {loan.InterestRate:0.##}%" : $" · {loan.Principal.ToMoney()}");
+                + T("SubStarted", loan.StartDate.ToDateText())
+                + (loan.InterestRate > 0m ? T("SubAt", loan.Principal.ToMoney(), loan.InterestRate.ToString("0.##")) : $" · {loan.Principal.ToMoney()}");
             TxtPlan.Text = loan.PlanText
-                + (loan.LateFee > 0m ? $"  ·  late fee {loan.LateFee.ToMoney()} after {loan.LateFeeGraceDays} day{(loan.LateFeeGraceDays == 1 ? "" : "s")}" : string.Empty);
+                + (loan.LateFee > 0m ? T("PlanLateFee", loan.LateFee.ToMoney(), loan.LateFeeGraceDays) : string.Empty);
 
             SetStatusBadge(loan.Status);
 
             // Figures
             TxtOwed.Text = loan.TotalOwed.ToMoney();
-            TxtOwedSub.Text = loan.LateFees > 0m ? $"incl. {loan.LateFees.ToMoney()} late fees" : $"{loan.InterestAmount.ToMoney()} interest";
+            TxtOwedSub.Text = loan.LateFees > 0m ? T("OwedInclFees", loan.LateFees.ToMoney()) : T("OwedInterest", loan.InterestAmount.ToMoney());
             TxtPaid.Text = loan.AmountPaid.ToMoney();
-            TxtPaidSub.Text = $"{loan.PaidPercent:0.#}% · last {loan.LastPaymentDate.ToDateText()}";
+            TxtPaidSub.Text = T("PaidSub", loan.PaidPercent.ToString("0.#"), loan.LastPaymentDate.ToDateText());
             TxtLeft.Text = loan.Remaining.ToMoney();
-            TxtLeftSub.Text = loan.LateAmount > 0m ? $"{loan.LateAmount.ToMoney()} overdue" : loan.Remaining > 0m ? "nothing overdue" : "fully paid";
-            TxtLeftSub.Foreground = loan.LateAmount > 0m ? ErrorBrush : (Brush)FindResource("SidebarTextMuted");
+            TxtLeftSub.Text = loan.LateAmount > 0m ? T("LeftOverdue", loan.LateAmount.ToMoney()) : loan.Remaining > 0m ? T("LeftNothingOverdue") : T("LeftFullyPaid");
+            TxtLeftSub.SetResourceReference(TextBlock.ForegroundProperty, loan.LateAmount > 0m ? "SidebarErrorFg" : "SidebarTextMuted");
 
             var next = loan.NextInstallment;
             if (loan.Remaining <= 0m || next == null)
             {
                 TxtNext.Text = "-";
-                TxtNextSub.Text = "Nothing left to pay";
+                TxtNextSub.Text = T("NextNone");
             }
             else
             {
                 TxtNext.Text = next.Left.ToMoney();
                 TxtNextSub.Text = (loan.HasInstallments ? $"#{next.Number} · " : string.Empty)
-                    + (next.DueDate.HasValue ? $"{next.DueDate.ToDateText()} · {next.StateLabel.ToLowerInvariant()}" : "no due date");
+                    + (next.DueDate.HasValue ? $"{next.DueDate.ToDateText()} · {next.StateLabel.ToLowerInvariant()}" : T("NextNoDue"));
             }
 
             var reliability = borrower?.Reliability ?? BorrowerReliability.None;
             TxtReliability.Text = reliability.Label;
-            TxtReliability.Foreground = reliability.Rating == ReliabilityRating.OnTime ? OkBrush
-                : reliability.Rating == ReliabilityRating.OftenLate ? ErrorBrush
-                : reliability.Rating == ReliabilityRating.SometimesLate ? Frozen(Color.FromRgb(0xD9, 0x77, 0x06))
-                : (Brush)FindResource("SidebarText");
-            TxtReliabilitySub.Text = reliability.DueCount == 0 ? "Nothing due yet" : $"{reliability.OnTimeCount} of {reliability.DueCount} on time";
+            TxtReliability.SetResourceReference(TextBlock.ForegroundProperty,
+                reliability.Rating == ReliabilityRating.OnTime ? "SidebarSuccessFg"
+                : reliability.Rating == ReliabilityRating.OftenLate ? "SidebarErrorFg"
+                : reliability.Rating == ReliabilityRating.SometimesLate ? "SidebarWarningFg"
+                : "SidebarText");
+            TxtReliabilitySub.Text = reliability.DueCount == 0 ? T("RelNothingDue") : T("RelOnTime", reliability.OnTimeCount, reliability.DueCount);
             TxtReliabilitySub.ToolTip = reliability.Summary;
 
             BtnReminder.IsEnabled = loan.Remaining > 0m;
@@ -145,51 +146,49 @@ namespace CoinTrace.WPF.View
             // Schedule
             ListSchedule.ItemsSource = loan.Schedule ?? LoanSchedule.PlanFor(loan, DateTime.Today);
             TxtScheduleNote.Text = loan.HasInstallments
-                ? "Payments fill the oldest unpaid instalment first; anything extra goes to the next one."
-                  + (loan.LateFee > 0m ? $" A late fee of {loan.LateFee.ToMoney()} is added once to an instalment still unpaid {loan.LateFeeGraceDays} day{(loan.LateFeeGraceDays == 1 ? "" : "s")} after it's due." : string.Empty)
-                : "One payment for the whole loan. Edit the loan to split it into instalments.";
+                ? T("ScheduleNote")
+                  + (loan.LateFee > 0m ? T("ScheduleLateFee", loan.LateFee.ToMoney(), loan.LateFeeGraceDays) : string.Empty)
+                : T("ScheduleSingle");
 
             // Payments
             var payments = _deposits.ForLoan(loan).OrderByDescending(d => d.Date).ThenByDescending(d => d.Id).ToList();
             ListPayments.ItemsSource = payments;
-            TxtTabPayments.Text = payments.Count == 0 ? "Payments" : $"Payments ({payments.Count})";
+            TxtTabPayments.Text = payments.Count == 0 ? T("TabPayments") : T("TabPaymentsCount", payments.Count);
             decimal untracked = loan.AmountPaid - payments.Sum(d => d.Amount);
-            TxtPaymentsNote.Text = (untracked > 0m ? $"Plus {untracked.ToMoney()} paid before payments were recorded. " : string.Empty)
-                + "Use Record payment to add a new one.";
+            TxtPaymentsNote.Text = (untracked > 0m ? T("PaymentsUntracked", untracked.ToMoney()) : string.Empty)
+                + T("PaymentsNote");
 
             // Collateral
             var items = _collateral.ForLoan(loan).OrderBy(c => c.Status).ThenBy(c => c.ReceivedDate).ToList();
             ListCollateral.ItemsSource = items;
-            TxtTabCollateral.Text = items.Count == 0 ? "Collateral" : $"Collateral ({items.Count})";
+            TxtTabCollateral.Text = items.Count == 0 ? T("TabCollateral") : T("TabCollateralCount", items.Count);
             int toReturn = items.Count(c => c.Status == CollateralStatus.Held);
             TxtCollateralNote.Visibility = loan.Status == LoanStatus.Paid && toReturn > 0 ? Visibility.Visible : Visibility.Collapsed;
-            TxtCollateralNote.Text = toReturn == 1
-                ? "This loan is fully paid - the item below can be returned."
-                : $"This loan is fully paid - the {toReturn} items below can be returned.";
+            TxtCollateralNote.Text = toReturn == 1 ? T("ReturnOne") : T("ReturnMany", toReturn);
 
             UpdateTabs();
         }
 
         private void SetStatusBadge(LoanStatus status)
         {
-            Color color;
-            string text;
+            // Theme tokens (bright tones: the panel is on the always-dark sidebar surface).
+            string fg, bg, text;
             switch (status)
             {
-                case LoanStatus.Paid: color = Color.FromRgb(0x16, 0xA3, 0x4A); text = "Paid"; break;
-                case LoanStatus.Overdue: color = Color.FromRgb(0xEF, 0x44, 0x44); text = "Overdue"; break;
-                case LoanStatus.Partial: color = Color.FromRgb(0x39, 0x87, 0xE5); text = "Partly paid"; break;
-                default: color = Color.FromRgb(0x64, 0x74, 0x8B); text = "Unpaid"; break;
+                case LoanStatus.Paid: fg = "SidebarSuccessFg"; bg = "SidebarSuccessBg"; text = Loc.Get("Str_Loan_Status_Paid"); break;
+                case LoanStatus.Overdue: fg = "SidebarErrorFg"; bg = "SidebarErrorBg"; text = Loc.Get("Str_Loan_Status_Overdue"); break;
+                case LoanStatus.Partial: fg = "SidebarInfoFg"; bg = "SidebarInfoBg"; text = T("BadgePartial"); break;
+                default: fg = "SidebarTextMuted"; bg = "SidebarNeutralBg"; text = Loc.Get("Str_Loan_Status_Unpaid"); break;
             }
             TxtStatus.Text = text;
-            TxtStatus.Foreground = Frozen(color);
-            StatusBadge.Background = Frozen(Color.FromArgb(0x26, color.R, color.G, color.B));
+            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, fg);
+            StatusBadge.SetResourceReference(Border.BackgroundProperty, bg);
         }
 
         private void ShowActionMessage(string text, bool ok)
         {
             TxtActionMessage.Text = text ?? string.Empty;
-            TxtActionMessage.Foreground = ok ? OkBrush : ErrorBrush;
+            TxtActionMessage.SetResourceReference(TextBlock.ForegroundProperty, ok ? "SidebarSuccessFg" : "SidebarErrorFg");
         }
 
         // ================================================================ tabs
@@ -215,10 +214,10 @@ namespace CoinTrace.WPF.View
             string empty = null;
             if (payments && ListPayments.Items.Count == 0)
                 empty = _loan.AmountPaid > 0m
-                    ? "No payments recorded one by one - the amount paid was entered with the loan."
-                    : "No payments yet.\nUse Record payment to add one.";
+                    ? T("EmptyPaymentsEntered")
+                    : T("EmptyPayments");
             if (collateral && ListCollateral.Items.Count == 0)
-                empty = "Nothing held as security for this loan.\nClick Add item to record something (with a photo).";
+                empty = T("EmptyCollateral");
 
             TxtEmptyTab.Text = empty ?? string.Empty;
             TxtEmptyTab.Visibility = empty == null ? Visibility.Collapsed : Visibility.Visible;
@@ -243,7 +242,7 @@ namespace CoinTrace.WPF.View
             if (_loan == null) return;
             if (!Reminder.ShowFor(_loan))
             {
-                ShowActionMessage("This loan is fully paid - nothing to remind about.", ok: true);
+                ShowActionMessage(T("NothingToRemind"), ok: true);
                 return;
             }
             ShowInner(Reminder);
@@ -254,7 +253,7 @@ namespace CoinTrace.WPF.View
             var borrower = _loan?.Borrower;
             if (borrower == null)
             {
-                ShowActionMessage("This loan isn't linked to a borrower.", ok: false);
+                ShowActionMessage(T("NoBorrower"), ok: false);
                 return;
             }
             var doc = LoanDocuments.Statement(borrower, _loans.Loans, _deposits.Deposits, _collateral.Items, DateTime.Today);
@@ -271,7 +270,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                ShowActionMessage($"Couldn't make the receipt: {ex.Message}", ok: false);
+                ShowActionMessage(T("ReceiptFailed", ex.Message), ok: false);
             }
         }
 
@@ -368,11 +367,11 @@ namespace CoinTrace.WPF.View
             try
             {
                 _collateral.SetStatus(item, status);
-                ShowActionMessage(status == CollateralStatus.Returned ? $"Marked \"{item.Description}\" as returned." : $"Marked \"{item.Description}\" as kept.", ok: true);
+                ShowActionMessage(status == CollateralStatus.Returned ? T("MarkedReturned", item.Description) : T("MarkedKept", item.Description), ok: true);
             }
             catch (Exception ex)
             {
-                ShowActionMessage($"Couldn't save: {ex.Message}", ok: false);
+                ShowActionMessage(T("CouldntSave", ex.Message), ok: false);
             }
             Refresh();
         }
@@ -381,8 +380,7 @@ namespace CoinTrace.WPF.View
         {
             if (!((sender as FrameworkElement)?.DataContext is Collateral item)) return;
             _pendingRemove = item;
-            TxtRemoveCollateral.Text = $"\"{item.Description}\" will be removed from this loan"
-                + (item.HasPhoto ? ", together with its photo." : ".");
+            TxtRemoveCollateral.Text = item.HasPhoto ? T("RemoveMsgPhoto", item.Description) : T("RemoveMsg", item.Description);
             TxtRemoveCollateralError.Visibility = Visibility.Collapsed;
             ShowInner(RemoveCollateralCard);
             FocusLater(BtnCancelRemoveCollateral);
@@ -397,7 +395,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                TxtRemoveCollateralError.Text = $"Couldn't remove: {ex.Message}";
+                TxtRemoveCollateralError.Text = T("CouldntRemove", ex.Message);
                 TxtRemoveCollateralError.Visibility = Visibility.Visible;
                 return;
             }
@@ -412,9 +410,9 @@ namespace CoinTrace.WPF.View
             _editingCollateral = item;
             _removePhoto = false;
 
-            TxtCollateralTitle.Text = item == null ? "Add collateral" : "Edit collateral";
-            TxtCollateralSubtitle.Text = $"Security for {_loan.DisplayName} · {_loan.Borrower?.Name}";
-            BtnSaveCollateral.Content = item == null ? "Add" : "Save";
+            TxtCollateralTitle.Text = item == null ? T("AddCollateral") : T("EditCollateral");
+            TxtCollateralSubtitle.Text = T("SecurityFor", _loan.DisplayName, _loan.Borrower?.Name);
+            BtnSaveCollateral.Content = item == null ? T("Add") : Loc.Get("Str_Common_Save");
 
             TxtColDescription.Text = item?.Description ?? string.Empty;
             TxtColValue.Text = item == null || item.EstimatedValue == 0m ? string.Empty : item.EstimatedValue.ToString("0.##", CultureInfo.CurrentCulture);
@@ -440,7 +438,7 @@ namespace CoinTrace.WPF.View
         {
             var dialog = new OpenFileDialog
             {
-                Title = "Choose a photo of the item",
+                Title = T("ChoosePhotoTitle"),
                 Filter = PhotoHelper.OpenFilter,
                 CheckFileExists = true,
                 InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)
@@ -463,8 +461,8 @@ namespace CoinTrace.WPF.View
             if (ImgColPhoto.Source == null)
             {
                 DiscardPendingPhoto();
-                TxtColValidation.Text = "That file couldn't be opened as a picture.";
-                TxtColValidation.Foreground = ErrorBrush;
+                TxtColValidation.Text = T("PhotoFailed");
+                TxtColValidation.SetResourceReference(TextBlock.ForegroundProperty, "SidebarErrorFg");
             }
         }
 
@@ -494,11 +492,11 @@ namespace CoinTrace.WPF.View
 
             var status = (CmbColStatus.SelectedItem as KeyValuePairItem)?.Status ?? CollateralStatus.Held;
             PanelColReturned.Visibility = status == CollateralStatus.Held ? Visibility.Hidden : Visibility.Visible;
-            LblColReturned.Text = status == CollateralStatus.Kept ? "Kept since" : "Returned on";
+            LblColReturned.Text = status == CollateralStatus.Kept ? T("ColKeptSince") : T("ColReturnedOn");
 
             if (string.IsNullOrWhiteSpace(TxtColDescription.Text))
             {
-                SetColMessage("Describe the item, e.g. \"Phone, iPhone 13 blue\".", error: false);
+                SetColMessage(T("ValDescribe"), error: false);
                 return null;
             }
 
@@ -508,12 +506,12 @@ namespace CoinTrace.WPF.View
                 && !decimal.TryParse(raw, NumberStyles.Number, CultureInfo.CurrentCulture, out value)
                 && !decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out value))
             {
-                SetColMessage("\"Worth about\" isn't a valid number.", error: true);
+                SetColMessage(T("ValWorthInvalid"), error: true);
                 return null;
             }
             if (DpColReceived.SelectedDate == null)
             {
-                SetColMessage("Pick the date you received it.", error: true);
+                SetColMessage(T("ValReceivedMissing"), error: true);
                 return null;
             }
 
@@ -543,7 +541,7 @@ namespace CoinTrace.WPF.View
         private void SetColMessage(string text, bool error)
         {
             TxtColValidation.Text = text;
-            if (error) TxtColValidation.Foreground = ErrorBrush;
+            if (error) TxtColValidation.SetResourceReference(TextBlock.ForegroundProperty, "SidebarErrorFg");
             else TxtColValidation.SetResourceReference(TextBlock.ForegroundProperty, "SidebarTextMuted");
         }
 
@@ -563,7 +561,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                SetColMessage($"Couldn't save: {ex.Message}", error: true);
+                SetColMessage(T("CouldntSave", ex.Message), error: true);
                 return;
             }
 
