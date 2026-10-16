@@ -86,224 +86,199 @@
         <!--  ================= CONTENT =================  -->
         <Grid Margin="16,8,16,16">
 
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
-                <ColumnDefinition Width="14" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-            <!--  ================= SIDEBAR =================  -->
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
+            <!--  ================= ACTIONS =================  -->
+            <Border
+                Grid.Row="0"
+                Margin="0,0,0,12"
+                Padding="14,10"
+                Style="{StaticResource CardStyle}">
                 <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                    <StackPanel>
+                    <StackPanel Orientation="Horizontal">
                         <Button
-                            x:Name="BtnCollapseOptions"
-                            Height="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
+                            x:Name="BtnAddBorrower"
+                            Height="36"
+                            Margin="0,0,12,0"
+                            Padding="16,0"
+                            Click="BtnAddBorrower_Click"
+                            Style="{StaticResource AccentPrimaryButtonStyle}"
+                            ToolTip="Register a new borrower">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="AccountPlus" />
+                                <TextBlock VerticalAlignment="Center" Text="Register" />
                             </StackPanel>
                         </Button>
 
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
+                        <Button
+                                x:Name="BtnEditBorrower"
+                                Margin="0,0,8,0"
+                                Click="BtnEditBorrower_Click"
+                                IsEnabled="False"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                ToolTip="Edit the selected borrower (or double-click a row)">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="PencilOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="Edit" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                x:Name="BtnDeleteBorrower"
+                                Margin="0,0,8,0"
+                                Click="BtnDeleteBorrower_Click"
+                                IsEnabled="False"
+                                Style="{StaticResource DangerButtonStyle}"
+                                ToolTip="Remove the selected borrower (Del)">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="DeleteOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="Remove" />
+                                </StackPanel>
+                            </Button>
+                            <Border Style="{StaticResource InputBarDivider}" Margin="4,4,12,4" />
+                        <Button
+                                x:Name="BtnStatement"
+                                Margin="0,0,8,0"
+                                Click="BtnStatement_Click"
+                                IsEnabled="False"
+                                ToolTip="A printable PDF for this borrower: their loans, payments and balance">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FileAccountOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="Statement" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                x:Name="BtnReminder"
+                                Margin="0,0,8,0"
+                                Click="BtnReminder_Click"
+                                IsEnabled="False"
+                                ToolTip="A ready-made message about their next (or late) payment, to copy">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="MessageTextOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="Reminder" />
+                                </StackPanel>
+                            </Button>
+                            
                     </StackPanel>
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
+                    <TextBlock
+                        x:Name="TxtHeaderHint"
+                        Grid.Column="1"
+                        Margin="8,0,12,0"
+                        VerticalAlignment="Center"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextSecondary}"
+                        Text="Select a borrower to edit or remove them."
+                        TextTrimming="CharacterEllipsis" />
 
-                        <StackPanel Margin="16">
+                    <Button
+                        x:Name="BtnExport"
+                        Grid.Column="2"
+                        Click="BtnExport_Click"
+                        ToolTip="Save what's shown as a spreadsheet (CSV) or a printable PDF">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FileExportOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="Export" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
 
-                            <!--  Register / Edit / Remove  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="BORROWER"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.AccountPlusOutline}" />
+            <!--  ================= FIND =================  -->
+            <Border
+                Grid.Row="1"
+                Margin="0,0,0,12"
+                Padding="14"
+                Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <ContentControl
+                        Margin="0,0,0,10"
+                        Content="Find a borrower"
+                        Style="{StaticResource CardHeader}"
+                        Tag="{x:Static materialDesign:PackIconKind.AccountSearchOutline}" />
 
-                                    <Button
-                                        x:Name="BtnAddBorrower"
-                                        Click="BtnAddBorrower_Click"
-                                        Style="{StaticResource AccentPrimaryButtonStyle}"
-                                        ToolTip="Register a new borrower">
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="AccountPlus" />
-                                            <TextBlock VerticalAlignment="Center" Text="Register" />
-                                        </StackPanel>
-                                    </Button>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" MinWidth="200" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" MinWidth="120" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" MinWidth="120" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" MinWidth="120" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-                                    <Grid Margin="0,8,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="8" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <Button
-                                            x:Name="BtnEditBorrower"
-                                            Grid.Column="0"
-                                            Click="BtnEditBorrower_Click"
-                                            IsEnabled="False"
-                                            Style="{StaticResource PrimaryButtonStyle}"
-                                            ToolTip="Edit the selected borrower (or double-click a row)">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" Kind="PencilOutline" />
-                                                <TextBlock VerticalAlignment="Center" Text="Edit" />
-                                            </StackPanel>
-                                        </Button>
-
-                                        <Button
-                                            x:Name="BtnDeleteBorrower"
-                                            Grid.Column="2"
-                                            Click="BtnDeleteBorrower_Click"
-                                            IsEnabled="False"
-                                            Style="{StaticResource DangerButtonStyle}"
-                                            ToolTip="Remove the selected borrower (Del)">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" Kind="DeleteOutline" />
-                                                <TextBlock VerticalAlignment="Center" Text="Remove" />
-                                            </StackPanel>
-                                        </Button>
-                                    </Grid>
-
-                                    <TextBlock
-                                        x:Name="TxtHeaderHint"
-                                        Margin="0,10,0,0"
-                                        FontSize="11.5"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="Select a borrower to edit or remove them."
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  For the selected borrower: printable statement, payment reminder  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="SELECTED BORROWER"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileAccountOutline}" />
-
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="8" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Button
-                                            x:Name="BtnStatement"
-                                            Grid.Column="0"
-                                            Click="BtnStatement_Click"
-                                            IsEnabled="False"
-                                            ToolTip="A printable PDF for this borrower: their loans, payments and balance">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" Kind="FileAccountOutline" />
-                                                <TextBlock VerticalAlignment="Center" Text="Statement" />
-                                            </StackPanel>
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnReminder"
-                                            Grid.Column="2"
-                                            Click="BtnReminder_Click"
-                                            IsEnabled="False"
-                                            ToolTip="A ready-made message about their next (or late) payment, to copy">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" Kind="MessageTextOutline" />
-                                                <TextBlock VerticalAlignment="Center" Text="Reminder" />
-                                            </StackPanel>
-                                        </Button>
-                                    </Grid>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  Live count of borrowers per status  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="SUMMARY"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ChartBoxOutline}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-
-                                        <TextBlock Grid.Row="0" FontWeight="SemiBold" Style="{StaticResource SummaryLabel}" Text="Total" />
-                                        <TextBlock x:Name="TxtCountTotal" Grid.Row="0" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="0" />
-
-                                        <TextBlock Grid.Row="1" Style="{StaticResource SummaryLabel}" Text="Active" />
-                                        <TextBlock x:Name="TxtCountActive" Grid.Row="1" Grid.Column="1" Foreground="{DynamicResource StatusSuccessFg}" Style="{StaticResource SummaryValue}" Text="0" />
-
-                                        <TextBlock Grid.Row="2" Style="{StaticResource SummaryLabel}" Text="Overdue" />
-                                        <TextBlock x:Name="TxtCountOverdue" Grid.Row="2" Grid.Column="1" Foreground="{DynamicResource StatusErrorFg}" Style="{StaticResource SummaryValue}" Text="0" />
-
-                                        <TextBlock Grid.Row="3" Style="{StaticResource SummaryLabel}" Text="Settled" />
-                                        <TextBlock x:Name="TxtCountSettled" Grid.Row="3" Grid.Column="1" Foreground="{DynamicResource StatusInfoFg}" Style="{StaticResource SummaryValue}" Text="0" />
-
-                                        <TextBlock Grid.Row="4" Style="{StaticResource SummaryLabel}" Text="Inactive" />
-                                        <TextBlock x:Name="TxtCountInactive" Grid.Row="4" Grid.Column="1" Foreground="{DynamicResource SidebarTextMuted}" Style="{StaticResource SummaryValue}" Text="0" />
-                                    </Grid>
-                                </StackPanel>
-                            </Border>
-
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Search" />
+                            <TextBox
+                                x:Name="TxtSearch"
+                                TextChanged="Filter_Changed"
+                                ToolTip="Part of what you are looking for. Pick where to look with Search in." />
                         </StackPanel>
 
-                    </ScrollViewer>
-                </Grid>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Search in" />
+                            <ComboBox x:Name="CmbSearchIn" SelectedIndex="0" SelectionChanged="Filter_Changed">
+                                <ComboBoxItem Content="Everything" />
+                                <ComboBoxItem Content="Name" />
+                                <ComboBoxItem Content="ID (B-0001)" />
+                                <ComboBoxItem Content="Address" />
+                                <ComboBoxItem Content="Contact" />
+                                <ComboBoxItem Content="Notes" />
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Status" />
+                            <ComboBox x:Name="CmbStatusFilter" SelectedIndex="0" SelectionChanged="Filter_Changed">
+                                <ComboBoxItem Content="All" />
+                                <ComboBoxItem Content="Active" />
+                                <ComboBoxItem Content="Overdue" />
+                                <ComboBoxItem Content="Settled" />
+                                <ComboBoxItem Content="Inactive" />
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="6">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Balance" />
+                            <ComboBox x:Name="CmbBalanceFilter" SelectedIndex="0" SelectionChanged="Filter_Changed">
+                                <ComboBoxItem Content="Any" />
+                                <ComboBoxItem Content="Owes money" />
+                                <ComboBoxItem Content="Owes nothing" />
+                                <ComboBoxItem Content="Has loans" />
+                                <ComboBoxItem Content="No loans" />
+                            </ComboBox>
+                        </StackPanel>
+
+                        <Button
+                            x:Name="BtnClearFilters"
+                            Grid.Column="8"
+                            VerticalAlignment="Bottom"
+                            Click="BtnClearFilters_Click"
+                            ToolTip="Clear the search and every filter">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" Kind="FilterRemoveOutline" />
+                                <TextBlock VerticalAlignment="Center" Text="Clear" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </StackPanel>
             </Border>
 
             <!--  ================= BORROWER LIST =================  -->
             <Border
-                Grid.Column="2"
+                Grid.Row="2"
                 Padding="14"
                 Style="{StaticResource CardStyle}">
 
@@ -316,8 +291,8 @@
 
                     <Grid Grid.Row="0" Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Orientation="Horizontal">
@@ -341,27 +316,120 @@
                             </Border>
                         </StackPanel>
 
-                        <!--  Export what's on screen to CSV or PDF  -->
-                        <Button
-                            x:Name="BtnExport"
+                        <!--  Live count of borrowers per status  -->
+                        <StackPanel
                             Grid.Column="1"
+                            HorizontalAlignment="Right"
                             VerticalAlignment="Center"
-                            Click="BtnExport_Click"
-                            ToolTip="Save what's shown as a spreadsheet (CSV) or a printable PDF">
+                            Orientation="Horizontal">
+                            <Border
+                            Margin="0,0,6,0"
+                            Padding="8,3,10,3"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource RowBg}"
+                            CornerRadius="10">
                             <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="15"
-                                    Height="15"
-                                    Margin="0,0,6,0"
-                                    VerticalAlignment="Center"
-                                    Kind="FileExportOutline" />
-                                <TextBlock VerticalAlignment="Center" Text="Export" />
+                                <TextBlock
+                                    x:Name="TxtCountTotal"
+                                    Margin="0,0,5,0"
+                                    FontSize="11.5"
+                                    FontWeight="Bold"
+                                    Foreground="{DynamicResource TextPrimary}"
+                                    Text="0" />
+                                <TextBlock
+                                    FontSize="11"
+                                    Foreground="{DynamicResource TextPrimary}"
+                                    Text="total" />
                             </StackPanel>
-                        </Button>
+                        </Border>
+                        <Border
+                            Margin="0,0,6,0"
+                            Padding="8,3,10,3"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource StatusSuccessBg}"
+                            CornerRadius="10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock
+                                    x:Name="TxtCountActive"
+                                    Margin="0,0,5,0"
+                                    FontSize="11.5"
+                                    FontWeight="Bold"
+                                    Foreground="{DynamicResource StatusSuccessFg}"
+                                    Text="0" />
+                                <TextBlock
+                                    FontSize="11"
+                                    Foreground="{DynamicResource StatusSuccessFg}"
+                                    Text="active" />
+                            </StackPanel>
+                        </Border>
+                        <Border
+                            Margin="0,0,6,0"
+                            Padding="8,3,10,3"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource StatusErrorBg}"
+                            CornerRadius="10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock
+                                    x:Name="TxtCountOverdue"
+                                    Margin="0,0,5,0"
+                                    FontSize="11.5"
+                                    FontWeight="Bold"
+                                    Foreground="{DynamicResource StatusErrorFg}"
+                                    Text="0" />
+                                <TextBlock
+                                    FontSize="11"
+                                    Foreground="{DynamicResource StatusErrorFg}"
+                                    Text="overdue" />
+                            </StackPanel>
+                        </Border>
+                        <Border
+                            Margin="0,0,6,0"
+                            Padding="8,3,10,3"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource StatusInfoBg}"
+                            CornerRadius="10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock
+                                    x:Name="TxtCountSettled"
+                                    Margin="0,0,5,0"
+                                    FontSize="11.5"
+                                    FontWeight="Bold"
+                                    Foreground="{DynamicResource StatusInfoFg}"
+                                    Text="0" />
+                                <TextBlock
+                                    FontSize="11"
+                                    Foreground="{DynamicResource StatusInfoFg}"
+                                    Text="settled" />
+                            </StackPanel>
+                        </Border>
+                        <Border
+                            Margin="0,0,6,0"
+                            Padding="8,3,10,3"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource RowBg}"
+                            CornerRadius="10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock
+                                    x:Name="TxtCountInactive"
+                                    Margin="0,0,5,0"
+                                    FontSize="11.5"
+                                    FontWeight="Bold"
+                                    Foreground="{DynamicResource TextSecondary}"
+                                    Text="0" />
+                                <TextBlock
+                                    FontSize="11"
+                                    Foreground="{DynamicResource TextSecondary}"
+                                    Text="inactive" />
+                            </StackPanel>
+                        </Border>
+                        
+                        </StackPanel>
                     </Grid>
 
                     <DataGrid
                         x:Name="DataGridBorrowers"
+                        ContextMenuOpening="DataGridBorrowers_ContextMenuOpening"
+                        PreviewMouseRightButtonDown="DataGridBorrowers_PreviewMouseRightButtonDown"
                         Grid.Row="1"
                         AutoGenerateColumns="False"
                         CanUserAddRows="False"
@@ -594,7 +662,6 @@
 
                     </DataGrid>
 
-                    <!--  Empty state - shown by code-behind when there are no borrowers  -->
                     <StackPanel
                         x:Name="EmptyState"
                         Grid.Row="1"
@@ -610,13 +677,16 @@
                             FontSize="14"
                             FontWeight="Bold"
                             Foreground="{DynamicResource TextPrimary}"
+                            x:Name="TxtEmptyTitle"
                             Text="No borrowers yet" />
                         <TextBlock
                             HorizontalAlignment="Center"
                             FontSize="12"
                             Foreground="{DynamicResource TextSecondary}"
+                            x:Name="TxtEmptyHint"
                             Text="Register your first borrower to start tracking loans." />
                         <Button
+                            x:Name="BtnEmptyRegister"
                             Width="180"
                             Margin="0,14,0,0"
                             Click="BtnAddBorrower_Click"

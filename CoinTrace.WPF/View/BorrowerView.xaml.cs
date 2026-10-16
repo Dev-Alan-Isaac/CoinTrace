@@ -1,7 +1,8 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -20,9 +21,6 @@ namespace CoinTrace.WPF.View
     /// </summary>
     public partial class BorrowerView : UserControl
     {
-        private const double ExpandedSidebarWidth = 280;
-        private const double CollapsedSidebarWidth = 56;
-
         private static readonly Brush ErrorBrush = new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44));
         private static readonly Brush WarningBrush = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B));
 
@@ -36,14 +34,15 @@ namespace CoinTrace.WPF.View
         // Borrower waiting on the delete confirmation.
         private Borrower _pendingDelete;
 
-        private bool _sidebarCollapsed;
+        private readonly ListCollectionView _view;   // the grid: filtered by the Find card
 
         public BorrowerView()
         {
             InitializeComponent();
 
             CmbBorrowerStatus.ItemsSource = Enum.GetValues(typeof(BorrowerStatus));
-            DataGridBorrowers.ItemsSource = _manager.Borrowers;
+            _view = new ListCollectionView(_manager.Borrowers) { Filter = FilterBorrower };
+            DataGridBorrowers.ItemsSource = _view;
 
             Loaded += BorrowerView_Loaded;
             Unloaded += BorrowerView_Unloaded;
@@ -192,15 +191,29 @@ namespace CoinTrace.WPF.View
         private void RefreshSummary()
         {
             int total = _manager.Borrowers.Count;
+            _view.Refresh();   // statuses, balances and the Find card may have changed
 
-            TxtBorrowerCount.Text = total.ToString();
+            int shown = _view.Cast<object>().Count();
+            TxtBorrowerCount.Text = shown == total ? total.ToString() : $"{shown} of {total}";
             TxtCountTotal.Text = total.ToString();
             TxtCountActive.Text = _manager.CountByStatus(BorrowerStatus.Active).ToString();
             TxtCountOverdue.Text = _manager.CountByStatus(BorrowerStatus.Overdue).ToString();
             TxtCountSettled.Text = _manager.CountByStatus(BorrowerStatus.Settled).ToString();
             TxtCountInactive.Text = _manager.CountByStatus(BorrowerStatus.Inactive).ToString();
 
-            EmptyState.Visibility = total == 0 ? Visibility.Visible : Visibility.Collapsed;
+            EmptyState.Visibility = shown == 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (total == 0)
+            {
+                TxtEmptyTitle.Text = "No borrowers yet";
+                TxtEmptyHint.Text = "Register your first borrower to start tracking loans.";
+                BtnEmptyRegister.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                TxtEmptyTitle.Text = "No borrower matches";
+                TxtEmptyHint.Text = "Change the search or press Clear to see everyone.";
+                BtnEmptyRegister.Visibility = Visibility.Collapsed;
+            }
         }
 
         private void SelectAndReveal(Borrower borrower)
@@ -448,19 +461,156 @@ namespace CoinTrace.WPF.View
             UpdateSelectionState();
         }
 
-        // ================================================================ sidebar
+        // ================================================================ row menu
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
+        /// <summary>Right-click selects the row under the pointer first, so the menu acts on what was clicked.</summary>
+        private void DataGridBorrowers_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
         {
-            _sidebarCollapsed = !_sidebarCollapsed;
-
-            OptionsColumn.Width = new GridLength(_sidebarCollapsed ? CollapsedSidebarWidth : ExpandedSidebarWidth);
-
-            var contentVisibility = _sidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = contentVisibility;
-            SepHeader.Visibility = contentVisibility;
-            OptionsScrollViewer.Visibility = contentVisibility;
+            var source = e.OriginalSource as DependencyObject;
+            if (source != null
+                && ItemsControl.ContainerFromElement(DataGridBorrowers, source) is DataGridRow row)
+            {
+                row.IsSelected = true;
+                row.Focus();
+            }
         }
+
+        private void DataGridBorrowers_ContextMenuOpening(object sender, ContextMenuEventArgs e)
+        {
+            if (!(DataGridBorrowers.SelectedItem is Borrower borrower))
+            {
+                e.Handled = true;   // right-click on empty space: no menu
+                return;
+            }
+
+            var menu = new ContextMenu();
+
+            menu.Items.Add(MenuEntry("Edit", "PencilOutline", () => OpenEditor(borrower)));
+            menu.Items.Add(MenuEntry("Remove", "DeleteOutline", () => OpenDeleteConfirm(borrower)));
+            menu.Items.Add(new Separator());
+
+            var status = new MenuItem { Header = "Change status", Icon = MenuIcon("TagOutline") };
+            foreach (BorrowerStatus value in Enum.GetValues(typeof(BorrowerStatus)))
+            {
+                var target = value;
+                var item = MenuEntry(target.ToString(), target == borrower.Status ? "Check" : null, () => ChangeStatus(borrower, target));
+                item.IsEnabled = target != borrower.Status;
+                status.Items.Add(item);
+            }
+            menu.Items.Add(status);
+            menu.Items.Add(new Separator());
+
+            var statement = MenuEntry("Statement (PDF)", "FileAccountOutline", () => BtnStatement_Click(BtnStatement, new RoutedEventArgs()));
+            statement.IsEnabled = BtnStatement.IsEnabled;
+            menu.Items.Add(statement);
+
+            var reminder = MenuEntry("Payment reminder", "MessageTextOutline", () => BtnReminder_Click(BtnReminder, new RoutedEventArgs()));
+            reminder.IsEnabled = BtnReminder.IsEnabled;
+            menu.Items.Add(reminder);
+
+            DataGridBorrowers.ContextMenu = menu;
+        }
+
+        private static MenuItem MenuEntry(string header, string icon, Action action)
+        {
+            var item = new MenuItem { Header = header, Icon = icon == null ? null : MenuIcon(icon) };
+            item.Click += (s, e) => action();
+            return item;
+        }
+
+        private static FrameworkElement MenuIcon(string kind)
+            => new MaterialDesignThemes.Wpf.PackIcon
+            {
+                Kind = (MaterialDesignThemes.Wpf.PackIconKind)Enum.Parse(typeof(MaterialDesignThemes.Wpf.PackIconKind), kind),
+                Width = 16,
+                Height = 16
+            };
+
+        private void ChangeStatus(Borrower borrower, BorrowerStatus status)
+        {
+            if (borrower.Status == status) return;
+
+            var details = borrower.Clone();
+            details.Status = status;
+            try
+            {
+                _manager.Update(borrower, details);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(Window.GetWindow(this), $"Couldn't change the status:{Environment.NewLine}{Environment.NewLine}{ex.Message}", "Borrowers",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            RefreshSummary();
+            SelectAndReveal(borrower);
+            UpdateSelectionState();
+        }
+
+        // ================================================================ find
+
+        /// <summary>Search text + Search in / Status / Balance dropdowns from the Find card.</summary>
+        private bool FilterBorrower(object item)
+        {
+            if (!(item is Borrower b)) return false;
+
+            // Status: 0 All, 1 Active, 2 Overdue, 3 Settled, 4 Inactive
+            switch (CmbStatusFilter?.SelectedIndex ?? 0)
+            {
+                case 1: if (b.Status != BorrowerStatus.Active) return false; break;
+                case 2: if (b.Status != BorrowerStatus.Overdue) return false; break;
+                case 3: if (b.Status != BorrowerStatus.Settled) return false; break;
+                case 4: if (b.Status != BorrowerStatus.Inactive) return false; break;
+            }
+
+            // Balance: 0 Any, 1 Owes money, 2 Owes nothing, 3 Has loans, 4 No loans
+            switch (CmbBalanceFilter?.SelectedIndex ?? 0)
+            {
+                case 1: if (b.Balance <= 0m) return false; break;
+                case 2: if (b.Balance > 0m) return false; break;
+                case 3: if (b.LoanCount <= 0) return false; break;
+                case 4: if (b.LoanCount > 0) return false; break;
+            }
+
+            var text = TxtSearch?.Text?.Trim();
+            if (string.IsNullOrEmpty(text)) return true;
+
+            bool Has(string field) => field != null && field.IndexOf(text, StringComparison.CurrentCultureIgnoreCase) >= 0;
+
+            // Search in: 0 Everything, 1 Name, 2 ID, 3 Address, 4 Contact, 5 Notes
+            switch (CmbSearchIn?.SelectedIndex ?? 0)
+            {
+                case 1: return Has(b.Name);
+                case 2: return Has(b.DisplayId);
+                case 3: return Has(b.Address);
+                case 4: return Has(b.Contact);
+                case 5: return Has(b.Notes);
+                default: return Has(b.Name) || Has(b.DisplayId) || Has(b.Address) || Has(b.Contact) || Has(b.Notes);
+            }
+        }
+
+        private void Filter_Changed(object sender, EventArgs e)
+        {
+            // TextChanged/SelectionChanged fire during InitializeComponent too.
+            if (_view == null || !IsLoaded) return;
+            RefreshSummary();
+            UpdateSelectionState();
+        }
+
+        private void BtnClearFilters_Click(object sender, RoutedEventArgs e)
+        {
+            TxtSearch.Text = string.Empty;
+            CmbSearchIn.SelectedIndex = 0;
+            CmbStatusFilter.SelectedIndex = 0;
+            CmbBalanceFilter.SelectedIndex = 0;
+            TxtSearch.Focus();
+        }
+
+        private bool IsFiltering
+            => !string.IsNullOrWhiteSpace(TxtSearch.Text)
+               || CmbStatusFilter.SelectedIndex > 0
+               || CmbBalanceFilter.SelectedIndex > 0;
 
         // ================================================================ export
 
