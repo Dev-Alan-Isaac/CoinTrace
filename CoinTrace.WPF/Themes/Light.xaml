@@ -1,4 +1,4 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--
         ============================================================
@@ -14,8 +14,9 @@
         with a hairline around them.
         
         New keys added at the bottom (AccentColorHover/Pressed/Subtle,
-        AccentGradientStart/End, CardElevation, SidebarElevation) are
-        additive only — nothing existing was removed or renamed.
+        AccentGradient, AccentFill, Danger*, ScrollThumb*, CardElevation,
+        ButtonElevation, ButtonHoverGlowColor) are additive only — nothing
+        existing was removed or renamed. Dark.xaml MUST define the same set.
     -->
 
     <!--  Page / content area background (behind cards)  -->
@@ -30,20 +31,32 @@
 
     <!--  Text  -->
     <SolidColorBrush x:Key="TextPrimary" Color="#161E2C" />
-    <SolidColorBrush x:Key="TextSecondary" Color="#64748B" />
+    <!--
+        #64748B -> #5B6B82: the old value was 4.36:1 on ContentBg, just under
+        the 4.5:1 WCAG AA minimum for body text. Visually near-identical.
+    -->
+    <SolidColorBrush x:Key="TextSecondary" Color="#5B6B82" />
 
     <!--  Inputs (TextBox / ComboBox) that sit on a light card  -->
     <SolidColorBrush x:Key="InputBg" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="InputBorder" Color="#CBD5E1" />
+    <!--
+        #CBD5E1 -> #9AA5B6: the old border was 1.48:1 against white, so empty
+        inputs nearly vanished on cards. Now ~2.5:1 - clearly an input,
+        still soft. Hover/focus switch to AccentColor anyway.
+    -->
+    <SolidColorBrush x:Key="InputBorder" Color="#9AA5B6" />
     <SolidColorBrush x:Key="InputText" Color="#161E2C" />
 
     <!--
-        Accent — brand green (#99C966), replacing the old indigo-blue.
-        Any spot hardcoding the old blue hex directly (instead of
-        {DynamicResource AccentColor}) should be switched to the
-        resource so the whole app repaints consistently.
+        Accent — deepened from the old #4C8DFF sky-blue to a richer,
+        more saturated indigo-blue. Reads as a deliberate brand color
+        instead of a default "flat UI" pastel; still close enough in
+        hue that any spot in the app hardcoding the old hex directly
+        (instead of {DynamicResource AccentColor}) won't clash badly,
+        but grep for "#4C8DFF" and switch those to the resource so the
+        whole app repaints consistently.
     -->
-    <SolidColorBrush x:Key="AccentColor" Color="#99C966" />
+    <SolidColorBrush x:Key="AccentColor" Color="#3D6FE0" />
 
     <!--
         ============ SEMANTIC STATUS COLORS ============
@@ -62,40 +75,46 @@
     <SolidColorBrush x:Key="StatusErrorBg" Color="#FEE2E2" />
     <SolidColorBrush x:Key="StatusErrorFg" Color="#B91C1C" />
 
+    <!--  Changed words inside a changed line (File Differences): a stronger tint of StatusSuccessBg / StatusErrorBg, TextPrimary stays readable on them  -->
+    <SolidColorBrush x:Key="DiffAddedStrongBg" Color="#A7F3BF" />
+    <SolidColorBrush x:Key="DiffRemovedStrongBg" Color="#FCBABA" />
+
     <!--
         ============ SIDEBAR (options panel present in every view) ============
-        Neutral charcoal (#45464B) instead of the old navy-blue tint,
-        with a subtle vertical gradient (lighter at the top, deeper at
-        the bottom) so the "always-dark branded panel" surface still
-        reads as designed depth rather than a flat block of color.
+        Was a flat #263342. A subtle vertical gradient (lighter at the
+        top, deeper at the bottom) gives the same "always-dark branded
+        panel" surface real depth instead of reading as one poster-paint
+        rectangle — the single change that does the most to make the
+        options rail feel like a designed surface rather than a filler
+        block of color.
     -->
     <LinearGradientBrush x:Key="SidebarBg" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Offset="0" Color="#4B4D52" />
-        <GradientStop Offset="1" Color="#35363A" />
+        <GradientStop Offset="0" Color="#2B3A4F" />
+        <GradientStop Offset="1" Color="#1E2A3B" />
     </LinearGradientBrush>
 
     <!--  Nested "step"/filter cards that sit ON the sidebar  -->
-    <SolidColorBrush x:Key="SidebarCardBg" Color="#55565C" />
+    <SolidColorBrush x:Key="SidebarCardBg" Color="#38475A" />
 
     <!--  Hover background for sidebar nav buttons (MainWindow)  -->
-    <SolidColorBrush x:Key="SidebarItemHoverBg" Color="#5E6066" />
+    <SolidColorBrush x:Key="SidebarItemHoverBg" Color="#435269" />
 
     <!--
         A further-recessed sub-panel inside a sidebar card (e.g. "Group
         Unknown Extensions" panel nested inside a step card)
     -->
-    <SolidColorBrush x:Key="SidebarSubPanelBg" Color="#2C2D31" />
+    <SolidColorBrush x:Key="SidebarSubPanelBg" Color="#1B2530" />
 
     <!--  Text sitting directly on the (always-dark) sidebar  -->
     <SolidColorBrush x:Key="SidebarText" Color="#EDEFF4" />
-    <SolidColorBrush x:Key="SidebarTextMuted" Color="#A9ABB0" />
+    <SolidColorBrush x:Key="SidebarTextMuted" Color="#9BA8BC" />
 
     <!--
         Inputs that sit ON the sidebar — separate from InputBg/InputBorder
         above, which are for inputs sitting on the main (light) CardBg surface
     -->
-    <SolidColorBrush x:Key="SidebarInputBg" Color="#2A2B2F" />
-    <SolidColorBrush x:Key="SidebarInputBorder" Color="#62636A" />
+    <SolidColorBrush x:Key="SidebarInputBg" Color="#1B2431" />
+    <SolidColorBrush x:Key="SidebarInputBorder" Color="#46536B" />
     <SolidColorBrush x:Key="SidebarInputText" Color="#EDEFF4" />
 
     <!--
@@ -114,25 +133,25 @@
 
     <!--
         ============ NEW: ACCENT STATE + GRADIENT TOKENS ============
-        Additive only. Used by the ControlsPolish.xaml overrides for a
+        Additive only. Used by Controls.xaml for a
         gradient PrimaryButtonStyle and proper hover/pressed shading
         instead of the old "just drop the opacity" treatment.
     -->
-    <SolidColorBrush x:Key="AccentColorHover" Color="#88B45A" />
-    <SolidColorBrush x:Key="AccentColorPressed" Color="#729C48" />
-    <SolidColorBrush x:Key="AccentColorSubtle" Color="#EAF3DC" />
+    <SolidColorBrush x:Key="AccentColorHover" Color="#345FD1" />
+    <SolidColorBrush x:Key="AccentColorPressed" Color="#2A4EB0" />
+    <SolidColorBrush x:Key="AccentColorSubtle" Color="#E9EEFC" />
 
     <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Offset="0" Color="#A9D67E" />
-        <GradientStop Offset="1" Color="#7CAE4C" />
+        <GradientStop Offset="0" Color="#4C7EF2" />
+        <GradientStop Offset="1" Color="#2C4FC7" />
     </LinearGradientBrush>
 
     <!--
         ============ NEW: ELEVATION ============
         A soft, cool-tinted (not pure black) shadow reads as "raised
         card" rather than "gray smudge" — this is what CardStyle /
-        RoundedCardStyle / SidebarPanelStyle now apply via
-        Effect="{DynamicResource CardElevation}" in ControlsPolish.xaml.
+        ElevatedCardStyle / ElevatedCardHost apply via
+        Effect="{DynamicResource CardElevation}" in Controls.xaml.
     -->
     <DropShadowEffect
         x:Key="CardElevation"
@@ -148,16 +167,33 @@
         Direction="270"
         Opacity="0.22"
         ShadowDepth="2"
-        Color="#6E9A46" />
+        Color="#2C4FC7" />
 
     <!--
         Raw Color (not a Brush) so it can be plugged into a per-button
-        INLINE DropShadowEffect's Color property in ControlsPolish.xaml —
+        INLINE DropShadowEffect's Color property in Controls.xaml —
         those inline effects are deliberately not shared resources (each
         button gets its own instance) since their Opacity is animated on
         hover/press, and animating a single shared Freezable would make
         every button glow at once.
     -->
-    <Color x:Key="ButtonHoverGlowColor">#6E9A46</Color>
+    <Color x:Key="ButtonHoverGlowColor">#2C4FC7</Color>
+
+    <!--
+        ============ NEW: FILLS, DANGER, SCROLLBAR ============
+        AccentFill = background for SOLID accent surfaces that carry white
+        text (primary buttons, checked toggles, selected pills). Kept
+        separate from AccentColor because AccentColor is also used as TEXT
+        on cards - in Dark those two jobs need different lightness (a bright
+        accent reads well as text but gives white labels only ~3.5:1).
+    -->
+    <SolidColorBrush x:Key="AccentFill" Color="#3D6FE0" />
+
+    <!--  Destructive actions - replaces hard-coded #EF4444 / "Red" literals  -->
+    <SolidColorBrush x:Key="DangerFill" Color="#DC2626" />
+
+    <!--  Scrollbar thumb - CardBorder was only 1.25:1 and nearly invisible  -->
+    <SolidColorBrush x:Key="ScrollThumb" Color="#B4BCC9" />
+    <SolidColorBrush x:Key="ScrollThumbHover" Color="#8C97A8" />
 
 </ResourceDictionary>
