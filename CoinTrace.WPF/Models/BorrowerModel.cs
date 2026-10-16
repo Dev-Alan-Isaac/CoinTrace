@@ -177,7 +177,7 @@ namespace CoinTrace.WPF.Models
     }
 
     /// <summary>Counts shown in the list header and the sidebar summary.</summary>
-    public sealed record BorrowerSummary(int Total, int Shown, int Active, int Overdue, int Settled, int Inactive);
+    public sealed record BorrowerSummary(int Total, int Shown, int Active, int Overdue, int Settled, int Inactive, decimal TotalOwed);
 
     /// <summary>Why a borrower name was rejected (the view turns this into a translated message).</summary>
     public enum BorrowerNameError

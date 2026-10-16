@@ -24,9 +24,6 @@ namespace CoinTrace.WPF.View
     /// </summary>
     public partial class DepositsView : UserControl
     {
-        private const double ExpandedSidebarWidth = 300;
-        private const double CollapsedSidebarWidth = 56;
-
         private static string T(string key) => Loc.Get("Str_Deposit_" + key);
         private static string T(string key, params object[] args) => Loc.Format("Str_Deposit_" + key, args);
 
@@ -41,8 +38,6 @@ namespace CoinTrace.WPF.View
 
         private Deposit _editing;        // null while the dialog is in "New Deposit" mode
         private Deposit _pendingDelete;  // deposit waiting on the delete confirmation
-
-        private bool _sidebarCollapsed;
 
         public DepositsView()
         {
@@ -140,6 +135,7 @@ namespace CoinTrace.WPF.View
             TxtSummaryScope.Text = summary.Shown == summary.Total ? T("SummaryAll") : T("SummaryFiltered", summary.Shown, summary.Total);
             SetText(TxtSumCount, summary.Shown.ToString());
             SetText(TxtSumTotal, summary.Sum.ToMoney());
+            SetText(TxtListTotal, summary.Sum.ToMoney());
             SetText(TxtSumAverage, summary.Average.ToMoney());
             SetText(TxtSumOwed, summary.StillOwed.ToMoney());
 
@@ -554,16 +550,14 @@ namespace CoinTrace.WPF.View
 
         // ================================================================ sidebar
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
+        private void BtnToggleFind_Click(object sender, RoutedEventArgs e)
+            => UiMotion.FadeVisibility(FindSidebar, FindSidebar.Visibility != Visibility.Visible);
+
+        private void BtnClearFilters_Click(object sender, RoutedEventArgs e)
         {
-            _sidebarCollapsed = !_sidebarCollapsed;
-
-            OptionsColumn.Width = new GridLength(_sidebarCollapsed ? CollapsedSidebarWidth : ExpandedSidebarWidth);
-
-            var contentVisibility = _sidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = contentVisibility;
-            SepHeader.Visibility = contentVisibility;
-            OptionsScrollViewer.Visibility = contentVisibility;
+            TxtSearch.Text = string.Empty;
+            CmbPeriodFilter.SelectedIndex = 0;
+            TxtSearch.Focus();
         }
 
         // ================================================================ export

@@ -190,6 +190,7 @@ namespace CoinTrace.WPF.View
             SetText(TxtSumExpected, summary.Expected.ToMoney());
             SetText(TxtSumCollected, summary.Collected.ToMoney());
             SetText(TxtSumOutstanding, summary.Outstanding.ToMoney());
+            SetText(TxtListTotal, summary.Outstanding.ToMoney());
             SetText(TxtSumOverdue, summary.Overdue.ToString());
 
             if (total == 0)

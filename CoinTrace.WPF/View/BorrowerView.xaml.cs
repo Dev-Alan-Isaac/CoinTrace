@@ -215,6 +215,8 @@ namespace CoinTrace.WPF.View
             SetCount(TxtCountOverdue, summary.Overdue.ToString());
             SetCount(TxtCountSettled, summary.Settled.ToString());
             SetCount(TxtCountInactive, summary.Inactive.ToString());
+            SetCount(TxtSummaryOwed, summary.TotalOwed.ToMoney());
+            SetCount(TxtListOwed, summary.TotalOwed.ToMoney());
 
             UiMotion.FadeVisibility(EmptyState, shown == 0);
             if (summary.Total == 0)
@@ -236,8 +238,8 @@ namespace CoinTrace.WPF.View
         {
             if (label.Text == text) return;
             label.Text = text;
-            if (label.IsLoaded && label.Parent is FrameworkElement pill)
-                UiMotion.Pop(pill);
+            if (label.IsLoaded)
+                UiMotion.Pop(label.Parent is Border pill ? pill : label);
         }
 
         private void SelectAndReveal(Borrower borrower)

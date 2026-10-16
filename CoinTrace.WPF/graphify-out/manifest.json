@@ -1,0 +1,548 @@
+{
+  "App.xaml": {
+    "mtime": 1790198663.9682305,
+    "seen": 1792186627.890741,
+    "ast_hash": "5e857c795f22f8aeaac92207f394f631",
+    "semantic_hash": "5e857c795f22f8aeaac92207f394f631"
+  },
+  "App.xaml.cs": {
+    "mtime": 1790198744.9775472,
+    "seen": 1792186627.890741,
+    "ast_hash": "66725f196d3ac267d78cbd5f03f40c57",
+    "semantic_hash": "66725f196d3ac267d78cbd5f03f40c57"
+  },
+  "AssemblyInfo.cs": {
+    "mtime": 1790190182.638018,
+    "seen": 1792186627.890741,
+    "ast_hash": "ab620c0dcb1ef4bc35ed75d4e2bfef89",
+    "semantic_hash": "ab620c0dcb1ef4bc35ed75d4e2bfef89"
+  },
+  "CoinTrace.WPF.csproj": {
+    "mtime": 1790285235.293394,
+    "seen": 1792186627.890741,
+    "ast_hash": "073163b0dc983ae0e5c276e5d1cb9e27",
+    "semantic_hash": "073163b0dc983ae0e5c276e5d1cb9e27"
+  },
+  "Controllers/AccountPicker.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "eaeac71a3cf18af7d67fc33c1373f609",
+    "semantic_hash": "eaeac71a3cf18af7d67fc33c1373f609"
+  },
+  "Controllers/AppSettingsStore.cs": {
+    "mtime": 1792184532.0543172,
+    "seen": 1792186627.890741,
+    "ast_hash": "b3b5d98a365e7f88744745afde8a52f1",
+    "semantic_hash": "b3b5d98a365e7f88744745afde8a52f1"
+  },
+  "Controllers/BackupService.cs": {
+    "mtime": 1792185748.4082162,
+    "seen": 1792186627.890741,
+    "ast_hash": "40d5c4f0094b80669dafd86d00659a58",
+    "semantic_hash": "40d5c4f0094b80669dafd86d00659a58"
+  },
+  "Controllers/BorrowerManager.cs": {
+    "mtime": 1792186466.636295,
+    "seen": 1792186627.890741,
+    "ast_hash": "d0667dc1c94a5912b136f6d319f123da",
+    "semantic_hash": "d0667dc1c94a5912b136f6d319f123da"
+  },
+  "Controllers/BorrowerModel.cs": {
+    "mtime": 1792180881.9768631,
+    "seen": 1792186627.890741,
+    "ast_hash": "04311b91002bec9b94f2fde4400c4430",
+    "semantic_hash": "04311b91002bec9b94f2fde4400c4430"
+  },
+  "Controllers/CalcCatalog.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "75fac6122e95ed3a8bcb96a6e340696c",
+    "semantic_hash": "75fac6122e95ed3a8bcb96a6e340696c"
+  },
+  "Controllers/CalcFramework.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "b9da49d5d1f1758b6593d36556ee8397",
+    "semantic_hash": "b9da49d5d1f1758b6593d36556ee8397"
+  },
+  "Controllers/CollateralManager.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "89ce685b36e9483a4ae1452bddb01b52",
+    "semantic_hash": "89ce685b36e9483a4ae1452bddb01b52"
+  },
+  "Controllers/CollateralModel.cs": {
+    "mtime": 1792180401.2767236,
+    "seen": 1792186627.890741,
+    "ast_hash": "f102b8cdbefb571bc68a7f9127306ae5",
+    "semantic_hash": "f102b8cdbefb571bc68a7f9127306ae5"
+  },
+  "Controllers/ControllersNamespace.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "0b7b5f72ea50ade30decba72ef6fa6eb",
+    "semantic_hash": "0b7b5f72ea50ade30decba72ef6fa6eb"
+  },
+  "Controllers/DepositManager.cs": {
+    "mtime": 1792180881.9778752,
+    "seen": 1792186627.890741,
+    "ast_hash": "a34bccc815fefca80b468d03297f1291",
+    "semantic_hash": "a34bccc815fefca80b468d03297f1291"
+  },
+  "Controllers/ExpenseManager.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "076d87f23af943bb6ea2f811ce3b5bee",
+    "semantic_hash": "076d87f23af943bb6ea2f811ce3b5bee"
+  },
+  "Controllers/ExpenseModel.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "ee9211dd3f8f11633e2cfa44b2d43c1a",
+    "semantic_hash": "ee9211dd3f8f11633e2cfa44b2d43c1a"
+  },
+  "Controllers/ExportDocument.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "80096d90d1058a3e026a85a7ded617b8",
+    "semantic_hash": "80096d90d1058a3e026a85a7ded617b8"
+  },
+  "Controllers/ExportHelper.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "830fad39defec1d811729aa2f4dde8d2",
+    "semantic_hash": "830fad39defec1d811729aa2f4dde8d2"
+  },
+  "Controllers/FinanceCalculators.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "ea336c7b87fd7478e4d9141c8116424e",
+    "semantic_hash": "ea336c7b87fd7478e4d9141c8116424e"
+  },
+  "Controllers/FinanceManagers.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "1d0c3b6d8f9133d1552165c6f8155631",
+    "semantic_hash": "1d0c3b6d8f9133d1552165c6f8155631"
+  },
+  "Controllers/FinanceModel.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "415edf7f0db3c465b42c6da816c967f0",
+    "semantic_hash": "415edf7f0db3c465b42c6da816c967f0"
+  },
+  "Controllers/Fmt.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "41c343b4f907ad38e3277d0abb609a1c",
+    "semantic_hash": "41c343b4f907ad38e3277d0abb609a1c"
+  },
+  "Controllers/FormatConverters.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "55153c01dbd2ec88745caabef499f8b8",
+    "semantic_hash": "55153c01dbd2ec88745caabef499f8b8"
+  },
+  "Controllers/JsonDataFile.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "9a1e804369f7fcfe48150467145277dc",
+    "semantic_hash": "9a1e804369f7fcfe48150467145277dc"
+  },
+  "Controllers/JsonListStore.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "019b58d06ee44b25c3bc0e3038326d61",
+    "semantic_hash": "019b58d06ee44b25c3bc0e3038326d61"
+  },
+  "Controllers/LoanDocuments.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "9399be6db3221da7408c16d438d56544",
+    "semantic_hash": "9399be6db3221da7408c16d438d56544"
+  },
+  "Controllers/LoanManager.cs": {
+    "mtime": 1792180074.691146,
+    "seen": 1792186627.890741,
+    "ast_hash": "a2a788fd59294a8e4e249e2168a83e39",
+    "semantic_hash": "a2a788fd59294a8e4e249e2168a83e39"
+  },
+  "Controllers/LoanSchedule.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "da190d1a6082c08d73f00f07599f1432",
+    "semantic_hash": "da190d1a6082c08d73f00f07599f1432"
+  },
+  "Controllers/PdfExporter.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "65b755d58fe35628733dbee303b66563",
+    "semantic_hash": "65b755d58fe35628733dbee303b66563"
+  },
+  "Controllers/PhotoHelper.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "52319bc4f483cd436119a7cb9594f52c",
+    "semantic_hash": "52319bc4f483cd436119a7cb9594f52c"
+  },
+  "Controllers/PinService.cs": {
+    "mtime": 1792185748.409641,
+    "seen": 1792186627.890741,
+    "ast_hash": "809cdfe4bd583d9a8d741402e506c5c4",
+    "semantic_hash": "809cdfe4bd583d9a8d741402e506c5c4"
+  },
+  "Controllers/ProjectManager.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "e38428973f9eff7692bd119844d836e1",
+    "semantic_hash": "e38428973f9eff7692bd119844d836e1"
+  },
+  "Controllers/ProjectModel.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "3774d5982c7df75824cec02040e27a7f",
+    "semantic_hash": "3774d5982c7df75824cec02040e27a7f"
+  },
+  "Controllers/ReportCalculator.cs": {
+    "mtime": 1792181026.1470442,
+    "seen": 1792186627.890741,
+    "ast_hash": "b6c2ff7c1643f0613c9ec798c44f293e",
+    "semantic_hash": "b6c2ff7c1643f0613c9ec798c44f293e"
+  },
+  "Controllers/ReportControls.cs": {
+    "mtime": 1792181026.1470442,
+    "seen": 1792186627.890741,
+    "ast_hash": "e03601f5df3536df1af046128409ec57",
+    "semantic_hash": "e03601f5df3536df1af046128409ec57"
+  },
+  "Controllers/SavingsManager.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "d1ceb06e139de55e1da12d4a280d09fd",
+    "semantic_hash": "d1ceb06e139de55e1da12d4a280d09fd"
+  },
+  "Controllers/SavingsModel.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "deb9abeaf71b000b756ff705cdded9af",
+    "semantic_hash": "deb9abeaf71b000b756ff705cdded9af"
+  },
+  "Language/en.xaml": {
+    "mtime": 1792186466.6274557,
+    "seen": 1792186627.890741,
+    "ast_hash": "323c93b0de8f884fabff12682525fc6b",
+    "semantic_hash": "323c93b0de8f884fabff12682525fc6b"
+  },
+  "Language/es.xaml": {
+    "mtime": 1792186466.6299846,
+    "seen": 1792186627.890741,
+    "ast_hash": "d8d5932b619cd11674d9f3f3091eb267",
+    "semantic_hash": "d8d5932b619cd11674d9f3f3091eb267"
+  },
+  "MainWindow.xaml": {
+    "mtime": 1792183968.0328686,
+    "seen": 1792186627.890741,
+    "ast_hash": "974046814b50c0ac7055fb18ca69fad6",
+    "semantic_hash": "974046814b50c0ac7055fb18ca69fad6"
+  },
+  "MainWindow.xaml.cs": {
+    "mtime": 1792184532.0560102,
+    "seen": 1792186627.890741,
+    "ast_hash": "87fabf1b49354fcdffaa07ed06dbf2a9",
+    "semantic_hash": "87fabf1b49354fcdffaa07ed06dbf2a9"
+  },
+  "Models/BorrowerModel.cs": {
+    "mtime": 1792186466.63493,
+    "seen": 1792186627.890741,
+    "ast_hash": "79bb1f84bea95b9a519758afd46110a1",
+    "semantic_hash": "79bb1f84bea95b9a519758afd46110a1"
+  },
+  "Models/DepositModel.cs": {
+    "mtime": 1792180881.9778752,
+    "seen": 1792186627.890741,
+    "ast_hash": "92b9c0b2c8c5b51b6941e7c4eee23511",
+    "semantic_hash": "92b9c0b2c8c5b51b6941e7c4eee23511"
+  },
+  "Models/LoanModel.cs": {
+    "mtime": 1792180243.135758,
+    "seen": 1792186627.890741,
+    "ast_hash": "ce26436395f1508012bf6a81bfc41b34",
+    "semantic_hash": "ce26436395f1508012bf6a81bfc41b34"
+  },
+  "Modules/LanguageManager.cs": {
+    "mtime": 1792184532.0550103,
+    "seen": 1792186627.890741,
+    "ast_hash": "c74eca543846f42e0f1946bb24f99d98",
+    "semantic_hash": "c74eca543846f42e0f1946bb24f99d98"
+  },
+  "Modules/Loc.cs": {
+    "mtime": 1792178814.2848232,
+    "seen": 1792186627.890741,
+    "ast_hash": "d9f20af055acb1a74ce20e831b6a1178",
+    "semantic_hash": "d9f20af055acb1a74ce20e831b6a1178"
+  },
+  "Modules/ThemeManager.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "1d3eca372d3d0f54cf732f65eeb1277e",
+    "semantic_hash": "1d3eca372d3d0f54cf732f65eeb1277e"
+  },
+  "Modules/ToastNotificationManager.cs": {
+    "mtime": 1785275868.2605565,
+    "seen": 1792186627.890741,
+    "ast_hash": "a1de9bae80ff7749f28f604ef7574902",
+    "semantic_hash": "a1de9bae80ff7749f28f604ef7574902"
+  },
+  "Themes/Controls.xaml": {
+    "mtime": 1792172785.7835574,
+    "seen": 1792186627.890741,
+    "ast_hash": "32d8538aa5c6bf797a99342cdcebfb9b",
+    "semantic_hash": "32d8538aa5c6bf797a99342cdcebfb9b"
+  },
+  "Themes/Dark.xaml": {
+    "mtime": 1792185748.3981972,
+    "seen": 1792186627.890741,
+    "ast_hash": "37dcda547840a54655b281ac79feedfb",
+    "semantic_hash": "37dcda547840a54655b281ac79feedfb"
+  },
+  "Themes/Light.xaml": {
+    "mtime": 1792185748.3966901,
+    "seen": 1792186627.890741,
+    "ast_hash": "58f70df1749c2cad1e1cc876db30795e",
+    "semantic_hash": "58f70df1749c2cad1e1cc876db30795e"
+  },
+  "Themes/PlaceholderView.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "91939143be9767c70b2199eb21c8d1fb",
+    "semantic_hash": "91939143be9767c70b2199eb21c8d1fb"
+  },
+  "Themes/UiMotion.cs": {
+    "mtime": 1792178814.2055357,
+    "seen": 1792186627.890741,
+    "ast_hash": "a5111adccbf6df6a6ae50f9e1b3af809",
+    "semantic_hash": "a5111adccbf6df6a6ae50f9e1b3af809"
+  },
+  "View/AccountsView.xaml": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "999cd856dde0848291ff3167be8b738b",
+    "semantic_hash": "999cd856dde0848291ff3167be8b738b"
+  },
+  "View/AccountsView.xaml.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "aa6c012f8e51f22d59af7cef0ad6649b",
+    "semantic_hash": "aa6c012f8e51f22d59af7cef0ad6649b"
+  },
+  "View/BorrowerView.xaml": {
+    "mtime": 1792186466.6376545,
+    "seen": 1792186627.890741,
+    "ast_hash": "e65d15587bbe1b8f05906e00800c88cf",
+    "semantic_hash": "e65d15587bbe1b8f05906e00800c88cf"
+  },
+  "View/BorrowerView.xaml.cs": {
+    "mtime": 1792186466.6407642,
+    "seen": 1792186627.890741,
+    "ast_hash": "e911d66750b0e57001046f925ffd2a32",
+    "semantic_hash": "e911d66750b0e57001046f925ffd2a32"
+  },
+  "View/CalculatorsView.xaml": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "5b4df80c76a68557a353c6a08f727c1c",
+    "semantic_hash": "5b4df80c76a68557a353c6a08f727c1c"
+  },
+  "View/CalculatorsView.xaml.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "1f7293a4f7313abd984657e07053e873",
+    "semantic_hash": "1f7293a4f7313abd984657e07053e873"
+  },
+  "View/ContactDeveloperView.xaml": {
+    "mtime": 1792183444.587389,
+    "seen": 1792186627.890741,
+    "ast_hash": "df5b7a8e9fe7056a1fcab79845e7a9e5",
+    "semantic_hash": "df5b7a8e9fe7056a1fcab79845e7a9e5"
+  },
+  "View/ContactDeveloperView.xaml.cs": {
+    "mtime": 1790291909.6115994,
+    "seen": 1792186627.890741,
+    "ast_hash": "3bc906c1df64c7eff9cc40055a278bb6",
+    "semantic_hash": "3bc906c1df64c7eff9cc40055a278bb6"
+  },
+  "View/DebtsView.xaml": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "20abdba674deb49990184d682f5a365d",
+    "semantic_hash": "20abdba674deb49990184d682f5a365d"
+  },
+  "View/DebtsView.xaml.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "e95e1b724e305ea93ae95940e8bb8062",
+    "semantic_hash": "e95e1b724e305ea93ae95940e8bb8062"
+  },
+  "View/DepositsView.xaml": {
+    "mtime": 1792186170.369077,
+    "seen": 1792186627.890741,
+    "ast_hash": "85981fae20c22fbb0e7cf2c5da4f11cc",
+    "semantic_hash": "85981fae20c22fbb0e7cf2c5da4f11cc"
+  },
+  "View/DepositsView.xaml.cs": {
+    "mtime": 1792186170.3700993,
+    "seen": 1792186627.890741,
+    "ast_hash": "16dcb1c2577b72a8825f4a12edd6c371",
+    "semantic_hash": "16dcb1c2577b72a8825f4a12edd6c371"
+  },
+  "View/DialogStyles.xaml": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "71cfc0ed80f31f38eb02ed00e8169499",
+    "semantic_hash": "71cfc0ed80f31f38eb02ed00e8169499"
+  },
+  "View/ExpensesView.xaml": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "d7b94ddc7f96837eab33da06c70dbb3b",
+    "semantic_hash": "d7b94ddc7f96837eab33da06c70dbb3b"
+  },
+  "View/ExpensesView.xaml.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "a0d9c70b9c0ed48c7d2ca7092a31e547",
+    "semantic_hash": "a0d9c70b9c0ed48c7d2ca7092a31e547"
+  },
+  "View/IncomeView.xaml": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "c6e939b3736a98067875441b48fcb15a",
+    "semantic_hash": "c6e939b3736a98067875441b48fcb15a"
+  },
+  "View/IncomeView.xaml.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "0fbc0b724928798d71246b84a73ef56e",
+    "semantic_hash": "0fbc0b724928798d71246b84a73ef56e"
+  },
+  "View/LendReport.xaml": {
+    "mtime": 1792181033.991578,
+    "seen": 1792186627.890741,
+    "ast_hash": "0fad1b64a97f4c4a06d0de0b2b92f097",
+    "semantic_hash": "0fad1b64a97f4c4a06d0de0b2b92f097"
+  },
+  "View/LendReport.xaml.cs": {
+    "mtime": 1792181026.1450417,
+    "seen": 1792186627.890741,
+    "ast_hash": "6c9e82c4877b3b8625f63bf6d81ab68f",
+    "semantic_hash": "6c9e82c4877b3b8625f63bf6d81ab68f"
+  },
+  "View/LoanDetailsPanel.xaml": {
+    "mtime": 1792180337.3084414,
+    "seen": 1792186627.890741,
+    "ast_hash": "104f42b74de5d9723228aa49ec891263",
+    "semantic_hash": "104f42b74de5d9723228aa49ec891263"
+  },
+  "View/LoanDetailsPanel.xaml.cs": {
+    "mtime": 1792180393.0738604,
+    "seen": 1792186627.890741,
+    "ast_hash": "8a45358542f8826f2c5d95e6fa12c202",
+    "semantic_hash": "8a45358542f8826f2c5d95e6fa12c202"
+  },
+  "View/LoansView.xaml": {
+    "mtime": 1792186466.6321702,
+    "seen": 1792186627.890741,
+    "ast_hash": "2186e001a59aa82bf0b078e299f0a683",
+    "semantic_hash": "2186e001a59aa82bf0b078e299f0a683"
+  },
+  "View/LoansView.xaml.cs": {
+    "mtime": 1792186466.6333094,
+    "seen": 1792186627.890741,
+    "ast_hash": "ffa9283636cbf19edd4d4e95b6706dff",
+    "semantic_hash": "ffa9283636cbf19edd4d4e95b6706dff"
+  },
+  "View/MemorialView.xaml": {
+    "mtime": 1792183444.5886447,
+    "seen": 1792186627.890741,
+    "ast_hash": "c0eeacfb68c423691429541e872a6858",
+    "semantic_hash": "c0eeacfb68c423691429541e872a6858"
+  },
+  "View/MemorialView.xaml.cs": {
+    "mtime": 1790291933.1884117,
+    "seen": 1792186627.890741,
+    "ast_hash": "6a67357bc96bbcb7742f19c7823f249c",
+    "semantic_hash": "6a67357bc96bbcb7742f19c7823f249c"
+  },
+  "View/NetWorthView.xaml": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "42bab4aa5a93040530c24cfdde612042",
+    "semantic_hash": "42bab4aa5a93040530c24cfdde612042"
+  },
+  "View/NetWorthView.xaml.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "011939cd5d43e1bb9d00664d4fa84c46",
+    "semantic_hash": "011939cd5d43e1bb9d00664d4fa84c46"
+  },
+  "View/PersonalReport.xaml": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "08664983791a0d485a9c88b22a722ae6",
+    "semantic_hash": "08664983791a0d485a9c88b22a722ae6"
+  },
+  "View/PersonalReport.xaml.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "852fc2126663c6526ada1eceb1693718",
+    "semantic_hash": "852fc2126663c6526ada1eceb1693718"
+  },
+  "View/ProjectsView.xaml": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "a2a0e672e88ef06405af516e54da6a71",
+    "semantic_hash": "a2a0e672e88ef06405af516e54da6a71"
+  },
+  "View/ProjectsView.xaml.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "efe0ac5c48664f365ffb0c9a8023411e",
+    "semantic_hash": "efe0ac5c48664f365ffb0c9a8023411e"
+  },
+  "View/ReminderCard.xaml": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "012a44e5a73f054146763ed4aa88b27e",
+    "semantic_hash": "012a44e5a73f054146763ed4aa88b27e"
+  },
+  "View/ReminderCard.xaml.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "612b5b065e22280ad4452151c4ba7084",
+    "semantic_hash": "612b5b065e22280ad4452151c4ba7084"
+  },
+  "View/SavingsView.xaml": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "f42cb926af5342f0ae92f8c04123b60b",
+    "semantic_hash": "f42cb926af5342f0ae92f8c04123b60b"
+  },
+  "View/SavingsView.xaml.cs": {
+    "mtime": 1790291895.0,
+    "seen": 1792186627.890741,
+    "ast_hash": "60c6b148e0e75d73142f55b90afeb003",
+    "semantic_hash": "60c6b148e0e75d73142f55b90afeb003"
+  },
+  "View/SettingsView.xaml": {
+    "mtime": 1792185748.4031894,
+    "seen": 1792186627.890741,
+    "ast_hash": "84f3a049c074de0b0dcc5103390f9792",
+    "semantic_hash": "84f3a049c074de0b0dcc5103390f9792"
+  },
+  "View/SettingsView.xaml.cs": {
+    "mtime": 1792185748.4082162,
+    "seen": 1792186627.890741,
+    "ast_hash": "ef54f72706844109c5e0e24995824475",
+    "semantic_hash": "ef54f72706844109c5e0e24995824475"
+  }
+}

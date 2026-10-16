@@ -838,4 +838,16 @@
     <system:String x:Key="Str_Settings_PinSaveFail" xml:space="preserve">Couldn't save the PIN to settings.json.</system:String>
     <system:String x:Key="Str_Settings_SettingsSaveFail" xml:space="preserve">Couldn't save settings.json.</system:String>
 
+    <system:String x:Key="Str_Deposit_FindTitle">Find a deposit</system:String>
+    <system:String x:Key="Str_Deposit_ToggleSidebarTip">Show or hide the search and summary</system:String>
+    <system:String x:Key="Str_Deposit_Clear">Clear</system:String>
+    <system:String x:Key="Str_Deposit_ClearTip">Clear the search and the period</system:String>
+    <system:String x:Key="Str_Deposit_ReceivedPillTip">Total received in the deposits shown</system:String>
+
+    <system:String x:Key="Str_Borrower_SummaryTitle">SUMMARY</system:String>
+    <system:String x:Key="Str_Borrower_SumTotal">Borrowers</system:String>
+    <system:String x:Key="Str_Borrower_SumOwed">Still owed</system:String>
+    <system:String x:Key="Str_Borrower_OwedPillTip">Still owed by all borrowers</system:String>
+    <system:String x:Key="Str_Loan_OutstandingPillTip">Still to collect on the loans shown</system:String>
+
 </ResourceDictionary>

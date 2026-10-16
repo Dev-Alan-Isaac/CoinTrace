@@ -363,7 +363,8 @@ namespace CoinTrace.WPF.Services
             Active: CountByStatus(BorrowerStatus.Active),
             Overdue: CountByStatus(BorrowerStatus.Overdue),
             Settled: CountByStatus(BorrowerStatus.Settled),
-            Inactive: CountByStatus(BorrowerStatus.Inactive));
+            Inactive: CountByStatus(BorrowerStatus.Inactive),
+            TotalOwed: Borrowers.Sum(b => b.Balance));
 
         /// <summary>
         /// How many loans stop this borrower from being removed (they would be left
