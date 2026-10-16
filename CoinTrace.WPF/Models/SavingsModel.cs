@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using CoinTrace.WPF.Services;
@@ -51,14 +51,14 @@ namespace CoinTrace.WPF.Models
         public sealed class Info
         {
             public SavingsGoalType Type { get; }
-            public string Label { get; }
+            /// <summary>The name in the current language (Str_Savings_Type_*).</summary>
+            public string Label => Loc.Get("Str_Savings_Type_" + Type);
             public string Icon { get; }
             public string Color { get; }
 
             public Info(SavingsGoalType type, string label, string icon, string color)
             {
                 Type = type;
-                Label = label;
                 Icon = icon;
                 Color = color;
             }
@@ -253,12 +253,7 @@ namespace CoinTrace.WPF.Models
         {
             get
             {
-                switch (Status)
-                {
-                    case SavingsGoalStatus.OnTrack: return "On track";
-                    case SavingsGoalStatus.NoDeadline: return "No deadline";
-                    default: return Status.ToString();
-                }
+                return Loc.Get("Str_Savings_Status_" + Status);
             }
         }
 
@@ -268,12 +263,12 @@ namespace CoinTrace.WPF.Models
         {
             get
             {
-                if (IsReached) return "Target reached";
-                if (!TargetDate.HasValue) return "No target date";
-                if (DateTime.Today > TargetDate.Value) return "Deadline passed";
+                if (IsReached) return Loc.Get("Str_Savings_PaceReached");
+                if (!TargetDate.HasValue) return Loc.Get("Str_Savings_PaceNoDate");
+                if (DateTime.Today > TargetDate.Value) return Loc.Get("Str_Savings_PaceMissed");
                 int months = MonthsLeft ?? 0;
-                string left = months == 0 ? "Due this month" : months == 1 ? "1 month left" : $"{months} months left";
-                return NeededPerMonth.HasValue ? $"{left} · {NeededPerMonth.Value.ToMoney()}/month" : left;
+                string left = months == 0 ? Loc.Get("Str_Savings_PaceThisMonth") : months == 1 ? Loc.Get("Str_Savings_PaceOneMonth") : Loc.Format("Str_Savings_PaceMonths", months);
+                return NeededPerMonth.HasValue ? Loc.Format("Str_Savings_PacePerMonth", left, NeededPerMonth.Value.ToMoney()) : left;
             }
         }
 
@@ -391,7 +386,7 @@ namespace CoinTrace.WPF.Models
         /// <summary>+Amount for a deposit, -Amount for a withdrawal.</summary>
         [JsonIgnore] public decimal SignedAmount => Kind == SavingsEntryKind.Withdrawal ? -Amount : Amount;
 
-        [JsonIgnore] public string KindLabel => Kind == SavingsEntryKind.Withdrawal ? "Withdrew" : "Added";
+        [JsonIgnore] public string KindLabel => Loc.Get("Str_Savings_Kind_" + Kind);
 
         public SavingsEntry Clone() => (SavingsEntry)MemberwiseClone();
 
@@ -407,4 +402,48 @@ namespace CoinTrace.WPF.Models
             AccountId = other.AccountId;
         }
     }
+
+    // =====================================================================
+    //  Find / summary / validation (plain data - the logic lives in SavingsManager)
+    // =====================================================================
+
+    public enum SavingsStatusFilter
+    {
+        Any,
+        StillSaving,
+        OnTrack,
+        Behind,
+        Missed,
+        NoDeadline,
+        Reached
+    }
+
+    public sealed record SavingsFilter(string Text = "", SavingsStatusFilter Status = SavingsStatusFilter.Any)
+    {
+        public static SavingsFilter None { get; } = new SavingsFilter();
+    }
+
+    public sealed record SavingsSummary(int Total, int Shown, decimal Target, decimal Saved, decimal Left, int Reached, double OverallPercent);
+
+    public enum SavingsError
+    {
+        None,
+        NothingToSave,
+        NameRequired,
+        NameTooLong,         // Arg1 = max length
+        TargetRequired,
+        DatePast,
+        NotesTooLong,        // Arg1 = max length
+        PickGoal,
+        AmountRequired,
+        DateMissing,
+        DateFuture,
+        MoveBelowZero,       // Arg1 = goal name
+        NothingToWithdraw,   // Arg1 = goal name
+        WithdrawAtMost,      // Arg1 = available (decimal), Arg2 = goal name
+        LessThanWithdrawn,
+        NoteTooLong          // Arg1 = max length
+    }
+
+    public readonly record struct SavingsIssue(SavingsError Error, object Arg1 = null, object Arg2 = null);
 }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using CoinTrace.WPF.Models;
@@ -239,8 +239,8 @@ namespace CoinTrace.WPF.Services
 
             string month = paid.PaidDate.Value.ToString("MMMM");
             return after.Level == BudgetLevel.Over
-                ? $"{after.Label} is now {Fmt.Money(after.Spent - after.Limit)} over its {month} budget of {Fmt.Money(after.Limit)}."
-                : $"{after.Label} has used {after.Percent:0}% of its {month} budget ({Fmt.Money(after.Left)} left of {Fmt.Money(after.Limit)}).";
+                ? Loc.Format("Str_Expense_BudgetWarnOver", after.Label, Fmt.Money(after.Spent - after.Limit), month, Fmt.Money(after.Limit))
+                : Loc.Format("Str_Expense_BudgetWarnClose", after.Label, after.Percent.ToString("0"), month, Fmt.Money(after.Left), Fmt.Money(after.Limit));
         }
     }
 

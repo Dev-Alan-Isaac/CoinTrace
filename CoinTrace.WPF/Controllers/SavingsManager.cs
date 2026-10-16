@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -358,37 +358,39 @@ namespace CoinTrace.WPF.Services
 
         // ================================================================ validation
 
+        /// <summary>Checks the goal form and says what is wrong (code + values), or <see cref="SavingsError.None"/>.</summary>
         /// <param name="editing">The goal being changed (null for a new one) - an existing past date may stay.</param>
-        public string ValidateGoal(SavingsGoal details, SavingsGoal editing = null)
+        public SavingsIssue CheckGoal(SavingsGoal details, SavingsGoal editing = null)
         {
-            if (details == null) return "Nothing to save.";
+            if (details == null) return new SavingsIssue(SavingsError.NothingToSave);
             var name = (details.Name ?? string.Empty).Trim();
-            if (name.Length == 0) return "Give the goal a name, e.g. \"Japan trip\" or \"Emergency fund\".";
-            if (name.Length > MaxNameLength) return $"Name can be at most {MaxNameLength} characters.";
-            if (details.TargetAmount <= 0m) return "Target amount must be more than 0.";
+            if (name.Length == 0) return new SavingsIssue(SavingsError.NameRequired);
+            if (name.Length > MaxNameLength) return new SavingsIssue(SavingsError.NameTooLong, MaxNameLength);
+            if (details.TargetAmount <= 0m) return new SavingsIssue(SavingsError.TargetRequired);
             bool keptOldDate = editing != null && editing.TargetDate == details.TargetDate?.Date;
             if (details.TargetDate.HasValue && details.TargetDate.Value.Date < DateTime.Today && !keptOldDate)
-                return "The target date can't be in the past.";
+                return new SavingsIssue(SavingsError.DatePast);
             if ((details.Notes ?? string.Empty).Trim().Length > MaxNoteLength)
-                return $"Notes can be at most {MaxNoteLength} characters.";
-            return null;
+                return new SavingsIssue(SavingsError.NotesTooLong, MaxNoteLength);
+            return default;
         }
 
-        public string ValidateEntry(SavingsEntry details, SavingsEntry editing)
+        /// <summary>Checks the money form and says what is wrong, or <see cref="SavingsError.None"/>.</summary>
+        public SavingsIssue CheckEntry(SavingsEntry details, SavingsEntry editing)
         {
-            if (details == null) return "Nothing to save.";
+            if (details == null) return new SavingsIssue(SavingsError.NothingToSave);
             var goal = FindGoal(details.GoalId);
-            if (goal == null) return "Pick a goal.";
-            if (details.Amount <= 0m) return "Amount must be more than 0.";
-            if (details.Date == default) return "Pick the date.";
-            if (details.Date.Date > DateTime.Today) return "The date can't be in the future.";
+            if (goal == null) return new SavingsIssue(SavingsError.PickGoal);
+            if (details.Amount <= 0m) return new SavingsIssue(SavingsError.AmountRequired);
+            if (details.Date == default) return new SavingsIssue(SavingsError.DateMissing);
+            if (details.Date.Date > DateTime.Today) return new SavingsIssue(SavingsError.DateFuture);
 
             // Moving a deposit to another goal mustn't leave the old goal below zero.
             if (editing != null && editing.GoalId != details.GoalId && editing.Kind == SavingsEntryKind.Deposit)
             {
                 var oldGoal = FindGoal(editing.GoalId);
                 if (oldGoal != null && SavedExcluding(oldGoal, editing) < 0m)
-                    return $"Moving this would leave {oldGoal.Name} below zero (money was already withdrawn from it).";
+                    return new SavingsIssue(SavingsError.MoveBelowZero, oldGoal.Name);
             }
 
             if (details.Kind == SavingsEntryKind.Withdrawal)
@@ -396,20 +398,124 @@ namespace CoinTrace.WPF.Services
                 var available = SavedExcluding(goal, editing);
                 if (details.Amount > available)
                     return available <= 0m
-                        ? $"There's nothing saved in {goal.Name} to withdraw."
-                        : $"You can withdraw at most {available.ToMoney()} from {goal.Name}.";
+                        ? new SavingsIssue(SavingsError.NothingToWithdraw, goal.Name)
+                        : new SavingsIssue(SavingsError.WithdrawAtMost, available, goal.Name);
             }
             else if (editing != null && editing.GoalId == goal.Id && editing.Kind == SavingsEntryKind.Deposit)
             {
                 // Lowering a deposit mustn't push the goal below zero (withdrawals already made).
                 var withoutThis = SavedExcluding(goal, editing);
                 if (withoutThis + details.Amount < 0m)
-                    return "That's less than has already been withdrawn from this goal.";
+                    return new SavingsIssue(SavingsError.LessThanWithdrawn);
             }
 
             if ((details.Note ?? string.Empty).Trim().Length > MaxNoteLength)
-                return $"Note can be at most {MaxNoteLength} characters.";
-            return null;
+                return new SavingsIssue(SavingsError.NoteTooLong, MaxNoteLength);
+            return default;
+        }
+
+        /// <summary>Developer-facing English text for an issue (used by the exceptions the Add/Update methods throw).</summary>
+        public static string Describe(SavingsIssue i)
+        {
+            switch (i.Error)
+            {
+                case SavingsError.None: return null;
+                case SavingsError.NothingToSave: return "Nothing to save.";
+                case SavingsError.NameRequired: return "Give the goal a name, e.g. \"Japan trip\" or \"Emergency fund\".";
+                case SavingsError.NameTooLong: return $"Name can be at most {i.Arg1} characters.";
+                case SavingsError.TargetRequired: return "Target amount must be more than 0.";
+                case SavingsError.DatePast: return "The target date can't be in the past.";
+                case SavingsError.NotesTooLong: return $"Notes can be at most {i.Arg1} characters.";
+                case SavingsError.PickGoal: return "Pick a goal.";
+                case SavingsError.AmountRequired: return "Amount must be more than 0.";
+                case SavingsError.DateMissing: return "Pick the date.";
+                case SavingsError.DateFuture: return "The date can't be in the future.";
+                case SavingsError.MoveBelowZero: return $"Moving this would leave {i.Arg1} below zero (money was already withdrawn from it).";
+                case SavingsError.NothingToWithdraw: return $"There's nothing saved in {i.Arg1} to withdraw.";
+                case SavingsError.WithdrawAtMost: return $"You can withdraw at most {((decimal)i.Arg1).ToMoney()} from {i.Arg2}.";
+                case SavingsError.LessThanWithdrawn: return "That's less than has already been withdrawn from this goal.";
+                case SavingsError.NoteTooLong: return $"Note can be at most {i.Arg1} characters.";
+                default: return "Invalid.";
+            }
+        }
+
+        public string ValidateGoal(SavingsGoal details, SavingsGoal editing = null) => Describe(CheckGoal(details, editing));
+
+        public string ValidateEntry(SavingsEntry details, SavingsEntry editing) => Describe(CheckEntry(details, editing));
+
+        // ================================================================ find / summary / export
+
+        /// <summary>Does <paramref name="goal"/> pass the Find choices? (The goals grid's filter.)</summary>
+        public static bool Matches(SavingsGoal goal, SavingsFilter filter)
+        {
+            if (goal == null) return false;
+            filter ??= SavingsFilter.None;
+
+            switch (filter.Status)
+            {
+                case SavingsStatusFilter.StillSaving when goal.IsReached: return false;
+                case SavingsStatusFilter.OnTrack when goal.Status != SavingsGoalStatus.OnTrack: return false;
+                case SavingsStatusFilter.Behind when goal.Status != SavingsGoalStatus.Behind: return false;
+                case SavingsStatusFilter.Missed when goal.Status != SavingsGoalStatus.Missed: return false;
+                case SavingsStatusFilter.NoDeadline when goal.Status != SavingsGoalStatus.NoDeadline: return false;
+                case SavingsStatusFilter.Reached when !goal.IsReached: return false;
+            }
+
+            var search = filter.Text?.Trim();
+            if (string.IsNullOrEmpty(search)) return true;
+            static bool Has(string text, string find) => text != null && text.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0;
+            return Has(goal.Name, search) || Has(goal.TypeLabel, search) || Has(goal.Notes, search) || Has(goal.DisplayId, search);
+        }
+
+        /// <summary>Footer numbers over the goals shown.</summary>
+        public SavingsSummary Summarize(IReadOnlyCollection<SavingsGoal> visible)
+        {
+            decimal target = visible.Sum(g => g.TargetAmount);
+            decimal saved = visible.Sum(g => g.Saved);
+            return new SavingsSummary(Goals.Count, visible.Count, target, saved, visible.Sum(g => g.Remaining),
+                visible.Count(g => g.IsReached), target <= 0m ? 0 : (double)Math.Min(100m, saved / target * 100m));
+        }
+
+        /// <summary>The goals grid plus their history as an export document; <paramref name="text"/> translates a <c>Str_Savings_*</c> key.</summary>
+        public ExportDocument BuildExport(IReadOnlyList<SavingsGoal> goals, Func<string, string> text)
+        {
+            var document = new ExportDocument
+            {
+                Title = text("Str_Savings_ExportTitle"),
+                Subtitle = CoinTrace.WPF.View.ExportHelper.ShownText(goals.Count, Goals.Count, text("Str_Savings_ExportNoun"))
+            };
+
+            var table = document.AddSection(text("Str_Savings_ExportGoals"));
+            table.AddColumn(text("Str_Savings_ExpGoal"), ExportKind.Text, 1.6)
+                 .AddColumn(text("Str_Savings_ExpType"), ExportKind.Text, 1)
+                 .AddColumn(text("Str_Savings_ExpTarget"), ExportKind.Money, 1.1)
+                 .AddColumn(text("Str_Savings_ExpSaved"), ExportKind.Money, 1.1)
+                 .AddColumn(text("Str_Savings_ExpLeft"), ExportKind.Money, 1.1)
+                 .AddColumn(text("Str_Savings_ExpProgress"), ExportKind.Percent, 0.8)
+                 .AddColumn(text("Str_Savings_ExpTargetDate"), ExportKind.Date, 0.9)
+                 .AddColumn(text("Str_Savings_ExpStatus"), ExportKind.Text, 0.9);
+            foreach (var g in goals)
+                table.AddRow(g.Name, g.TypeLabel, g.TargetAmount, g.Saved, g.Remaining, g.Percent, g.TargetDate, g.StatusLabel);
+            table.Totals = new object[]
+            {
+                text("Str_Savings_ExportTotal"), null, goals.Sum(g => g.TargetAmount), goals.Sum(g => g.Saved), goals.Sum(g => g.Remaining), null, null, null
+            };
+
+            // Every deposit / withdrawal for the goals above, newest first.
+            var goalIds = new HashSet<int>(goals.Select(g => g.Id));
+            var entries = Entries.Where(en => goalIds.Contains(en.GoalId))
+                                 .OrderByDescending(en => en.Date).ThenByDescending(en => en.Id).ToList();
+            var history = document.AddSection(text("Str_Savings_ExportHistory"));
+            history.AddColumn(text("Str_Savings_ExpId"), ExportKind.Text, 0.6)
+                   .AddColumn(text("Str_Savings_ExpDate"), ExportKind.Date, 0.9)
+                   .AddColumn(text("Str_Savings_ExpGoal"), ExportKind.Text, 1.6)
+                   .AddColumn(text("Str_Savings_ExpType"), ExportKind.Text, 0.8)
+                   .AddColumn(text("Str_Savings_ExpAmount"), ExportKind.Money, 1.1)
+                   .AddColumn(text("Str_Savings_ExpNote"), ExportKind.Text, 2.4);
+            foreach (var en in entries)
+                history.AddRow(en.DisplayId, en.Date, en.Goal?.Name ?? string.Empty, en.KindLabel, en.SignedAmount, en.Note);
+            history.Totals = new object[] { null, null, text("Str_Savings_ExportNet"), null, entries.Sum(en => en.SignedAmount), null };
+            return document;
         }
 
         private static void ThrowIf(string error)

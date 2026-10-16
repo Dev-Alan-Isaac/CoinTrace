@@ -1,4 +1,4 @@
-<UserControl
+﻿<UserControl
     x:Class="CoinTrace.WPF.View.ExpensesView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -121,7 +121,7 @@
                                     Width="30"
                                     Cursor="Hand"
                                     Focusable="False"
-                                    ToolTip="Pick a date">
+                                    ToolTip="{DynamicResource Str_Expense_PickDate}">
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button">
                                             <Border Background="Transparent">
@@ -242,165 +242,106 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!--  ================= HEADER =================  -->
+        <!--  ================= ACTIONS =================  -->
         <Border
             Grid.Row="0"
-            Margin="16,16,16,12"
-            Padding="20,16"
-            Style="{StaticResource ElevatedCardStyle}">
-
+            Margin="16,8,16,12"
+            Padding="14,10"
+            Style="{StaticResource CardStyle}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
 
-                <Border
-                    Grid.Row="0"
-                    Grid.Column="0"
-                    Style="{StaticResource PageHeaderIconBadgeStyle}">
-                    <materialDesign:PackIcon
-                        Width="20"
-                        Height="20"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Foreground="White"
-                        Kind="Receipt" />
-                </Border>
-
-                <StackPanel
-                    Grid.Row="0"
-                    Grid.Column="1"
-                    Margin="0,0,110,0"
-                    VerticalAlignment="Center">
-                    <TextBlock Style="{StaticResource PageTitle}" Text="Expenses" />
-                    <TextBlock Style="{StaticResource PageSubtitle}" Text="Bills and spending - credit card, internet, utilities and more" />
+                <StackPanel Orientation="Horizontal">
+                    <Button
+                        x:Name="BtnAddExpense"
+                        Height="36"
+                        Margin="0,0,12,0"
+                        Padding="16,0"
+                        Click="BtnAddExpense_Click"
+                        Style="{StaticResource AccentPrimaryButtonStyle}"
+                        ToolTip="{DynamicResource Str_Expense_NewTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="ReceiptTextPlusOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Expense_NewExpense}" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="BtnEditExpense"
+                        Margin="0,0,8,0"
+                        Click="BtnEditExpense_Click"
+                        IsEnabled="False"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        ToolTip="{DynamicResource Str_Expense_EditTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="PencilOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Common_Edit}" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="BtnDeleteExpense"
+                        Margin="0,0,8,0"
+                        Click="BtnDeleteExpense_Click"
+                        IsEnabled="False"
+                        Style="{StaticResource DangerButtonStyle}"
+                        ToolTip="{DynamicResource Str_Expense_RemoveTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="DeleteOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Expense_Remove}" />
+                        </StackPanel>
+                    </Button>
+                    <Border Style="{StaticResource InputBarDivider}" Margin="4,4,12,4" />
+                    <Button
+                        x:Name="BtnTogglePaid"
+                        Margin="0,0,8,0"
+                        Click="BtnTogglePaid_Click"
+                        IsEnabled="False"
+                        ToolTip="{DynamicResource Str_Expense_MarkPaidTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                x:Name="IconTogglePaid"
+                                Width="15"
+                                Height="15"
+                                Margin="0,0,6,0"
+                                VerticalAlignment="Center"
+                                Kind="CheckCircleOutline" />
+                            <TextBlock
+                                x:Name="TxtTogglePaid"
+                                VerticalAlignment="Center"
+                                Text="{DynamicResource Str_Expense_MarkPaid}" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
 
-                <!--  Export what's on screen to CSV or PDF  -->
-                <Button
-                    x:Name="BtnExport"
-                    Grid.Row="0"
+                <TextBlock
+                    x:Name="TxtHeaderHint"
                     Grid.Column="1"
-                    HorizontalAlignment="Right"
+                    Margin="8,0,12,0"
                     VerticalAlignment="Center"
-                    Click="BtnExport_Click"
-                    ToolTip="Save what's shown as a spreadsheet (CSV) or a printable PDF">
-                    <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon
-                            Width="15"
-                            Height="15"
-                            Margin="0,0,6,0"
-                            VerticalAlignment="Center"
-                            Kind="FileExportOutline" />
-                        <TextBlock VerticalAlignment="Center" Text="Export" />
-                    </StackPanel>
-                </Button>
+                    FontSize="12"
+                    Foreground="{DynamicResource TextSecondary}"
+                    Text="{DynamicResource Str_Expense_HeaderHintDefault}"
+                    TextTrimming="CharacterEllipsis" />
 
-                <!--  New / Edit / Remove + Mark Paid  -->
-                <Border
-                    Grid.Row="1"
-                    Grid.Column="0"
-                    Grid.ColumnSpan="2"
-                    Margin="0,12,0,0"
-                    Padding="12,8"
-                    Background="{DynamicResource ContentBg}"
-                    BorderBrush="{DynamicResource CardBorder}"
-                    BorderThickness="1"
-                    CornerRadius="8">
-
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel
-                            Grid.Column="0"
-                            Margin="0,0,16,0"
-                            VerticalAlignment="Center"
-                            Orientation="Vertical">
-
-                            <Button
-                                x:Name="BtnAddExpense"
-                                Width="170"
-                                Height="40"
-                                Click="BtnAddExpense_Click"
-                                Content="New Expense"
-                                Style="{StaticResource AccentPrimaryButtonStyle}"
-                                ToolTip="Add a bill or expense" />
-
-                            <Grid Margin="0,8,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="8" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <Button
-                                    x:Name="BtnEditExpense"
-                                    Grid.Column="0"
-                                    Height="30"
-                                    Click="BtnEditExpense_Click"
-                                    Content="Edit"
-                                    IsEnabled="False"
-                                    Style="{StaticResource PrimaryButtonStyle}"
-                                    ToolTip="Edit the selected expense (or double-click a row)" />
-
-                                <Button
-                                    x:Name="BtnDeleteExpense"
-                                    Grid.Column="2"
-                                    Height="30"
-                                    Click="BtnDeleteExpense_Click"
-                                    Content="Remove"
-                                    IsEnabled="False"
-                                    Style="{StaticResource DangerButtonStyle}"
-                                    ToolTip="Remove the selected expense (Del)" />
-                            </Grid>
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button x:Name="BtnExport" Click="BtnExport_Click" ToolTip="{DynamicResource Str_Expense_ExportTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FileExportOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Common_Export}" />
                         </StackPanel>
-
-                        <!--  Mark Paid / Mark Unpaid - label and icon switch with the selected row  -->
-                        <Button
-                            x:Name="BtnTogglePaid"
-                            Grid.Column="1"
-                            Width="170"
-                            Height="40"
-                            Margin="0,0,20,0"
-                            VerticalAlignment="Top"
-                            Click="BtnTogglePaid_Click"
-                            IsEnabled="False"
-                            Style="{StaticResource AccentSuccessButtonStyle}"
-                            ToolTip="Mark the selected bill as paid">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    x:Name="IconTogglePaid"
-                                    Width="16"
-                                    Height="16"
-                                    Margin="0,0,6,0"
-                                    VerticalAlignment="Center"
-                                    Kind="CheckCircleOutline" />
-                                <TextBlock
-                                    x:Name="TxtTogglePaid"
-                                    VerticalAlignment="Center"
-                                    Text="Mark Paid" />
-                            </StackPanel>
-                        </Button>
-
-                        <TextBlock
-                            x:Name="TxtHeaderHint"
-                            Grid.Column="2"
-                            VerticalAlignment="Center"
-                            FontSize="12"
-                            Foreground="{DynamicResource TextSecondary}"
-                            Text="Select an expense to edit it, remove it or mark it paid."
-                            TextWrapping="Wrap" />
-                    </Grid>
-                </Border>
+                    </Button>
+                    <Button
+                        x:Name="BtnToggleFind"
+                        Margin="8,0,0,0"
+                        Click="BtnToggleFind_Click"
+                        Style="{StaticResource NeutralIconButtonStyle}"
+                        ToolTip="{DynamicResource Str_Expense_ToggleTip}">
+                        <materialDesign:PackIcon Width="17" Height="17" Kind="TuneVariant" />
+                    </Button>
+                </StackPanel>
             </Grid>
         </Border>
 
@@ -408,193 +349,469 @@
         <Grid Grid.Row="1" Margin="16,0,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="300" />
-                <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <!--  ================= SIDEBAR =================  -->
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
+            <!--  ================= EXPENSE LIST =================  -->
+            <Border
+                Grid.Column="0"
+                Padding="14"
+                Style="{StaticResource CardStyle}">
+
                 <Grid>
+
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            Height="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <TextBlock FontSize="18" Text="☰" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Height="17"
-                                    Margin="10,0,0,0"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
+                    <StackPanel
+                        Grid.Row="0"
+                        Margin="0,0,0,10"
+                        Orientation="Horizontal">
+                        <ContentControl
+                            VerticalAlignment="Center"
+                            Content="{DynamicResource Str_Expense_ListTitle}"
+                            Style="{StaticResource CardHeader}"
+                            Tag="{x:Static materialDesign:PackIconKind.ReceiptTextOutline}" />
+                        <Border
+                            Margin="10,0,0,0"
+                            Padding="7,1"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource AccentColorSubtle}"
+                            CornerRadius="9">
+                            <TextBlock
+                                x:Name="TxtExpenseCount"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource AccentColor}"
+                                Text="0" />
+                        </Border>
+                        <Border
+                            Margin="6,0,0,0"
+                            Padding="8,1"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource StatusWarningBg}"
+                            CornerRadius="9"
+                            ToolTip="{DynamicResource Str_Expense_UnpaidPillTip}">
+                            <TextBlock
+                                x:Name="TxtListUnpaid"
+                                FontFamily="Consolas"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource StatusWarningFg}"
+                                Text="0.00" />
+                        </Border>
                     </StackPanel>
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
+                    <DataGrid
+                        x:Name="DataGridExpenses"
                         Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
+                        AutoGenerateColumns="False"
+                        CanUserAddRows="False"
+                        CanUserDeleteRows="False"
+                        EnableColumnVirtualization="True"
+                        EnableRowVirtualization="True"
+                        FontSize="12"
+                        HorizontalScrollBarVisibility="Auto"
+                        IsReadOnly="True"
+                        MouseDoubleClick="DataGridExpenses_MouseDoubleClick"
+                        RowHeight="42"
+                        ScrollViewer.CanContentScroll="True"
+                        SelectionChanged="DataGridExpenses_SelectionChanged"
+                        SelectionMode="Single"
+                        ToolTip="{DynamicResource Str_Expense_GridTip}"
+                        VerticalScrollBarVisibility="Auto"
+                        VirtualizingPanel.IsVirtualizing="True"
+                        VirtualizingPanel.ScrollUnit="Pixel"
+                        VirtualizingPanel.VirtualizationMode="Recycling">
 
-                        <StackPanel Margin="16">
+                        <DataGrid.Columns>
 
-                            <!--  Filters  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
+                            <!--  Bill: category icon + name, ID underneath  -->
+                            <DataGridTemplateColumn
+                                Width="1.8*"
+                                MinWidth="170"
+                                SortMemberPath="Name">
+                                <DataGridTemplateColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Expense_ColBill}" />
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid VerticalAlignment="Center" ToolTip="{Binding Notes}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid Width="28" Height="28" Margin="0,0,10,0">
+                                                <Border Background="{Binding CategoryColor}" CornerRadius="7" Opacity="0.18" />
+                                                <materialDesign:PackIcon
+                                                    Width="16"
+                                                    Height="16"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Foreground="{Binding CategoryColor}"
+                                                    Kind="{Binding CategoryIcon}" />
+                                            </Grid>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock
+                                                    FontWeight="SemiBold"
+                                                    Text="{Binding Name}"
+                                                    TextTrimming="CharacterEllipsis" />
+                                                <TextBlock
+                                                    FontFamily="Consolas"
+                                                    FontSize="10.5"
+                                                    Foreground="{DynamicResource TextSecondary}"
+                                                    Text="{Binding DisplayId}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn
+                                Width="115"
+                                Binding="{Binding CategoryLabel}"
+                                SortMemberPath="Category">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Expense_FilterCategory}" />
+                                </DataGridTextColumn.Header>
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <DataGridTextColumn
+                                Width="110"
+                                Binding="{Binding Amount, Converter={StaticResource Money}}"
+                                SortMemberPath="Amount">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Style="{StaticResource AmountHeader}" Text="{DynamicResource Str_Expense_ColAmount}" />
+                                </DataGridTextColumn.Header>
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style BasedOn="{StaticResource AmountCell}" TargetType="TextBlock">
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <!--  Due date + "In 5 days" / "2 days late" / "Paid ..."  -->
+                            <DataGridTemplateColumn
+                                Width="115"
+                                SortMemberPath="DueDate">
+                                <DataGridTemplateColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Expense_FilterDue}" />
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock x:Name="DueDateText" Text="{Binding DueDate, Converter={StaticResource Date}}" />
+                                            <TextBlock
+                                                x:Name="DueText"
+                                                FontSize="10.5"
+                                                Foreground="{DynamicResource TextSecondary}"
+                                                Text="{Binding DueText}" />
+                                        </StackPanel>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Status}" Value="DueSoon">
+                                                <Setter TargetName="DueText" Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
+                                                <Setter TargetName="DueText" Property="FontWeight" Value="SemiBold" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="Overdue">
+                                                <Setter TargetName="DueDateText" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
+                                                <Setter TargetName="DueText" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
+                                                <Setter TargetName="DueText" Property="FontWeight" Value="SemiBold" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="Paid">
+                                                <Setter TargetName="DueText" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!--  Repeat  -->
+                            <DataGridTemplateColumn
+                                Width="120"
+                                SortMemberPath="Repeat">
+                                <DataGridTemplateColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Expense_ColRepeats}" />
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                            <materialDesign:PackIcon
+                                                x:Name="RepeatIcon"
+                                                Width="14"
+                                                Height="14"
+                                                Margin="0,0,5,0"
+                                                VerticalAlignment="Center"
+                                                Foreground="{DynamicResource TextSecondary}"
+                                                Kind="Autorenew" />
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                Foreground="{DynamicResource TextSecondary}"
+                                                Text="{Binding RepeatLabel}" />
+                                        </StackPanel>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Repeat}" Value="None">
+                                                <Setter TargetName="RepeatIcon" Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!--  Status badge  -->
+                            <DataGridTemplateColumn
+                                Width="105"
+                                SortMemberPath="Status">
+                                <DataGridTemplateColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Expense_FilterStatus}" />
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border
+                                            x:Name="Badge"
+                                            Padding="8,3"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            Background="{DynamicResource RowBg}"
+                                            CornerRadius="10">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse
+                                                    x:Name="Dot"
+                                                    Width="6"
+                                                    Height="6"
+                                                    Margin="0,0,5,0"
+                                                    VerticalAlignment="Center"
+                                                    Fill="{DynamicResource TextSecondary}" />
+                                                <TextBlock
+                                                    x:Name="BadgeText"
+                                                    FontSize="10.5"
+                                                    FontWeight="SemiBold"
+                                                    Foreground="{DynamicResource TextSecondary}"
+                                                    Text="{Binding StatusLabel}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Status}" Value="Paid">
+                                                <Setter TargetName="Badge" Property="Background" Value="{DynamicResource StatusSuccessBg}" />
+                                                <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource StatusSuccessFg}" />
+                                                <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="DueSoon">
+                                                <Setter TargetName="Badge" Property="Background" Value="{DynamicResource StatusWarningBg}" />
+                                                <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource StatusWarningFg}" />
+                                                <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="Overdue">
+                                                <Setter TargetName="Badge" Property="Background" Value="{DynamicResource StatusErrorBg}" />
+                                                <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource StatusErrorFg}" />
+                                                <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
+                                            </DataTrigger>
+                                            <!--  Upcoming = the slate default above  -->
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn
+                                Width="1.3*"
+                                MinWidth="120"
+                                Binding="{Binding Notes}">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Expense_ColNotes}" />
+                                </DataGridTextColumn.Header>
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                        <Setter Property="ToolTip" Value="{Binding Notes}" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                        </DataGrid.Columns>
+
+                    </DataGrid>
+
+                    <!--  Empty state - text set by code-behind  -->
+                    <StackPanel
+                        x:Name="EmptyState"
+                        Grid.Row="1"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        IsHitTestVisible="False"
+                        Visibility="Collapsed">
+                        <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.Receipt}" />
+                        <TextBlock
+                            x:Name="TxtEmptyTitle"
+                            Margin="0,12,0,2"
+                            HorizontalAlignment="Center"
+                            FontSize="14"
+                            FontWeight="Bold"
+                            Foreground="{DynamicResource TextPrimary}"
+                            Text="{DynamicResource Str_Expense_EmptyNoneTitle}" />
+                        <TextBlock
+                            x:Name="TxtEmptyHint"
+                            HorizontalAlignment="Center"
+                            FontSize="12"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Text="{DynamicResource Str_Expense_EmptyNoneHint}" />
+                    </StackPanel>
+
+
+                    <!--  Footer: summary of the bills currently shown  -->
+                    <Border
+                        Grid.Row="2"
+                        Margin="0,12,0,0"
+                        Padding="14,10"
+                        Background="{DynamicResource RowBg}"
+                        BorderBrush="{DynamicResource CardBorder}"
+                        BorderThickness="1"
+                        CornerRadius="8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="ChartBoxOutline" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_Expense_Summary}" />
+                                    <TextBlock x:Name="TxtSummaryScope" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Expense_SummaryAll}" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Expense_SumExpenses}" />
+                                    <TextBlock x:Name="TxtSumCount" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="0" />
+                                </StackPanel>
+                                <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Expense_SumTotal}" />
+                                    <TextBlock x:Name="TxtSumTotal" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="0.00" />
+                                </StackPanel>
+                                <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Expense_SumPaid}" />
+                                    <TextBlock x:Name="TxtSumPaid" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource StatusSuccessFg}" Text="0.00" />
+                                </StackPanel>
+                                <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Expense_SumUnpaid}" />
+                                    <TextBlock x:Name="TxtSumUnpaid" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource StatusWarningFg}" Text="0.00" />
+                                </StackPanel>
+                                <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Expense_SumOverdue}" />
+                                    <TextBlock x:Name="TxtSumOverdue" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource StatusErrorFg}" Text="0" />
+                                </StackPanel>
+                            </WrapPanel>
+                        </Grid>
+                    </Border>
+
+                </Grid>
+
+            </Border>
+
+
+
+
+            <!--  ================= OPTIONS SIDEBAR (find + budgets + by category) =================  -->
+            <Border
+                x:Name="FindSidebar"
+                Grid.Column="1"
+                Width="280"
+                Margin="12,0,0,0"
+                Padding="12"
+                Style="{StaticResource SidebarPanelStyle}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+
+                            <Border Padding="12" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Style="{StaticResource SidebarGroupLabel}" Text="FILTER" />
+                                    <ContentControl
+                                        Content="{DynamicResource Str_Expense_FindTitle}"
+                                        Style="{StaticResource SidebarGroupHeader}"
+                                        Tag="{x:Static materialDesign:PackIconKind.MagnifyScan}" />
 
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="Search" />
-                                    <TextBox
-                                        x:Name="TxtSearch"
-                                        TextChanged="Filter_Changed"
-                                        ToolTip="Part of a name, a note, or an ID (E-0001)" />
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Common_Search}" />
+                                    <TextBox x:Name="TxtSearch" TextChanged="Filter_Changed" ToolTip="{DynamicResource Str_Expense_SearchTip}" />
 
-                                    <TextBlock
-                                        Margin="0,10,0,4"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="Category" />
+                                    <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Expense_FilterCategory}" />
                                     <ComboBox x:Name="CmbCategoryFilter" SelectionChanged="Filter_Changed" />
 
-                                    <TextBlock
-                                        Margin="0,10,0,4"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="Status" />
-                                    <ComboBox
-                                        x:Name="CmbStatusFilter"
-                                        SelectedIndex="0"
-                                        SelectionChanged="Filter_Changed">
-                                        <ComboBoxItem Content="All" />
-                                        <ComboBoxItem Content="Not paid yet" />
-                                        <ComboBoxItem Content="Due soon" />
-                                        <ComboBoxItem Content="Overdue" />
-                                        <ComboBoxItem Content="Upcoming" />
-                                        <ComboBoxItem Content="Paid" />
+                                    <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Expense_FilterStatus}" />
+                                    <ComboBox x:Name="CmbStatusFilter" SelectedIndex="0" SelectionChanged="Filter_Changed">
+                                        <ComboBoxItem Content="{DynamicResource Str_Expense_All}" Tag="" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Expense_StatusNotPaid}" Tag="NotPaid" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Expense_Status_DueSoon}" Tag="DueSoon" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Expense_Status_Overdue}" Tag="Overdue" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Expense_Status_Upcoming}" Tag="Upcoming" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Expense_Status_Paid}" Tag="Paid" />
                                     </ComboBox>
 
-                                    <TextBlock
-                                        Margin="0,10,0,4"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="Due" />
-                                    <ComboBox
-                                        x:Name="CmbPeriodFilter"
-                                        SelectedIndex="0"
-                                        SelectionChanged="Filter_Changed">
-                                        <ComboBoxItem Content="Any time" />
-                                        <ComboBoxItem Content="This month" />
-                                        <ComboBoxItem Content="Next month" />
-                                        <ComboBoxItem Content="Last month" />
-                                        <ComboBoxItem Content="Next 30 days" />
-                                        <ComboBoxItem Content="This year" />
+                                    <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Expense_FilterDue}" />
+                                    <ComboBox x:Name="CmbPeriodFilter" SelectedIndex="0" SelectionChanged="Filter_Changed">
+                                        <ComboBoxItem Content="{DynamicResource Str_Expense_PeriodAny}" Tag="AnyTime" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Expense_PeriodThisMonth}" Tag="ThisMonth" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Expense_PeriodNextMonth}" Tag="NextMonth" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Expense_PeriodLastMonth}" Tag="LastMonth" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Expense_PeriodNext30}" Tag="Next30Days" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Expense_PeriodThisYear}" Tag="ThisYear" />
                                     </ComboBox>
-                                </StackPanel>
-                            </Border>
 
-                            <!--  Money summary of the expenses currently shown  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <TextBlock Style="{StaticResource SidebarGroupLabel}" Text="SUMMARY" />
-                                    <TextBlock
-                                        x:Name="TxtSummaryScope"
-                                        Margin="0,-4,0,6"
-                                        FontSize="10.5"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="All expenses" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-
-                                        <TextBlock Grid.Row="0" Style="{StaticResource SummaryLabel}" Text="Expenses" />
-                                        <TextBlock x:Name="TxtSumCount" Grid.Row="0" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="0" />
-
-                                        <TextBlock Grid.Row="1" Style="{StaticResource SummaryLabel}" Text="Total" />
-                                        <TextBlock x:Name="TxtSumTotal" Grid.Row="1" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="0.00" />
-
-                                        <TextBlock Grid.Row="2" Style="{StaticResource SummaryLabel}" Text="Paid" />
-                                        <TextBlock x:Name="TxtSumPaid" Grid.Row="2" Grid.Column="1" Foreground="#22C55E" Style="{StaticResource SummaryValue}" Text="0.00" />
-
-                                        <TextBlock Grid.Row="3" Style="{StaticResource SummaryLabel}" Text="Still to pay" />
-                                        <TextBlock x:Name="TxtSumUnpaid" Grid.Row="3" Grid.Column="1" Foreground="#F59E0B" Style="{StaticResource SummaryValue}" Text="0.00" />
-
-                                        <TextBlock Grid.Row="4" Style="{StaticResource SummaryLabel}" Text="Overdue bills" />
-                                        <TextBlock x:Name="TxtSumOverdue" Grid.Row="4" Grid.Column="1" Foreground="#EF4444" Style="{StaticResource SummaryValue}" Text="0" />
-                                    </Grid>
+                                    <Button
+                                        x:Name="BtnClearFilters"
+                                        Margin="0,14,0,0"
+                                        Click="BtnClearFilters_Click"
+                                        ToolTip="{DynamicResource Str_Expense_ClearTip}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" Kind="FilterRemoveOutline" />
+                                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Expense_Clear}" />
+                                        </StackPanel>
+                                    </Button>
                                 </StackPanel>
                             </Border>
 
                             <!--  Budgets this month: spent vs limit per category, amber at 80%, red when over  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
+                            <Border Padding="12" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
                                     <Grid>
                                         <TextBlock
                                             x:Name="TxtBudgetHeader"
                                             VerticalAlignment="Center"
                                             Style="{StaticResource SidebarGroupLabel}"
-                                            Text="BUDGETS THIS MONTH" />
+                                            Text="{DynamicResource Str_Expense_BudgetsThisMonth}" />
                                         <Button
                                             Height="24"
                                             Padding="10,0"
                                             HorizontalAlignment="Right"
                                             VerticalAlignment="Top"
                                             Click="BtnBudgets_Click"
-                                            Content="Set"
+                                            Content="{DynamicResource Str_Expense_Set}"
                                             FontSize="11"
-                                            ToolTip="Set a monthly limit per category" />
+                                            ToolTip="{DynamicResource Str_Expense_SetTip}" />
                                     </Grid>
                                     <TextBlock
                                         x:Name="TxtBudgetAlert"
                                         Margin="0,2,0,6"
                                         FontSize="11.5"
                                         FontWeight="SemiBold"
-                                        Foreground="#EF4444"
+                                        Foreground="{DynamicResource SidebarErrorFg}"
                                         TextWrapping="Wrap"
                                         Visibility="Collapsed" />
                                     <TextBlock
                                         x:Name="TxtNoBudgets"
                                         FontSize="11"
                                         Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="No budgets yet. Click Set to give a category a monthly limit - e.g. Groceries 8,000. Bills count in the month they're paid."
+                                        Text="{DynamicResource Str_Expense_NoBudgets}"
                                         TextWrapping="Wrap" />
                                     <ItemsControl x:Name="BudgetLines">
                                         <ItemsControl.ItemTemplate>
@@ -634,9 +851,9 @@
                                                         x:Name="Bar"
                                                         Height="5"
                                                         Margin="20,4,0,0"
-                                                        Background="#2664748B"
+                                                        Background="{DynamicResource SidebarNeutralBg}"
                                                         BorderThickness="0"
-                                                        Foreground="#22C55E"
+                                                        Foreground="{DynamicResource SidebarSuccessFg}"
                                                         Maximum="100"
                                                         Value="{Binding BarPercent, Mode=OneWay}" />
                                                     <TextBlock
@@ -648,12 +865,12 @@
                                                 </StackPanel>
                                                 <DataTemplate.Triggers>
                                                     <DataTrigger Binding="{Binding Level}" Value="Warning">
-                                                        <Setter TargetName="Bar" Property="Foreground" Value="#F59E0B" />
-                                                        <Setter TargetName="Status" Property="Foreground" Value="#D97706" />
+                                                        <Setter TargetName="Bar" Property="Foreground" Value="{DynamicResource SidebarWarningFg}" />
+                                                        <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource SidebarWarningFg}" />
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding Level}" Value="Over">
-                                                        <Setter TargetName="Bar" Property="Foreground" Value="#EF4444" />
-                                                        <Setter TargetName="Status" Property="Foreground" Value="#EF4444" />
+                                                        <Setter TargetName="Bar" Property="Foreground" Value="{DynamicResource SidebarErrorFg}" />
+                                                        <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource SidebarErrorFg}" />
                                                         <Setter TargetName="Status" Property="FontWeight" Value="SemiBold" />
                                                     </DataTrigger>
                                                 </DataTemplate.Triggers>
@@ -664,14 +881,17 @@
                             </Border>
 
                             <!--  Where the money goes - per category, biggest first, with a share bar  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
+                            <Border Padding="12" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Style="{StaticResource SidebarGroupLabel}" Text="BY CATEGORY" />
+                                    <ContentControl
+                                        Content="{DynamicResource Str_Expense_ByCategory}"
+                                        Style="{StaticResource SidebarGroupHeader}"
+                                        Tag="{x:Static materialDesign:PackIconKind.ChartDonut}" />
                                     <TextBlock
                                         x:Name="TxtNoCategories"
                                         FontSize="11"
                                         Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="Nothing to show yet."
+                                        Text="{DynamicResource Str_Expense_NothingYet}"
                                         Visibility="Collapsed" />
                                     <ItemsControl x:Name="CategoryBreakdown">
                                         <ItemsControl.ItemTemplate>
@@ -709,7 +929,7 @@
                                                     <ProgressBar
                                                         Height="3"
                                                         Margin="20,4,0,0"
-                                                        Background="#2664748B"
+                                                        Background="{DynamicResource SidebarNeutralBg}"
                                                         BorderThickness="0"
                                                         Foreground="{Binding Color}"
                                                         Maximum="100"
@@ -721,307 +941,9 @@
                                 </StackPanel>
                             </Border>
 
-                        </StackPanel>
 
-                    </ScrollViewer>
-                </Grid>
-            </Border>
-
-            <!--  ================= EXPENSE LIST =================  -->
-            <Border
-                Grid.Column="2"
-                Padding="14"
-                Style="{StaticResource CardStyle}">
-
-                <Grid>
-
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <StackPanel
-                        Grid.Row="0"
-                        Margin="0,0,0,8"
-                        Orientation="Horizontal">
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            FontSize="15"
-                            FontWeight="Bold"
-                            Foreground="{DynamicResource TextPrimary}"
-                            Text="Bills &amp; Expenses" />
-                        <Border
-                            Margin="8,0,0,0"
-                            Padding="7,1"
-                            VerticalAlignment="Center"
-                            Background="{DynamicResource AccentColorSubtle}"
-                            CornerRadius="9">
-                            <TextBlock
-                                x:Name="TxtExpenseCount"
-                                FontSize="11"
-                                FontWeight="SemiBold"
-                                Foreground="{DynamicResource AccentColor}"
-                                Text="0" />
-                        </Border>
                     </StackPanel>
-
-                    <DataGrid
-                        x:Name="DataGridExpenses"
-                        Grid.Row="1"
-                        AutoGenerateColumns="False"
-                        CanUserAddRows="False"
-                        CanUserDeleteRows="False"
-                        EnableColumnVirtualization="True"
-                        EnableRowVirtualization="True"
-                        FontSize="12"
-                        HorizontalScrollBarVisibility="Auto"
-                        IsReadOnly="True"
-                        MouseDoubleClick="DataGridExpenses_MouseDoubleClick"
-                        RowHeight="42"
-                        ScrollViewer.CanContentScroll="True"
-                        SelectionChanged="DataGridExpenses_SelectionChanged"
-                        SelectionMode="Single"
-                        ToolTip="Double-click an expense to edit"
-                        VerticalScrollBarVisibility="Auto"
-                        VirtualizingPanel.IsVirtualizing="True"
-                        VirtualizingPanel.ScrollUnit="Pixel"
-                        VirtualizingPanel.VirtualizationMode="Recycling">
-
-                        <DataGrid.Columns>
-
-                            <!--  Bill: category icon + name, ID underneath  -->
-                            <DataGridTemplateColumn
-                                Width="1.8*"
-                                MinWidth="170"
-                                Header="Bill"
-                                SortMemberPath="Name">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <Grid VerticalAlignment="Center" ToolTip="{Binding Notes}">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <Grid Width="28" Height="28" Margin="0,0,10,0">
-                                                <Border Background="{Binding CategoryColor}" CornerRadius="7" Opacity="0.18" />
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    HorizontalAlignment="Center"
-                                                    VerticalAlignment="Center"
-                                                    Foreground="{Binding CategoryColor}"
-                                                    Kind="{Binding CategoryIcon}" />
-                                            </Grid>
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                <TextBlock
-                                                    FontWeight="SemiBold"
-                                                    Text="{Binding Name}"
-                                                    TextTrimming="CharacterEllipsis" />
-                                                <TextBlock
-                                                    FontFamily="Consolas"
-                                                    FontSize="10.5"
-                                                    Foreground="{DynamicResource TextSecondary}"
-                                                    Text="{Binding DisplayId}" />
-                                            </StackPanel>
-                                        </Grid>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-
-                            <DataGridTextColumn
-                                Width="115"
-                                Binding="{Binding CategoryLabel}"
-                                Header="Category"
-                                SortMemberPath="Category">
-                                <DataGridTextColumn.ElementStyle>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="VerticalAlignment" Value="Center" />
-                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-                                    </Style>
-                                </DataGridTextColumn.ElementStyle>
-                            </DataGridTextColumn>
-
-                            <DataGridTextColumn
-                                Width="110"
-                                Binding="{Binding Amount, Converter={StaticResource Money}}"
-                                SortMemberPath="Amount">
-                                <DataGridTextColumn.Header>
-                                    <TextBlock Style="{StaticResource AmountHeader}" Text="Amount" />
-                                </DataGridTextColumn.Header>
-                                <DataGridTextColumn.ElementStyle>
-                                    <Style BasedOn="{StaticResource AmountCell}" TargetType="TextBlock">
-                                        <Setter Property="FontWeight" Value="SemiBold" />
-                                    </Style>
-                                </DataGridTextColumn.ElementStyle>
-                            </DataGridTextColumn>
-
-                            <!--  Due date + "In 5 days" / "2 days late" / "Paid ..."  -->
-                            <DataGridTemplateColumn
-                                Width="115"
-                                Header="Due"
-                                SortMemberPath="DueDate">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel VerticalAlignment="Center">
-                                            <TextBlock x:Name="DueDateText" Text="{Binding DueDate, Converter={StaticResource Date}}" />
-                                            <TextBlock
-                                                x:Name="DueText"
-                                                FontSize="10.5"
-                                                Foreground="{DynamicResource TextSecondary}"
-                                                Text="{Binding DueText}" />
-                                        </StackPanel>
-                                        <DataTemplate.Triggers>
-                                            <DataTrigger Binding="{Binding Status}" Value="DueSoon">
-                                                <Setter TargetName="DueText" Property="Foreground" Value="#F59E0B" />
-                                                <Setter TargetName="DueText" Property="FontWeight" Value="SemiBold" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Status}" Value="Overdue">
-                                                <Setter TargetName="DueDateText" Property="Foreground" Value="#EF4444" />
-                                                <Setter TargetName="DueText" Property="Foreground" Value="#EF4444" />
-                                                <Setter TargetName="DueText" Property="FontWeight" Value="SemiBold" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Status}" Value="Paid">
-                                                <Setter TargetName="DueText" Property="Foreground" Value="#22C55E" />
-                                            </DataTrigger>
-                                        </DataTemplate.Triggers>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-
-                            <!--  Repeat  -->
-                            <DataGridTemplateColumn
-                                Width="120"
-                                Header="Repeats"
-                                SortMemberPath="Repeat">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
-                                            <materialDesign:PackIcon
-                                                x:Name="RepeatIcon"
-                                                Width="14"
-                                                Height="14"
-                                                Margin="0,0,5,0"
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource TextSecondary}"
-                                                Kind="Autorenew" />
-                                            <TextBlock
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource TextSecondary}"
-                                                Text="{Binding RepeatLabel}" />
-                                        </StackPanel>
-                                        <DataTemplate.Triggers>
-                                            <DataTrigger Binding="{Binding Repeat}" Value="None">
-                                                <Setter TargetName="RepeatIcon" Property="Visibility" Value="Collapsed" />
-                                            </DataTrigger>
-                                        </DataTemplate.Triggers>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-
-                            <!--  Status badge  -->
-                            <DataGridTemplateColumn
-                                Width="105"
-                                Header="Status"
-                                SortMemberPath="Status">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <Border
-                                            x:Name="Badge"
-                                            Padding="8,3"
-                                            HorizontalAlignment="Left"
-                                            VerticalAlignment="Center"
-                                            Background="#2664748B"
-                                            CornerRadius="10">
-                                            <StackPanel Orientation="Horizontal">
-                                                <Ellipse
-                                                    x:Name="Dot"
-                                                    Width="6"
-                                                    Height="6"
-                                                    Margin="0,0,5,0"
-                                                    VerticalAlignment="Center"
-                                                    Fill="#94A3B8" />
-                                                <TextBlock
-                                                    x:Name="BadgeText"
-                                                    FontSize="10.5"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="#94A3B8"
-                                                    Text="{Binding StatusLabel}" />
-                                            </StackPanel>
-                                        </Border>
-                                        <DataTemplate.Triggers>
-                                            <DataTrigger Binding="{Binding Status}" Value="Paid">
-                                                <Setter TargetName="Badge" Property="Background" Value="#2616A34A" />
-                                                <Setter TargetName="Dot" Property="Fill" Value="#22C55E" />
-                                                <Setter TargetName="BadgeText" Property="Foreground" Value="#22C55E" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Status}" Value="DueSoon">
-                                                <Setter TargetName="Badge" Property="Background" Value="#26F59E0B" />
-                                                <Setter TargetName="Dot" Property="Fill" Value="#F59E0B" />
-                                                <Setter TargetName="BadgeText" Property="Foreground" Value="#F59E0B" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Status}" Value="Overdue">
-                                                <Setter TargetName="Badge" Property="Background" Value="#26EF4444" />
-                                                <Setter TargetName="Dot" Property="Fill" Value="#EF4444" />
-                                                <Setter TargetName="BadgeText" Property="Foreground" Value="#EF4444" />
-                                            </DataTrigger>
-                                            <!--  Upcoming = the slate default above  -->
-                                        </DataTemplate.Triggers>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-
-                            <DataGridTextColumn
-                                Width="1.3*"
-                                MinWidth="120"
-                                Binding="{Binding Notes}"
-                                Header="Notes">
-                                <DataGridTextColumn.ElementStyle>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="VerticalAlignment" Value="Center" />
-                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-                                        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-                                        <Setter Property="ToolTip" Value="{Binding Notes}" />
-                                    </Style>
-                                </DataGridTextColumn.ElementStyle>
-                            </DataGridTextColumn>
-
-                        </DataGrid.Columns>
-
-                    </DataGrid>
-
-                    <!--  Empty state - text set by code-behind  -->
-                    <StackPanel
-                        x:Name="EmptyState"
-                        Grid.Row="1"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        IsHitTestVisible="False"
-                        Visibility="Collapsed">
-                        <materialDesign:PackIcon
-                            Width="40"
-                            Height="40"
-                            HorizontalAlignment="Center"
-                            Foreground="{DynamicResource TextSecondary}"
-                            Kind="Receipt"
-                            Opacity="0.6" />
-                        <TextBlock
-                            x:Name="TxtEmptyTitle"
-                            Margin="0,10,0,2"
-                            HorizontalAlignment="Center"
-                            FontSize="14"
-                            FontWeight="SemiBold"
-                            Foreground="{DynamicResource TextPrimary}"
-                            Text="No expenses yet" />
-                        <TextBlock
-                            x:Name="TxtEmptyHint"
-                            HorizontalAlignment="Center"
-                            FontSize="12"
-                            Foreground="{DynamicResource TextSecondary}"
-                            Text="Add your bills - credit card, internet, electricity..." />
-                    </StackPanel>
-
-                </Grid>
-
+                </ScrollViewer>
             </Border>
 
         </Grid>
@@ -1031,7 +953,8 @@
         <Border
             x:Name="OverlayScrim"
             Grid.RowSpan="2"
-            Background="#B3000000"
+            Background="Black"
+            Opacity="0.7"
             MouseDown="OverlayScrim_MouseDown"
             Visibility="Collapsed" />
 
@@ -1072,13 +995,13 @@
                                 FontSize="16"
                                 FontWeight="Bold"
                                 Foreground="{DynamicResource SidebarText}"
-                                Text="New Expense" />
+                                Text="{DynamicResource Str_Expense_NewExpense}" />
                             <TextBlock
                                 x:Name="TxtEditorSubtitle"
                                 Margin="0,2,0,0"
                                 FontSize="11.5"
                                 Foreground="{DynamicResource SidebarTextMuted}"
-                                Text="Add a bill or something you spent money on."
+                                Text="{DynamicResource Str_Expense_EditorNewSubtitle}"
                                 TextWrapping="Wrap" />
                         </StackPanel>
 
@@ -1091,7 +1014,7 @@
                             Content="✕"
                             Foreground="{DynamicResource SidebarText}"
                             Style="{StaticResource NeutralIconButtonStyle}"
-                            ToolTip="Close (Esc)" />
+                            ToolTip="{DynamicResource Str_Expense_CloseTip}" />
                     </Grid>
 
                     <!--  Category + Repeat  -->
@@ -1103,7 +1026,7 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0">
-                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Category" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Expense_FilterCategory}" />
                             <ComboBox
                                 x:Name="CmbExpenseCategory"
                                 ItemTemplate="{StaticResource CategoryPickerItem}"
@@ -1111,26 +1034,26 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="2">
-                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Repeats" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Expense_ColRepeats}" />
                             <ComboBox
                                 x:Name="CmbExpenseRepeat"
                                 SelectionChanged="ExpenseEditor_Changed"
-                                ToolTip="Repeating bills create the next one when you mark this one paid">
-                                <ComboBoxItem Content="One-off" />
-                                <ComboBoxItem Content="Weekly" />
-                                <ComboBoxItem Content="Monthly" />
-                                <ComboBoxItem Content="Every 3 months" />
-                                <ComboBoxItem Content="Yearly" />
+                                ToolTip="{DynamicResource Str_Expense_FieldRepeatTip}">
+                                <ComboBoxItem Content="{DynamicResource Str_Expense_Repeat_None}" />
+                                <ComboBoxItem Content="{DynamicResource Str_Expense_Repeat_Weekly}" />
+                                <ComboBoxItem Content="{DynamicResource Str_Expense_Repeat_Monthly}" />
+                                <ComboBoxItem Content="{DynamicResource Str_Expense_Repeat_Quarterly}" />
+                                <ComboBoxItem Content="{DynamicResource Str_Expense_Repeat_Yearly}" />
                             </ComboBox>
                         </StackPanel>
                     </Grid>
 
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Name *" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Expense_FieldName}" />
                     <TextBox
                         x:Name="TxtExpenseName"
                         MaxLength="100"
                         TextChanged="TxtExpenseName_TextChanged"
-                        ToolTip="e.g. Credit card - BPI, PLDT Fiber, Meralco, Netflix" />
+                        ToolTip="{DynamicResource Str_Expense_FieldNameTip}" />
 
                     <!--  Amount + Due date  -->
                     <Grid>
@@ -1141,16 +1064,16 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0">
-                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Amount *" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Expense_FieldAmount}" />
                             <TextBox
                                 x:Name="TxtExpenseAmount"
                                 Style="{StaticResource AmountTextBoxStyle}"
                                 TextChanged="ExpenseEditor_Changed"
-                                ToolTip="e.g. 1699 or 12,500.50" />
+                                ToolTip="{DynamicResource Str_Expense_FieldAmountTip}" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2">
-                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Due date *" />
+                            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Expense_FieldDue}" />
                             <DatePicker
                                 x:Name="DpExpenseDue"
                                 SelectedDateChanged="ExpenseEditor_DateChanged"
@@ -1171,7 +1094,7 @@
                             Margin="0"
                             VerticalAlignment="Center"
                             Checked="ChkExpensePaid_Changed"
-                            Content="Already paid"
+                            Content="{DynamicResource Str_Expense_FieldAlreadyPaid}"
                             Foreground="{DynamicResource SidebarText}"
                             Unchecked="ChkExpensePaid_Changed" />
 
@@ -1181,22 +1104,22 @@
                             IsEnabled="False"
                             SelectedDateChanged="ExpenseEditor_DateChanged"
                             Style="{StaticResource DialogDatePickerStyle}"
-                            ToolTip="The day it was paid" />
+                            ToolTip="{DynamicResource Str_Expense_FieldPaidTip}" />
                     </Grid>
 
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Notes" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Expense_ColNotes}" />
                     <TextBox
                         x:Name="TxtExpenseNotes"
                         MaxLength="1000"
                         Style="{StaticResource MultilineTextBoxStyle}"
-                        ToolTip="Account number, how you pay it, anything worth remembering..." />
+                        ToolTip="{DynamicResource Str_Expense_FieldNotesTip}" />
 
                     <TextBlock
                         x:Name="TxtExpenseValidation"
                         Margin="0,8,0,0"
                         FontSize="11"
                         Foreground="{DynamicResource SidebarTextMuted}"
-                        Text="Pick a category, then enter the amount and due date."
+                        Text="{DynamicResource Str_Expense_ValidationPrompt}"
                         TextWrapping="Wrap" />
 
                     <StackPanel
@@ -1207,12 +1130,12 @@
                             Width="90"
                             Margin="0,0,8,0"
                             Click="BtnCloseOverlay_Click"
-                            Content="Cancel" />
+                            Content="{DynamicResource Str_Common_Cancel}" />
                         <Button
                             x:Name="BtnConfirmExpense"
                             Width="90"
                             Click="BtnConfirmExpense_Click"
-                            Content="Add"
+                            Content="{DynamicResource Str_Expense_Add}"
                             IsEnabled="False"
                             Style="{StaticResource PrimaryButtonStyle}" />
                     </StackPanel>
@@ -1256,14 +1179,14 @@
                         Height="36"
                         Margin="0,0,12,0"
                         VerticalAlignment="Top"
-                        Background="#2616A34A"
+                        Background="{DynamicResource SidebarSuccessBg}"
                         CornerRadius="18">
                         <materialDesign:PackIcon
                             Width="18"
                             Height="18"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            Foreground="#22C55E"
+                            Foreground="{DynamicResource SidebarSuccessFg}"
                             Kind="CheckCircleOutline" />
                     </Border>
 
@@ -1272,7 +1195,7 @@
                             FontSize="16"
                             FontWeight="Bold"
                             Foreground="{DynamicResource SidebarText}"
-                            Text="Mark as Paid" />
+                            Text="{DynamicResource Str_Expense_PayTitle}" />
                         <TextBlock
                             x:Name="TxtPaySubtitle"
                             Margin="0,4,0,0"
@@ -1292,13 +1215,13 @@
                         Content="✕"
                         Foreground="{DynamicResource SidebarText}"
                         Style="{StaticResource NeutralIconButtonStyle}"
-                        ToolTip="Close (Esc)" />
+                        ToolTip="{DynamicResource Str_Expense_CloseTip}" />
                 </Grid>
 
                 <TextBlock
                     Margin="48,14,0,4"
                     Style="{StaticResource DialogFieldLabel}"
-                    Text="Paid on" />
+                    Text="{DynamicResource Str_Expense_PayDate}" />
                 <DatePicker
                     x:Name="DpPayDate"
                     Width="160"
@@ -1310,12 +1233,12 @@
                 <TextBlock
                     Margin="48,14,0,4"
                     Style="{StaticResource DialogFieldLabel}"
-                    Text="Paid from account" />
+                    Text="{DynamicResource Str_Expense_PayAccount}" />
                 <ComboBox
                     x:Name="CmbPayAccount"
                     Margin="48,0,0,0"
                     SelectionChanged="CmbPayAccount_SelectionChanged"
-                    ToolTip="Takes it out of that account's balance (Accounts page). Optional." />
+                    ToolTip="{DynamicResource Str_Expense_PayAccountTip}" />
 
                 <TextBlock
                     x:Name="TxtPayMessage"
@@ -1332,12 +1255,12 @@
                         Width="90"
                         Margin="0,0,8,0"
                         Click="BtnCloseOverlay_Click"
-                        Content="Cancel" />
+                        Content="{DynamicResource Str_Common_Cancel}" />
                     <Button
                         x:Name="BtnConfirmPay"
                         Width="100"
                         Click="BtnConfirmPay_Click"
-                        Content="Mark Paid"
+                        Content="{DynamicResource Str_Expense_MarkPaid}"
                         Style="{StaticResource SuccessButtonStyle}" />
                 </StackPanel>
 
@@ -1380,12 +1303,12 @@
                             FontSize="16"
                             FontWeight="Bold"
                             Foreground="{DynamicResource SidebarText}"
-                            Text="Monthly budgets" />
+                            Text="{DynamicResource Str_Expense_BudgetsTitle}" />
                         <TextBlock
                             Margin="0,2,0,0"
                             FontSize="11.5"
                             Foreground="{DynamicResource SidebarTextMuted}"
-                            Text="A limit per category for each month. Leave it empty for no budget. You'll see a warning at 80% and when you go over."
+                            Text="{DynamicResource Str_Expense_BudgetsDescription}"
                             TextWrapping="Wrap" />
                     </StackPanel>
                     <Button
@@ -1397,7 +1320,7 @@
                         Content="✕"
                         Foreground="{DynamicResource SidebarText}"
                         Style="{StaticResource NeutralIconButtonStyle}"
-                        ToolTip="Close (Esc)" />
+                        ToolTip="{DynamicResource Str_Expense_CloseTip}" />
                 </Grid>
                 <ScrollViewer
                     Grid.Row="1"
@@ -1421,12 +1344,12 @@
                             Width="90"
                             Margin="0,0,8,0"
                             Click="BtnCloseOverlay_Click"
-                            Content="Cancel" />
+                            Content="{DynamicResource Str_Common_Cancel}" />
                         <Button
                             x:Name="BtnSaveBudgets"
                             Width="90"
                             Click="BtnSaveBudgets_Click"
-                            Content="Save"
+                            Content="{DynamicResource Str_Common_Save}"
                             Style="{StaticResource PrimaryButtonStyle}" />
                     </StackPanel>
                 </StackPanel>
@@ -1468,14 +1391,14 @@
                         Height="36"
                         Margin="0,0,12,0"
                         VerticalAlignment="Top"
-                        Background="#26EF4444"
+                        Background="{DynamicResource SidebarErrorBg}"
                         CornerRadius="18">
                         <materialDesign:PackIcon
                             Width="18"
                             Height="18"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            Foreground="#EF4444"
+                            Foreground="{DynamicResource SidebarErrorFg}"
                             Kind="DeleteOutline" />
                     </Border>
 
@@ -1484,13 +1407,13 @@
                             FontSize="16"
                             FontWeight="Bold"
                             Foreground="{DynamicResource SidebarText}"
-                            Text="Remove Expense?" />
+                            Text="{DynamicResource Str_Expense_DeleteTitle}" />
                         <TextBlock
                             x:Name="TxtDeleteMessage"
                             Margin="0,4,0,0"
                             FontSize="12"
                             Foreground="{DynamicResource SidebarTextMuted}"
-                            Text="This expense will be permanently removed."
+                            Text=""
                             TextWrapping="Wrap" />
                     </StackPanel>
 
@@ -1504,14 +1427,14 @@
                         Content="✕"
                         Foreground="{DynamicResource SidebarText}"
                         Style="{StaticResource NeutralIconButtonStyle}"
-                        ToolTip="Close (Esc)" />
+                        ToolTip="{DynamicResource Str_Expense_CloseTip}" />
                 </Grid>
 
                 <TextBlock
                     x:Name="TxtDeleteError"
                     Margin="48,8,0,0"
                     FontSize="11"
-                    Foreground="#EF4444"
+                    Foreground="{DynamicResource SidebarErrorFg}"
                     TextWrapping="Wrap"
                     Visibility="Collapsed" />
 
@@ -1524,12 +1447,12 @@
                         Width="90"
                         Margin="0,0,8,0"
                         Click="BtnCloseOverlay_Click"
-                        Content="Cancel" />
+                        Content="{DynamicResource Str_Common_Cancel}" />
                     <Button
                         x:Name="BtnConfirmDelete"
                         Width="90"
                         Click="BtnConfirmDelete_Click"
-                        Content="Remove"
+                        Content="{DynamicResource Str_Expense_Remove}"
                         Style="{StaticResource DangerButtonStyle}" />
                 </StackPanel>
 

@@ -6,7 +6,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Threading;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Services;
@@ -18,90 +17,99 @@ namespace CoinTrace.WPF.View
     ///
     /// Money coming in that isn't a loan payment: salary, side jobs, sales...
     /// Each record can go into an account (its balance goes up), and counts in the
-    /// Personal Report's "Money in" and "Left over". Data: IncomeManager.
+    /// Personal Report's "Money in" and "Left over". Data and rules: IncomeManager;
+    /// this file only drives the UI (list, Find sidebar, summary footer, dialogs).
     /// </summary>
     public partial class IncomeView : UserControl
     {
-        private static readonly Brush ErrorBrush = Frozen(Color.FromRgb(0xEF, 0x44, 0x44));
-
         private readonly IncomeManager _incomes = IncomeManager.Instance;
         private readonly ListCollectionView _view;
         private Income _editing;
         private Income _pendingDelete;
 
-        private const string AllCategories = "All categories";
+        // Filter handlers can fire during InitializeComponent, before later controls exist.
+        private bool _viewConstructed;
+
+        private static string T(string key) => Loc.Get("Str_Income_" + key);
+        private static string T(string key, params object[] args) => Loc.Format("Str_Income_" + key, args);
 
         public IncomeView()
         {
             InitializeComponent();
 
-            _view = new ListCollectionView(_incomes.Incomes) { Filter = FilterIncome };
+            _view = new ListCollectionView(_incomes.Incomes) { Filter = item => IncomeManager.Matches(item as Income, CurrentFilter()) };
             _view.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(Income.Date), System.ComponentModel.ListSortDirection.Descending));
             _view.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(Income.Id), System.ComponentModel.ListSortDirection.Descending));
             DataGridIncome.ItemsSource = _view;
 
             CmbCategory.ItemsSource = IncomeCategories.All;
-            CmbCategoryFilter.ItemsSource = new object[] { AllCategories }.Concat(IncomeCategories.All).ToList();
-            CmbCategoryFilter.SelectedIndex = 0;
+            FillCategoryFilter();
 
             Loaded += (s, e) =>
             {
                 try { _incomes.EnsureLoaded(); }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Couldn't load income from:\n{_incomes.FilePath}\n\n{ex.Message}", "Income", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(T("LoadFailed", _incomes.FilePath, ex.Message), T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 _incomes.Incomes.CollectionChanged -= Incomes_CollectionChanged;
                 _incomes.Incomes.CollectionChanged += Incomes_CollectionChanged;
                 Finance.Refresh();   // account names / balances for the grid and the picker
+                FillCategoryFilter();
                 RefreshAll();
             };
             Unloaded += (s, e) => _incomes.Incomes.CollectionChanged -= Incomes_CollectionChanged;
-        }
 
-        private static Brush Frozen(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
+            _viewConstructed = true;
+        }
 
         private void Incomes_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) => RefreshAll();
 
+        /// <summary>"All categories" first, then the categories (rebuilt so the names follow the language).</summary>
+        private void FillCategoryFilter()
+        {
+            int index = Math.Max(0, CmbCategoryFilter.SelectedIndex);
+            CmbCategoryFilter.ItemsSource = new object[] { T("AllCategories") }.Concat(IncomeCategories.All).ToList();
+            CmbCategoryFilter.SelectedIndex = index;
+        }
+
         // ================================================================ filter + summary
 
-        private (DateTime? From, DateTime? To) PeriodRange()
+        /// <summary>The Find sidebar choices, read from each item's Tag / selected value (not its position).</summary>
+        private IncomeFilter CurrentFilter()
         {
-            var today = DateTime.Today;
-            var month = new DateTime(today.Year, today.Month, 1);
-            switch (CmbPeriodFilter?.SelectedIndex ?? 0)
-            {
-                case 1: return (today, today);
-                case 2: return (today.AddDays(-6), today);
-                case 3: return (month, month.AddMonths(1).AddDays(-1));
-                case 4: return (month.AddMonths(-1), month.AddDays(-1));
-                case 5: return (new DateTime(today.Year, 1, 1), new DateTime(today.Year, 12, 31));
-                default: return (null, null);
-            }
+            // Called by the grid's filter, which can run before the sidebar controls exist.
+            if (!_viewConstructed) return IncomeFilter.None;
+
+            Enum.TryParse((CmbPeriodFilter.SelectedItem as ComboBoxItem)?.Tag as string, out IncomePeriod period);
+            IncomeCategory? category = (CmbCategoryFilter.SelectedItem as IncomeCategories.Info)?.Category;
+            return new IncomeFilter(TxtSearch.Text, period, category);
         }
-
-        private bool FilterIncome(object item)
-        {
-            if (!(item is Income income)) return false;
-
-            var (from, to) = PeriodRange();
-            if (from.HasValue && income.Date < from.Value) return false;
-            if (to.HasValue && income.Date > to.Value) return false;
-
-            if (CmbCategoryFilter?.SelectedItem is IncomeCategories.Info info && income.Category != info.Category) return false;
-
-            var search = TxtSearch?.Text?.Trim();
-            if (string.IsNullOrEmpty(search)) return true;
-            return Contains(income.Source, search) || Contains(income.Notes, search)
-                || Contains(income.DisplayId, search) || Contains(income.CategoryLabel, search);
-        }
-
-        private static bool Contains(string text, string search) => text != null && text.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
 
         private void Filter_Changed(object sender, EventArgs e)
         {
-            if (_view == null || !IsLoaded) return;
+            if (!_viewConstructed || !IsLoaded) return;
             RefreshAll();
+        }
+
+        private void BtnClearFilters_Click(object sender, RoutedEventArgs e)
+        {
+            TxtSearch.Text = string.Empty;
+            CmbPeriodFilter.SelectedIndex = 0;
+            CmbCategoryFilter.SelectedIndex = 0;
+            TxtSearch.Focus();
+        }
+
+        private void BtnToggleFind_Click(object sender, RoutedEventArgs e)
+            => UiMotion.FadeVisibility(FindSidebar, FindSidebar.Visibility != Visibility.Visible);
+
+        /// <summary>Sets a number's text and gives it a small pop when the value really changed.</summary>
+        private void SetText(TextBlock label, string text)
+        {
+            if (label.Text == text) return;
+            label.Text = text;
+            if (IsLoaded && label.IsLoaded)
+                UiMotion.Pop(label.Parent is Border pill ? pill : label);
         }
 
         private void RefreshAll()
@@ -111,36 +119,31 @@ namespace CoinTrace.WPF.View
             if (selected != null && _view.Cast<object>().Contains(selected)) DataGridIncome.SelectedItem = selected;
 
             var visible = _view.Cast<Income>().ToList();
-            int total = _incomes.Incomes.Count;
-            TxtIncomeCount.Text = visible.Count == total ? total.ToString() : $"{visible.Count} of {total}";
+            var summary = _incomes.Summarize(visible);
 
-            decimal sum = visible.Sum(i => i.Amount);
-            TxtSummaryScope.Text = ((ComboBoxItem)CmbPeriodFilter.SelectedItem)?.Content?.ToString();
-            TxtSumCount.Text = visible.Count.ToString();
-            TxtSumTotal.Text = sum.ToMoney();
-            TxtSumAverage.Text = visible.Count == 0 ? "-" : (sum / visible.Count).ToMoney();
-            int months = visible.Count == 0 ? 0 : visible.Select(i => new DateTime(i.Date.Year, i.Date.Month, 1)).Distinct().Count();
-            TxtSumMonthly.Text = months == 0 ? "-" : (sum / months).ToMoney();
+            SetText(TxtIncomeCount, summary.Shown == summary.Total ? summary.Total.ToString() : T("CountOf", summary.Shown, summary.Total));
+            SetText(TxtListTotal, summary.Sum.ToMoney());
 
-            var byCategory = visible.GroupBy(i => i.Category)
-                .Select(g => new { IncomeCategories.For(g.Key).Label, IncomeCategories.For(g.Key).Icon, IncomeCategories.For(g.Key).Color, Amount = g.Sum(i => i.Amount) })
-                .OrderByDescending(x => x.Amount).ToList();
-            ListByCategory.ItemsSource = byCategory;
-            TxtNoCategories.Visibility = byCategory.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            TxtSummaryScope.Text = (CmbPeriodFilter.SelectedItem as ComboBoxItem)?.Content?.ToString();
+            SetText(TxtSumCount, summary.Shown.ToString());
+            SetText(TxtSumTotal, summary.Sum.ToMoney());
+            SetText(TxtSumAverage, summary.Average.HasValue ? summary.Average.Value.ToMoney() : "-");
+            SetText(TxtSumMonthly, summary.PerMonth.HasValue ? summary.PerMonth.Value.ToMoney() : "-");
 
-            if (total == 0)
+            ListByCategory.ItemsSource = summary.ByCategory;
+            TxtNoCategories.Visibility = summary.ByCategory.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+            if (summary.Total == 0)
             {
-                TxtEmptyTitle.Text = "No income recorded yet";
-                TxtEmptyHint.Text = "Click Add Income for your salary, a side job or a sale.";
-                EmptyState.Visibility = Visibility.Visible;
+                TxtEmptyTitle.Text = T("EmptyNoneTitle");
+                TxtEmptyHint.Text = T("EmptyNoneHint");
             }
             else if (visible.Count == 0)
             {
-                TxtEmptyTitle.Text = "Nothing matches the filter";
-                TxtEmptyHint.Text = "Try another period, category or search.";
-                EmptyState.Visibility = Visibility.Visible;
+                TxtEmptyTitle.Text = T("EmptyNoMatchTitle");
+                TxtEmptyHint.Text = T("EmptyNoMatchHint");
             }
-            else EmptyState.Visibility = Visibility.Collapsed;
+            UiMotion.FadeVisibility(EmptyState, visible.Count == 0);
 
             UpdateSelectionState();
         }
@@ -153,9 +156,9 @@ namespace CoinTrace.WPF.View
             BtnEditIncome.IsEnabled = income != null;
             BtnDeleteIncome.IsEnabled = income != null;
             TxtHeaderHint.Text = income == null
-                ? "Select an income record to edit or remove it. Pick an account to add it to that account's balance."
-                : $"{income.Source} · {income.Amount.ToMoney()} on {income.Date.ToDateText()}"
-                  + (income.AccountId.HasValue ? $" · into {AccountManager.Instance.Find(income.AccountId)?.Name}" : " · not linked to an account");
+                ? T("HeaderHintDefault")
+                : T("HintSelected", income.Source, income.Amount.ToMoney(), income.Date.ToDateText())
+                  + (income.AccountId.HasValue ? T("HintInto", AccountManager.Instance.Find(income.AccountId)?.Name) : T("HintNoAccount"));
         }
 
         private void DataGridIncome_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -182,18 +185,19 @@ namespace CoinTrace.WPF.View
 
         // ================================================================ overlays
 
-        private bool IsOverlayOpen => OverlayScrim.Visibility == Visibility.Visible;
+        private bool IsOverlayOpen => EditorCard.Visibility == Visibility.Visible || DeleteConfirmCard.Visibility == Visibility.Visible;
 
         private void ShowOverlay(FrameworkElement card)
         {
             EditorCard.Visibility = card == EditorCard ? Visibility.Visible : Visibility.Collapsed;
             DeleteConfirmCard.Visibility = card == DeleteConfirmCard ? Visibility.Visible : Visibility.Collapsed;
-            OverlayScrim.Visibility = Visibility.Visible;
+            UiMotion.FadeVisibility(OverlayScrim, true);
+            UiMotion.FadeIn(card, risePx: 10);
         }
 
         private void CloseOverlay()
         {
-            OverlayScrim.Visibility = Visibility.Collapsed;
+            UiMotion.FadeVisibility(OverlayScrim, false);
             EditorCard.Visibility = Visibility.Collapsed;
             DeleteConfirmCard.Visibility = Visibility.Collapsed;
             _editing = null;
@@ -232,9 +236,9 @@ namespace CoinTrace.WPF.View
         {
             _editing = income;
             bool isEdit = income != null;
-            TxtEditorTitle.Text = isEdit ? "Edit Income" : "Add Income";
-            TxtEditorSubtitle.Text = isEdit ? income.DisplayId : "Salary, a side job, a sale - any money you received.";
-            BtnConfirm.Content = isEdit ? "Save" : "Add";
+            TxtEditorTitle.Text = isEdit ? T("EditorEditTitle") : T("EditorAddTitle");
+            TxtEditorSubtitle.Text = isEdit ? income.DisplayId : T("EditorAddSubtitle");
+            BtnConfirm.Content = isEdit ? Loc.Get("Str_Common_Save") : T("Add");
 
             // A new record starts like the last one (same category and account) - handy for salaries.
             var last = _incomes.Incomes.OrderByDescending(i => i.Date).ThenByDescending(i => i.Id).FirstOrDefault();
@@ -260,14 +264,14 @@ namespace CoinTrace.WPF.View
         {
             BtnConfirm.IsEnabled = false;
             var raw = (TxtAmount.Text ?? string.Empty).Trim();
-            if (raw.Length == 0) { SetMessage("Enter the amount.", false); return null; }
+            if (raw.Length == 0) { SetMessage(T("ValEnterAmount"), false); return null; }
             if (!decimal.TryParse(raw, NumberStyles.Number, CultureInfo.CurrentCulture, out var amount)
                 && !decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out amount))
             {
-                SetMessage("The amount isn't a valid number.", true);
+                SetMessage(T("ValAmountInvalid"), true);
                 return null;
             }
-            if (DpDate.SelectedDate == null) { SetMessage("Pick the date it was received.", true); return null; }
+            if (DpDate.SelectedDate == null) { SetMessage(T("ValDateMissing"), true); return null; }
 
             var details = new Income
             {
@@ -281,22 +285,28 @@ namespace CoinTrace.WPF.View
             if (string.IsNullOrWhiteSpace(details.Source))
                 details.Source = IncomeCategories.For(details.Category).Label;
 
-            var error = _incomes.Validate(details);
-            if (error != null) { SetMessage(error, true); return null; }
+            var issue = _incomes.Check(details);
+            if (issue.Error != IncomeError.None) { SetMessage(IssueText(issue), true); return null; }
 
             var account = AccountManager.Instance.Find(details.AccountId);
             SetMessage(account == null
-                ? $"{amount.ToMoney()} from {details.Source}. Not added to any account."
-                : $"{amount.ToMoney()} from {details.Source} goes into {account.Name}.", false);
+                ? T("ValNoAccount", amount.ToMoney(), details.Source)
+                : T("ValAccount", amount.ToMoney(), details.Source, account.Name), false);
             BtnConfirm.IsEnabled = true;
             return details;
         }
 
+        /// <summary>The translated text for a problem found by <see cref="IncomeManager.Check"/>.</summary>
+        private static string IssueText(IncomeIssue issue)
+            => issue.Error == IncomeError.SourceTooLong || issue.Error == IncomeError.NotesTooLong
+                ? T("Err_" + issue.Error, issue.Arg)
+                : T("Err_" + issue.Error);
+
         private void SetMessage(string text, bool error)
         {
             TxtValidation.Text = text;
-            if (error) TxtValidation.Foreground = ErrorBrush;
-            else TxtValidation.SetResourceReference(TextBlock.ForegroundProperty, "SidebarTextMuted");
+            // Theme token, so the colour follows Light/Dark switches.
+            TxtValidation.SetResourceReference(TextBlock.ForegroundProperty, error ? "SidebarErrorFg" : "SidebarTextMuted");
         }
 
         private void BtnConfirm_Click(object sender, RoutedEventArgs e) => Save();
@@ -313,7 +323,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                SetMessage($"Couldn't save: {ex.Message}", true);
+                SetMessage(T("CouldntSave", ex.Message), true);
                 return;
             }
             CloseOverlay();
@@ -331,9 +341,11 @@ namespace CoinTrace.WPF.View
         private void OpenDelete(Income income)
         {
             _pendingDelete = income;
-            TxtDeleteTitle.Text = "Remove this income?";
-            TxtDeleteMessage.Text = $"{income.Source} · {income.Amount.ToMoney()} on {income.Date.ToDateText()} will be removed"
-                + (income.AccountId.HasValue ? $", and taken back off {AccountManager.Instance.Find(income.AccountId)?.Name}'s balance." : ".");
+            TxtDeleteTitle.Text = T("DeleteTitle");
+            var account = income.AccountId.HasValue ? AccountManager.Instance.Find(income.AccountId) : null;
+            TxtDeleteMessage.Text = account != null
+                ? T("DeleteMsgAccount", income.Source, income.Amount.ToMoney(), income.Date.ToDateText(), account.Name)
+                : T("DeleteMsg", income.Source, income.Amount.ToMoney(), income.Date.ToDateText());
             TxtDeleteError.Visibility = Visibility.Collapsed;
             ShowOverlay(DeleteConfirmCard);
             FocusLater(BtnCancelDelete);
@@ -345,7 +357,7 @@ namespace CoinTrace.WPF.View
             try { _incomes.Delete(_pendingDelete); }
             catch (Exception ex)
             {
-                TxtDeleteError.Text = $"Couldn't remove: {ex.Message}";
+                TxtDeleteError.Text = T("CouldntRemove", ex.Message);
                 TxtDeleteError.Visibility = Visibility.Visible;
                 return;
             }
@@ -359,21 +371,7 @@ namespace CoinTrace.WPF.View
         private void BtnExport_Click(object sender, RoutedEventArgs e) => ExportHelper.ShowMenu((Button)sender, BuildExport);
 
         private ExportDocument BuildExport()
-        {
-            var rows = DataGridIncome.Items.OfType<Income>().ToList();
-            var doc = new ExportDocument
-            {
-                Title = "Income",
-                Subtitle = ((ComboBoxItem)CmbPeriodFilter.SelectedItem)?.Content + "  ·  " + ExportHelper.ShownText(rows.Count, _incomes.Incomes.Count, "record")
-            };
-            var t = doc.AddSection();
-            t.AddColumn("ID", ExportKind.Text, 0.6).AddColumn("Received", ExportKind.Date, 0.9).AddColumn("From / for", ExportKind.Text, 1.8)
-             .AddColumn("Category", ExportKind.Text, 1).AddColumn("Amount", ExportKind.Money, 1).AddColumn("Account", ExportKind.Text, 1)
-             .AddColumn("Notes", ExportKind.Text, 1.8);
-            foreach (var i in rows)
-                t.AddRow(i.DisplayId, i.Date, i.Source, i.CategoryLabel, i.Amount, AccountManager.Instance.Find(i.AccountId)?.Name ?? string.Empty, i.Notes);
-            t.Totals = new object[] { null, null, "Total", null, rows.Sum(i => i.Amount), null, null };
-            return doc;
-        }
+            => _incomes.BuildExport(DataGridIncome.Items.OfType<Income>().ToList(),
+                (CmbPeriodFilter.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty, key => Loc.Get(key));
     }
 }

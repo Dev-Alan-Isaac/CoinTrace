@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using CoinTrace.WPF.Services;
@@ -232,136 +232,6 @@ namespace CoinTrace.WPF.Models
     }
 
     // =====================================================================
-    //  Income
-    // =====================================================================
-
-    public enum IncomeCategory
-    {
-        Salary,
-        SideJob,
-        Sales,
-        Business,
-        Commission,
-        Allowance,
-        Gift,
-        Interest,
-        Refund,
-        Other
-    }
-
-    public static class IncomeCategories
-    {
-        public sealed class Info
-        {
-            public Info(IncomeCategory category, string label, string icon, string color) { Category = category; Label = label; Icon = icon; Color = color; }
-            public IncomeCategory Category { get; }
-            public string Label { get; }
-            public string Icon { get; }
-            public string Color { get; }
-            public override string ToString() => Label;
-        }
-
-        public static IReadOnlyList<Info> All { get; } = new List<Info>
-        {
-            new Info(IncomeCategory.Salary,     "Salary",          "BriefcaseOutline",   "#3B82F6"),
-            new Info(IncomeCategory.SideJob,    "Side job",        "HammerWrench",       "#8B5CF6"),
-            new Info(IncomeCategory.Sales,      "Sales",           "StorefrontOutline",  "#22C55E"),
-            new Info(IncomeCategory.Business,   "Business",        "DomainPlus",         "#14B8A6"),
-            new Info(IncomeCategory.Commission, "Commission",      "PercentOutline",     "#F59E0B"),
-            new Info(IncomeCategory.Allowance,  "Allowance",       "HandCoinOutline",    "#EC4899"),
-            new Info(IncomeCategory.Gift,       "Gift",            "GiftOutline",        "#E11D48"),
-            new Info(IncomeCategory.Interest,   "Interest",        "BankTransferIn",     "#0EA5E9"),
-            new Info(IncomeCategory.Refund,     "Refund",          "CashRefund",         "#F97316"),
-            new Info(IncomeCategory.Other,      "Other",           "DotsHorizontal",     "#64748B"),
-        };
-
-        public static Info For(IncomeCategory category) => All.FirstOrDefault(i => i.Category == category) ?? All.Last();
-    }
-
-    /// <summary>Money received that isn't a loan payment: salary, side jobs, sales... Saved to incomes.json by IncomeManager.</summary>
-    public class Income : ObservableObject
-    {
-        private int _id;
-        private DateTime _date = DateTime.Today;
-        private string _source = string.Empty;
-        private IncomeCategory _category = IncomeCategory.Salary;
-        private decimal _amount;
-        private int? _accountId;
-        private string _notes = string.Empty;
-
-        public int Id
-        {
-            get => _id;
-            set { if (Set(ref _id, value)) OnPropertyChanged(nameof(DisplayId)); }
-        }
-
-        public DateTime Date
-        {
-            get => _date;
-            set => Set(ref _date, value.Date);
-        }
-
-        /// <summary>Who paid / what for, e.g. "ACME payroll", "Logo design for Ana".</summary>
-        public string Source
-        {
-            get => _source;
-            set => Set(ref _source, value ?? string.Empty);
-        }
-
-        public IncomeCategory Category
-        {
-            get => _category;
-            set
-            {
-                if (Set(ref _category, value))
-                {
-                    OnPropertyChanged(nameof(CategoryLabel));
-                    OnPropertyChanged(nameof(CategoryIcon));
-                    OnPropertyChanged(nameof(CategoryColor));
-                }
-            }
-        }
-
-        public decimal Amount
-        {
-            get => _amount;
-            set => Set(ref _amount, value);
-        }
-
-        /// <summary>The account it went into. Null = not linked.</summary>
-        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-        public int? AccountId
-        {
-            get => _accountId;
-            set => Set(ref _accountId, value.HasValue && value.Value > 0 ? value : null);
-        }
-
-        public string Notes
-        {
-            get => _notes;
-            set => Set(ref _notes, value ?? string.Empty);
-        }
-
-        [JsonIgnore] public string DisplayId => $"I-{Id:D4}";
-        [JsonIgnore] public string CategoryLabel => IncomeCategories.For(Category).Label;
-        [JsonIgnore] public string CategoryIcon => IncomeCategories.For(Category).Icon;
-        [JsonIgnore] public string CategoryColor => IncomeCategories.For(Category).Color;
-
-        public Income Clone() => (Income)MemberwiseClone();
-
-        public void CopyDetailsFrom(Income other)
-        {
-            if (other == null) throw new ArgumentNullException(nameof(other));
-            Date = other.Date;
-            Source = other.Source;
-            Category = other.Category;
-            Amount = other.Amount;
-            AccountId = other.AccountId;
-            Notes = other.Notes;
-        }
-    }
-
-    // =====================================================================
     //  Budgets
     // =====================================================================
 
@@ -405,9 +275,9 @@ namespace CoinTrace.WPF.Models
             {
                 switch (Level)
                 {
-                    case BudgetLevel.Over: return $"{Fmt.Money(Spent - Limit)} over";
-                    case BudgetLevel.Warning: return $"{Percent:0}% used · {Fmt.Money(Left)} left";
-                    default: return $"{Fmt.Money(Left)} left";
+                    case BudgetLevel.Over: return Loc.Format("Str_Expense_BudgetStatusOver", Fmt.Money(Spent - Limit));
+                    case BudgetLevel.Warning: return Loc.Format("Str_Expense_BudgetStatusWarn", Percent.ToString("0"), Fmt.Money(Left));
+                    default: return Loc.Format("Str_Expense_BudgetStatusLeft", Fmt.Money(Left));
                 }
             }
         }

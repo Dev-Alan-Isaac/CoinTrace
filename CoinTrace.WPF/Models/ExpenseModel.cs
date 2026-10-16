@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using CoinTrace.WPF.Services;
@@ -59,14 +59,14 @@ namespace CoinTrace.WPF.Models
         public sealed class Info
         {
             public ExpenseCategory Category { get; }
-            public string Label { get; }
+            /// <summary>The name in the current language (Str_Expense_Cat_*).</summary>
+            public string Label => Loc.Get("Str_Expense_Cat_" + Category);
             public string Icon { get; }
             public string Color { get; }
 
             public Info(ExpenseCategory category, string label, string icon, string color)
             {
                 Category = category;
-                Label = label;
                 Icon = icon;
                 Color = color;
             }
@@ -96,14 +96,7 @@ namespace CoinTrace.WPF.Models
 
         public static string LabelFor(ExpenseRepeat repeat)
         {
-            switch (repeat)
-            {
-                case ExpenseRepeat.Weekly: return "Weekly";
-                case ExpenseRepeat.Monthly: return "Monthly";
-                case ExpenseRepeat.Quarterly: return "Every 3 months";
-                case ExpenseRepeat.Yearly: return "Yearly";
-                default: return "One-off";
-            }
+            return Loc.Get("Str_Expense_Repeat_" + repeat);
         }
     }
 
@@ -243,7 +236,7 @@ namespace CoinTrace.WPF.Models
 
         /// <summary>"Due soon" rather than "DueSoon", for the status badge.</summary>
         [JsonIgnore]
-        public string StatusLabel => Status == ExpenseStatus.DueSoon ? "Due soon" : Status.ToString();
+        public string StatusLabel => Loc.Get("Str_Expense_Status_" + Status);
 
         /// <summary>Short relative text for the grid: "Due today", "In 5 days", "2 days late", "Paid 09/20/2026".</summary>
         [JsonIgnore]
@@ -251,12 +244,12 @@ namespace CoinTrace.WPF.Models
         {
             get
             {
-                if (IsPaid) return $"Paid {PaidDate.ToDateText()}";
+                if (IsPaid) return Loc.Format("Str_Expense_DuePaid", PaidDate.ToDateText());
                 int days = DaysLeft ?? 0;
-                if (days == 0) return "Due today";
-                if (days == 1) return "Due tomorrow";
-                if (days > 1) return $"In {days} days";
-                return days == -1 ? "1 day late" : $"{-days} days late";
+                if (days == 0) return Loc.Get("Str_Expense_DueToday");
+                if (days == 1) return Loc.Get("Str_Expense_DueTomorrow");
+                if (days > 1) return Loc.Format("Str_Expense_DueInDays", days);
+                return days == -1 ? Loc.Get("Str_Expense_DueLateOne") : Loc.Format("Str_Expense_DueLateDays", -days);
             }
         }
 
@@ -300,4 +293,58 @@ namespace CoinTrace.WPF.Models
             AccountId = other.AccountId;
         }
     }
+
+    // =====================================================================
+    //  Find / summary / validation (plain data - the logic lives in ExpenseManager)
+    // =====================================================================
+
+    public enum ExpenseStatusFilter
+    {
+        Any,
+        NotPaid,
+        DueSoon,
+        Overdue,
+        Upcoming,
+        Paid
+    }
+
+    public enum ExpensePeriod
+    {
+        AnyTime,
+        ThisMonth,
+        NextMonth,
+        LastMonth,
+        Next30Days,
+        ThisYear
+    }
+
+    /// <summary>The Find sidebar choices. A null Category means "all categories".</summary>
+    public sealed record ExpenseFilter(
+        string Text = "",
+        ExpenseCategory? Category = null,
+        ExpenseStatusFilter Status = ExpenseStatusFilter.Any,
+        ExpensePeriod Period = ExpensePeriod.AnyTime)
+    {
+        public static ExpenseFilter None { get; } = new ExpenseFilter();
+    }
+
+    /// <summary>One line of the "By category" list; Percent is the share of the total shown.</summary>
+    public sealed record ExpenseCategoryTotal(string Label, string Icon, string Color, decimal Amount, double Percent);
+
+    public sealed record ExpenseSummary(
+        int Total, int Shown, decimal Sum, decimal Paid, decimal Unpaid, int Overdue, IReadOnlyList<ExpenseCategoryTotal> ByCategory);
+
+    public enum ExpenseError
+    {
+        None,
+        NothingToSave,
+        NameRequired,
+        NameTooLong,        // Arg = max length
+        AmountRequired,
+        DueMissing,
+        PaidDateFuture,
+        NotesTooLong        // Arg = max length
+    }
+
+    public readonly record struct ExpenseIssue(ExpenseError Error, object Arg = null);
 }

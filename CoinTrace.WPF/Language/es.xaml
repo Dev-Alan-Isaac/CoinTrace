@@ -850,4 +850,452 @@
     <system:String x:Key="Str_Borrower_OwedPillTip">Lo que aún deben todos los prestatarios</system:String>
     <system:String x:Key="Str_Loan_OutstandingPillTip">Aún por cobrar en los préstamos que se ven</system:String>
 
+    <!--  Income  -->
+    <system:String x:Key="Str_Income_Title">Ingresos</system:String>
+    <system:String x:Key="Str_Income_AddIncome">Agregar ingreso</system:String>
+    <system:String x:Key="Str_Income_AddTip">Registrar dinero que recibiste</system:String>
+    <system:String x:Key="Str_Income_EditTip">Editar el ingreso seleccionado (o doble clic en una fila)</system:String>
+    <system:String x:Key="Str_Income_Remove">Quitar</system:String>
+    <system:String x:Key="Str_Income_RemoveTip">Quitar el ingreso seleccionado (Supr)</system:String>
+    <system:String x:Key="Str_Income_HeaderHintDefault">Selecciona un ingreso para editarlo o quitarlo. Elige una cuenta para sumarlo al saldo de esa cuenta.</system:String>
+    <system:String x:Key="Str_Income_HintSelected">{0} · {1} el {2}</system:String>
+    <system:String x:Key="Str_Income_HintInto"> · a {0}</system:String>
+    <system:String x:Key="Str_Income_HintNoAccount"> · sin cuenta vinculada</system:String>
+    <system:String x:Key="Str_Income_ExportTip">Guardar lo que se ve como hoja de cálculo (CSV) o PDF imprimible</system:String>
+    <system:String x:Key="Str_Income_ToggleTip">Mostrar u ocultar la búsqueda, los filtros y las categorías</system:String>
+    <system:String x:Key="Str_Income_FindTitle">Buscar ingresos</system:String>
+    <system:String x:Key="Str_Income_SearchTip">Origen, nota o ID (I-0001)</system:String>
+    <system:String x:Key="Str_Income_FilterReceived">Recibido</system:String>
+    <system:String x:Key="Str_Income_FilterCategory">Categoría</system:String>
+    <system:String x:Key="Str_Income_AllCategories">Todas las categorías</system:String>
+    <system:String x:Key="Str_Income_PeriodAny">Cualquier fecha</system:String>
+    <system:String x:Key="Str_Income_PeriodToday">Hoy</system:String>
+    <system:String x:Key="Str_Income_PeriodLast7">Últimos 7 días</system:String>
+    <system:String x:Key="Str_Income_PeriodThisMonth">Este mes</system:String>
+    <system:String x:Key="Str_Income_PeriodLastMonth">Mes pasado</system:String>
+    <system:String x:Key="Str_Income_PeriodThisYear">Este año</system:String>
+    <system:String x:Key="Str_Income_Clear">Limpiar</system:String>
+    <system:String x:Key="Str_Income_ClearTip">Limpiar la búsqueda y los filtros</system:String>
+    <system:String x:Key="Str_Income_ByCategory">Por categoría</system:String>
+    <system:String x:Key="Str_Income_NothingYet">Aún nada.</system:String>
+    <system:String x:Key="Str_Income_ListTitle">Ingresos</system:String>
+    <system:String x:Key="Str_Income_CountOf">{0} de {1}</system:String>
+    <system:String x:Key="Str_Income_TotalPillTip">Total recibido en los registros que se ven</system:String>
+    <system:String x:Key="Str_Income_GridTip">Doble clic para editar</system:String>
+    <system:String x:Key="Str_Income_ColId">ID</system:String>
+    <system:String x:Key="Str_Income_ColReceived">Recibido</system:String>
+    <system:String x:Key="Str_Income_ColSource">Origen</system:String>
+    <system:String x:Key="Str_Income_ColAmount">Monto</system:String>
+    <system:String x:Key="Str_Income_ColAccount">A la cuenta</system:String>
+    <system:String x:Key="Str_Income_ColNotes">Notas</system:String>
+    <system:String x:Key="Str_Income_EmptyNoneTitle">Aún no hay ingresos registrados</system:String>
+    <system:String x:Key="Str_Income_EmptyNoneHint">Pulsa Agregar ingreso para tu salario, un trabajo extra o una venta.</system:String>
+    <system:String x:Key="Str_Income_EmptyNoMatchTitle">Nada coincide con el filtro</system:String>
+    <system:String x:Key="Str_Income_EmptyNoMatchHint">Prueba otro período, categoría o búsqueda.</system:String>
+    <system:String x:Key="Str_Income_Summary">Resumen</system:String>
+    <system:String x:Key="Str_Income_SumRecords">REGISTROS</system:String>
+    <system:String x:Key="Str_Income_SumTotal">TOTAL RECIBIDO</system:String>
+    <system:String x:Key="Str_Income_SumAverage">PROMEDIO</system:String>
+    <system:String x:Key="Str_Income_SumPerMonth">POR MES (PROM.)</system:String>
+    <system:String x:Key="Str_Income_CloseTip">Cerrar (Esc)</system:String>
+    <system:String x:Key="Str_Income_EditorAddTitle">Agregar ingreso</system:String>
+    <system:String x:Key="Str_Income_EditorEditTitle">Editar ingreso</system:String>
+    <system:String x:Key="Str_Income_EditorAddSubtitle">Salario, un trabajo extra, una venta - cualquier dinero que recibiste.</system:String>
+    <system:String x:Key="Str_Income_Add">Agregar</system:String>
+    <system:String x:Key="Str_Income_FieldSource">De / por</system:String>
+    <system:String x:Key="Str_Income_FieldSourceTip">p. ej. Nómina ACME, Logo para Ana, Vendí un teléfono viejo</system:String>
+    <system:String x:Key="Str_Income_FieldCategory">Categoría</system:String>
+    <system:String x:Key="Str_Income_FieldAmount">Monto *</system:String>
+    <system:String x:Key="Str_Income_FieldDate">Fecha de recepción *</system:String>
+    <system:String x:Key="Str_Income_FieldAccount">A la cuenta</system:String>
+    <system:String x:Key="Str_Income_FieldAccountTip">Lo suma al saldo de esa cuenta (página de Cuentas)</system:String>
+    <system:String x:Key="Str_Income_FieldNotes">Notas</system:String>
+    <system:String x:Key="Str_Income_ValEnterAmount">Ingresa el monto.</system:String>
+    <system:String x:Key="Str_Income_ValAmountInvalid">El monto no es un número válido.</system:String>
+    <system:String x:Key="Str_Income_ValDateMissing">Elige la fecha en que se recibió.</system:String>
+    <system:String x:Key="Str_Income_ValNoAccount">{0} de {1}. No se suma a ninguna cuenta.</system:String>
+    <system:String x:Key="Str_Income_ValAccount">{0} de {1} va a {2}.</system:String>
+    <system:String x:Key="Str_Income_CouldntSave">No se pudo guardar: {0}</system:String>
+    <system:String x:Key="Str_Income_DeleteTitle">¿Quitar este ingreso?</system:String>
+    <system:String x:Key="Str_Income_DeleteMsg">{0} · {1} del {2} se quitará.</system:String>
+    <system:String x:Key="Str_Income_DeleteMsgAccount">{0} · {1} del {2} se quitará, y se restará del saldo de {3}.</system:String>
+    <system:String x:Key="Str_Income_CouldntRemove">No se pudo quitar: {0}</system:String>
+    <system:String x:Key="Str_Income_LoadFailed">No se pudieron cargar los ingresos de:&#10;{0}&#10;&#10;{1}</system:String>
+    <system:String x:Key="Str_Income_Err_NothingToSave">No hay nada que guardar.</system:String>
+    <system:String x:Key="Str_Income_Err_AmountRequired">El monto debe ser mayor que 0.</system:String>
+    <system:String x:Key="Str_Income_Err_DateMissing">Elige la fecha en que se recibió.</system:String>
+    <system:String x:Key="Str_Income_Err_DateFuture">La fecha no puede estar en el futuro - agrégalo cuando se reciba.</system:String>
+    <system:String x:Key="Str_Income_Err_SourceTooLong">El origen puede tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_Income_Err_NotesTooLong">Las notas pueden tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_Income_ExportTitle">Ingresos</system:String>
+    <system:String x:Key="Str_Income_ExportNoun">registro</system:String>
+    <system:String x:Key="Str_Income_ExportTotal">Total</system:String>
+    <system:String x:Key="Str_Income_ExpReceived">Recibido</system:String>
+    <system:String x:Key="Str_Income_ExpSource">De / por</system:String>
+    <system:String x:Key="Str_Income_ExpCategory">Categoría</system:String>
+    <system:String x:Key="Str_Income_ExpAmount">Monto</system:String>
+    <system:String x:Key="Str_Income_ExpAccount">Cuenta</system:String>
+    <system:String x:Key="Str_Income_ExpNotes">Notas</system:String>
+    <system:String x:Key="Str_Income_Cat_Salary">Salario</system:String>
+    <system:String x:Key="Str_Income_Cat_SideJob">Trabajo extra</system:String>
+    <system:String x:Key="Str_Income_Cat_Sales">Ventas</system:String>
+    <system:String x:Key="Str_Income_Cat_Business">Negocio</system:String>
+    <system:String x:Key="Str_Income_Cat_Commission">Comisión</system:String>
+    <system:String x:Key="Str_Income_Cat_Allowance">Mesada</system:String>
+    <system:String x:Key="Str_Income_Cat_Gift">Regalo</system:String>
+    <system:String x:Key="Str_Income_Cat_Interest">Intereses</system:String>
+    <system:String x:Key="Str_Income_Cat_Refund">Reembolso</system:String>
+    <system:String x:Key="Str_Income_Cat_Other">Otro</system:String>
+
+    <!--  Expenses  -->
+    <system:String x:Key="Str_Expense_Title">Gastos</system:String>
+    <system:String x:Key="Str_Expense_NewExpense">Nuevo gasto</system:String>
+    <system:String x:Key="Str_Expense_NewTip">Agregar una factura o gasto</system:String>
+    <system:String x:Key="Str_Expense_EditTip">Editar el gasto seleccionado (o doble clic en una fila)</system:String>
+    <system:String x:Key="Str_Expense_Remove">Quitar</system:String>
+    <system:String x:Key="Str_Expense_RemoveTip">Quitar el gasto seleccionado (Supr)</system:String>
+    <system:String x:Key="Str_Expense_MarkPaid">Marcar pagado</system:String>
+    <system:String x:Key="Str_Expense_MarkUnpaid">Marcar sin pagar</system:String>
+    <system:String x:Key="Str_Expense_MarkPaidTip">Marcar la factura seleccionada como pagada</system:String>
+    <system:String x:Key="Str_Expense_MarkUnpaidTip">Volver a marcar la factura seleccionada como sin pagar</system:String>
+    <system:String x:Key="Str_Expense_HeaderHintDefault">Selecciona un gasto para editarlo, quitarlo o marcarlo como pagado.</system:String>
+    <system:String x:Key="Str_Expense_HintSelected">{0} · {1} · vence {2} - {3}</system:String>
+    <system:String x:Key="Str_Expense_HintRepeats"> · se repite: {0}</system:String>
+    <system:String x:Key="Str_Expense_ExportTip">Guardar lo que se ve como hoja de cálculo (CSV) o PDF imprimible</system:String>
+    <system:String x:Key="Str_Expense_ToggleTip">Mostrar u ocultar la búsqueda, los presupuestos y las categorías</system:String>
+    <system:String x:Key="Str_Expense_FindTitle">Buscar un gasto</system:String>
+    <system:String x:Key="Str_Expense_SearchTip">Parte de un nombre, una nota o un ID (E-0001)</system:String>
+    <system:String x:Key="Str_Expense_FilterCategory">Categoría</system:String>
+    <system:String x:Key="Str_Expense_FilterStatus">Estado</system:String>
+    <system:String x:Key="Str_Expense_FilterDue">Vence</system:String>
+    <system:String x:Key="Str_Expense_AllCategories">Todas</system:String>
+    <system:String x:Key="Str_Expense_All">Todos</system:String>
+    <system:String x:Key="Str_Expense_StatusNotPaid">Sin pagar aún</system:String>
+    <system:String x:Key="Str_Expense_Status_DueSoon">Por vencer</system:String>
+    <system:String x:Key="Str_Expense_Status_Overdue">Vencido</system:String>
+    <system:String x:Key="Str_Expense_Status_Upcoming">Próximo</system:String>
+    <system:String x:Key="Str_Expense_Status_Paid">Pagado</system:String>
+    <system:String x:Key="Str_Expense_PeriodAny">Cualquier fecha</system:String>
+    <system:String x:Key="Str_Expense_PeriodThisMonth">Este mes</system:String>
+    <system:String x:Key="Str_Expense_PeriodNextMonth">Próximo mes</system:String>
+    <system:String x:Key="Str_Expense_PeriodLastMonth">Mes pasado</system:String>
+    <system:String x:Key="Str_Expense_PeriodNext30">Próximos 30 días</system:String>
+    <system:String x:Key="Str_Expense_PeriodThisYear">Este año</system:String>
+    <system:String x:Key="Str_Expense_Clear">Limpiar</system:String>
+    <system:String x:Key="Str_Expense_ClearTip">Limpiar la búsqueda y todos los filtros</system:String>
+    <system:String x:Key="Str_Expense_BudgetsThisMonth">PRESUPUESTOS DE ESTE MES</system:String>
+    <system:String x:Key="Str_Expense_BudgetsHeader">PRESUPUESTOS - {0}</system:String>
+    <system:String x:Key="Str_Expense_Set">Definir</system:String>
+    <system:String x:Key="Str_Expense_SetTip">Definir un límite mensual por categoría</system:String>
+    <system:String x:Key="Str_Expense_NoBudgets">Aún no hay presupuestos. Pulsa Definir para dar un límite mensual a una categoría - p. ej. Comida 8,000. Las facturas cuentan en el mes en que se pagan.</system:String>
+    <system:String x:Key="Str_Expense_ByCategory">Por categoría</system:String>
+    <system:String x:Key="Str_Expense_NothingYet">Aún no hay nada que mostrar.</system:String>
+    <system:String x:Key="Str_Expense_ListTitle">Facturas y gastos</system:String>
+    <system:String x:Key="Str_Expense_CountOf">{0} de {1}</system:String>
+    <system:String x:Key="Str_Expense_UnpaidPillTip">Aún por pagar en las facturas que se ven</system:String>
+    <system:String x:Key="Str_Expense_GridTip">Doble clic en un gasto para editarlo</system:String>
+    <system:String x:Key="Str_Expense_ColBill">Factura</system:String>
+    <system:String x:Key="Str_Expense_ColCategory">Categoría</system:String>
+    <system:String x:Key="Str_Expense_ColAmount">Monto</system:String>
+    <system:String x:Key="Str_Expense_ColDue">Vence</system:String>
+    <system:String x:Key="Str_Expense_ColRepeats">Se repite</system:String>
+    <system:String x:Key="Str_Expense_ColStatus">Estado</system:String>
+    <system:String x:Key="Str_Expense_ColNotes">Notas</system:String>
+    <system:String x:Key="Str_Expense_EmptyNoneTitle">Aún no hay gastos</system:String>
+    <system:String x:Key="Str_Expense_EmptyNoneHint">Agrega tus facturas - tarjeta de crédito, internet, electricidad...</system:String>
+    <system:String x:Key="Str_Expense_EmptyNoMatchTitle">Ningún gasto coincide con el filtro</system:String>
+    <system:String x:Key="Str_Expense_EmptyNoMatchHint">Prueba otra búsqueda, categoría, estado o mes.</system:String>
+    <system:String x:Key="Str_Expense_Summary">Resumen</system:String>
+    <system:String x:Key="Str_Expense_SummaryAll">Todos los gastos</system:String>
+    <system:String x:Key="Str_Expense_SummaryFiltered">Filtrado: {0} de {1} gastos</system:String>
+    <system:String x:Key="Str_Expense_SumExpenses">GASTOS</system:String>
+    <system:String x:Key="Str_Expense_SumTotal">TOTAL</system:String>
+    <system:String x:Key="Str_Expense_SumPaid">PAGADO</system:String>
+    <system:String x:Key="Str_Expense_SumUnpaid">POR PAGAR</system:String>
+    <system:String x:Key="Str_Expense_SumOverdue">FACTURAS VENCIDAS</system:String>
+    <system:String x:Key="Str_Expense_CloseTip">Cerrar (Esc)</system:String>
+    <system:String x:Key="Str_Expense_EditorNewTitle">Nuevo gasto</system:String>
+    <system:String x:Key="Str_Expense_EditorEditTitle">Editar gasto</system:String>
+    <system:String x:Key="Str_Expense_EditorNewSubtitle">Agrega una factura o algo en lo que gastaste dinero.</system:String>
+    <system:String x:Key="Str_Expense_Add">Agregar</system:String>
+    <system:String x:Key="Str_Expense_FieldRepeatTip">Las facturas recurrentes crean la siguiente al marcar esta como pagada</system:String>
+    <system:String x:Key="Str_Expense_Repeat_None">Una vez</system:String>
+    <system:String x:Key="Str_Expense_Repeat_Weekly">Semanal</system:String>
+    <system:String x:Key="Str_Expense_Repeat_Monthly">Mensual</system:String>
+    <system:String x:Key="Str_Expense_Repeat_Quarterly">Cada 3 meses</system:String>
+    <system:String x:Key="Str_Expense_Repeat_Yearly">Anual</system:String>
+    <system:String x:Key="Str_Expense_FieldName">Nombre *</system:String>
+    <system:String x:Key="Str_Expense_FieldNameTip">p. ej. Tarjeta - Banco, Fibra internet, Luz, Netflix</system:String>
+    <system:String x:Key="Str_Expense_FieldAmount">Monto *</system:String>
+    <system:String x:Key="Str_Expense_FieldAmountTip">p. ej. 1699 o 12,500.50</system:String>
+    <system:String x:Key="Str_Expense_FieldDue">Fecha de vencimiento *</system:String>
+    <system:String x:Key="Str_Expense_FieldAlreadyPaid">Ya pagado</system:String>
+    <system:String x:Key="Str_Expense_FieldPaidTip">El día en que se pagó</system:String>
+    <system:String x:Key="Str_Expense_FieldNotesTip">Número de cuenta, cómo lo pagas, cualquier cosa que valga la pena recordar...</system:String>
+    <system:String x:Key="Str_Expense_ValidationPrompt">Elige una categoría y luego ingresa el monto y la fecha de vencimiento.</system:String>
+    <system:String x:Key="Str_Expense_PickDate">Elige una fecha</system:String>
+    <system:String x:Key="Str_Expense_ValEnterAmount">Ingresa el monto.</system:String>
+    <system:String x:Key="Str_Expense_ValAmountInvalid">El monto no es un número válido.</system:String>
+    <system:String x:Key="Str_Expense_ValDueMissing">Elige la fecha de vencimiento (o escribe una, p. ej. {0}).</system:String>
+    <system:String x:Key="Str_Expense_ValPaidMissing">Elige la fecha de pago.</system:String>
+    <system:String x:Key="Str_Expense_ValToday">hoy</system:String>
+    <system:String x:Key="Str_Expense_ValPaidOn">{0} - pagado el {1}.</system:String>
+    <system:String x:Key="Str_Expense_ValDueOn">{0} vence {1}.</system:String>
+    <system:String x:Key="Str_Expense_ValRepeats"> Se repite: {0} - la siguiente se agrega al marcar esta como pagada.</system:String>
+    <system:String x:Key="Str_Expense_CouldntSave">No se pudo guardar: {0}</system:String>
+    <system:String x:Key="Str_Expense_CouldntUpdate">No se pudo actualizar el gasto:&#10;&#10;{0}</system:String>
+    <system:String x:Key="Str_Expense_PayTitle">Marcar como pagado</system:String>
+    <system:String x:Key="Str_Expense_PayDate">Pagado el</system:String>
+    <system:String x:Key="Str_Expense_PayAccount">Pagado desde la cuenta</system:String>
+    <system:String x:Key="Str_Expense_PayAccountTip">Lo descuenta del saldo de esa cuenta (página de Cuentas). Opcional.</system:String>
+    <system:String x:Key="Str_Expense_PaySubtitle">{0} · {1} · vence {2} ({3})</system:String>
+    <system:String x:Key="Str_Expense_PayNext">Se agregará la siguiente factura de {0} ({1}), que vence el {2}.</system:String>
+    <system:String x:Key="Str_Expense_PayNextExists">La siguiente factura ya está en tu lista.</system:String>
+    <system:String x:Key="Str_Expense_PayOneOff">Gasto único - no se agregará nada más.</system:String>
+    <system:String x:Key="Str_Expense_BudgetsTitle">Presupuestos mensuales</system:String>
+    <system:String x:Key="Str_Expense_BudgetsDescription">Un límite por categoría para cada mes. Déjalo vacío para no tener presupuesto. Verás un aviso al llegar al 80% y al pasarte.</system:String>
+    <system:String x:Key="Str_Expense_BudgetPaidThisMonth">{0} pagado este mes</system:String>
+    <system:String x:Key="Str_Expense_BudgetLimitTip">Límite mensual - déjalo vacío para no tener presupuesto</system:String>
+    <system:String x:Key="Str_Expense_BudgetInvalid">El presupuesto de {0} no es un monto válido.</system:String>
+    <system:String x:Key="Str_Expense_BudgetOverOne">{0} superó su presupuesto.</system:String>
+    <system:String x:Key="Str_Expense_BudgetOverMany">{0} categorías superaron su presupuesto.</system:String>
+    <system:String x:Key="Str_Expense_BudgetCloseOne">{0} ha usado el {1}% de su presupuesto.</system:String>
+    <system:String x:Key="Str_Expense_BudgetCloseMany">{0} categorías están al 80% o más.</system:String>
+    <system:String x:Key="Str_Expense_BudgetReadFailed">No se pudieron leer los presupuestos: {0}</system:String>
+    <system:String x:Key="Str_Expense_BudgetTitle">Presupuesto</system:String>
+    <system:String x:Key="Str_Expense_BudgetStatusOver">{0} de más</system:String>
+    <system:String x:Key="Str_Expense_BudgetStatusWarn">{0}% usado · quedan {1}</system:String>
+    <system:String x:Key="Str_Expense_BudgetStatusLeft">quedan {0}</system:String>
+    <system:String x:Key="Str_Expense_BudgetWarnOver">{0} ya superó por {1} su presupuesto de {2} de {3}.</system:String>
+    <system:String x:Key="Str_Expense_BudgetWarnClose">{0} ha usado el {1}% de su presupuesto de {2} ({3} de {4} restantes).</system:String>
+    <system:String x:Key="Str_Expense_DeleteTitle">¿Quitar gasto?</system:String>
+    <system:String x:Key="Str_Expense_DeleteMsg">"{0}" ({1}) - {2} que vence el {3} - se quitará de forma permanente.</system:String>
+    <system:String x:Key="Str_Expense_DeleteSeries"> Las demás facturas de la serie permanecen en tu lista.</system:String>
+    <system:String x:Key="Str_Expense_CouldntRemove">No se pudo quitar: {0}</system:String>
+    <system:String x:Key="Str_Expense_LoadFailed">No se pudieron cargar los gastos de:&#10;{0}&#10;&#10;{1}</system:String>
+    <system:String x:Key="Str_Expense_Err_NothingToSave">No hay nada que guardar.</system:String>
+    <system:String x:Key="Str_Expense_Err_NameRequired">Ponle un nombre, p. ej. "Tarjeta - Banco" o "Internet".</system:String>
+    <system:String x:Key="Str_Expense_Err_NameTooLong">El nombre puede tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_Expense_Err_AmountRequired">El monto debe ser mayor que 0.</system:String>
+    <system:String x:Key="Str_Expense_Err_DueMissing">Elige la fecha de vencimiento.</system:String>
+    <system:String x:Key="Str_Expense_Err_PaidDateFuture">La fecha de pago no puede estar en el futuro.</system:String>
+    <system:String x:Key="Str_Expense_Err_NotesTooLong">Las notas pueden tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_Expense_ExportTitle">Gastos</system:String>
+    <system:String x:Key="Str_Expense_ExportNoun">factura</system:String>
+    <system:String x:Key="Str_Expense_ExportTotal">Total</system:String>
+    <system:String x:Key="Str_Expense_ExpPaidOn">Pagado el</system:String>
+    <system:String x:Key="Str_Expense_ExpDue">Vence</system:String>
+    <system:String x:Key="Str_Expense_DueToday">Vence hoy</system:String>
+    <system:String x:Key="Str_Expense_DueTomorrow">Vence mañana</system:String>
+    <system:String x:Key="Str_Expense_DueInDays">En {0} días</system:String>
+    <system:String x:Key="Str_Expense_DueLateOne">1 día de atraso</system:String>
+    <system:String x:Key="Str_Expense_DueLateDays">{0} días de atraso</system:String>
+    <system:String x:Key="Str_Expense_DuePaid">Pagado {0}</system:String>
+    <system:String x:Key="Str_Expense_Cat_CreditCard">Tarjeta de crédito</system:String>
+    <system:String x:Key="Str_Expense_Cat_Internet">Internet</system:String>
+    <system:String x:Key="Str_Expense_Cat_Electricity">Electricidad</system:String>
+    <system:String x:Key="Str_Expense_Cat_Water">Agua</system:String>
+    <system:String x:Key="Str_Expense_Cat_Phone">Teléfono</system:String>
+    <system:String x:Key="Str_Expense_Cat_Rent">Alquiler</system:String>
+    <system:String x:Key="Str_Expense_Cat_Groceries">Comida</system:String>
+    <system:String x:Key="Str_Expense_Cat_Transportation">Transporte</system:String>
+    <system:String x:Key="Str_Expense_Cat_Insurance">Seguros</system:String>
+    <system:String x:Key="Str_Expense_Cat_Subscriptions">Suscripciones</system:String>
+    <system:String x:Key="Str_Expense_Cat_Education">Educación</system:String>
+    <system:String x:Key="Str_Expense_Cat_Health">Salud</system:String>
+    <system:String x:Key="Str_Expense_Cat_Other">Otro</system:String>
+
+    <!--  Savings  -->
+    <system:String x:Key="Str_Savings_Title" xml:space="preserve">Ahorros</system:String>
+    <system:String x:Key="Str_Savings_NewGoal" xml:space="preserve">Nueva meta</system:String>
+    <system:String x:Key="Str_Savings_NewGoalTip" xml:space="preserve">Empezar a ahorrar para algo</system:String>
+    <system:String x:Key="Str_Savings_EditTip" xml:space="preserve">Editar la meta seleccionada (o hacerle doble clic)</system:String>
+    <system:String x:Key="Str_Savings_Remove" xml:space="preserve">Quitar</system:String>
+    <system:String x:Key="Str_Savings_RemoveTip" xml:space="preserve">Quitar la meta seleccionada y su historial</system:String>
+    <system:String x:Key="Str_Savings_AddMoney" xml:space="preserve">Agregar dinero</system:String>
+    <system:String x:Key="Str_Savings_AddMoneyTip" xml:space="preserve">Poner dinero en la meta seleccionada</system:String>
+    <system:String x:Key="Str_Savings_Withdraw" xml:space="preserve">Retirar</system:String>
+    <system:String x:Key="Str_Savings_WithdrawTip" xml:space="preserve">Sacar dinero de la meta seleccionada</system:String>
+    <system:String x:Key="Str_Savings_HeaderHintDefault" xml:space="preserve">Selecciona una meta para agregar dinero, retirar, editarla o quitarla.</system:String>
+    <system:String x:Key="Str_Savings_HintReached" xml:space="preserve">{0}: {1} ahorrados - ¡meta de {2} alcanzada!</system:String>
+    <system:String x:Key="Str_Savings_HintProgress" xml:space="preserve">{0}: {1} de {2} ({3}%) · {4}.</system:String>
+    <system:String x:Key="Str_Savings_ExportTip" xml:space="preserve">Guardar lo que se ve como hoja de cálculo (CSV) o PDF imprimible</system:String>
+    <system:String x:Key="Str_Savings_ToggleTip" xml:space="preserve">Mostrar u ocultar la búsqueda y los filtros</system:String>
+    <system:String x:Key="Str_Savings_FindTitle" xml:space="preserve">Buscar una meta</system:String>
+    <system:String x:Key="Str_Savings_SearchTip" xml:space="preserve">Parte del nombre de una meta, su tipo, notas o ID (S-0001)</system:String>
+    <system:String x:Key="Str_Savings_FilterStatus" xml:space="preserve">Estado</system:String>
+    <system:String x:Key="Str_Savings_All" xml:space="preserve">Todas</system:String>
+    <system:String x:Key="Str_Savings_StillSaving" xml:space="preserve">Aún ahorrando</system:String>
+    <system:String x:Key="Str_Savings_Status_OnTrack" xml:space="preserve">Al día</system:String>
+    <system:String x:Key="Str_Savings_Status_Behind" xml:space="preserve">Atrasada</system:String>
+    <system:String x:Key="Str_Savings_Status_Missed" xml:space="preserve">No lograda</system:String>
+    <system:String x:Key="Str_Savings_Status_NoDeadline" xml:space="preserve">Sin fecha límite</system:String>
+    <system:String x:Key="Str_Savings_Status_Reached" xml:space="preserve">Lograda</system:String>
+    <system:String x:Key="Str_Savings_Clear" xml:space="preserve">Limpiar</system:String>
+    <system:String x:Key="Str_Savings_ClearTip" xml:space="preserve">Limpiar la búsqueda y el estado</system:String>
+    <system:String x:Key="Str_Savings_ListTitle" xml:space="preserve">Metas de ahorro</system:String>
+    <system:String x:Key="Str_Savings_CountOf" xml:space="preserve">{0} de {1}</system:String>
+    <system:String x:Key="Str_Savings_SavedPillTip" xml:space="preserve">Total ahorrado en las metas que se ven</system:String>
+    <system:String x:Key="Str_Savings_GridTip" xml:space="preserve">Doble clic en una meta para editarla</system:String>
+    <system:String x:Key="Str_Savings_ColGoal" xml:space="preserve">Meta</system:String>
+    <system:String x:Key="Str_Savings_ColTarget" xml:space="preserve">Objetivo</system:String>
+    <system:String x:Key="Str_Savings_ColSaved" xml:space="preserve">Ahorrado</system:String>
+    <system:String x:Key="Str_Savings_ColLeft" xml:space="preserve">Resta</system:String>
+    <system:String x:Key="Str_Savings_ColProgress" xml:space="preserve">Progreso</system:String>
+    <system:String x:Key="Str_Savings_ColTargetDate" xml:space="preserve">Fecha objetivo</system:String>
+    <system:String x:Key="Str_Savings_ColStatus" xml:space="preserve">Estado</system:String>
+    <system:String x:Key="Str_Savings_EmptyNoneTitle" xml:space="preserve">Aún no hay metas de ahorro</system:String>
+    <system:String x:Key="Str_Savings_EmptyNoneHint" xml:space="preserve">Pulsa Nueva meta - un fondo de emergencia es una gran primera.</system:String>
+    <system:String x:Key="Str_Savings_EmptyNoMatchTitle" xml:space="preserve">Ninguna meta coincide con el filtro</system:String>
+    <system:String x:Key="Str_Savings_EmptyNoMatchHint" xml:space="preserve">Prueba otra búsqueda o estado.</system:String>
+    <system:String x:Key="Str_Savings_Summary" xml:space="preserve">Resumen</system:String>
+    <system:String x:Key="Str_Savings_SummaryAll" xml:space="preserve">Todas las metas</system:String>
+    <system:String x:Key="Str_Savings_SummaryFiltered" xml:space="preserve">Filtrado: {0} de {1} metas</system:String>
+    <system:String x:Key="Str_Savings_SumGoals" xml:space="preserve">METAS</system:String>
+    <system:String x:Key="Str_Savings_SumTarget" xml:space="preserve">OBJETIVO</system:String>
+    <system:String x:Key="Str_Savings_SumSaved" xml:space="preserve">AHORRADO</system:String>
+    <system:String x:Key="Str_Savings_SumLeft" xml:space="preserve">POR AHORRAR</system:String>
+    <system:String x:Key="Str_Savings_SumReached" xml:space="preserve">METAS LOGRADAS</system:String>
+    <system:String x:Key="Str_Savings_SumReachedOf" xml:space="preserve">{0} de {1}</system:String>
+    <system:String x:Key="Str_Savings_OverallPercent" xml:space="preserve">{0}% de todos los objetivos ahorrado</system:String>
+    <system:String x:Key="Str_Savings_HistoryTitle" xml:space="preserve">Historial</system:String>
+    <system:String x:Key="Str_Savings_HistorySelect" xml:space="preserve">Selecciona una meta para ver su historial.</system:String>
+    <system:String x:Key="Str_Savings_HistoryNone" xml:space="preserve">{0} - aún no se ha agregado nada.</system:String>
+    <system:String x:Key="Str_Savings_HistoryOne" xml:space="preserve">{0} · 1 movimiento · {1} ahorrados</system:String>
+    <system:String x:Key="Str_Savings_HistoryMany" xml:space="preserve">{0} · {1} movimientos · {2} ahorrados</system:String>
+    <system:String x:Key="Str_Savings_EditEntryTip" xml:space="preserve">Editar el movimiento seleccionado (o hacerle doble clic)</system:String>
+    <system:String x:Key="Str_Savings_RemoveEntryTip" xml:space="preserve">Quitar el movimiento seleccionado</system:String>
+    <system:String x:Key="Str_Savings_ColDate" xml:space="preserve">Fecha</system:String>
+    <system:String x:Key="Str_Savings_ColType" xml:space="preserve">Tipo</system:String>
+    <system:String x:Key="Str_Savings_ColAmount" xml:space="preserve">Monto</system:String>
+    <system:String x:Key="Str_Savings_ColNote" xml:space="preserve">Nota</system:String>
+    <system:String x:Key="Str_Savings_ColId" xml:space="preserve">ID</system:String>
+    <system:String x:Key="Str_Savings_Kind_Deposit" xml:space="preserve">Agregado</system:String>
+    <system:String x:Key="Str_Savings_Kind_Withdrawal" xml:space="preserve">Retirado</system:String>
+    <system:String x:Key="Str_Savings_CloseTip" xml:space="preserve">Cerrar (Esc)</system:String>
+    <system:String x:Key="Str_Savings_GoalNewTitle" xml:space="preserve">Nueva meta</system:String>
+    <system:String x:Key="Str_Savings_GoalEditTitle" xml:space="preserve">Editar meta</system:String>
+    <system:String x:Key="Str_Savings_GoalNewSubtitle" xml:space="preserve">¿Para qué estás ahorrando?</system:String>
+    <system:String x:Key="Str_Savings_GoalEditSubtitle" xml:space="preserve">{0} · iniciada el {1} · {2} ahorrados hasta ahora</system:String>
+    <system:String x:Key="Str_Savings_Create" xml:space="preserve">Crear</system:String>
+    <system:String x:Key="Str_Savings_FieldName" xml:space="preserve">Nombre *</system:String>
+    <system:String x:Key="Str_Savings_FieldNameTip" xml:space="preserve">p. ej. Viaje a Japón, Laptop nueva, Fondo de emergencia</system:String>
+    <system:String x:Key="Str_Savings_FieldTarget" xml:space="preserve">Monto objetivo *</system:String>
+    <system:String x:Key="Str_Savings_FieldTargetTip" xml:space="preserve">Cuánto quieres ahorrar</system:String>
+    <system:String x:Key="Str_Savings_FieldTargetDate" xml:space="preserve">Fecha objetivo</system:String>
+    <system:String x:Key="Str_Savings_FieldTargetDateTip" xml:space="preserve">Opcional - para cuándo lo quieres tener</system:String>
+    <system:String x:Key="Str_Savings_By" xml:space="preserve">Para:</system:String>
+    <system:String x:Key="Str_Savings_Term3m" xml:space="preserve">3 meses</system:String>
+    <system:String x:Key="Str_Savings_Term6m" xml:space="preserve">6 meses</system:String>
+    <system:String x:Key="Str_Savings_Term1y" xml:space="preserve">1 año</system:String>
+    <system:String x:Key="Str_Savings_Term2y" xml:space="preserve">2 años</system:String>
+    <system:String x:Key="Str_Savings_TermNone" xml:space="preserve">Sin fecha</system:String>
+    <system:String x:Key="Str_Savings_FieldAlreadySaved" xml:space="preserve">Ya ahorrado (opcional)</system:String>
+    <system:String x:Key="Str_Savings_FieldAlreadySavedTip" xml:space="preserve">Dinero que ya apartaste para esto - se agrega al historial como primer movimiento</system:String>
+    <system:String x:Key="Str_Savings_FieldNotes" xml:space="preserve">Notas</system:String>
+    <system:String x:Key="Str_Savings_GoalValidationPrompt" xml:space="preserve">Ponle nombre a tu meta y define un objetivo.</system:String>
+    <system:String x:Key="Str_Savings_PickDate" xml:space="preserve">Elige una fecha</system:String>
+    <system:String x:Key="Str_Savings_StartingAmount" xml:space="preserve">Monto inicial</system:String>
+    <system:String x:Key="Str_Savings_ValTargetSet" xml:space="preserve">Define un monto objetivo.</system:String>
+    <system:String x:Key="Str_Savings_ValTargetInvalid" xml:space="preserve">El objetivo no es un número válido.</system:String>
+    <system:String x:Key="Str_Savings_ValStartInvalid" xml:space="preserve">"Ya ahorrado" no es un monto válido.</system:String>
+    <system:String x:Key="Str_Savings_ValAlready" xml:space="preserve">Ya tienes {0} - eso cumple el objetivo.</system:String>
+    <system:String x:Key="Str_Savings_ValNoDate" xml:space="preserve">Faltan {0}. Agrega una fecha objetivo para ver cuánto ahorrar cada mes.</system:String>
+    <system:String x:Key="Str_Savings_ValPace" xml:space="preserve">Ahorra unos {0} al mes para llegar a {1} el {2}.</system:String>
+    <system:String x:Key="Str_Savings_CouldntSave" xml:space="preserve">No se pudo guardar: {0}</system:String>
+    <system:String x:Key="Str_Savings_MoneyAddTitle" xml:space="preserve">Agregar dinero</system:String>
+    <system:String x:Key="Str_Savings_MoneyAdd" xml:space="preserve">Agregar dinero</system:String>
+    <system:String x:Key="Str_Savings_MoneyWithdrawTitle" xml:space="preserve">Retirar</system:String>
+    <system:String x:Key="Str_Savings_MoneyEditDeposit" xml:space="preserve">Editar depósito</system:String>
+    <system:String x:Key="Str_Savings_MoneyEditWithdrawal" xml:space="preserve">Editar retiro</system:String>
+    <system:String x:Key="Str_Savings_MoneyFromAccount" xml:space="preserve">Desde la cuenta</system:String>
+    <system:String x:Key="Str_Savings_MoneyBackToAccount" xml:space="preserve">Devolver a la cuenta</system:String>
+    <system:String x:Key="Str_Savings_MoneySubAdd" xml:space="preserve">Pon dinero en una meta.</system:String>
+    <system:String x:Key="Str_Savings_MoneySubWithdraw" xml:space="preserve">Saca dinero de una meta.</system:String>
+    <system:String x:Key="Str_Savings_MoneySubEdit" xml:space="preserve">{0} · {1}</system:String>
+    <system:String x:Key="Str_Savings_MoneyBtnAdd" xml:space="preserve">Agregar</system:String>
+    <system:String x:Key="Str_Savings_MoneyBtnWithdraw" xml:space="preserve">Retirar</system:String>
+    <system:String x:Key="Str_Savings_FillRest" xml:space="preserve">Resto del objetivo</system:String>
+    <system:String x:Key="Str_Savings_FillAll" xml:space="preserve">Todo</system:String>
+    <system:String x:Key="Str_Savings_FillRestTip" xml:space="preserve">Rellena lo que falta para llegar al objetivo</system:String>
+    <system:String x:Key="Str_Savings_FillAllTip" xml:space="preserve">Retirar todo lo ahorrado en esta meta</system:String>
+    <system:String x:Key="Str_Savings_FieldGoal" xml:space="preserve">Meta *</system:String>
+    <system:String x:Key="Str_Savings_StatTarget" xml:space="preserve">OBJETIVO</system:String>
+    <system:String x:Key="Str_Savings_StatSaved" xml:space="preserve">AHORRADO</system:String>
+    <system:String x:Key="Str_Savings_StatLeft" xml:space="preserve">RESTA</system:String>
+    <system:String x:Key="Str_Savings_FieldAmount" xml:space="preserve">Monto *</system:String>
+    <system:String x:Key="Str_Savings_FieldDate" xml:space="preserve">Fecha *</system:String>
+    <system:String x:Key="Str_Savings_FieldAccountTip" xml:space="preserve">Agregar dinero lo descuenta de esa cuenta; retirar lo devuelve (página de Cuentas). Opcional.</system:String>
+    <system:String x:Key="Str_Savings_FieldNoteTip" xml:space="preserve">Salario, bono, vendí algo, emergencia...</system:String>
+    <system:String x:Key="Str_Savings_ValEnterAmount" xml:space="preserve">Ingresa el monto.</system:String>
+    <system:String x:Key="Str_Savings_ValCreateGoalFirst" xml:space="preserve">Crea primero una meta.</system:String>
+    <system:String x:Key="Str_Savings_ValPickGoal" xml:space="preserve">Elige una meta.</system:String>
+    <system:String x:Key="Str_Savings_ValAmountInvalid" xml:space="preserve">El monto no es un número válido.</system:String>
+    <system:String x:Key="Str_Savings_ValPickDate" xml:space="preserve">Elige la fecha.</system:String>
+    <system:String x:Key="Str_Savings_ValReaches" xml:space="preserve">¡Esto alcanza tu objetivo de {0}!</system:String>
+    <system:String x:Key="Str_Savings_ValWillHave" xml:space="preserve">{0} tendrá {1} ahorrados ({2}% del objetivo).</system:String>
+    <system:String x:Key="Str_Savings_StartNote" xml:space="preserve">Monto inicial</system:String>
+    <system:String x:Key="Str_Savings_DeleteGoalTitle" xml:space="preserve">¿Quitar meta?</system:String>
+    <system:String x:Key="Str_Savings_DeleteEntryTitle" xml:space="preserve">¿Quitar movimiento?</system:String>
+    <system:String x:Key="Str_Savings_DeleteGoalMsg" xml:space="preserve">"{0}" ({1}) se quitará de forma permanente</system:String>
+    <system:String x:Key="Str_Savings_DeleteGoalWithHistoryOne" xml:space="preserve">, junto con su 1 movimiento del historial ({0} ahorrados).</system:String>
+    <system:String x:Key="Str_Savings_DeleteGoalWithHistoryMany" xml:space="preserve">, junto con sus {0} movimientos del historial ({1} ahorrados).</system:String>
+    <system:String x:Key="Str_Savings_DeleteEntryMsg" xml:space="preserve">{0} {1} del {2} ({3}) se quitará. {4} {5} en {1}.</system:String>
+    <system:String x:Key="Str_Savings_TheGoal" xml:space="preserve">La meta</system:String>
+    <system:String x:Key="Str_Savings_GoesDown" xml:space="preserve">baja</system:String>
+    <system:String x:Key="Str_Savings_GoesUp" xml:space="preserve">sube</system:String>
+    <system:String x:Key="Str_Savings_CouldntRemove" xml:space="preserve">No se pudo quitar: {0}</system:String>
+    <system:String x:Key="Str_Savings_LoadFailed" xml:space="preserve">No se pudieron cargar tus ahorros:&#10;&#10;{0}</system:String>
+    <system:String x:Key="Str_Savings_Err_NothingToSave" xml:space="preserve">No hay nada que guardar.</system:String>
+    <system:String x:Key="Str_Savings_Err_NameRequired" xml:space="preserve">Ponle nombre a la meta, p. ej. "Viaje a Japón" o "Fondo de emergencia".</system:String>
+    <system:String x:Key="Str_Savings_Err_NameTooLong" xml:space="preserve">El nombre puede tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_Savings_Err_TargetRequired" xml:space="preserve">El monto objetivo debe ser mayor que 0.</system:String>
+    <system:String x:Key="Str_Savings_Err_DatePast" xml:space="preserve">La fecha objetivo no puede estar en el pasado.</system:String>
+    <system:String x:Key="Str_Savings_Err_NotesTooLong" xml:space="preserve">Las notas pueden tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_Savings_Err_PickGoal" xml:space="preserve">Elige una meta.</system:String>
+    <system:String x:Key="Str_Savings_Err_AmountRequired" xml:space="preserve">El monto debe ser mayor que 0.</system:String>
+    <system:String x:Key="Str_Savings_Err_DateMissing" xml:space="preserve">Elige la fecha.</system:String>
+    <system:String x:Key="Str_Savings_Err_DateFuture" xml:space="preserve">La fecha no puede estar en el futuro.</system:String>
+    <system:String x:Key="Str_Savings_Err_MoveBelowZero" xml:space="preserve">Mover esto dejaría {0} por debajo de cero (ya se retiró dinero de ella).</system:String>
+    <system:String x:Key="Str_Savings_Err_NothingToWithdraw" xml:space="preserve">No hay nada ahorrado en {0} para retirar.</system:String>
+    <system:String x:Key="Str_Savings_Err_WithdrawAtMost" xml:space="preserve">Puedes retirar como máximo {0} de {1}.</system:String>
+    <system:String x:Key="Str_Savings_Err_LessThanWithdrawn" xml:space="preserve">Eso es menos de lo que ya se retiró de esta meta.</system:String>
+    <system:String x:Key="Str_Savings_Err_NoteTooLong" xml:space="preserve">La nota puede tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_Savings_ExportTitle" xml:space="preserve">Ahorros</system:String>
+    <system:String x:Key="Str_Savings_ExportNoun" xml:space="preserve">meta</system:String>
+    <system:String x:Key="Str_Savings_ExportGoals" xml:space="preserve">Metas</system:String>
+    <system:String x:Key="Str_Savings_ExportHistory" xml:space="preserve">Dinero que entra y sale</system:String>
+    <system:String x:Key="Str_Savings_ExpGoal" xml:space="preserve">Meta</system:String>
+    <system:String x:Key="Str_Savings_ExpType" xml:space="preserve">Tipo</system:String>
+    <system:String x:Key="Str_Savings_ExpTarget" xml:space="preserve">Objetivo</system:String>
+    <system:String x:Key="Str_Savings_ExpSaved" xml:space="preserve">Ahorrado</system:String>
+    <system:String x:Key="Str_Savings_ExpLeft" xml:space="preserve">Resta</system:String>
+    <system:String x:Key="Str_Savings_ExpProgress" xml:space="preserve">Progreso</system:String>
+    <system:String x:Key="Str_Savings_ExpTargetDate" xml:space="preserve">Fecha objetivo</system:String>
+    <system:String x:Key="Str_Savings_ExpStatus" xml:space="preserve">Estado</system:String>
+    <system:String x:Key="Str_Savings_ExpId" xml:space="preserve">ID</system:String>
+    <system:String x:Key="Str_Savings_ExpDate" xml:space="preserve">Fecha</system:String>
+    <system:String x:Key="Str_Savings_ExpAmount" xml:space="preserve">Monto</system:String>
+    <system:String x:Key="Str_Savings_ExpNote" xml:space="preserve">Nota</system:String>
+    <system:String x:Key="Str_Savings_ExportTotal" xml:space="preserve">Total</system:String>
+    <system:String x:Key="Str_Savings_ExportNet" xml:space="preserve">Neto</system:String>
+    <system:String x:Key="Str_Savings_PaceReached" xml:space="preserve">Objetivo alcanzado</system:String>
+    <system:String x:Key="Str_Savings_PaceNoDate" xml:space="preserve">Sin fecha objetivo</system:String>
+    <system:String x:Key="Str_Savings_PaceMissed" xml:space="preserve">Plazo vencido</system:String>
+    <system:String x:Key="Str_Savings_PaceThisMonth" xml:space="preserve">Vence este mes</system:String>
+    <system:String x:Key="Str_Savings_PaceOneMonth" xml:space="preserve">Queda 1 mes</system:String>
+    <system:String x:Key="Str_Savings_PaceMonths" xml:space="preserve">Quedan {0} meses</system:String>
+    <system:String x:Key="Str_Savings_PacePerMonth" xml:space="preserve">{0} · {1}/mes</system:String>
+    <system:String x:Key="Str_Savings_Type_EmergencyFund" xml:space="preserve">Fondo de emergencia</system:String>
+    <system:String x:Key="Str_Savings_Type_Travel" xml:space="preserve">Viaje</system:String>
+    <system:String x:Key="Str_Savings_Type_Gadget" xml:space="preserve">Dispositivo</system:String>
+    <system:String x:Key="Str_Savings_Type_House" xml:space="preserve">Casa</system:String>
+    <system:String x:Key="Str_Savings_Type_Car" xml:space="preserve">Auto</system:String>
+    <system:String x:Key="Str_Savings_Type_Education" xml:space="preserve">Educación</system:String>
+    <system:String x:Key="Str_Savings_Type_Wedding" xml:space="preserve">Boda</system:String>
+    <system:String x:Key="Str_Savings_Type_Business" xml:space="preserve">Negocio</system:String>
+    <system:String x:Key="Str_Savings_Type_Retirement" xml:space="preserve">Jubilación</system:String>
+    <system:String x:Key="Str_Savings_Type_Other" xml:space="preserve">Otro</system:String>
+    <system:String x:Key="Str_Savings_OfWord" xml:space="preserve"> de </system:String>
+
 </ResourceDictionary>

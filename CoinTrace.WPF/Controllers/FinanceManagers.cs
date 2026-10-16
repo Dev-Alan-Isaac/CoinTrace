@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -67,15 +67,103 @@ namespace CoinTrace.WPF.Services
 
         public void Delete(Income income) => _store.Remove(income);
 
-        public string Validate(Income d)
+        /// <summary>Checks the income form and says what is wrong (code + number), or <see cref="IncomeError.None"/>.</summary>
+        public IncomeIssue Check(Income d)
         {
-            if (d == null) return "Nothing to save.";
-            if (d.Amount <= 0m) return "Amount must be more than 0.";
-            if (d.Date == default) return "Pick the date it was received.";
-            if (d.Date.Date > DateTime.Today) return "The date can't be in the future - add it when it's received.";
-            if ((d.Source ?? string.Empty).Trim().Length > MaxSourceLength) return $"Source can be at most {MaxSourceLength} characters.";
-            if ((d.Notes ?? string.Empty).Trim().Length > MaxNotesLength) return $"Notes can be at most {MaxNotesLength} characters.";
-            return null;
+            if (d == null) return new IncomeIssue(IncomeError.NothingToSave);
+            if (d.Amount <= 0m) return new IncomeIssue(IncomeError.AmountRequired);
+            if (d.Date == default) return new IncomeIssue(IncomeError.DateMissing);
+            if (d.Date.Date > DateTime.Today) return new IncomeIssue(IncomeError.DateFuture);
+            if ((d.Source ?? string.Empty).Trim().Length > MaxSourceLength) return new IncomeIssue(IncomeError.SourceTooLong, MaxSourceLength);
+            if ((d.Notes ?? string.Empty).Trim().Length > MaxNotesLength) return new IncomeIssue(IncomeError.NotesTooLong, MaxNotesLength);
+            return default;
+        }
+
+        /// <summary>Developer-facing English text for an issue.</summary>
+        public static string Describe(IncomeIssue issue)
+        {
+            switch (issue.Error)
+            {
+                case IncomeError.None: return null;
+                case IncomeError.NothingToSave: return "Nothing to save.";
+                case IncomeError.AmountRequired: return "Amount must be more than 0.";
+                case IncomeError.DateMissing: return "Pick the date it was received.";
+                case IncomeError.DateFuture: return "The date can't be in the future - add it when it's received.";
+                case IncomeError.SourceTooLong: return $"Source can be at most {issue.Arg} characters.";
+                case IncomeError.NotesTooLong: return $"Notes can be at most {issue.Arg} characters.";
+                default: return "Invalid income.";
+            }
+        }
+
+        public string Validate(Income d) => Describe(Check(d));
+
+        /// <summary>The dates a period covers (null = no limit on that side).</summary>
+        public static (DateTime? From, DateTime? To) RangeFor(IncomePeriod period, DateTime today)
+        {
+            today = today.Date;
+            var month = new DateTime(today.Year, today.Month, 1);
+            switch (period)
+            {
+                case IncomePeriod.Today: return (today, today);
+                case IncomePeriod.Last7Days: return (today.AddDays(-6), today);
+                case IncomePeriod.ThisMonth: return (month, month.AddMonths(1).AddDays(-1));
+                case IncomePeriod.LastMonth: return (month.AddMonths(-1), month.AddDays(-1));
+                case IncomePeriod.ThisYear: return (new DateTime(today.Year, 1, 1), new DateTime(today.Year, 12, 31));
+                default: return (null, null);
+            }
+        }
+
+        /// <summary>Does <paramref name="income"/> pass the Find choices? (The grid's filter.)</summary>
+        public static bool Matches(Income income, IncomeFilter filter, DateTime? now = null)
+        {
+            if (income == null) return false;
+            filter ??= IncomeFilter.None;
+
+            var (from, to) = RangeFor(filter.Period, now ?? DateTime.Today);
+            if (from.HasValue && income.Date < from.Value) return false;
+            if (to.HasValue && income.Date > to.Value) return false;
+            if (filter.Category.HasValue && income.Category != filter.Category.Value) return false;
+
+            var search = filter.Text?.Trim();
+            if (string.IsNullOrEmpty(search)) return true;
+            static bool Has(string text, string find) => text != null && text.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0;
+            return Has(income.Source, search) || Has(income.Notes, search) || Has(income.DisplayId, search) || Has(income.CategoryLabel, search);
+        }
+
+        /// <summary>Footer numbers and the by-category list over the rows shown.</summary>
+        public IncomeSummary Summarize(IReadOnlyCollection<Income> visible)
+        {
+            decimal sum = visible.Sum(i => i.Amount);
+            int months = visible.Count == 0 ? 0 : visible.Select(i => new DateTime(i.Date.Year, i.Date.Month, 1)).Distinct().Count();
+            var byCategory = visible.GroupBy(i => i.Category)
+                .Select(g => { var info = IncomeCategories.For(g.Key); return new IncomeCategoryTotal(info.Label, info.Icon, info.Color, g.Sum(i => i.Amount)); })
+                .OrderByDescending(x => x.Amount).ToList();
+            return new IncomeSummary(
+                Total: Incomes.Count,
+                Shown: visible.Count,
+                Sum: sum,
+                Average: visible.Count == 0 ? (decimal?)null : sum / visible.Count,
+                PerMonth: months == 0 ? (decimal?)null : sum / months,
+                ByCategory: byCategory);
+        }
+
+        /// <summary>The grid as an export document; <paramref name="text"/> translates a <c>Str_Income_*</c> key.</summary>
+        public ExportDocument BuildExport(IReadOnlyList<Income> rows, string scope, Func<string, string> text)
+        {
+            var doc = new ExportDocument
+            {
+                Title = text("Str_Income_ExportTitle"),
+                Subtitle = scope + "  ·  " + CoinTrace.WPF.View.ExportHelper.ShownText(rows.Count, Incomes.Count, text("Str_Income_ExportNoun"))
+            };
+            var t = doc.AddSection();
+            t.AddColumn(text("Str_Income_ColId"), ExportKind.Text, 0.6).AddColumn(text("Str_Income_ExpReceived"), ExportKind.Date, 0.9)
+             .AddColumn(text("Str_Income_ExpSource"), ExportKind.Text, 1.8).AddColumn(text("Str_Income_ExpCategory"), ExportKind.Text, 1)
+             .AddColumn(text("Str_Income_ExpAmount"), ExportKind.Money, 1).AddColumn(text("Str_Income_ExpAccount"), ExportKind.Text, 1)
+             .AddColumn(text("Str_Income_ExpNotes"), ExportKind.Text, 1.8);
+            foreach (var i in rows)
+                t.AddRow(i.DisplayId, i.Date, i.Source, i.CategoryLabel, i.Amount, AccountManager.Instance.Find(i.AccountId)?.Name ?? string.Empty, i.Notes);
+            t.Totals = new object[] { null, null, text("Str_Income_ExportTotal"), null, rows.Sum(i => i.Amount), null, null };
+            return doc;
         }
 
         private void ThrowIfInvalid(Income d)

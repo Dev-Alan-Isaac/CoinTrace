@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -305,27 +305,124 @@ namespace CoinTrace.WPF.Services
 
         // ================================================================ validation
 
-        public string Validate(Expense details)
+        /// <summary>Checks the expense form and says what is wrong (code + number), or <see cref="ExpenseError.None"/>.</summary>
+        public ExpenseIssue Check(Expense details)
         {
-            if (details == null) return "Nothing to save.";
+            if (details == null) return new ExpenseIssue(ExpenseError.NothingToSave);
 
             var name = (details.Name ?? string.Empty).Trim();
-            if (name.Length == 0) return "Give it a name, e.g. \"Credit card - BPI\" or \"Internet\".";
-            if (name.Length > MaxNameLength) return $"Name can be at most {MaxNameLength} characters.";
-            if (details.Amount <= 0m) return "Amount must be more than 0.";
-            if (details.DueDate == default) return "Pick the due date.";
-            if (details.PaidDate.HasValue)
-            {
-                var paidError = ValidatePaidDate(details.PaidDate.Value);
-                if (paidError != null) return paidError;
-            }
+            if (name.Length == 0) return new ExpenseIssue(ExpenseError.NameRequired);
+            if (name.Length > MaxNameLength) return new ExpenseIssue(ExpenseError.NameTooLong, MaxNameLength);
+            if (details.Amount <= 0m) return new ExpenseIssue(ExpenseError.AmountRequired);
+            if (details.DueDate == default) return new ExpenseIssue(ExpenseError.DueMissing);
+            if (details.PaidDate.HasValue && !IsPaidDateAllowed(details.PaidDate.Value))
+                return new ExpenseIssue(ExpenseError.PaidDateFuture);
             if ((details.Notes ?? string.Empty).Trim().Length > MaxNotesLength)
-                return $"Notes can be at most {MaxNotesLength} characters.";
-            return null;
+                return new ExpenseIssue(ExpenseError.NotesTooLong, MaxNotesLength);
+            return default;
         }
 
+        /// <summary>Developer-facing English text for an issue (used by the exceptions Add/Update throw).</summary>
+        public static string Describe(ExpenseIssue issue)
+        {
+            switch (issue.Error)
+            {
+                case ExpenseError.None: return null;
+                case ExpenseError.NothingToSave: return "Nothing to save.";
+                case ExpenseError.NameRequired: return "Give it a name, e.g. \"Credit card - BPI\" or \"Internet\".";
+                case ExpenseError.NameTooLong: return $"Name can be at most {issue.Arg} characters.";
+                case ExpenseError.AmountRequired: return "Amount must be more than 0.";
+                case ExpenseError.DueMissing: return "Pick the due date.";
+                case ExpenseError.PaidDateFuture: return "The paid date can't be in the future.";
+                case ExpenseError.NotesTooLong: return $"Notes can be at most {issue.Arg} characters.";
+                default: return "Invalid expense.";
+            }
+        }
+
+        public string Validate(Expense details) => Describe(Check(details));
+
+        public static bool IsPaidDateAllowed(DateTime paidDate) => paidDate.Date <= DateTime.Today;
+
         public static string ValidatePaidDate(DateTime paidDate)
-            => paidDate.Date > DateTime.Today ? "The paid date can't be in the future." : null;
+            => IsPaidDateAllowed(paidDate) ? null : "The paid date can't be in the future.";
+
+        // ================================================================ find / summary / export
+
+        /// <summary>Does <paramref name="expense"/> pass the Find choices? (The grid's filter.)</summary>
+        public static bool Matches(Expense expense, ExpenseFilter filter, DateTime? now = null)
+        {
+            if (expense == null) return false;
+            filter ??= ExpenseFilter.None;
+            var today = (now ?? DateTime.Today).Date;
+
+            if (filter.Category.HasValue && expense.Category != filter.Category.Value) return false;
+
+            switch (filter.Status)
+            {
+                case ExpenseStatusFilter.NotPaid when expense.IsPaid: return false;
+                case ExpenseStatusFilter.DueSoon when expense.Status != ExpenseStatus.DueSoon: return false;
+                case ExpenseStatusFilter.Overdue when expense.Status != ExpenseStatus.Overdue: return false;
+                case ExpenseStatusFilter.Upcoming when expense.Status != ExpenseStatus.Upcoming: return false;
+                case ExpenseStatusFilter.Paid when !expense.IsPaid: return false;
+            }
+
+            static bool SameMonth(DateTime a, DateTime b) => a.Year == b.Year && a.Month == b.Month;
+            var due = expense.DueDate;
+            switch (filter.Period)
+            {
+                case ExpensePeriod.ThisMonth when !SameMonth(due, today): return false;
+                case ExpensePeriod.NextMonth when !SameMonth(due, today.AddMonths(1)): return false;
+                case ExpensePeriod.LastMonth when !SameMonth(due, today.AddMonths(-1)): return false;
+                case ExpensePeriod.Next30Days when due < today || due > today.AddDays(30): return false;
+                case ExpensePeriod.ThisYear when due.Year != today.Year: return false;
+            }
+
+            var search = filter.Text?.Trim();
+            if (string.IsNullOrEmpty(search)) return true;
+            static bool Has(string text, string find) => text != null && text.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0;
+            return Has(expense.Name, search) || Has(expense.Notes, search) || Has(expense.DisplayId, search) || Has(expense.CategoryLabel, search);
+        }
+
+        /// <summary>Footer numbers and the per-category breakdown over the rows shown.</summary>
+        public ExpenseSummary Summarize(IReadOnlyCollection<Expense> visible)
+        {
+            decimal sum = visible.Sum(x => x.Amount);
+            decimal paid = visible.Where(x => x.IsPaid).Sum(x => x.Amount);
+            var byCategory = visible.GroupBy(x => x.Category)
+                .Select(g =>
+                {
+                    var info = ExpenseCategories.For(g.Key);
+                    decimal amount = g.Sum(x => x.Amount);
+                    return new ExpenseCategoryTotal(info.Label, info.Icon, info.Color, amount, sum == 0m ? 0 : (double)(amount / sum * 100m));
+                })
+                .OrderByDescending(c => c.Amount)
+                .ToList();
+            return new ExpenseSummary(Expenses.Count, visible.Count, sum, paid, sum - paid,
+                visible.Count(x => x.Status == ExpenseStatus.Overdue), byCategory);
+        }
+
+        /// <summary>The grid as an export document; <paramref name="text"/> translates a <c>Str_Expense_*</c> key.</summary>
+        public ExportDocument BuildExport(IReadOnlyList<Expense> rows, Func<string, string> text)
+        {
+            var document = new ExportDocument
+            {
+                Title = text("Str_Expense_ExportTitle"),
+                Subtitle = CoinTrace.WPF.View.ExportHelper.ShownText(rows.Count, Expenses.Count, text("Str_Expense_ExportNoun"))
+            };
+            var table = document.AddSection();
+            table.AddColumn(text("Str_Expense_ColBill"), ExportKind.Text, 1.6)
+                 .AddColumn(text("Str_Expense_ColCategory"), ExportKind.Text, 1.1)
+                 .AddColumn(text("Str_Expense_ColAmount"), ExportKind.Money, 1)
+                 .AddColumn(text("Str_Expense_ExpDue"), ExportKind.Date, 0.9)
+                 .AddColumn(text("Str_Expense_ColRepeats"), ExportKind.Text, 0.9)
+                 .AddColumn(text("Str_Expense_ColStatus"), ExportKind.Text, 0.8)
+                 .AddColumn(text("Str_Expense_ExpPaidOn"), ExportKind.Date, 0.9)
+                 .AddColumn(text("Str_Expense_ColNotes"), ExportKind.Text, 2);
+            foreach (var x in rows)
+                table.AddRow(x.Name, x.CategoryLabel, x.Amount, x.DueDate, x.RepeatLabel, x.StatusLabel, x.PaidDate, x.Notes);
+            table.Totals = new object[] { text("Str_Expense_ExportTotal"), null, rows.Sum(x => x.Amount), null, null, null, null, null };
+            return document;
+        }
 
         private void ThrowIfInvalid(Expense details)
         {

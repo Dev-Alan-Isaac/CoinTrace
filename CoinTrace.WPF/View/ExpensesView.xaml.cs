@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
@@ -26,11 +26,11 @@ namespace CoinTrace.WPF.View
     /// </summary>
     public partial class ExpensesView : UserControl
     {
-        private const double ExpandedSidebarWidth = 300;
-        private const double CollapsedSidebarWidth = 56;
+        private static string T(string key) => Loc.Get("Str_Expense_" + key);
+        private static string T(string key, params object[] args) => Loc.Format("Str_Expense_" + key, args);
 
-        private static readonly Brush ErrorBrush = Freeze(new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44)));
-        private static readonly Brush SuccessBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E)));
+        // Filter handlers can fire during InitializeComponent, before later controls exist.
+        private bool _viewConstructed;
 
         private readonly ExpenseManager _expenses = ExpenseManager.Instance;
         private readonly ListCollectionView _view;
@@ -42,18 +42,6 @@ namespace CoinTrace.WPF.View
         // Name follows the category ("Internet", "Credit card"...) until the user types their own.
         private string _autoName = string.Empty;
         private bool _settingName;
-
-        private bool _sidebarCollapsed;
-
-        /// <summary>One row of the sidebar's "By category" list.</summary>
-        public sealed class CategoryTotal
-        {
-            public string Label { get; set; }
-            public string Icon { get; set; }
-            public string Color { get; set; }
-            public decimal Amount { get; set; }
-            public double Percent { get; set; }
-        }
 
         /// <summary>Default order: still-to-pay bills first (soonest due on top), then paid ones (latest first).</summary>
         private sealed class DueOrder : IComparer
@@ -72,25 +60,28 @@ namespace CoinTrace.WPF.View
         {
             InitializeComponent();
 
-            _view = new ListCollectionView(_expenses.Expenses) { Filter = FilterExpense, CustomSort = new DueOrder() };
+            _view = new ListCollectionView(_expenses.Expenses) { Filter = item => ExpenseManager.Matches(item as Expense, CurrentFilter()), CustomSort = new DueOrder() };
             DataGridExpenses.ItemsSource = _view;
 
             CmbExpenseCategory.ItemsSource = ExpenseCategories.All;
 
-            // Category filter: "All" + every category.
-            CmbCategoryFilter.Items.Add(new ComboBoxItem { Content = "All" });
-            foreach (var info in ExpenseCategories.All)
-                CmbCategoryFilter.Items.Add(new ComboBoxItem { Content = info.Label, Tag = info.Category });
-            CmbCategoryFilter.SelectedIndex = 0;
+            FillCategoryFilter();
 
             Loaded += ExpensesView_Loaded;
             Unloaded += ExpensesView_Unloaded;
+
+            _viewConstructed = true;
         }
 
-        private static Brush Freeze(Brush brush)
+        /// <summary>"All" + every category (rebuilt so the names follow the language).</summary>
+        private void FillCategoryFilter()
         {
-            brush.Freeze();
-            return brush;
+            int index = Math.Max(0, CmbCategoryFilter.SelectedIndex);
+            CmbCategoryFilter.Items.Clear();
+            CmbCategoryFilter.Items.Add(new ComboBoxItem { Content = T("AllCategories") });
+            foreach (var info in ExpenseCategories.All)
+                CmbCategoryFilter.Items.Add(new ComboBoxItem { Content = info.Label, Tag = info.Category });
+            CmbCategoryFilter.SelectedIndex = Math.Min(index, CmbCategoryFilter.Items.Count - 1);
         }
 
         // ================================================================ load
@@ -104,18 +95,19 @@ namespace CoinTrace.WPF.View
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Couldn't load expenses from:\n{_expenses.FilePath}\n\n{ex.Message}",
-                    "Expenses",
+                    T("LoadFailed", _expenses.FilePath, ex.Message),
+                    T("Title"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }
 
             try { BudgetManager.Instance.EnsureLoaded(); }
-            catch (Exception ex) { TxtBudgetAlert.Text = $"Couldn't read budgets: {ex.Message}"; TxtBudgetAlert.Visibility = Visibility.Visible; }
+            catch (Exception ex) { TxtBudgetAlert.Text = T("BudgetReadFailed", ex.Message); TxtBudgetAlert.Visibility = Visibility.Visible; }
 
             _expenses.Expenses.CollectionChanged -= Expenses_CollectionChanged;
             _expenses.Expenses.CollectionChanged += Expenses_CollectionChanged;
 
+            FillCategoryFilter();
             RefreshAll();   // also re-evaluates "due soon" / "overdue" for today's date
         }
 
@@ -127,57 +119,45 @@ namespace CoinTrace.WPF.View
 
         // ================================================================ filter + summary
 
-        private bool FilterExpense(object item)
+        /// <summary>The Find sidebar choices, read from each item's Tag (not its position).</summary>
+        private ExpenseFilter CurrentFilter()
         {
-            if (!(item is Expense expense)) return false;
+            // Called by the grid's filter, which can run before the sidebar controls exist.
+            if (!_viewConstructed) return ExpenseFilter.None;
 
-            // Category
-            if (CmbCategoryFilter?.SelectedItem is ComboBoxItem categoryItem
-                && categoryItem.Tag is ExpenseCategory category
-                && expense.Category != category)
-                return false;
+            static string TagOf(ComboBox box) => (box.SelectedItem as ComboBoxItem)?.Tag as string ?? string.Empty;
 
-            // Status: 0 All, 1 Not paid yet, 2 Due soon, 3 Overdue, 4 Upcoming, 5 Paid
-            switch (CmbStatusFilter?.SelectedIndex ?? 0)
-            {
-                case 1 when expense.IsPaid: return false;
-                case 2 when expense.Status != ExpenseStatus.DueSoon: return false;
-                case 3 when expense.Status != ExpenseStatus.Overdue: return false;
-                case 4 when expense.Status != ExpenseStatus.Upcoming: return false;
-                case 5 when !expense.IsPaid: return false;
-            }
-
-            // Due: 0 Any time, 1 This month, 2 Next month, 3 Last month, 4 Next 30 days, 5 This year
-            var today = DateTime.Today;
-            var due = expense.DueDate;
-            switch (CmbPeriodFilter?.SelectedIndex ?? 0)
-            {
-                case 1 when !SameMonth(due, today): return false;
-                case 2 when !SameMonth(due, today.AddMonths(1)): return false;
-                case 3 when !SameMonth(due, today.AddMonths(-1)): return false;
-                case 4 when due < today || due > today.AddDays(30): return false;
-                case 5 when due.Year != today.Year: return false;
-            }
-
-            var search = TxtSearch?.Text?.Trim();
-            if (string.IsNullOrEmpty(search)) return true;
-
-            return Contains(expense.Name, search)
-                || Contains(expense.Notes, search)
-                || Contains(expense.DisplayId, search)
-                || Contains(expense.CategoryLabel, search);
+            ExpenseCategory? category = (CmbCategoryFilter.SelectedItem as ComboBoxItem)?.Tag is ExpenseCategory c ? c : null;
+            Enum.TryParse(TagOf(CmbStatusFilter), out ExpenseStatusFilter status);
+            Enum.TryParse(TagOf(CmbPeriodFilter), out ExpensePeriod period);
+            return new ExpenseFilter(TxtSearch.Text, category, status, period);
         }
-
-        private static bool SameMonth(DateTime a, DateTime b) => a.Year == b.Year && a.Month == b.Month;
-
-        private static bool Contains(string text, string search)
-            => text != null && text.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
 
         private void Filter_Changed(object sender, EventArgs e)
         {
-            // Fires during InitializeComponent / constructor before _view exists.
-            if (_view == null || !IsLoaded) return;
+            if (!_viewConstructed || !IsLoaded) return;
             RefreshAll();
+        }
+
+        private void BtnClearFilters_Click(object sender, RoutedEventArgs e)
+        {
+            TxtSearch.Text = string.Empty;
+            CmbCategoryFilter.SelectedIndex = 0;
+            CmbStatusFilter.SelectedIndex = 0;
+            CmbPeriodFilter.SelectedIndex = 0;
+            TxtSearch.Focus();
+        }
+
+        private void BtnToggleFind_Click(object sender, RoutedEventArgs e)
+            => UiMotion.FadeVisibility(FindSidebar, FindSidebar.Visibility != Visibility.Visible);
+
+        /// <summary>Sets a number's text and gives it a small pop when the value really changed.</summary>
+        private void SetText(TextBlock label, string text)
+        {
+            if (label.Text == text) return;
+            label.Text = text;
+            if (IsLoaded && label.IsLoaded)
+                UiMotion.Pop(label.Parent is Border pill ? pill : label);
         }
 
         /// <summary>Re-applies filter + order and recomputes the counts, summary, breakdown and empty state.</summary>
@@ -195,58 +175,34 @@ namespace CoinTrace.WPF.View
                 DataGridExpenses.SelectedItem = selected;
 
             var visible = _view.Cast<Expense>().ToList();
-            int total = _expenses.Expenses.Count;
+            var summary = _expenses.Summarize(visible);
+            int total = summary.Total;
 
-            decimal sum = visible.Sum(x => x.Amount);
-            decimal paid = visible.Where(x => x.IsPaid).Sum(x => x.Amount);
+            SetText(TxtExpenseCount, summary.Shown == total ? total.ToString() : T("CountOf", summary.Shown, total));
+            SetText(TxtListUnpaid, summary.Unpaid.ToMoney());
+            TxtSummaryScope.Text = summary.Shown == total ? T("SummaryAll") : T("SummaryFiltered", summary.Shown, total);
+            SetText(TxtSumCount, summary.Shown.ToString());
+            SetText(TxtSumTotal, summary.Sum.ToMoney());
+            SetText(TxtSumPaid, summary.Paid.ToMoney());
+            SetText(TxtSumUnpaid, summary.Unpaid.ToMoney());
+            SetText(TxtSumOverdue, summary.Overdue.ToString());
 
-            TxtExpenseCount.Text = visible.Count == total ? total.ToString() : $"{visible.Count} of {total}";
-            TxtSummaryScope.Text = visible.Count == total ? "All expenses" : $"Filtered: {visible.Count} of {total} expenses";
-            TxtSumCount.Text = visible.Count.ToString();
-            TxtSumTotal.Text = sum.ToMoney();
-            TxtSumPaid.Text = paid.ToMoney();
-            TxtSumUnpaid.Text = (sum - paid).ToMoney();
-            TxtSumOverdue.Text = visible.Count(x => x.Status == ExpenseStatus.Overdue).ToString();
-
-            // By category - biggest first, bar = share of the total shown.
-            var breakdown = visible
-                .GroupBy(x => x.Category)
-                .Select(g =>
-                {
-                    var info = ExpenseCategories.For(g.Key);
-                    decimal amount = g.Sum(x => x.Amount);
-                    return new CategoryTotal
-                    {
-                        Label = info.Label,
-                        Icon = info.Icon,
-                        Color = info.Color,
-                        Amount = amount,
-                        Percent = sum == 0m ? 0 : (double)(amount / sum * 100m)
-                    };
-                })
-                .OrderByDescending(c => c.Amount)
-                .ToList();
-            CategoryBreakdown.ItemsSource = breakdown;
-            TxtNoCategories.Visibility = breakdown.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            CategoryBreakdown.ItemsSource = summary.ByCategory;
+            TxtNoCategories.Visibility = summary.ByCategory.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
             RefreshBudgets();
 
             if (total == 0)
             {
-                TxtEmptyTitle.Text = "No expenses yet";
-                TxtEmptyHint.Text = "Add your bills - credit card, internet, electricity...";
-                EmptyState.Visibility = Visibility.Visible;
+                TxtEmptyTitle.Text = T("EmptyNoneTitle");
+                TxtEmptyHint.Text = T("EmptyNoneHint");
             }
             else if (visible.Count == 0)
             {
-                TxtEmptyTitle.Text = "No expenses match the filter";
-                TxtEmptyHint.Text = "Try a different search, category, status or month.";
-                EmptyState.Visibility = Visibility.Visible;
+                TxtEmptyTitle.Text = T("EmptyNoMatchTitle");
+                TxtEmptyHint.Text = T("EmptyNoMatchHint");
             }
-            else
-            {
-                EmptyState.Visibility = Visibility.Collapsed;
-            }
+            UiMotion.FadeVisibility(EmptyState, visible.Count == 0);
 
             UpdateSelectionState();
         }
@@ -278,15 +234,15 @@ namespace CoinTrace.WPF.View
             BtnTogglePaid.IsEnabled = hasSelection;
 
             bool isPaid = expense?.IsPaid == true;
-            TxtTogglePaid.Text = isPaid ? "Mark Unpaid" : "Mark Paid";
+            TxtTogglePaid.Text = isPaid ? T("MarkUnpaid") : T("MarkPaid");
             IconTogglePaid.Kind = isPaid ? PackIconKind.Undo : PackIconKind.CheckCircleOutline;
-            BtnTogglePaid.ToolTip = isPaid ? "Set the selected bill back to not paid" : "Mark the selected bill as paid";
+            BtnTogglePaid.ToolTip = isPaid ? T("MarkUnpaidTip") : T("MarkPaidTip");
 
             if (!hasSelection)
-                TxtHeaderHint.Text = "Select an expense to edit it, remove it or mark it paid.";
+                TxtHeaderHint.Text = T("HeaderHintDefault");
             else
-                TxtHeaderHint.Text = $"{expense.Name} · {expense.Amount.ToMoney()} · due {expense.DueDate.ToDateText()} - {expense.DueText.ToLowerInvariant()}"
-                    + (expense.Repeat != ExpenseRepeat.None ? $" · repeats {expense.RepeatLabel.ToLowerInvariant()}" : string.Empty) + ".";
+                TxtHeaderHint.Text = T("HintSelected", expense.Name, expense.Amount.ToMoney(), expense.DueDate.ToDateText(), expense.DueText.ToLowerInvariant())
+                    + (expense.Repeat != ExpenseRepeat.None ? T("HintRepeats", expense.RepeatLabel.ToLowerInvariant()) : string.Empty);
         }
 
         private void SelectAndReveal(Expense expense)
@@ -327,7 +283,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Couldn't update the expense:\n\n{ex.Message}", "Expenses", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(T("CouldntUpdate", ex.Message), T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -337,7 +293,10 @@ namespace CoinTrace.WPF.View
 
         // ================================================================ overlay plumbing
 
-        private bool IsOverlayOpen => OverlayScrim.Visibility == Visibility.Visible;
+        private bool IsOverlayOpen => BudgetCard.Visibility == Visibility.Visible
+            || ExpenseEditorCard.Visibility == Visibility.Visible
+            || PayCard.Visibility == Visibility.Visible
+            || DeleteConfirmCard.Visibility == Visibility.Visible;
 
         private void ShowOverlay(Border card)
         {
@@ -345,12 +304,13 @@ namespace CoinTrace.WPF.View
             ExpenseEditorCard.Visibility = card == ExpenseEditorCard ? Visibility.Visible : Visibility.Collapsed;
             PayCard.Visibility = card == PayCard ? Visibility.Visible : Visibility.Collapsed;
             DeleteConfirmCard.Visibility = card == DeleteConfirmCard ? Visibility.Visible : Visibility.Collapsed;
-            OverlayScrim.Visibility = Visibility.Visible;
+            UiMotion.FadeVisibility(OverlayScrim, true);
+            UiMotion.FadeIn(card, risePx: 10);
         }
 
         private void CloseOverlay()
         {
-            OverlayScrim.Visibility = Visibility.Collapsed;
+            UiMotion.FadeVisibility(OverlayScrim, false);
             BudgetCard.Visibility = Visibility.Collapsed;
             ExpenseEditorCard.Visibility = Visibility.Collapsed;
             PayCard.Visibility = Visibility.Collapsed;
@@ -429,13 +389,11 @@ namespace CoinTrace.WPF.View
 
         private static string FormatInput(decimal value) => value.ToString("0.##", CultureInfo.CurrentCulture);
 
-        private static void SetMessage(TextBlock target, string message, Brush brush = null)
+        /// <summary>Message line under a form; the colour is a theme token so it follows Light/Dark.</summary>
+        private static void SetMessage(TextBlock target, string message, string brushKey = null)
         {
             target.Text = message;
-            if (brush != null)
-                target.Foreground = brush;
-            else
-                target.SetResourceReference(TextBlock.ForegroundProperty, "SidebarTextMuted");
+            target.SetResourceReference(TextBlock.ForegroundProperty, brushKey ?? "SidebarTextMuted");
         }
 
         // ================================================================ new / edit expense
@@ -445,11 +403,11 @@ namespace CoinTrace.WPF.View
             _editing = expense;
             bool isEdit = expense != null;
 
-            TxtEditorTitle.Text = isEdit ? "Edit Expense" : "New Expense";
+            TxtEditorTitle.Text = isEdit ? T("EditorEditTitle") : T("EditorNewTitle");
             TxtEditorSubtitle.Text = isEdit
                 ? $"{expense.DisplayId} · {expense.CategoryLabel}"
-                : "Add a bill or something you spent money on.";
-            BtnConfirmExpense.Content = isEdit ? "Save" : "Add";
+                : T("EditorNewSubtitle");
+            BtnConfirmExpense.Content = isEdit ? Loc.Get("Str_Common_Save") : T("Add");
 
             var category = expense?.Category ?? ExpenseCategory.CreditCard;
             CmbExpenseCategory.SelectedItem = ExpenseCategories.For(category);
@@ -534,22 +492,22 @@ namespace CoinTrace.WPF.View
 
             if (string.IsNullOrWhiteSpace(TxtExpenseAmount.Text))
             {
-                SetMessage(TxtExpenseValidation, "Enter the amount.");
+                SetMessage(TxtExpenseValidation, T("ValEnterAmount"));
                 return null;
             }
             if (!TryParseAmount(TxtExpenseAmount.Text, out var amount))
             {
-                SetMessage(TxtExpenseValidation, "The amount isn't a valid number.", ErrorBrush);
+                SetMessage(TxtExpenseValidation, T("ValAmountInvalid"), "SidebarErrorFg");
                 return null;
             }
             if (DpExpenseDue.SelectedDate == null)
             {
-                SetMessage(TxtExpenseValidation, "Pick the due date (or type one, e.g. " + DateTime.Today.ToString("d") + ").", ErrorBrush);
+                SetMessage(TxtExpenseValidation, T("ValDueMissing", DateTime.Today.ToString("d")), "SidebarErrorFg");
                 return null;
             }
             if (isPaid && DpExpensePaid.SelectedDate == null)
             {
-                SetMessage(TxtExpenseValidation, "Pick the date it was paid.", ErrorBrush);
+                SetMessage(TxtExpenseValidation, T("ValPaidMissing"), "SidebarErrorFg");
                 return null;
             }
 
@@ -565,24 +523,30 @@ namespace CoinTrace.WPF.View
                 AccountId = _editing?.AccountId   // chosen when paying (Pay dialog); kept on edit
             };
 
-            var error = _expenses.Validate(details);
-            if (error != null)
+            var issue = _expenses.Check(details);
+            if (issue.Error != ExpenseError.None)
             {
-                SetMessage(TxtExpenseValidation, error, ErrorBrush);
+                SetMessage(TxtExpenseValidation, IssueText(issue), "SidebarErrorFg");
                 return null;
             }
 
-            string when = details.DueDate == DateTime.Today ? "today" : details.DueDate.ToDateText();
+            string when = details.DueDate == DateTime.Today ? T("ValToday") : details.DueDate.ToDateText();
             string message = isPaid
-                ? $"{amount.ToMoney()} - paid on {details.PaidDate.ToDateText()}."
-                : $"{amount.ToMoney()} due {when}.";
+                ? T("ValPaidOn", amount.ToMoney(), details.PaidDate.ToDateText())
+                : T("ValDueOn", amount.ToMoney(), when);
             if (repeat != ExpenseRepeat.None)
-                message += $" Repeats {ExpenseCategories.LabelFor(repeat).ToLowerInvariant()} - the next one is added when you mark this one paid.";
+                message += T("ValRepeats", ExpenseCategories.LabelFor(repeat).ToLowerInvariant());
             SetMessage(TxtExpenseValidation, message);
 
             BtnConfirmExpense.IsEnabled = true;
             return details;
         }
+
+        /// <summary>The translated text for a problem found by <see cref="ExpenseManager.Check"/>.</summary>
+        private static string IssueText(ExpenseIssue issue)
+            => issue.Error == ExpenseError.NameTooLong || issue.Error == ExpenseError.NotesTooLong
+                ? T("Err_" + issue.Error, issue.Arg)
+                : T("Err_" + issue.Error);
 
         private void BtnConfirmExpense_Click(object sender, RoutedEventArgs e) => SaveExpense();
 
@@ -617,7 +581,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                SetMessage(TxtExpenseValidation, $"Couldn't save: {ex.Message}", ErrorBrush);
+                SetMessage(TxtExpenseValidation, T("CouldntSave", ex.Message), "SidebarErrorFg");
                 return;
             }
 
@@ -633,7 +597,7 @@ namespace CoinTrace.WPF.View
         {
             _paying = expense;
 
-            TxtPaySubtitle.Text = $"{expense.Name} · {expense.Amount.ToMoney()} · due {expense.DueDate.ToDateText()} ({expense.DueText.ToLowerInvariant()})";
+            TxtPaySubtitle.Text = T("PaySubtitle", expense.Name, expense.Amount.ToMoney(), expense.DueDate.ToDateText(), expense.DueText.ToLowerInvariant());
             DpPayDate.SelectedDate = DateTime.Today;
             // Suggest the account this bill was paid from last time (repeating bills carry it over).
             var suggested = expense.AccountId
@@ -660,24 +624,23 @@ namespace CoinTrace.WPF.View
             var date = DpPayDate.SelectedDate;
             if (date == null)
             {
-                SetMessage(TxtPayMessage, "Pick the date it was paid.", ErrorBrush);
+                SetMessage(TxtPayMessage, T("ValPaidMissing"), "SidebarErrorFg");
                 return null;
             }
 
-            var error = ExpenseManager.ValidatePaidDate(date.Value);
-            if (error != null)
+            if (!ExpenseManager.IsPaidDateAllowed(date.Value))
             {
-                SetMessage(TxtPayMessage, error, ErrorBrush);
+                SetMessage(TxtPayMessage, T("Err_PaidDateFuture"), "SidebarErrorFg");
                 return null;
             }
 
             var nextDue = _expenses.NextBillThatWouldBeCreated(_paying);
             if (nextDue.HasValue)
-                SetMessage(TxtPayMessage, $"The next {_paying.Name} bill ({_paying.Amount.ToMoney()}) will be added, due {nextDue.Value.ToDateText()}.", SuccessBrush);
+                SetMessage(TxtPayMessage, T("PayNext", _paying.Name, _paying.Amount.ToMoney(), nextDue.Value.ToDateText()), "SidebarSuccessFg");
             else if (_paying.Repeat != ExpenseRepeat.None)
-                SetMessage(TxtPayMessage, "The next bill is already on your list.");
+                SetMessage(TxtPayMessage, T("PayNextExists"));
             else
-                SetMessage(TxtPayMessage, "One-off expense - nothing else will be added.");
+                SetMessage(TxtPayMessage, T("PayOneOff"));
 
             BtnConfirmPay.IsEnabled = true;
             return date;
@@ -697,7 +660,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                SetMessage(TxtPayMessage, $"Couldn't save: {ex.Message}", ErrorBrush);
+                SetMessage(TxtPayMessage, T("CouldntSave", ex.Message), "SidebarErrorFg");
                 return;
             }
 
@@ -713,8 +676,8 @@ namespace CoinTrace.WPF.View
         {
             _pendingDelete = expense;
 
-            TxtDeleteMessage.Text = $"\"{expense.Name}\" ({expense.DisplayId}) - {expense.Amount.ToMoney()} due {expense.DueDate.ToDateText()} - will be permanently removed."
-                + (expense.Repeat != ExpenseRepeat.None ? " Other bills in the series stay on your list." : string.Empty);
+            TxtDeleteMessage.Text = T("DeleteMsg", expense.Name, expense.DisplayId, expense.Amount.ToMoney(), expense.DueDate.ToDateText())
+                + (expense.Repeat != ExpenseRepeat.None ? T("DeleteSeries") : string.Empty);
             TxtDeleteError.Visibility = Visibility.Collapsed;
 
             ShowOverlay(DeleteConfirmCard);
@@ -735,27 +698,13 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                TxtDeleteError.Text = $"Couldn't remove: {ex.Message}";
+                TxtDeleteError.Text = T("CouldntRemove", ex.Message);
                 TxtDeleteError.Visibility = Visibility.Visible;
                 return;
             }
 
             CloseOverlay();
             RefreshAll();
-        }
-
-        // ================================================================ sidebar
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _sidebarCollapsed = !_sidebarCollapsed;
-
-            OptionsColumn.Width = new GridLength(_sidebarCollapsed ? CollapsedSidebarWidth : ExpandedSidebarWidth);
-
-            var contentVisibility = _sidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = contentVisibility;
-            SepHeader.Visibility = contentVisibility;
-            OptionsScrollViewer.Visibility = contentVisibility;
         }
 
         // ================================================================ export
@@ -765,28 +714,7 @@ namespace CoinTrace.WPF.View
 
         /// <summary>The grid as it is on screen: same filter, same sort order.</summary>
         private ExportDocument BuildExport()
-        {
-            var rows = DataGridExpenses.Items.OfType<Expense>().ToList();
-            var document = new ExportDocument
-            {
-                Title = "Expenses",
-                Subtitle = ExportHelper.ShownText(rows.Count, _expenses.Expenses.Count, "bill")
-            };
-
-            var table = document.AddSection();
-            table.AddColumn("Bill", ExportKind.Text, 1.6)
-                 .AddColumn("Category", ExportKind.Text, 1.1)
-                 .AddColumn("Amount", ExportKind.Money, 1)
-                 .AddColumn("Due", ExportKind.Date, 0.9)
-                 .AddColumn("Repeats", ExportKind.Text, 0.9)
-                 .AddColumn("Status", ExportKind.Text, 0.8)
-                 .AddColumn("Paid on", ExportKind.Date, 0.9)
-                 .AddColumn("Notes", ExportKind.Text, 2);
-            foreach (var x in rows)
-                table.AddRow(x.Name, x.CategoryLabel, x.Amount, x.DueDate, x.RepeatLabel, x.StatusLabel, x.PaidDate, x.Notes);
-            table.Totals = new object[] { "Total", null, rows.Sum(x => x.Amount), null, null, null, null, null };
-            return document;
-        }
+            => _expenses.BuildExport(DataGridExpenses.Items.OfType<Expense>().ToList(), key => Loc.Get(key));
 
         // ================================================================ budgets
 
@@ -803,20 +731,20 @@ namespace CoinTrace.WPF.View
             var lines = BudgetCalculator.ForMonth(budgets, _expenses.Expenses, DateTime.Today);
             BudgetLines.ItemsSource = lines;
             TxtNoBudgets.Visibility = lines.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            TxtBudgetHeader.Text = $"BUDGETS - {DateTime.Today.ToString("MMMM").ToUpperInvariant()}";
+            TxtBudgetHeader.Text = T("BudgetsHeader", DateTime.Today.ToString("MMMM").ToUpperInvariant());
 
             var over = lines.Where(l => l.Level == BudgetLevel.Over).ToList();
             var close = lines.Where(l => l.Level == BudgetLevel.Warning).ToList();
             if (over.Count > 0)
             {
-                TxtBudgetAlert.Text = over.Count == 1 ? $"{over[0].Label} is over budget." : $"{over.Count} categories are over budget.";
-                TxtBudgetAlert.Foreground = new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44));
+                TxtBudgetAlert.Text = over.Count == 1 ? T("BudgetOverOne", over[0].Label) : T("BudgetOverMany", over.Count);
+                TxtBudgetAlert.SetResourceReference(TextBlock.ForegroundProperty, "SidebarErrorFg");
                 TxtBudgetAlert.Visibility = Visibility.Visible;
             }
             else if (close.Count > 0)
             {
-                TxtBudgetAlert.Text = close.Count == 1 ? $"{close[0].Label} has used {close[0].Percent:0}% of its budget." : $"{close.Count} categories are at 80% or more.";
-                TxtBudgetAlert.Foreground = new SolidColorBrush(Color.FromRgb(0xD9, 0x77, 0x06));
+                TxtBudgetAlert.Text = close.Count == 1 ? T("BudgetCloseOne", close[0].Label, close[0].Percent.ToString("0")) : T("BudgetCloseMany", close.Count);
+                TxtBudgetAlert.SetResourceReference(TextBlock.ForegroundProperty, "SidebarWarningFg");
                 TxtBudgetAlert.Visibility = Visibility.Visible;
             }
             else
@@ -829,7 +757,7 @@ namespace CoinTrace.WPF.View
         private void ShowBudgetWarning(string warning)
         {
             if (string.IsNullOrEmpty(warning)) return;
-            MessageBox.Show(Window.GetWindow(this), warning, "Budget", MessageBoxButton.OK,
+            MessageBox.Show(Window.GetWindow(this), warning, T("BudgetTitle"), MessageBoxButton.OK,
                 warning.Contains(" over ") ? MessageBoxImage.Warning : MessageBoxImage.Information);
         }
 
@@ -857,7 +785,7 @@ namespace CoinTrace.WPF.View
                 name.SetResourceReference(TextBlock.ForegroundProperty, "SidebarText");
                 label.Children.Add(name);
                 monthLines.TryGetValue(info.Category, out var spent);
-                var sub = new TextBlock { Text = $"{spent.ToMoney()} paid this month", FontSize = 10.5 };
+                var sub = new TextBlock { Text = T("BudgetPaidThisMonth", spent.ToMoney()), FontSize = 10.5 };
                 sub.SetResourceReference(TextBlock.ForegroundProperty, "SidebarTextMuted");
                 label.Children.Add(sub);
                 Grid.SetColumn(label, 1);
@@ -870,7 +798,7 @@ namespace CoinTrace.WPF.View
                     Text = limit > 0m ? limit.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture) : string.Empty,
                     HorizontalContentAlignment = HorizontalAlignment.Right,
                     FontFamily = new FontFamily("Consolas"),
-                    ToolTip = "Monthly limit - leave empty for no budget"
+                    ToolTip = T("BudgetLimitTip")
                 };
                 Grid.SetColumn(box, 2);
                 row.Children.Add(box);
@@ -893,8 +821,8 @@ namespace CoinTrace.WPF.View
                      && !decimal.TryParse(raw, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out value))
                     || value < 0m)
                 {
-                    TxtBudgetValidation.Text = $"The {ExpenseCategories.For(category).Label} budget isn't a valid amount.";
-                    TxtBudgetValidation.Foreground = ErrorBrush;
+                    TxtBudgetValidation.Text = T("BudgetInvalid", ExpenseCategories.For(category).Label);
+                    TxtBudgetValidation.SetResourceReference(TextBlock.ForegroundProperty, "SidebarErrorFg");
                     box.Focus();
                     return;
                 }
@@ -907,8 +835,8 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                TxtBudgetValidation.Text = $"Couldn't save: {ex.Message}";
-                TxtBudgetValidation.Foreground = ErrorBrush;
+                TxtBudgetValidation.Text = T("CouldntSave", ex.Message);
+                TxtBudgetValidation.SetResourceReference(TextBlock.ForegroundProperty, "SidebarErrorFg");
                 return;
             }
             CloseOverlay();
