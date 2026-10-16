@@ -13,34 +13,34 @@
     -->
 
     <!--  Page / content area background (behind cards)  -->
-    <SolidColorBrush x:Key="ContentBg" Color="#17181A" />
+    <SolidColorBrush x:Key="ContentBg" Color="#12161D" />
 
     <!--  Card / panel surfaces  -->
-    <SolidColorBrush x:Key="CardBg" Color="#212225" />
-    <SolidColorBrush x:Key="CardBorder" Color="#35373B" />
+    <SolidColorBrush x:Key="CardBg" Color="#1B212C" />
+    <SolidColorBrush x:Key="CardBorder" Color="#2A3242" />
 
     <!--  A slightly recessed row background used inside cards (list rows, etc.)  -->
-    <SolidColorBrush x:Key="RowBg" Color="#2A2B2F" />
+    <SolidColorBrush x:Key="RowBg" Color="#212836" />
 
     <!--  Text  -->
-    <SolidColorBrush x:Key="TextPrimary" Color="#F8F8F7" />
-    <SolidColorBrush x:Key="TextSecondary" Color="#A9ADB2" />
+    <SolidColorBrush x:Key="TextPrimary" Color="#EDEFF4" />
+    <SolidColorBrush x:Key="TextSecondary" Color="#93A0B4" />
 
     <!--  Inputs (TextBox / ComboBox) that sit on a dark card  -->
-    <SolidColorBrush x:Key="InputBg" Color="#2A2B2F" />
+    <SolidColorBrush x:Key="InputBg" Color="#212836" />
     <!--
         #384157 -> #5A6680: old border was 1.45:1 on InputBg - inputs read as
         flat patches instead of fields. Now ~2.6:1.
     -->
-    <SolidColorBrush x:Key="InputBorder" Color="#74777C" />
-    <SolidColorBrush x:Key="InputText" Color="#F8F8F7" />
+    <SolidColorBrush x:Key="InputBorder" Color="#5A6680" />
+    <SolidColorBrush x:Key="InputText" Color="#EDEFF4" />
 
     <!--
-        Accent — brightened slightly relative to Light.xaml's #647853 so
+        Accent — brightened slightly relative to Light.xaml's #3D6FE0 so
         it keeps the same visual weight/contrast against a near-black
         background instead of looking muddy.
     -->
-    <SolidColorBrush x:Key="AccentColor" Color="#97C665" />
+    <SolidColorBrush x:Key="AccentColor" Color="#5C86E8" />
 
     <!--
         ============ SEMANTIC STATUS COLORS ============
@@ -70,33 +70,33 @@
         darkest surface in the app" next to the new deep ContentBg.
     -->
     <LinearGradientBrush x:Key="SidebarBg" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Offset="0" Color="#2A2B2F" />
-        <GradientStop Offset="1" Color="#1C1D20" />
+        <GradientStop Offset="0" Color="#1E2731" />
+        <GradientStop Offset="1" Color="#141920" />
     </LinearGradientBrush>
 
     <!--  Nested "step"/filter cards that sit ON the sidebar  -->
-    <SolidColorBrush x:Key="SidebarCardBg" Color="#3A3B40" />
+    <SolidColorBrush x:Key="SidebarCardBg" Color="#2C3547" />
 
     <!--  Hover background for sidebar nav buttons (MainWindow)  -->
-    <SolidColorBrush x:Key="SidebarItemHoverBg" Color="#45464B" />
+    <SolidColorBrush x:Key="SidebarItemHoverBg" Color="#313B4E" />
 
     <!--
         A further-recessed sub-panel inside a sidebar card (e.g. "Group
         Unknown Extensions" panel nested inside a step card)
     -->
-    <SolidColorBrush x:Key="SidebarSubPanelBg" Color="#17181A" />
+    <SolidColorBrush x:Key="SidebarSubPanelBg" Color="#1A202B" />
 
     <!--  Text sitting directly on the (always-dark) sidebar  -->
-    <SolidColorBrush x:Key="SidebarText" Color="#F8F8F7" />
-    <SolidColorBrush x:Key="SidebarTextMuted" Color="#A9ADB2" />
+    <SolidColorBrush x:Key="SidebarText" Color="#EDEFF4" />
+    <SolidColorBrush x:Key="SidebarTextMuted" Color="#93A0B4" />
 
     <!--
         Inputs that sit ON the sidebar — separate from InputBg/InputBorder
         above, which are for inputs sitting on the main CardBg surface
     -->
-    <SolidColorBrush x:Key="SidebarInputBg" Color="#1C1D20" />
-    <SolidColorBrush x:Key="SidebarInputBorder" Color="#55575B" />
-    <SolidColorBrush x:Key="SidebarInputText" Color="#F8F8F7" />
+    <SolidColorBrush x:Key="SidebarInputBg" Color="#171D27" />
+    <SolidColorBrush x:Key="SidebarInputBorder" Color="#3C4759" />
+    <SolidColorBrush x:Key="SidebarInputText" Color="#EDEFF4" />
 
     <!--
         Subtle hairline border for panels/modals that sit on the
@@ -117,13 +117,13 @@
         Additive only — tuned lighter than Light.xaml's equivalents so
         hover/pressed states stay visible against dark surfaces.
     -->
-    <SolidColorBrush x:Key="AccentColorHover" Color="#A9D17C" />
-    <SolidColorBrush x:Key="AccentColorPressed" Color="#85B158" />
-    <SolidColorBrush x:Key="AccentColorSubtle" Color="#2A3524" />
+    <SolidColorBrush x:Key="AccentColorHover" Color="#729AEF" />
+    <SolidColorBrush x:Key="AccentColorPressed" Color="#4670C9" />
+    <SolidColorBrush x:Key="AccentColorSubtle" Color="#1C2A47" />
 
     <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Offset="0" Color="#85B158" />
-        <GradientStop Offset="1" Color="#647853" />
+        <GradientStop Offset="0" Color="#6E96EE" />
+        <GradientStop Offset="1" Color="#3D62C4" />
     </LinearGradientBrush>
 
     <!--
@@ -154,19 +154,19 @@
         shared Effect resource. Lighter than Light.xaml's version so the
         hover glow still reads against a near-black card.
     -->
-    <Color x:Key="ButtonHoverGlowColor">#97C665</Color>
+    <Color x:Key="ButtonHoverGlowColor">#6E96EE</Color>
 
     <!--
         ============ NEW: FILLS, DANGER, SCROLLBAR ============
         See Light.xaml. AccentFill is deliberately DEEPER than AccentColor
-        here: white text on the bright green #97C665 is only ~2:1 (fails AA), on #647853
-        it is 4.8:1. AccentColor stays bright for text/borders/indicators.
+        here: white text on #5C86E8 is only 3.48:1 (fails AA), on #4670C9
+        it's 4.75:1. AccentColor stays bright for text/borders/indicators.
     -->
-    <SolidColorBrush x:Key="AccentFill" Color="#647853" />
+    <SolidColorBrush x:Key="AccentFill" Color="#4670C9" />
 
     <SolidColorBrush x:Key="DangerFill" Color="#DC2626" />
 
-    <SolidColorBrush x:Key="ScrollThumb" Color="#55575B" />
-    <SolidColorBrush x:Key="ScrollThumbHover" Color="#75777C" />
+    <SolidColorBrush x:Key="ScrollThumb" Color="#475269" />
+    <SolidColorBrush x:Key="ScrollThumbHover" Color="#65718B" />
 
 </ResourceDictionary>
