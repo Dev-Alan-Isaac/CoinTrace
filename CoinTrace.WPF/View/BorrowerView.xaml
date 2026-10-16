@@ -84,127 +84,165 @@
 
     <Grid Background="{DynamicResource ContentBg}">
 
-        <!--  ================= CONTENT =================  -->
-        <Grid Margin="16,8,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition x:Name="SidebarColumn" Width="Auto" />
-            </Grid.ColumnDefinitions>
+        <!--  ================= ACTIONS =================  -->
+        <Border
+            Grid.Row="0"
+            Margin="16,8,16,12"
+            Padding="14,10"
+            Style="{StaticResource CardStyle}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
-            <!--  ================= ACTIONS =================  -->
-            <Border
-                Grid.Row="0"
-                Margin="0,0,0,12"
-                Padding="14,10"
-                Style="{StaticResource CardStyle}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <StackPanel Orientation="Horizontal">
-                        <Button
-                            x:Name="BtnAddBorrower"
-                            Height="36"
-                            Margin="0,0,12,0"
-                            Padding="16,0"
-                            Click="BtnAddBorrower_Click"
-                            Style="{StaticResource AccentPrimaryButtonStyle}"
-                            ToolTip="{DynamicResource Str_Borrower_RegisterTip}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="AccountPlus" />
-                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Borrower_Register}" />
-                            </StackPanel>
-                        </Button>
-
-                        <Button
-                                x:Name="BtnEditBorrower"
+                <StackPanel Orientation="Horizontal">
+                    <Button
+                        x:Name="BtnAddBorrower"
+                        Height="40"
+                        Margin="0,0,12,0"
+                        Padding="16,0"
+                        Click="BtnAddBorrower_Click"
+                        Style="{StaticResource AccentPrimaryButtonStyle}"
+                        ToolTip="{DynamicResource Str_Borrower_RegisterTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="17"
+                                Height="17"
                                 Margin="0,0,8,0"
-                                Click="BtnEditBorrower_Click"
-                                IsEnabled="False"
-                                Style="{StaticResource PrimaryButtonStyle}"
-                                ToolTip="{DynamicResource Str_Borrower_EditTip}">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="PencilOutline" />
-                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Common_Edit}" />
-                                </StackPanel>
-                            </Button>
-                            <Button
-                                x:Name="BtnDeleteBorrower"
-                                Margin="0,0,8,0"
-                                Click="BtnDeleteBorrower_Click"
-                                IsEnabled="False"
-                                Style="{StaticResource DangerButtonStyle}"
-                                ToolTip="{DynamicResource Str_Borrower_RemoveTip}">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="DeleteOutline" />
-                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Borrower_Remove}" />
-                                </StackPanel>
-                            </Button>
-                            <Border Style="{StaticResource InputBarDivider}" Margin="4,4,12,4" />
-                        <Button
-                                x:Name="BtnStatement"
-                                Margin="0,0,8,0"
-                                Click="BtnStatement_Click"
-                                IsEnabled="False"
-                                ToolTip="{DynamicResource Str_Borrower_StatementTip}">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FileAccountOutline" />
-                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Borrower_Statement}" />
-                                </StackPanel>
-                            </Button>
-                            <Button
-                                x:Name="BtnReminder"
-                                Margin="0,0,8,0"
-                                Click="BtnReminder_Click"
-                                IsEnabled="False"
-                                ToolTip="{DynamicResource Str_Borrower_ReminderTip}">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="MessageTextOutline" />
-                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Borrower_Reminder}" />
-                                </StackPanel>
-                            </Button>
-                            
-                    </StackPanel>
+                                VerticalAlignment="Center"
+                                Kind="AccountPlus" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Borrower_Register}" />
+                        </StackPanel>
+                    </Button>
 
-                    <TextBlock
-                        x:Name="TxtHeaderHint"
-                        Grid.Column="1"
-                        Margin="8,0,12,0"
-                        VerticalAlignment="Center"
-                        FontSize="12"
-                        Foreground="{DynamicResource TextSecondary}"
-                        Text="{DynamicResource Str_Borrower_HeaderHintDefault}"
-                        TextTrimming="CharacterEllipsis" />
+                    <Button
+                        x:Name="BtnEditBorrower"
+                        Height="40"
+                        Margin="0,0,8,0"
+                        Click="BtnEditBorrower_Click"
+                        IsEnabled="False"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        ToolTip="{DynamicResource Str_Borrower_EditTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="17"
+                                Height="17"
+                                Margin="0,0,6,0"
+                                VerticalAlignment="Center"
+                                Kind="PencilOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Common_Edit}" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="BtnDeleteBorrower"
+                        Height="40"
+                        Margin="0,0,8,0"
+                        Click="BtnDeleteBorrower_Click"
+                        IsEnabled="False"
+                        Style="{StaticResource DangerButtonStyle}"
+                        ToolTip="{DynamicResource Str_Borrower_RemoveTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="17"
+                                Height="17"
+                                Margin="0,0,6,0"
+                                VerticalAlignment="Center"
+                                Kind="DeleteOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Borrower_Remove}" />
+                        </StackPanel>
+                    </Button>
+                    <Border Margin="4,4,12,4" Style="{StaticResource InputBarDivider}" />
+                    <Button
+                        x:Name="BtnStatement"
+                        Margin="0,0,8,0"
+                        Click="BtnStatement_Click"
+                        IsEnabled="False"
+                        ToolTip="{DynamicResource Str_Borrower_StatementTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="17"
+                                Height="17"
+                                Margin="0,0,6,0"
+                                VerticalAlignment="Center"
+                                Kind="FileAccountOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Borrower_Statement}" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="BtnReminder"
+                        Margin="0,0,8,0"
+                        Click="BtnReminder_Click"
+                        IsEnabled="False"
+                        ToolTip="{DynamicResource Str_Borrower_ReminderTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="15"
+                                Height="15"
+                                Margin="0,0,6,0"
+                                VerticalAlignment="Center"
+                                Kind="MessageTextOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Borrower_Reminder}" />
+                        </StackPanel>
+                    </Button>
 
-                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                </StackPanel>
+
+                <TextBlock
+                    x:Name="TxtHeaderHint"
+                    Grid.Column="1"
+                    Margin="8,0,12,0"
+                    VerticalAlignment="Center"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextSecondary}"
+                    Text="{DynamicResource Str_Borrower_HeaderHintDefault}"
+                    TextTrimming="CharacterEllipsis" />
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
                     <Button
                         x:Name="BtnExport"
+                        Height="40"
                         Click="BtnExport_Click"
                         ToolTip="{DynamicResource Str_Borrower_ExportTip}">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FileExportOutline" />
+                            <materialDesign:PackIcon
+                                Width="17"
+                                Height="17"
+                                Margin="0,0,6,0"
+                                VerticalAlignment="Center"
+                                Kind="FileExportOutline" />
                             <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Common_Export}" />
                         </StackPanel>
                     </Button>
-                        <Button
-                            x:Name="BtnToggleFind"
-                            Margin="8,0,0,0"
-                            Click="BtnToggleFind_Click"
-                            Style="{StaticResource NeutralIconButtonStyle}"
-                            ToolTip="{DynamicResource Str_Borrower_ToggleSidebarTip}">
-                            <materialDesign:PackIcon Width="17" Height="17" Kind="TuneVariant" />
-                        </Button>
-                    </StackPanel>
-                </Grid>
-            </Border>
+                    <Button
+                        x:Name="BtnToggleFind"
+                        Width="40"
+                        Margin="8,0,0,0"
+                        Click="BtnToggleFind_Click"
+                        Style="{StaticResource NeutralIconButtonStyle}"
+                        ToolTip="{DynamicResource Str_Borrower_ToggleSidebarTip}">
+                        <materialDesign:PackIcon
+                            Width="17"
+                            Height="17"
+                            Kind="TuneVariant" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!--  ================= CONTENT =================  -->
+        <Grid Grid.Row="1" Margin="16,0,16,16">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
 
             <!--  ================= BORROWER LIST =================  -->
             <Border
@@ -264,18 +302,18 @@
 
                     <DataGrid
                         x:Name="DataGridBorrowers"
-                        ContextMenuOpening="DataGridBorrowers_ContextMenuOpening"
-                        PreviewMouseRightButtonDown="DataGridBorrowers_PreviewMouseRightButtonDown"
                         Grid.Row="1"
                         AutoGenerateColumns="False"
                         CanUserAddRows="False"
                         CanUserDeleteRows="False"
+                        ContextMenuOpening="DataGridBorrowers_ContextMenuOpening"
                         EnableColumnVirtualization="True"
                         EnableRowVirtualization="True"
                         FontSize="12"
                         HorizontalScrollBarVisibility="Auto"
                         IsReadOnly="True"
                         MouseDoubleClick="DataGridBorrowers_MouseDoubleClick"
+                        PreviewMouseRightButtonDown="DataGridBorrowers_PreviewMouseRightButtonDown"
                         RowHeight="42"
                         ScrollViewer.CanContentScroll="True"
                         SelectionChanged="DataGridBorrowers_SelectionChanged"
@@ -337,9 +375,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn
-                                Width="130"
-                                Binding="{Binding Contact}">
+                            <DataGridTextColumn Width="130" Binding="{Binding Contact}">
                                 <DataGridTextColumn.Header>
                                     <TextBlock Text="{DynamicResource Str_Borrower_ColContact}" />
                                 </DataGridTextColumn.Header>
@@ -352,9 +388,7 @@
                             </DataGridTextColumn>
 
                             <!--  Status - pill badge, color chosen by DataTrigger on the enum value  -->
-                            <DataGridTemplateColumn
-                                Width="110"
-                                SortMemberPath="Status">
+                            <DataGridTemplateColumn Width="110" SortMemberPath="Status">
                                 <DataGridTemplateColumn.Header>
                                     <TextBlock Text="{DynamicResource Str_Borrower_ColStatus}" />
                                 </DataGridTemplateColumn.Header>
@@ -406,9 +440,7 @@
                             </DataGridTemplateColumn>
 
                             <!--  Linked loans - kept up to date by LoanManager (Borrower.LoanCount / Balance)  -->
-                            <DataGridTextColumn
-                                Width="60"
-                                Binding="{Binding LoanCount}">
+                            <DataGridTextColumn Width="60" Binding="{Binding LoanCount}">
                                 <DataGridTextColumn.Header>
                                     <TextBlock Text="{DynamicResource Str_Borrower_ColLoans}" />
                                 </DataGridTextColumn.Header>
@@ -518,22 +550,20 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         Visibility="Collapsed">
-                        <ContentControl
-                            Style="{StaticResource EmptyStateBadge}"
-                            Tag="{x:Static materialDesign:PackIconKind.AccountMultipleOutline}" />
+                        <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.AccountMultipleOutline}" />
                         <TextBlock
+                            x:Name="TxtEmptyTitle"
                             Margin="0,12,0,2"
                             HorizontalAlignment="Center"
                             FontSize="14"
                             FontWeight="Bold"
                             Foreground="{DynamicResource TextPrimary}"
-                            x:Name="TxtEmptyTitle"
                             Text="{DynamicResource Str_Borrower_EmptyNoneTitle}" />
                         <TextBlock
+                            x:Name="TxtEmptyHint"
                             HorizontalAlignment="Center"
                             FontSize="12"
                             Foreground="{DynamicResource TextSecondary}"
-                            x:Name="TxtEmptyHint"
                             Text="{DynamicResource Str_Borrower_EmptyNoneHint}" />
                         <Button
                             x:Name="BtnEmptyRegister"
@@ -542,7 +572,12 @@
                             Click="BtnAddBorrower_Click"
                             Style="{StaticResource PrimaryButtonStyle}">
                             <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="AccountPlus" />
+                                <materialDesign:PackIcon
+                                    Width="16"
+                                    Height="16"
+                                    Margin="0,0,6,0"
+                                    VerticalAlignment="Center"
+                                    Kind="AccountPlus" />
                                 <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Borrower_Register}" />
                             </StackPanel>
                         </Button>
@@ -564,59 +599,73 @@
                 Style="{StaticResource SidebarPanelStyle}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                    <Border Padding="12" Style="{StaticResource SidebarGroupCardStyle}">
-                        <StackPanel>
-                            <ContentControl
-                                Content="{DynamicResource Str_Borrower_FindTitle}"
-                                Style="{StaticResource SidebarGroupHeader}"
-                                Tag="{x:Static materialDesign:PackIconKind.AccountSearchOutline}" />
+                        <Border Padding="12" Style="{StaticResource SidebarGroupCardStyle}">
+                            <StackPanel>
+                                <ContentControl
+                                    Content="{DynamicResource Str_Borrower_FindTitle}"
+                                    Style="{StaticResource SidebarGroupHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.AccountSearchOutline}" />
 
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Common_Search}" />
-                            <TextBox
-                                x:Name="TxtSearch"
-                                TextChanged="Filter_Changed"
-                                ToolTip="{DynamicResource Str_Borrower_SearchTip}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Common_Search}" />
+                                <TextBox
+                                    x:Name="TxtSearch"
+                                    TextChanged="Filter_Changed"
+                                    ToolTip="{DynamicResource Str_Borrower_SearchTip}" />
 
-                            <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Borrower_SearchIn}" />
-                            <ComboBox x:Name="CmbSearchIn" SelectedIndex="0" SelectionChanged="Filter_Changed">
-                                <ComboBoxItem Content="{DynamicResource Str_Borrower_SearchEverything}" Tag="Everything" />
-                                <ComboBoxItem Content="{DynamicResource Str_Borrower_ColName}" Tag="Name" />
-                                <ComboBoxItem Content="{DynamicResource Str_Borrower_SearchId}" Tag="Id" />
-                                <ComboBoxItem Content="{DynamicResource Str_Borrower_ColAddress}" Tag="Address" />
-                                <ComboBoxItem Content="{DynamicResource Str_Borrower_ColContact}" Tag="Contact" />
-                                <ComboBoxItem Content="{DynamicResource Str_Borrower_ColNotes}" Tag="Notes" />
-                            </ComboBox>
+                                <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Borrower_SearchIn}" />
+                                <ComboBox
+                                    x:Name="CmbSearchIn"
+                                    SelectedIndex="0"
+                                    SelectionChanged="Filter_Changed">
+                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_SearchEverything}" Tag="Everything" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_ColName}" Tag="Name" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_SearchId}" Tag="Id" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_ColAddress}" Tag="Address" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_ColContact}" Tag="Contact" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_ColNotes}" Tag="Notes" />
+                                </ComboBox>
 
-                            <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Borrower_ColStatus}" />
-                            <ComboBox x:Name="CmbStatusFilter" SelectedIndex="0" SelectionChanged="Filter_Changed">
-                                <ComboBoxItem Content="{DynamicResource Str_Borrower_All}" Tag="" />
-                                <ComboBoxItem Content="{DynamicResource Str_Borrower_Status_Active}" Tag="Active" />
-                                <ComboBoxItem Content="{DynamicResource Str_Borrower_Status_Overdue}" Tag="Overdue" />
-                                <ComboBoxItem Content="{DynamicResource Str_Borrower_Status_Settled}" Tag="Settled" />
-                                <ComboBoxItem Content="{DynamicResource Str_Borrower_Status_Inactive}" Tag="Inactive" />
-                            </ComboBox>
+                                <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Borrower_ColStatus}" />
+                                <ComboBox
+                                    x:Name="CmbStatusFilter"
+                                    SelectedIndex="0"
+                                    SelectionChanged="Filter_Changed">
+                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_All}" Tag="" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_Status_Active}" Tag="Active" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_Status_Overdue}" Tag="Overdue" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_Status_Settled}" Tag="Settled" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_Status_Inactive}" Tag="Inactive" />
+                                </ComboBox>
 
-                            <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Borrower_ColBalance}" />
-                            <ComboBox x:Name="CmbBalanceFilter" SelectedIndex="0" SelectionChanged="Filter_Changed">
-                                <ComboBoxItem Content="{DynamicResource Str_Borrower_Any}" Tag="Any" />
-                                <ComboBoxItem Content="{DynamicResource Str_Borrower_OwesMoney}" Tag="OwesMoney" />
-                                <ComboBoxItem Content="{DynamicResource Str_Borrower_OwesNothing}" Tag="OwesNothing" />
-                                <ComboBoxItem Content="{DynamicResource Str_Borrower_HasLoans}" Tag="HasLoans" />
-                                <ComboBoxItem Content="{DynamicResource Str_Borrower_NoLoans}" Tag="NoLoans" />
-                            </ComboBox>
+                                <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Borrower_ColBalance}" />
+                                <ComboBox
+                                    x:Name="CmbBalanceFilter"
+                                    SelectedIndex="0"
+                                    SelectionChanged="Filter_Changed">
+                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_Any}" Tag="Any" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_OwesMoney}" Tag="OwesMoney" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_OwesNothing}" Tag="OwesNothing" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_HasLoans}" Tag="HasLoans" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_NoLoans}" Tag="NoLoans" />
+                                </ComboBox>
 
-                            <Button
-                                x:Name="BtnClearFilters"
-                                Margin="0,14,0,0"
-                                Click="BtnClearFilters_Click"
-                                ToolTip="{DynamicResource Str_Borrower_ClearTip}">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" Kind="FilterRemoveOutline" />
-                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Borrower_Clear}" />
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-                    </Border>
+                                <Button
+                                    x:Name="BtnClearFilters"
+                                    Margin="0,14,0,0"
+                                    Click="BtnClearFilters_Click"
+                                    ToolTip="{DynamicResource Str_Borrower_ClearTip}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="14"
+                                            Height="14"
+                                            Margin="0,0,5,0"
+                                            VerticalAlignment="Center"
+                                            Kind="FilterRemoveOutline" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Borrower_Clear}" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
 
                         <!--  Summary of what is shown  -->
                         <Border Padding="12" Style="{StaticResource SidebarGroupCardStyle}">
@@ -638,18 +687,70 @@
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Style="{StaticResource SummaryLabel}" Text="{DynamicResource Str_Borrower_SumTotal}" />
-                                    <TextBlock x:Name="TxtCountTotal" Grid.Row="0" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="0" />
-                                    <TextBlock Grid.Row="1" Style="{StaticResource SummaryLabel}" Text="{DynamicResource Str_Borrower_Status_Active}" />
-                                    <TextBlock x:Name="TxtCountActive" Grid.Row="1" Grid.Column="1" Foreground="{DynamicResource SidebarSuccessFg}" Style="{StaticResource SummaryValue}" Text="0" />
-                                    <TextBlock Grid.Row="2" Style="{StaticResource SummaryLabel}" Text="{DynamicResource Str_Borrower_Status_Overdue}" />
-                                    <TextBlock x:Name="TxtCountOverdue" Grid.Row="2" Grid.Column="1" Foreground="{DynamicResource SidebarErrorFg}" Style="{StaticResource SummaryValue}" Text="0" />
-                                    <TextBlock Grid.Row="3" Style="{StaticResource SummaryLabel}" Text="{DynamicResource Str_Borrower_Status_Settled}" />
-                                    <TextBlock x:Name="TxtCountSettled" Grid.Row="3" Grid.Column="1" Foreground="{DynamicResource SidebarInfoFg}" Style="{StaticResource SummaryValue}" Text="0" />
-                                    <TextBlock Grid.Row="4" Style="{StaticResource SummaryLabel}" Text="{DynamicResource Str_Borrower_Status_Inactive}" />
-                                    <TextBlock x:Name="TxtCountInactive" Grid.Row="4" Grid.Column="1" Style="{StaticResource SummaryValue}" Text="0" />
-                                    <TextBlock Grid.Row="5" Style="{StaticResource SummaryLabel}" Text="{DynamicResource Str_Borrower_SumOwed}" />
-                                    <TextBlock x:Name="TxtSummaryOwed" Grid.Row="5" Grid.Column="1" Foreground="{DynamicResource SidebarWarningFg}" Style="{StaticResource SummaryValue}" Text="0" />
+                                    <TextBlock
+                                        Grid.Row="0"
+                                        Style="{StaticResource SummaryLabel}"
+                                        Text="{DynamicResource Str_Borrower_SumTotal}" />
+                                    <TextBlock
+                                        x:Name="TxtCountTotal"
+                                        Grid.Row="0"
+                                        Grid.Column="1"
+                                        Style="{StaticResource SummaryValue}"
+                                        Text="0" />
+                                    <TextBlock
+                                        Grid.Row="1"
+                                        Style="{StaticResource SummaryLabel}"
+                                        Text="{DynamicResource Str_Borrower_Status_Active}" />
+                                    <TextBlock
+                                        x:Name="TxtCountActive"
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        Foreground="{DynamicResource SidebarSuccessFg}"
+                                        Style="{StaticResource SummaryValue}"
+                                        Text="0" />
+                                    <TextBlock
+                                        Grid.Row="2"
+                                        Style="{StaticResource SummaryLabel}"
+                                        Text="{DynamicResource Str_Borrower_Status_Overdue}" />
+                                    <TextBlock
+                                        x:Name="TxtCountOverdue"
+                                        Grid.Row="2"
+                                        Grid.Column="1"
+                                        Foreground="{DynamicResource SidebarErrorFg}"
+                                        Style="{StaticResource SummaryValue}"
+                                        Text="0" />
+                                    <TextBlock
+                                        Grid.Row="3"
+                                        Style="{StaticResource SummaryLabel}"
+                                        Text="{DynamicResource Str_Borrower_Status_Settled}" />
+                                    <TextBlock
+                                        x:Name="TxtCountSettled"
+                                        Grid.Row="3"
+                                        Grid.Column="1"
+                                        Foreground="{DynamicResource SidebarInfoFg}"
+                                        Style="{StaticResource SummaryValue}"
+                                        Text="0" />
+                                    <TextBlock
+                                        Grid.Row="4"
+                                        Style="{StaticResource SummaryLabel}"
+                                        Text="{DynamicResource Str_Borrower_Status_Inactive}" />
+                                    <TextBlock
+                                        x:Name="TxtCountInactive"
+                                        Grid.Row="4"
+                                        Grid.Column="1"
+                                        Style="{StaticResource SummaryValue}"
+                                        Text="0" />
+                                    <TextBlock
+                                        Grid.Row="5"
+                                        Style="{StaticResource SummaryLabel}"
+                                        Text="{DynamicResource Str_Borrower_SumOwed}" />
+                                    <TextBlock
+                                        x:Name="TxtSummaryOwed"
+                                        Grid.Row="5"
+                                        Grid.Column="1"
+                                        Foreground="{DynamicResource SidebarWarningFg}"
+                                        Style="{StaticResource SummaryValue}"
+                                        Text="0" />
                                 </Grid>
                             </StackPanel>
                         </Border>
@@ -665,8 +766,8 @@
         <Border
             x:Name="OverlayScrim"
             Background="Black"
-            Opacity="0.7"
             MouseDown="OverlayScrim_MouseDown"
+            Opacity="0.7"
             Visibility="Collapsed" />
 
         <!--  Add / Edit borrower (same card, title and button change by mode)  -->
