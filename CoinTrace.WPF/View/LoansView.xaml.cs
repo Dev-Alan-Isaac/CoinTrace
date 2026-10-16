@@ -25,8 +25,6 @@ namespace CoinTrace.WPF.View
     /// </summary>
     public partial class LoansView : UserControl
     {
-        private const double ExpandedSidebarWidth = 280;
-        private const double CollapsedSidebarWidth = 56;
 
         private static readonly Brush ErrorBrush = Freeze(new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44)));
 
@@ -68,7 +66,6 @@ namespace CoinTrace.WPF.View
 
         private Loan _payingLoan;      // loan the payment dialog is for
 
-        private bool _sidebarCollapsed;
 
         public LoansView()
         {
@@ -255,13 +252,8 @@ namespace CoinTrace.WPF.View
             var loan = DataGridLoans.SelectedItem as Loan;
             bool hasSelection = loan != null;
 
-            BtnDetailsLoan.IsEnabled = hasSelection;
-            BtnPayLoan.IsEnabled = hasSelection && loan.Remaining > 0m;
-            BtnEditLoan.IsEnabled = hasSelection;
-            BtnDeleteLoan.IsEnabled = hasSelection;
-
             if (!hasSelection)
-                TxtHeaderHint.Text = "Select a loan, or double-click one, to see its schedule, payments and collateral.";
+                TxtHeaderHint.Text = "Right-click a loan to record a payment, see its details, edit or remove it. Double-click opens its details.";
             else if (loan.Status == LoanStatus.Paid)
                 TxtHeaderHint.Text = $"{loan.DisplayName} · {loan.Borrower?.Name} - fully paid.";
             else
@@ -283,25 +275,65 @@ namespace CoinTrace.WPF.View
 
         private void BtnAddLoan_Click(object sender, RoutedEventArgs e) => OpenEditor(null);
 
-        private void BtnDetailsLoan_Click(object sender, RoutedEventArgs e)
-        {
-            if (DataGridLoans.SelectedItem is Loan loan) OpenDetails(loan);
-        }
-
         private void OpenDetails(Loan loan)
         {
             LoanDetails.ShowLoan(loan);
             ShowOverlay(LoanDetails);
         }
 
-        private void BtnEditLoan_Click(object sender, RoutedEventArgs e)
+        // ================================================================ row menu
+
+        /// <summary>Right-click selects the row under the pointer first, so the menu acts on what was clicked.</summary>
+        private void DataGridLoans_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
         {
-            if (DataGridLoans.SelectedItem is Loan loan) OpenEditor(loan);
+            var source = e.OriginalSource as DependencyObject;
+            if (source != null
+                && ItemsControl.ContainerFromElement(DataGridLoans, source) is DataGridRow row)
+            {
+                row.IsSelected = true;
+                row.Focus();
+            }
         }
 
-        private void BtnDeleteLoan_Click(object sender, RoutedEventArgs e)
+        private void DataGridLoans_ContextMenuOpening(object sender, ContextMenuEventArgs e)
         {
-            if (DataGridLoans.SelectedItem is Loan loan) OpenDeleteConfirm(loan);
+            if (!(DataGridLoans.SelectedItem is Loan loan))
+            {
+                e.Handled = true;   // right-click on empty space: no menu
+                return;
+            }
+
+            var menu = new ContextMenu();
+
+            var pay = MenuEntry("Record payment", "CashPlus", () => OpenPayment(loan));
+            pay.IsEnabled = loan.Remaining > 0m;
+            pay.InputGestureText = "P";
+            menu.Items.Add(pay);
+            menu.Items.Add(MenuEntry("Details", "TextBoxSearchOutline", () => OpenDetails(loan)));
+            menu.Items.Add(new Separator());
+            menu.Items.Add(MenuEntry("Edit", "PencilOutline", () => OpenEditor(loan)));
+
+            var remove = MenuEntry("Remove", "DeleteOutline", () => OpenDeleteConfirm(loan));
+            remove.InputGestureText = "Del";
+            menu.Items.Add(remove);
+
+            DataGridLoans.ContextMenu = menu;
+        }
+
+        private static MenuItem MenuEntry(string header, string icon, Action action)
+        {
+            var item = new MenuItem
+            {
+                Header = header,
+                Icon = new MaterialDesignThemes.Wpf.PackIcon
+                {
+                    Kind = (MaterialDesignThemes.Wpf.PackIconKind)Enum.Parse(typeof(MaterialDesignThemes.Wpf.PackIconKind), icon),
+                    Width = 16,
+                    Height = 16
+                }
+            };
+            item.Click += (s, e) => action();
+            return item;
         }
 
         // ================================================================ overlay plumbing
@@ -426,11 +458,6 @@ namespace CoinTrace.WPF.View
 
 
         // ================================================================ record a payment
-
-        private void BtnPayLoan_Click(object sender, RoutedEventArgs e)
-        {
-            if (DataGridLoans.SelectedItem is Loan loan) OpenPayment(loan);
-        }
 
         /// <summary>Opens the payment dialog for <paramref name="loan"/> (same rules and storage as the Deposits page).</summary>
         private void OpenPayment(Loan loan)
@@ -1074,18 +1101,14 @@ namespace CoinTrace.WPF.View
             RefreshAll();
         }
 
-        // ================================================================ sidebar
+        // ================================================================ find
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
+        private void BtnClearFilters_Click(object sender, RoutedEventArgs e)
         {
-            _sidebarCollapsed = !_sidebarCollapsed;
-
-            OptionsColumn.Width = new GridLength(_sidebarCollapsed ? CollapsedSidebarWidth : ExpandedSidebarWidth);
-
-            var contentVisibility = _sidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = contentVisibility;
-            SepHeader.Visibility = contentVisibility;
-            OptionsScrollViewer.Visibility = contentVisibility;
+            TxtSearch.Text = string.Empty;
+            CmbStatusFilter.SelectedIndex = 0;
+            CmbPriorityFilter.SelectedIndex = 0;
+            TxtSearch.Focus();
         }
 
         // ================================================================ export
