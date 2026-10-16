@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Threading;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Services;
@@ -14,160 +16,268 @@ namespace CoinTrace.WPF.View
     /// <summary>
     /// Interaction logic for AccountsView.xaml
     ///
-    /// Left: every account with its balance. Right: the selected account's history
-    /// - income, bills paid, loans given and received, savings, debt payments and
-    /// transfers - newest first, with the running balance. Balances are worked out
-    /// by FinanceLedger (via Finance.Refresh), never typed in, so they're always
-    /// consistent with the rest of the app. Transfers and "add / take out"
-    /// corrections are created here.
+    /// Top grid: every account with its balance (and the savings goal or debt it is
+    /// connected to). Bottom grid: the selected account's history - income, bills
+    /// paid, loans given and received, savings, debt payments and transfers - newest
+    /// first, with the running balance. Balances are worked out by FinanceLedger (via
+    /// Finance.Refresh), never typed in, so they're always consistent with the rest of
+    /// the app. Transfers and "add / take out" corrections are created here. All data
+    /// work goes through <see cref="AccountManager"/>; this file only drives the UI.
     /// </summary>
     public partial class AccountsView : UserControl
     {
-        private static readonly Brush ErrorBrush = Frozen(Color.FromRgb(0xEF, 0x44, 0x44));
-        private static readonly Brush RedBrush = Frozen(Color.FromRgb(0xEF, 0x44, 0x44));
+        private static string T(string key) => Loc.Get("Str_Account_" + key);
+        private static string T(string key, params object[] args) => Loc.Format("Str_Account_" + key, args);
+
+        // Filter handlers can fire during InitializeComponent, before later controls exist.
+        private bool _viewConstructed;
 
         private readonly AccountManager _accounts = AccountManager.Instance;
+        private readonly ListCollectionView _accountsView;
+
         private Account _editingAccount;
         private AccountTransfer _editingTransfer;
         private object _pendingDelete;   // an Account or an AccountTransfer
         private bool _pendingIsArchive;  // the account has history: "remove" closes it instead
+        private bool _settingMode;
 
         public AccountsView()
         {
             InitializeComponent();
+
+            _accountsView = new ListCollectionView(_accounts.Accounts) { Filter = item => AccountManager.Matches(item as Account, CurrentFilter()) };
+            _accountsView.SortDescriptions.Add(new SortDescription(nameof(Account.IsArchived), ListSortDirection.Ascending));
+            _accountsView.SortDescriptions.Add(new SortDescription(nameof(Account.Type), ListSortDirection.Ascending));
+            _accountsView.SortDescriptions.Add(new SortDescription(nameof(Account.Name), ListSortDirection.Ascending));
+            DataGridAccounts.ItemsSource = _accountsView;
+
             CmbAccType.ItemsSource = AccountTypes.All;
-            Loaded += (s, e) => Reload();
+
+            Loaded += AccountsView_Loaded;
+            Unloaded += AccountsView_Unloaded;
+
+            _viewConstructed = true;
         }
 
-        private static Brush Frozen(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
+        private Account Selected => DataGridAccounts.SelectedItem as Account;
+        private AccountMovement SelectedMove => DataGridHistory.SelectedItem as AccountMovement;
 
         // ================================================================ load
 
-        private void Reload(Account select = null)
+        private void AccountsView_Loaded(object sender, RoutedEventArgs e)
         {
-            Finance.Refresh();
-            if (Finance.LastErrors.Count > 0)
-                TxtHeaderHint.Text = "Some data couldn't be loaded: " + string.Join("; ", Finance.LastErrors);
+            _accounts.Accounts.CollectionChanged -= Data_CollectionChanged;
+            _accounts.Accounts.CollectionChanged += Data_CollectionChanged;
+            _accounts.Transfers.CollectionChanged -= Data_CollectionChanged;
+            _accounts.Transfers.CollectionChanged += Data_CollectionChanged;
 
-            var previous = select ?? ListAccounts.SelectedItem as Account;
-            bool showClosed = ChkShowClosed.IsChecked == true;
-            var list = _accounts.Accounts
-                .Where(a => showClosed || !a.IsArchived || ReferenceEquals(a, previous))
-                .OrderBy(a => a.IsArchived).ThenBy(a => a.Type).ThenBy(a => a.Name).ToList();
-            ListAccounts.ItemsSource = list;
-            ListAccounts.SelectedItem = list.Contains(previous) ? previous : list.FirstOrDefault();
-            TxtNoAccounts.Visibility = _accounts.Accounts.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-
-            var open = _accounts.Accounts.Where(a => !a.IsArchived).ToList();
-            decimal total = open.Sum(a => a.Balance);
-            TxtTotal.Text = total.ToMoney();
-            TxtTotal.Foreground = total < 0m ? RedBrush : (Brush)FindResource("SidebarText");
-            int closed = _accounts.Accounts.Count - open.Count;
-            TxtTotalSub.Text = open.Count == 0 ? "Add an account to start."
-                : $"Across {open.Count} account{(open.Count == 1 ? "" : "s")}" + (closed > 0 ? $" ({closed} closed not counted)" : string.Empty);
-
-            ShowSelected();
+            Reload();
         }
 
-        private void ChkShowClosed_Changed(object sender, RoutedEventArgs e)
+        private void AccountsView_Unloaded(object sender, RoutedEventArgs e)
+        {
+            _accounts.Accounts.CollectionChanged -= Data_CollectionChanged;
+            _accounts.Transfers.CollectionChanged -= Data_CollectionChanged;
+        }
+
+        private void Data_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
         {
             if (IsLoaded) Reload();
         }
 
-        private void ListAccounts_SelectionChanged(object sender, SelectionChangedEventArgs e) => ShowSelected();
+        /// <summary>Re-works every balance from the other pages' records, then redraws.</summary>
+        private void Reload(Account select = null)
+        {
+            Finance.Refresh();
+            RefreshAll(select);
+            if (Finance.LastErrors.Count > 0)
+                TxtHeaderHint.Text = T("LoadErrors", string.Join("; ", Finance.LastErrors));
+        }
 
-        private Account Selected => ListAccounts.SelectedItem as Account;
+        // ================================================================ filter + summary
 
-        private void ShowSelected()
+        /// <summary>The Find sidebar choices, read from each item's Tag (not its position).</summary>
+        private AccountFilter CurrentFilter()
+        {
+            // Called by the grid's filter, which can run before the sidebar controls exist.
+            if (!_viewConstructed) return AccountFilter.None;
+
+            AccountType? type = Enum.TryParse((CmbTypeFilter.SelectedItem as ComboBoxItem)?.Tag as string, out AccountType t) ? t : (AccountType?)null;
+            Enum.TryParse((CmbStatusFilter.SelectedItem as ComboBoxItem)?.Tag as string, out AccountStatusFilter status);
+            AccountLinkKind? link = Enum.TryParse((CmbLinkFilter.SelectedItem as ComboBoxItem)?.Tag as string, out AccountLinkKind l) ? l : (AccountLinkKind?)null;
+            return new AccountFilter(TxtSearch.Text, type, status, link);
+        }
+
+        private void Filter_Changed(object sender, EventArgs e)
+        {
+            if (!_viewConstructed || !IsLoaded) return;
+            RefreshAll();
+        }
+
+        private void BtnClearFilters_Click(object sender, RoutedEventArgs e)
+        {
+            TxtSearch.Text = string.Empty;
+            CmbTypeFilter.SelectedIndex = 0;
+            CmbStatusFilter.SelectedIndex = 0;
+            CmbLinkFilter.SelectedIndex = 0;
+            TxtSearch.Focus();
+        }
+
+        private void BtnToggleFind_Click(object sender, RoutedEventArgs e)
+            => UiMotion.FadeVisibility(FindSidebar, FindSidebar.Visibility != Visibility.Visible);
+
+        /// <summary>Sets a number's text and gives it a small pop when the value really changed.</summary>
+        private void SetText(TextBlock label, string text)
+        {
+            if (label.Text == text) return;
+            label.Text = text;
+            if (IsLoaded && label.IsLoaded)
+                UiMotion.Pop(label.Parent is Border pill ? pill : label);
+        }
+
+        private void RefreshAll(Account select = null)
+        {
+            var selected = select ?? DataGridAccounts.SelectedItem;
+
+            _accountsView.Refresh();   // re-sorts too (balances and status change as money moves)
+
+            if (selected != null && _accountsView.Contains(selected))
+                DataGridAccounts.SelectedItem = selected;
+            else if (DataGridAccounts.SelectedItem == null && _accountsView.Count > 0 && !_accounts.Accounts.Contains(selected))
+                DataGridAccounts.SelectedIndex = 0;
+
+            var visible = _accountsView.Cast<Account>().ToList();
+            var summary = _accounts.Summarize(visible);
+            int total = summary.Total;
+
+            SetText(TxtAccountCount, summary.Shown == total ? total.ToString() : T("CountOf", summary.Shown, total));
+            SetText(TxtListBalance, summary.Balance.ToMoney());
+            TxtSummaryScope.Text = summary.Shown == total ? T("SummaryAll") : T("SummaryFiltered", summary.Shown, total);
+            SetText(TxtSumCount, summary.Shown.ToString());
+            SetText(TxtSumBalance, summary.Balance.ToMoney());
+            SetText(TxtSumSavings, summary.SavingsLinked.ToMoney());
+            SetText(TxtSumDebt, summary.DebtLinked.ToMoney());
+            SetText(TxtSumClosed, summary.Closed.ToString());
+
+            if (total == 0)
+            {
+                TxtEmptyTitle.Text = T("EmptyNoneTitle");
+                TxtEmptyHint.Text = T("EmptyNoneHint");
+            }
+            else if (visible.Count == 0)
+            {
+                TxtEmptyTitle.Text = T("EmptyNoMatchTitle");
+                TxtEmptyHint.Text = T("EmptyNoMatchHint");
+            }
+            UiMotion.FadeVisibility(EmptyState, visible.Count == 0);
+
+            RefreshHistory();
+            UpdateSelectionState();
+        }
+
+        private void RefreshHistory()
         {
             var account = Selected;
-            bool has = account != null;
-            BtnEditAccount.IsEnabled = has;
-            BtnDeleteAccount.IsEnabled = has;
-            BtnTransfer.IsEnabled = _accounts.Active.Count() >= 2;
-            BtnAdjust.IsEnabled = _accounts.Active.Any();
-
-            if (!has)
+            if (account == null)
             {
-                TxtAccountTitle.Text = "History";
-                TxtAccountSub.Text = string.Empty;
-                TxtAccountBalance.Text = "-";
-                TxtMoveCount.Text = "0";
                 DataGridHistory.ItemsSource = null;
-                TxtEmptyTitle.Text = _accounts.Accounts.Count == 0 ? "No accounts yet" : "Pick an account";
-                TxtEmptyHint.Text = _accounts.Accounts.Count == 0
-                    ? "Add your wallet, bank account and e-wallets with what's in them today. After that, pick an account when you record income, bills, loans or savings, and balances update by themselves."
-                    : "Choose an account on the left to see its history.";
-                EmptyState.Visibility = Visibility.Visible;
+                TxtHistoryTitle.Text = T("HistorySelect");
+                TxtHistoryEmpty.Visibility = Visibility.Collapsed;
                 return;
             }
 
             var history = FinanceLedger.History(account, _accounts.Movements);
             DataGridHistory.ItemsSource = history;
-            TxtAccountTitle.Text = account.Name;
-            TxtMoveCount.Text = history.Count.ToString();
-            TxtAccountSub.Text = $"{account.TypeLabel} · started with {account.OpeningBalance.ToMoney()} on {account.OpeningDate.ToDateText()}"
-                + (account.IsArchived ? " · closed" : string.Empty)
-                + (string.IsNullOrWhiteSpace(account.Notes) ? string.Empty : $" · {account.Notes}");
-            TxtAccountBalance.Text = account.Balance.ToMoney();
-            TxtAccountBalance.Foreground = account.Balance < 0m ? RedBrush : (Brush)FindResource("TextPrimary");
-            BtnDeleteAccount.Content = account.MovementCount > 0 ? (account.IsArchived ? "Reopen" : "Close") : "Remove";
+            TxtHistoryTitle.Text = history.Count == 0 ? T("HistoryNone", account.Name)
+                : history.Count == 1 ? T("HistoryOne", account.Name, account.Balance.ToMoney())
+                : T("HistoryMany", account.Name, history.Count, account.Balance.ToMoney());
 
-            TxtEmptyTitle.Text = "Nothing linked to this account yet";
-            TxtEmptyHint.Text = "Pick it as the account when you add income, pay a bill, record a loan payment or add to savings - or use Transfer / Add / out here.";
-            EmptyState.Visibility = history.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            TxtHistoryEmpty.Text = T("HistoryEmpty");
+            UiMotion.FadeVisibility(TxtHistoryEmpty, history.Count == 0);
+        }
+
+        // ================================================================ grids
+
+        private void DataGridAccounts_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_viewConstructed) return;
+            RefreshHistory();
+            UpdateSelectionState();
+        }
+
+        private void DataGridHistory_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_viewConstructed) return;
+            UpdateSelectionState();
+        }
+
+        private void DataGridAccounts_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (RowItem(DataGridAccounts, e) is Account account) OpenAccount(account);
         }
 
         private void DataGridHistory_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
-            if (!(e.OriginalSource is DependencyObject source)
-                || !(ItemsControl.ContainerFromElement(DataGridHistory, source) is DataGridRow row)
-                || !(row.Item is AccountMovement move)) return;
+            if (!(RowItem(DataGridHistory, e) is AccountMovement move)) return;
 
             if (move.Record is AccountTransfer transfer)
                 OpenTransfer(transfer, null);
             else
-                TxtHeaderHint.Text = $"\"{move.Description}\" is a {move.SourceLabel.ToLowerInvariant()} - change it where it was recorded "
-                    + $"({WhereToEdit(move.Source)}). The balance here follows automatically.";
+                TxtHeaderHint.Text = T("EditElsewhere", move.Description, move.SourceLabel.ToLowerInvariant(), T("Where_" + move.Source));
         }
 
-        private static string WhereToEdit(MovementSource source)
+        private static object RowItem(DataGrid grid, MouseButtonEventArgs e)
         {
-            switch (source)
-            {
-                case MovementSource.Income: return "Income page";
-                case MovementSource.Bill: return "Expenses page";
-                case MovementSource.LoanOut: return "Loans page";
-                case MovementSource.LoanPayment: return "Deposits page";
-                case MovementSource.ToSavings:
-                case MovementSource.FromSavings: return "Savings page";
-                case MovementSource.DebtPayment:
-                case MovementSource.DebtBorrowed: return "Debts page";
-                default: return "here";
-            }
+            var source = e.OriginalSource as DependencyObject;
+            return source != null && ItemsControl.ContainerFromElement(grid, source) is DataGridRow row ? row.Item : null;
+        }
+
+        private void UpdateSelectionState()
+        {
+            var account = Selected;
+            bool has = account != null;
+
+            BtnEditAccount.IsEnabled = has;
+            BtnDeleteAccount.IsEnabled = has;
+            BtnTransfer.IsEnabled = _accounts.Active.Count() >= 2;
+            BtnAdjust.IsEnabled = _accounts.Active.Any();
+
+            bool editable = SelectedMove?.Record is AccountTransfer;
+            BtnEditEntry.IsEnabled = editable;
+            BtnDeleteEntry.IsEnabled = editable;
+
+            TxtDeleteAccountLabel.Text = !has || account.MovementCount == 0 ? T("Remove") : account.IsArchived ? T("Reopen") : T("Close");
+
+            TxtHeaderHint.Text = has
+                ? T("HintSelected", account.Name, account.Balance.ToMoney(), account.MovementCount)
+                : T("HeaderHintDefault");
         }
 
         // ================================================================ overlays
 
-        private bool IsOverlayOpen => OverlayScrim.Visibility == Visibility.Visible;
+        private bool IsOverlayOpen => AccountEditorCard.Visibility == Visibility.Visible
+            || TransferEditorCard.Visibility == Visibility.Visible
+            || DeleteConfirmCard.Visibility == Visibility.Visible;
 
-        private void ShowOverlay(FrameworkElement card)
+        private void ShowOverlay(Border card)
         {
             AccountEditorCard.Visibility = card == AccountEditorCard ? Visibility.Visible : Visibility.Collapsed;
             TransferEditorCard.Visibility = card == TransferEditorCard ? Visibility.Visible : Visibility.Collapsed;
             DeleteConfirmCard.Visibility = card == DeleteConfirmCard ? Visibility.Visible : Visibility.Collapsed;
-            OverlayScrim.Visibility = Visibility.Visible;
+            UiMotion.FadeVisibility(OverlayScrim, true);
+            UiMotion.FadeIn(card, risePx: 10);
         }
 
         private void CloseOverlay()
         {
-            OverlayScrim.Visibility = Visibility.Collapsed;
+            UiMotion.FadeVisibility(OverlayScrim, false);
             AccountEditorCard.Visibility = Visibility.Collapsed;
             TransferEditorCard.Visibility = Visibility.Collapsed;
             DeleteConfirmCard.Visibility = Visibility.Collapsed;
             _editingAccount = null;
             _editingTransfer = null;
             _pendingDelete = null;
+            DataGridAccounts.Focus();
         }
 
         private void FocusLater(IInputElement element) => Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => element.Focus()));
@@ -176,12 +286,32 @@ namespace CoinTrace.WPF.View
 
         private void AccountsView_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (!IsOverlayOpen) return;
+            if (!IsOverlayOpen)
+            {
+                if (e.Key == Key.Delete)
+                {
+                    if (DataGridHistory.IsKeyboardFocusWithin && SelectedMove?.Record is AccountTransfer transfer)
+                    {
+                        OpenDeleteTransfer(transfer);
+                        e.Handled = true;
+                    }
+                    else if (DataGridAccounts.IsKeyboardFocusWithin && Selected != null)
+                    {
+                        OpenDeleteAccount(Selected);
+                        e.Handled = true;
+                    }
+                }
+                return;
+            }
+
             if (e.Key == Key.Escape) { CloseOverlay(); e.Handled = true; return; }
+
+            // Enter confirms - except in the multi-line notes, open dropdowns, date boxes or on a
+            // focused button. The delete card is left out: Enter presses the focused button (Cancel).
             if (e.Key != Key.Enter || Keyboard.FocusedElement is Button) return;
 
             if (AccountEditorCard.Visibility == Visibility.Visible && BtnAccConfirm.IsEnabled
-                && !TxtAccNotes.IsKeyboardFocusWithin && !CmbAccType.IsDropDownOpen && !DpAccOpening.IsKeyboardFocusWithin)
+                && !TxtAccNotes.IsKeyboardFocusWithin && !CmbAccType.IsDropDownOpen && !CmbAccLink.IsDropDownOpen && !DpAccOpening.IsKeyboardFocusWithin)
             {
                 SaveAccount();
                 e.Handled = true;
@@ -194,6 +324,8 @@ namespace CoinTrace.WPF.View
             }
         }
 
+        // ================================================================ helpers
+
         private static bool TryAmount(string text, bool allowNegative, out decimal value)
         {
             var raw = (text ?? string.Empty).Trim();
@@ -204,11 +336,32 @@ namespace CoinTrace.WPF.View
             return ok && (allowNegative || value >= 0m);
         }
 
-        private static void SetMessage(TextBlock target, string text, bool error)
+        private static string FormatInput(decimal value) => value.ToString("0.##", CultureInfo.CurrentCulture);
+
+        /// <summary>Message line under a form; the colour is a theme token so it follows Light/Dark.</summary>
+        private static void SetMessage(TextBlock target, string message, string brushKey = null)
         {
-            target.Text = text;
-            if (error) target.Foreground = ErrorBrush;
-            else target.SetResourceReference(TextBlock.ForegroundProperty, "SidebarTextMuted");
+            target.Text = message;
+            target.SetResourceReference(TextBlock.ForegroundProperty, brushKey ?? "SidebarTextMuted");
+        }
+
+        private static string IssueText(AccountIssue issue)
+        {
+            switch (issue.Error)
+            {
+                case AccountError.NameTooLong:
+                case AccountError.NameTaken:
+                    return T("Err_" + issue.Error, issue.Arg);
+                default:
+                    return T("Err_" + issue.Error);
+            }
+        }
+
+        private static string IssueText(TransferIssue issue)
+        {
+            return issue.Error == TransferError.NoteTooLong
+                ? T("TrErr_" + issue.Error, issue.Arg)
+                : T("TrErr_" + issue.Error);
         }
 
         // ================================================================ account editor
@@ -220,21 +373,44 @@ namespace CoinTrace.WPF.View
             if (Selected != null) OpenAccount(Selected);
         }
 
+        private sealed class LinkChoice
+        {
+            public int? GoalId { get; set; }
+            public int? DebtId { get; set; }
+            public string Label { get; set; } = string.Empty;
+            public override string ToString() => Label;
+        }
+
+        private void FillLinkChoices(Account account)
+        {
+            try { SavingsManager.Instance.EnsureLoaded(); } catch { /* shown on the Savings page */ }
+            try { DebtManager.Instance.EnsureLoaded(); } catch { /* shown on the Debts page */ }
+
+            var choices = new List<LinkChoice> { new LinkChoice { Label = T("LinkNone") } };
+            choices.AddRange(SavingsManager.Instance.Goals.OrderBy(g => g.Name)
+                .Select(g => new LinkChoice { GoalId = g.Id, Label = T("LinkSavings", g.Name) }));
+            choices.AddRange(DebtManager.Instance.Debts.OrderBy(d => d.Name)
+                .Select(d => new LinkChoice { DebtId = d.Id, Label = T("LinkDebt", d.Name) }));
+
+            CmbAccLink.ItemsSource = choices;
+            CmbAccLink.SelectedItem = choices.FirstOrDefault(c => account != null
+                && ((c.GoalId.HasValue && c.GoalId == account.LinkedGoalId) || (c.DebtId.HasValue && c.DebtId == account.LinkedDebtId))) ?? choices[0];
+        }
+
         private void OpenAccount(Account account)
         {
             _editingAccount = account;
             bool isEdit = account != null;
-            TxtAccTitle.Text = isEdit ? "Edit Account" : "New Account";
-            TxtAccSubtitle.Text = isEdit
-                ? $"{account.DisplayId} · balance now {account.Balance.ToMoney()}"
-                : "A wallet, bank account or e-wallet. Enter what's in it today.";
-            BtnAccConfirm.Content = isEdit ? "Save" : "Add";
+            TxtAccTitle.Text = isEdit ? T("EditTitle") : T("NewTitle");
+            TxtAccSubtitle.Text = isEdit ? T("EditSubtitle", account.DisplayId, account.Balance.ToMoney()) : T("NewSubtitle");
+            BtnAccConfirm.Content = isEdit ? Loc.Get("Str_Common_Save") : Loc.Get("Str_Common_Add");
 
             TxtAccName.Text = account?.Name ?? string.Empty;
             CmbAccType.SelectedItem = AccountTypes.For(account?.Type ?? AccountType.Cash);
-            TxtAccOpening.Text = isEdit ? account.OpeningBalance.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty;
+            TxtAccOpening.Text = isEdit ? FormatInput(account.OpeningBalance) : string.Empty;
             DpAccOpening.SelectedDate = account?.OpeningDate ?? DateTime.Today;
             TxtAccNotes.Text = account?.Notes ?? string.Empty;
+            FillLinkChoices(account);
             ChkAccClosed.IsChecked = account?.IsArchived == true;
             ChkAccClosed.Visibility = isEdit ? Visibility.Visible : Visibility.Collapsed;
 
@@ -253,7 +429,7 @@ namespace CoinTrace.WPF.View
             BtnAccConfirm.IsEnabled = false;
             if (!TryAmount(TxtAccOpening.Text, allowNegative: true, out var opening))
             {
-                SetMessage(TxtAccValidation, "The balance isn't a valid number.", true);
+                SetMessage(TxtAccValidation, T("ValBalanceNumber"), "SidebarErrorFg");
                 return null;
             }
             var details = new Account
@@ -263,18 +439,23 @@ namespace CoinTrace.WPF.View
                 OpeningBalance = opening,
                 OpeningDate = DpAccOpening.SelectedDate ?? default,
                 Notes = TxtAccNotes.Text,
-                IsArchived = ChkAccClosed.IsChecked == true
+                IsArchived = ChkAccClosed.IsChecked == true,
+                LinkedGoalId = (CmbAccLink.SelectedItem as LinkChoice)?.GoalId,
+                LinkedDebtId = (CmbAccLink.SelectedItem as LinkChoice)?.DebtId
             };
-            var error = _accounts.ValidateAccount(details, _editingAccount);
-            if (error != null)
+
+            var issue = _accounts.CheckAccount(details, _editingAccount);
+            if (issue.Error != AccountError.None)
             {
-                SetMessage(TxtAccValidation, error, string.IsNullOrWhiteSpace(TxtAccName.Text) ? false : true);
+                // An empty name is just "not filled in yet" - no red.
+                SetMessage(TxtAccValidation, IssueText(issue), issue.Error == AccountError.NameRequired ? null : "SidebarErrorFg");
                 return null;
             }
+
             if (_editingAccount != null && opening != _editingAccount.OpeningBalance)
-                SetMessage(TxtAccValidation, $"The balance will become {(_editingAccount.Balance - _editingAccount.OpeningBalance + opening).ToMoney()}.", false);
+                SetMessage(TxtAccValidation, T("ValBalanceBecomes", (_editingAccount.Balance - _editingAccount.OpeningBalance + opening).ToMoney()));
             else
-                SetMessage(TxtAccValidation, string.Empty, false);
+                SetMessage(TxtAccValidation, string.Empty);
             BtnAccConfirm.IsEnabled = true;
             return details;
         }
@@ -293,11 +474,13 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                SetMessage(TxtAccValidation, $"Couldn't save: {ex.Message}", true);
+                SetMessage(TxtAccValidation, T("CouldntSave", ex.Message), "SidebarErrorFg");
                 return;
             }
             CloseOverlay();
-            if (saved.IsArchived) ChkShowClosed.IsChecked = true;
+            // A closed account would vanish from the default "Open" view - show all so it stays put.
+            if (saved.IsArchived && (CmbStatusFilter.SelectedItem as ComboBoxItem)?.Tag as string == "Open")
+                CmbStatusFilter.SelectedIndex = 2;
             Reload(saved);
         }
 
@@ -305,25 +488,25 @@ namespace CoinTrace.WPF.View
 
         private void BtnDeleteAccount_Click(object sender, RoutedEventArgs e)
         {
-            var account = Selected;
-            if (account == null) return;
+            if (Selected != null) OpenDeleteAccount(Selected);
+        }
 
+        private void OpenDeleteAccount(Account account)
+        {
             if (account.IsArchived && account.MovementCount > 0)
             {
                 // "Reopen"
                 try { _accounts.SetArchived(account, false); }
-                catch (Exception ex) { TxtHeaderHint.Text = $"Couldn't reopen: {ex.Message}"; return; }
+                catch (Exception ex) { TxtHeaderHint.Text = T("CouldntReopen", ex.Message); return; }
                 Reload(account);
                 return;
             }
 
             _pendingDelete = account;
             _pendingIsArchive = account.MovementCount > 0;
-            TxtDeleteTitle.Text = _pendingIsArchive ? $"Close {account.Name}?" : $"Remove {account.Name}?";
-            TxtDeleteMessage.Text = _pendingIsArchive
-                ? $"{account.Name} has {account.MovementCount} linked record(s), so it can't be deleted without losing history. Closing hides it from pickers and the total; you can reopen it any time."
-                : $"{account.Name} has nothing linked to it and will be removed.";
-            BtnConfirmDelete.Content = _pendingIsArchive ? "Close" : "Remove";
+            TxtDeleteTitle.Text = _pendingIsArchive ? T("CloseTitle", account.Name) : T("DeleteTitle", account.Name);
+            TxtDeleteMessage.Text = _pendingIsArchive ? T("CloseMsg", account.Name, account.MovementCount) : T("DeleteMsg", account.Name);
+            BtnConfirmDelete.Content = _pendingIsArchive ? T("Close") : T("Remove");
             TxtDeleteError.Visibility = Visibility.Collapsed;
             ShowOverlay(DeleteConfirmCard);
             FocusLater(BtnCancelDelete);
@@ -332,12 +515,16 @@ namespace CoinTrace.WPF.View
         private void BtnTrDelete_Click(object sender, RoutedEventArgs e)
         {
             var transfer = _editingTransfer;
-            if (transfer == null) return;
+            if (transfer != null) OpenDeleteTransfer(transfer);
+        }
+
+        private void OpenDeleteTransfer(AccountTransfer transfer)
+        {
             _pendingDelete = transfer;
             _pendingIsArchive = false;
-            TxtDeleteTitle.Text = "Remove this entry?";
-            TxtDeleteMessage.Text = $"{transfer.KindLabel} of {transfer.Amount.ToMoney()} on {transfer.Date.ToDateText()} will be removed and the balances put back.";
-            BtnConfirmDelete.Content = "Remove";
+            TxtDeleteTitle.Text = T("DeleteEntryTitle");
+            TxtDeleteMessage.Text = T("DeleteEntryMsg", transfer.KindLabel, transfer.Amount.ToMoney(), transfer.Date.ToDateText());
+            BtnConfirmDelete.Content = T("Remove");
             TxtDeleteError.Visibility = Visibility.Collapsed;
             ShowOverlay(DeleteConfirmCard);
             FocusLater(BtnCancelDelete);
@@ -360,6 +547,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
+                // Developer-facing text from the manager, shown as-is (it says why it is blocked).
                 TxtDeleteError.Text = ex.Message;
                 TxtDeleteError.Visibility = Visibility.Visible;
                 return;
@@ -368,12 +556,22 @@ namespace CoinTrace.WPF.View
             Reload();
         }
 
+        // ================================================================ history buttons
+
+        private void BtnEditEntry_Click(object sender, RoutedEventArgs e)
+        {
+            if (SelectedMove?.Record is AccountTransfer transfer) OpenTransfer(transfer, null);
+        }
+
+        private void BtnDeleteEntry_Click(object sender, RoutedEventArgs e)
+        {
+            if (SelectedMove?.Record is AccountTransfer transfer) OpenDeleteTransfer(transfer);
+        }
+
         // ================================================================ transfers / add / take out
 
         private void BtnTransfer_Click(object sender, RoutedEventArgs e) => OpenTransfer(null, "transfer");
         private void BtnAdjust_Click(object sender, RoutedEventArgs e) => OpenTransfer(null, "add");
-
-        private bool _settingMode;
 
         private void OpenTransfer(AccountTransfer transfer, string mode)
         {
@@ -388,14 +586,13 @@ namespace CoinTrace.WPF.View
             _settingMode = false;
 
             var selected = Selected?.IsArchived == false ? Selected.Id : (int?)null;
-            AccountPicker.Fill(CmbFrom, isEdit ? transfer.FromAccountId : selected, "Pick an account");
-            AccountPicker.Fill(CmbTo, isEdit ? transfer.ToAccountId : (mode == "transfer" ? null : selected), "Pick an account");
-            TxtTrAmount.Text = isEdit ? transfer.Amount.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty;
-            TxtTrFee.Text = isEdit && transfer.Fee > 0m ? transfer.Fee.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty;
+            AccountPicker.Fill(CmbFrom, isEdit ? transfer.FromAccountId : selected, T("PickAccount"));
+            AccountPicker.Fill(CmbTo, isEdit ? transfer.ToAccountId : (mode == "transfer" ? null : selected), T("PickAccount"));
+            TxtTrAmount.Text = isEdit ? FormatInput(transfer.Amount) : string.Empty;
+            TxtTrFee.Text = isEdit && transfer.Fee > 0m ? FormatInput(transfer.Fee) : string.Empty;
             DpTrDate.SelectedDate = transfer?.Date ?? DateTime.Today;
             TxtTrNote.Text = transfer?.Note ?? string.Empty;
             BtnTrDelete.Visibility = isEdit ? Visibility.Visible : Visibility.Collapsed;
-            BtnTrConfirm.Content = isEdit ? "Save" : "Save";
 
             UpdateTransferMode();
             ValidateTransfer();
@@ -418,11 +615,9 @@ namespace CoinTrace.WPF.View
             PanelFrom.Visibility = mode == "add" ? Visibility.Collapsed : Visibility.Visible;
             PanelTo.Visibility = mode == "out" ? Visibility.Collapsed : Visibility.Visible;
             LblTrFee.Visibility = TxtTrFee.Visibility = mode == "add" ? Visibility.Hidden : Visibility.Visible;
-            TxtTrTitle.Text = _editingTransfer != null ? "Edit " + (mode == "transfer" ? "transfer" : mode == "add" ? "money added" : "money taken out")
-                : mode == "transfer" ? "Transfer" : mode == "add" ? "Add money" : "Take money out";
-            TxtTrSubtitle.Text = mode == "transfer" ? "Move money between two of your accounts."
-                : mode == "add" ? "Money that isn't income - a correction, cash you found, a refund you don't track as income."
-                : "Money that isn't a bill - a correction, cash spent you won't track as an expense.";
+            string kind = mode == "transfer" ? "Transfer" : mode == "add" ? "Add" : "Out";
+            TxtTrTitle.Text = T((_editingTransfer != null ? "TrEdit" : "TrTitle") + kind);
+            TxtTrSubtitle.Text = T("TrSub" + kind);
         }
 
         private void TransferEditor_Changed(object sender, EventArgs e)
@@ -436,7 +631,7 @@ namespace CoinTrace.WPF.View
             var mode = Mode;
             if (!TryAmount(TxtTrAmount.Text, false, out var amount) || !TryAmount(TxtTrFee.Text, false, out var fee))
             {
-                SetMessage(TxtTrValidation, "Amounts must be valid numbers (0 or more).", true);
+                SetMessage(TxtTrValidation, T("ValAmounts"), "SidebarErrorFg");
                 return null;
             }
             var details = new AccountTransfer
@@ -450,27 +645,27 @@ namespace CoinTrace.WPF.View
             };
             if (mode == "transfer" && (!details.FromAccountId.HasValue || !details.ToAccountId.HasValue))
             {
-                SetMessage(TxtTrValidation, "Pick both accounts.", false);
+                SetMessage(TxtTrValidation, T("ValPickBoth"));
                 return null;
             }
             if (amount <= 0m)
             {
-                SetMessage(TxtTrValidation, "Enter the amount.", false);
+                SetMessage(TxtTrValidation, T("ValEnterAmount"));
                 return null;
             }
-            var error = _accounts.ValidateTransfer(details);
-            if (error != null)
+            var issue = _accounts.CheckTransfer(details);
+            if (issue.Error != TransferError.None)
             {
-                SetMessage(TxtTrValidation, error, true);
+                SetMessage(TxtTrValidation, IssueText(issue), "SidebarErrorFg");
                 return null;
             }
 
             var from = _accounts.Find(details.FromAccountId);
             var to = _accounts.Find(details.ToAccountId);
-            string msg = mode == "transfer" ? $"{from.Name} -{(amount + details.Fee).ToMoney()} · {to.Name} +{amount.ToMoney()}"
-                : mode == "add" ? $"{to.Name} +{amount.ToMoney()}"
-                : $"{from.Name} -{(amount + details.Fee).ToMoney()}";
-            SetMessage(TxtTrValidation, msg, false);
+            string msg = mode == "transfer" ? T("PreviewTransfer", from.Name, (amount + details.Fee).ToMoney(), to.Name, amount.ToMoney())
+                : mode == "add" ? T("PreviewAdd", to.Name, amount.ToMoney())
+                : T("PreviewOut", from.Name, (amount + details.Fee).ToMoney());
+            SetMessage(TxtTrValidation, msg);
             BtnTrConfirm.IsEnabled = true;
             return details;
         }
@@ -488,7 +683,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                SetMessage(TxtTrValidation, $"Couldn't save: {ex.Message}", true);
+                SetMessage(TxtTrValidation, T("CouldntSave", ex.Message), "SidebarErrorFg");
                 return;
             }
             CloseOverlay();
@@ -501,24 +696,9 @@ namespace CoinTrace.WPF.View
 
         private ExportDocument BuildExport()
         {
-            var doc = new ExportDocument { Title = "Accounts", Subtitle = $"Balances as of {DateTime.Today.ToDateText()}" };
-            var t = doc.AddSection("Accounts");
-            t.AddColumn("Account", ExportKind.Text, 1.5).AddColumn("Type", ExportKind.Text, 1).AddColumn("Started with", ExportKind.Money, 1)
-             .AddColumn("Balance", ExportKind.Money, 1).AddColumn("Records", ExportKind.Number, 0.7).AddColumn("Status", ExportKind.Text, 0.7);
-            var all = _accounts.Accounts.OrderBy(a => a.IsArchived).ThenBy(a => a.Name).ToList();
-            foreach (var a in all)
-                t.AddRow(a.Name, a.TypeLabel, a.OpeningBalance, a.Balance, a.MovementCount, a.IsArchived ? "Closed" : "Open");
-            t.Totals = new object[] { "Total (open)", null, null, all.Where(a => !a.IsArchived).Sum(a => a.Balance), null, null };
-
-            if (Selected != null)
-            {
-                var h = doc.AddSection($"{Selected.Name} - history");
-                h.AddColumn("Date", ExportKind.Date, 0.9).AddColumn("What", ExportKind.Text, 2).AddColumn("Detail", ExportKind.Text, 1.3)
-                 .AddColumn("Type", ExportKind.Text, 1).AddColumn("Amount", ExportKind.Money, 1).AddColumn("Balance", ExportKind.Money, 1);
-                foreach (var m in FinanceLedger.History(Selected, _accounts.Movements))
-                    h.AddRow(m.Date, m.Description, m.Detail, m.SourceLabel, m.Amount, m.BalanceAfter);
-            }
-            return doc;
+            var rows = _accountsView.Cast<Account>().ToList();
+            var scope = rows.Count == _accounts.Accounts.Count ? T("SummaryAll") : T("SummaryFiltered", rows.Count, _accounts.Accounts.Count);
+            return _accounts.BuildExport(rows, Selected, scope + "  ·  " + DateTime.Today.ToDateText(), Loc.Get);
         }
     }
 }

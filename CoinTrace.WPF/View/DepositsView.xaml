@@ -930,11 +930,18 @@
                         </StackPanel>
                     </Grid>
 
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Deposit_FieldAccount}" />
-                    <ComboBox
-                        x:Name="CmbDepositAccount"
-                        SelectionChanged="DepositEditor_Changed"
-                        ToolTip="{DynamicResource Str_Deposit_FieldAccountTip}" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Deposit_PayMethod}" />
+                    <UniformGrid Columns="2">
+                        <RadioButton x:Name="RbPayPhysical" Margin="0,0,4,0" Checked="PayMethod_Checked" GroupName="DepositPayMethod" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" Content="{DynamicResource Str_Deposit_PayPhysical}" />
+                        <RadioButton x:Name="RbPayTransfer" Margin="4,0,0,0" Checked="PayMethod_Checked" GroupName="DepositPayMethod" Style="{StaticResource ModeToggleButtonStyle}" Content="{DynamicResource Str_Deposit_PayTransfer}" />
+                    </UniformGrid>
+                    <StackPanel x:Name="PanelDepositAccount" Visibility="Collapsed">
+                        <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Deposit_FieldAccount}" />
+                        <ComboBox
+                            x:Name="CmbDepositAccount"
+                            SelectionChanged="DepositEditor_Changed"
+                            ToolTip="{DynamicResource Str_Deposit_FieldAccountTip}" />
+                    </StackPanel>
 
                     <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Deposit_ColNote}" />
                     <TextBox

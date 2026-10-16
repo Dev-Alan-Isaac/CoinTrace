@@ -42,27 +42,8 @@ namespace CoinTrace.WPF.Services
         /// <summary>Running balance after this line (set by FinanceLedger.History).</summary>
         public decimal BalanceAfter { get; set; }
 
-        public string SourceLabel
-        {
-            get
-            {
-                switch (Source)
-                {
-                    case MovementSource.Income: return "Income";
-                    case MovementSource.Bill: return "Bill paid";
-                    case MovementSource.LoanOut: return "Loan given";
-                    case MovementSource.LoanPayment: return "Loan payment";
-                    case MovementSource.ToSavings: return "To savings";
-                    case MovementSource.FromSavings: return "From savings";
-                    case MovementSource.DebtPayment: return "Debt payment";
-                    case MovementSource.DebtBorrowed: return "Borrowed";
-                    case MovementSource.Transfer: return "Transfer";
-                    default: return "Adjustment";
-                }
-            }
-        }
+        public string SourceLabel => Loc.Get("Str_Account_Src_" + Source);
     }
-
     /// <summary>Everything that can move money in or out of an account.</summary>
     public sealed class LedgerSources
     {
@@ -88,7 +69,7 @@ namespace CoinTrace.WPF.Services
         public static List<AccountMovement> Movements(LedgerSources s)
         {
             var names = (s.Accounts ?? Enumerable.Empty<Account>()).ToDictionary(a => a.Id, a => a.Name);
-            string NameOf(int? id) => id.HasValue && names.TryGetValue(id.Value, out var n) ? n : "(deleted account)";
+            string NameOf(int? id) => id.HasValue && names.TryGetValue(id.Value, out var n) ? n : Loc.Get("Str_Account_Mv_Deleted");
             var list = new List<AccountMovement>();
 
             void Add(int? accountId, DateTime date, decimal amount, MovementSource source, string description, string detail, object record)
@@ -116,26 +97,26 @@ namespace CoinTrace.WPF.Services
 
             foreach (var l in s.Loans ?? Enumerable.Empty<Loan>())
                 Add(l.AccountId, l.StartDate, -l.Principal, MovementSource.LoanOut,
-                    $"Lent to {l.Borrower?.Name ?? "(unknown borrower)"}", l.DisplayName, l);
+                    Loc.Format("Str_Account_Mv_LentTo", l.Borrower?.Name ?? Loc.Get("Str_Account_Mv_UnknownBorrower")), l.DisplayName, l);
 
             foreach (var d in s.Deposits ?? Enumerable.Empty<Deposit>())
                 Add(d.AccountId, d.Date, d.Amount, MovementSource.LoanPayment,
-                    $"Payment from {d.Loan?.Borrower?.Name ?? "(unknown borrower)"}", d.Loan?.DisplayName, d);
+                    Loc.Format("Str_Account_Mv_PaymentFrom", d.Loan?.Borrower?.Name ?? Loc.Get("Str_Account_Mv_UnknownBorrower")), d.Loan?.DisplayName, d);
 
             foreach (var e in s.SavingsEntries ?? Enumerable.Empty<SavingsEntry>())
             {
                 bool withdraw = e.Kind == SavingsEntryKind.Withdrawal;
                 Add(e.AccountId, e.Date, withdraw ? e.Amount : -e.Amount,
                     withdraw ? MovementSource.FromSavings : MovementSource.ToSavings,
-                    withdraw ? $"From savings: {e.Goal?.Name}" : $"To savings: {e.Goal?.Name}", e.Note, e);
+                    Loc.Format(withdraw ? "Str_Account_Mv_FromSavings" : "Str_Account_Mv_ToSavings", e.Goal?.Name), e.Note, e);
             }
 
             foreach (var e in s.DebtEntries ?? Enumerable.Empty<DebtEntry>())
             {
                 if (e.Kind == DebtEntryKind.Payment)
-                    Add(e.AccountId, e.Date, -e.Amount, MovementSource.DebtPayment, $"Paid {e.Debt?.Name}", e.Note, e);
+                    Add(e.AccountId, e.Date, -e.Amount, MovementSource.DebtPayment, Loc.Format("Str_Account_Mv_Paid", e.Debt?.Name), e.Note, e);
                 else if (e.Kind == DebtEntryKind.Charge)
-                    Add(e.AccountId, e.Date, e.Amount, MovementSource.DebtBorrowed, $"Borrowed: {e.Debt?.Name}", e.Note, e);
+                    Add(e.AccountId, e.Date, e.Amount, MovementSource.DebtBorrowed, Loc.Format("Str_Account_Mv_Borrowed", e.Debt?.Name), e.Note, e);
                 // Interest never moves cash - it only raises what's owed.
             }
 
@@ -144,16 +125,16 @@ namespace CoinTrace.WPF.Services
                 if (t.IsTransfer)
                 {
                     Add(t.FromAccountId, t.Date, -(t.Amount + t.Fee), MovementSource.Transfer,
-                        $"Transfer to {NameOf(t.ToAccountId)}", t.Fee > 0m ? $"incl. {Fmt.Money(t.Fee)} fee" + (string.IsNullOrWhiteSpace(t.Note) ? "" : " · " + t.Note) : t.Note, t);
-                    Add(t.ToAccountId, t.Date, t.Amount, MovementSource.Transfer, $"Transfer from {NameOf(t.FromAccountId)}", t.Note, t);
+                        Loc.Format("Str_Account_Mv_TransferTo", NameOf(t.ToAccountId)), t.Fee > 0m ? Loc.Format("Str_Account_Mv_InclFee", Fmt.Money(t.Fee)) + (string.IsNullOrWhiteSpace(t.Note) ? "" : " · " + t.Note) : t.Note, t);
+                    Add(t.ToAccountId, t.Date, t.Amount, MovementSource.Transfer, Loc.Format("Str_Account_Mv_TransferFrom", NameOf(t.FromAccountId)), t.Note, t);
                 }
                 else if (t.ToAccountId.HasValue)
                 {
-                    Add(t.ToAccountId, t.Date, t.Amount, MovementSource.Adjustment, string.IsNullOrWhiteSpace(t.Note) ? "Money added" : t.Note, "Added by hand", t);
+                    Add(t.ToAccountId, t.Date, t.Amount, MovementSource.Adjustment, string.IsNullOrWhiteSpace(t.Note) ? Loc.Get("Str_Account_Mv_MoneyAdded") : t.Note, Loc.Get("Str_Account_Mv_AddedByHand"), t);
                 }
                 else
                 {
-                    Add(t.FromAccountId, t.Date, -(t.Amount + t.Fee), MovementSource.Adjustment, string.IsNullOrWhiteSpace(t.Note) ? "Money taken out" : t.Note, "Taken out by hand", t);
+                    Add(t.FromAccountId, t.Date, -(t.Amount + t.Fee), MovementSource.Adjustment, string.IsNullOrWhiteSpace(t.Note) ? Loc.Get("Str_Account_Mv_MoneyOut") : t.Note, Loc.Get("Str_Account_Mv_OutByHand"), t);
                 }
             }
 
@@ -254,6 +235,15 @@ namespace CoinTrace.WPF.Services
         Avalanche   // highest interest first - least interest paid
     }
 
+    /// <summary>Why a payoff plan can't finish (the view translates it).</summary>
+    public enum PlanProblem
+    {
+        None,
+        NoBudget,       // no minimums and no extra - nothing is paid each month
+        InterestOnly,   // the budget doesn't even cover the interest
+        TooLong         // would take more than MaxMonths
+    }
+
     public static class DebtPlanner
     {
         public const int MaxMonths = 600;   // 50 years - past this, the plan never finishes
@@ -278,7 +268,7 @@ namespace CoinTrace.WPF.Services
             public decimal MonthlyBudget { get; set; }
             public List<DebtResult> Debts { get; set; } = new List<DebtResult>();
             /// <summary>Why it can't finish, when it can't.</summary>
-            public string Problem { get; set; }
+            public PlanProblem Problem { get; set; }
         }
 
         /// <summary>The order debts are targeted in, by strategy.</summary>
@@ -314,7 +304,7 @@ namespace CoinTrace.WPF.Services
 
             if (budget <= 0m)
             {
-                plan.Problem = "Enter a minimum payment for your debts (or an extra amount), so there's something to pay each month.";
+                plan.Problem = PlanProblem.NoBudget;
                 plan.Debts = results.Values.ToList();
                 return plan;
             }
@@ -366,7 +356,7 @@ namespace CoinTrace.WPF.Services
                 // Stuck: the budget doesn't even cover this month's interest.
                 if (month == 1 && order.Sum(d => balance[d]) >= order.Sum(d => d.Balance))
                 {
-                    plan.Problem = $"{Fmt.Money(budget)} a month doesn't cover the interest, so the debt keeps growing. Pay more each month.";
+                    plan.Problem = PlanProblem.InterestOnly;
                     break;
                 }
             }
@@ -374,24 +364,23 @@ namespace CoinTrace.WPF.Services
             plan.Finishes = balance.Values.All(b => b <= 0m);
             plan.Months = plan.Finishes ? month : 0;
             plan.DebtFreeDate = plan.Finishes ? new DateTime(today.Year, today.Month, 1).AddMonths(month) : (DateTime?)null;
-            if (!plan.Finishes && plan.Problem == null)
-                plan.Problem = $"At {Fmt.Money(budget)} a month this takes more than {MaxMonths / 12} years. Pay more each month.";
+            if (!plan.Finishes && plan.Problem == PlanProblem.None)
+                plan.Problem = PlanProblem.TooLong;
             plan.TotalInterest = Math.Round(plan.TotalInterest, 2);
             plan.Debts = results.Values.OrderBy(r => r.Order).ToList();
             return plan;
         }
 
-        /// <summary>"4 years 2 months" / "11 months".</summary>
+        /// <summary>"4 years 2 months" / "11 months" / "now".</summary>
         public static string Duration(int months)
         {
-            if (months <= 0) return "now";
+            if (months <= 0) return Loc.Get("Str_Debt_DurNow");
             int y = months / 12, m = months % 12;
-            string ys = y == 0 ? "" : y == 1 ? "1 year" : $"{y} years";
-            string ms = m == 0 ? "" : m == 1 ? "1 month" : $"{m} months";
+            string ys = y == 0 ? "" : y == 1 ? Loc.Get("Str_Debt_DurYear") : Loc.Format("Str_Debt_DurYears", y);
+            string ms = m == 0 ? "" : m == 1 ? Loc.Get("Str_Debt_DurMonth") : Loc.Format("Str_Debt_DurMonths", m);
             return string.Join(" ", new[] { ys, ms }.Where(x => x.Length > 0));
         }
     }
-
     // =====================================================================
     //  Net worth
     // =====================================================================

@@ -237,7 +237,9 @@ namespace CoinTrace.WPF.Services
             OpeningBalance = JsonDataFile.Dec(r, "OpeningBalance", "StartingBalance", "Balance"),
             OpeningDate = (JsonDataFile.Date(r, "OpeningDate", "StartDate") ?? DateTime.Today).Date,
             IsArchived = JsonDataFile.Find(r, "IsArchived", "Archived")?.Type == JTokenType.Boolean && (bool)JsonDataFile.Find(r, "IsArchived", "Archived"),
-            Notes = JsonDataFile.Str(r, "Notes", "Note")
+            Notes = JsonDataFile.Str(r, "Notes", "Note"),
+            LinkedGoalId = RecordParse.PositiveInt(r, "LinkedGoalId", "SavingsGoalId", "GoalId"),
+            LinkedDebtId = RecordParse.PositiveInt(r, "LinkedDebtId", "DebtId")
         };
 
         private static AccountTransfer TransferFromRecord(JObject r) => new AccountTransfer
@@ -289,16 +291,95 @@ namespace CoinTrace.WPF.Services
             UpdateAccount(account, details);
         }
 
-        public string ValidateAccount(Account d, Account editing)
+        /// <summary>Checks the account form and says what is wrong (code + argument), or <see cref="AccountError.None"/>.</summary>
+        public AccountIssue CheckAccount(Account d, Account editing)
         {
-            if (d == null) return "Nothing to save.";
+            if (d == null) return new AccountIssue(AccountError.NothingToSave);
             var name = (d.Name ?? string.Empty).Trim();
-            if (name.Length == 0) return "Give it a name, e.g. \"Wallet\", \"BPI Savings\" or \"GCash\".";
-            if (name.Length > MaxNameLength) return $"Name can be at most {MaxNameLength} characters.";
+            if (name.Length == 0) return new AccountIssue(AccountError.NameRequired);
+            if (name.Length > MaxNameLength) return new AccountIssue(AccountError.NameTooLong, MaxNameLength);
             if (Accounts.Any(a => !ReferenceEquals(a, editing) && string.Equals(a.Name.Trim(), name, StringComparison.OrdinalIgnoreCase)))
-                return $"There's already an account called \"{name}\".";
-            if (d.OpeningDate == default) return "Pick the date of the starting balance.";
-            return null;
+                return new AccountIssue(AccountError.NameTaken, name);
+            if (d.OpeningDate == default) return new AccountIssue(AccountError.DateMissing);
+            return default;
+        }
+
+        /// <summary>Developer-facing English text for an issue.</summary>
+        public static string Describe(AccountIssue issue)
+        {
+            switch (issue.Error)
+            {
+                case AccountError.None: return null;
+                case AccountError.NothingToSave: return "Nothing to save.";
+                case AccountError.NameRequired: return "Give it a name, e.g. \"Wallet\", \"BPI Savings\" or \"GCash\".";
+                case AccountError.NameTooLong: return $"Name can be at most {issue.Arg} characters.";
+                case AccountError.NameTaken: return $"There's already an account called \"{issue.Arg}\".";
+                case AccountError.DateMissing: return "Pick the date of the starting balance.";
+                default: return "Invalid account.";
+            }
+        }
+
+        public string ValidateAccount(Account d, Account editing) => Describe(CheckAccount(d, editing));
+
+        /// <summary>Does <paramref name="account"/> pass the Find choices? (The grid's filter.)</summary>
+        public static bool Matches(Account account, AccountFilter filter)
+        {
+            if (account == null) return false;
+            filter ??= AccountFilter.None;
+
+            if (filter.Status == AccountStatusFilter.Open && account.IsArchived) return false;
+            if (filter.Status == AccountStatusFilter.Closed && !account.IsArchived) return false;
+            if (filter.Type.HasValue && account.Type != filter.Type.Value) return false;
+            if (filter.Link.HasValue && account.LinkKind != filter.Link.Value) return false;
+
+            var search = filter.Text?.Trim();
+            if (string.IsNullOrEmpty(search)) return true;
+            static bool Has(string text, string find) => text != null && text.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0;
+            return Has(account.Name, search) || Has(account.Notes, search) || Has(account.DisplayId, search)
+                || Has(account.TypeLabel, search) || Has(account.LinkLabel, search);
+        }
+
+        /// <summary>Footer numbers over the accounts shown (money counts the open ones).</summary>
+        public AccountSummary Summarize(IReadOnlyCollection<Account> visible)
+        {
+            var open = visible.Where(a => !a.IsArchived).ToList();
+            return new AccountSummary(
+                Total: Accounts.Count,
+                Shown: visible.Count,
+                Open: open.Count,
+                Closed: visible.Count - open.Count,
+                Balance: open.Sum(a => a.Balance),
+                SavingsLinked: open.Where(a => a.LinkKind == AccountLinkKind.Savings).Sum(a => a.Balance),
+                DebtLinked: open.Where(a => a.LinkKind == AccountLinkKind.Debt).Sum(a => a.Balance));
+        }
+
+        /// <summary>The grid (and the selected account's history) as an export document; <paramref name="text"/> translates a <c>Str_Account_*</c> key.</summary>
+        public ExportDocument BuildExport(IReadOnlyList<Account> rows, Account selected, string scope, Func<string, string> text)
+        {
+            var doc = new ExportDocument
+            {
+                Title = text("Str_Account_ExportTitle"),
+                Subtitle = scope + "  ·  " + CoinTrace.WPF.View.ExportHelper.ShownText(rows.Count, Accounts.Count, text("Str_Account_ExportNoun"))
+            };
+            var t = doc.AddSection(text("Str_Account_ExportAccounts"));
+            t.AddColumn(text("Str_Account_ColAccount"), ExportKind.Text, 1.5).AddColumn(text("Str_Account_ColType"), ExportKind.Text, 1)
+             .AddColumn(text("Str_Account_ExpStarted"), ExportKind.Money, 1).AddColumn(text("Str_Account_ColBalance"), ExportKind.Money, 1)
+             .AddColumn(text("Str_Account_ColConnected"), ExportKind.Text, 1.3).AddColumn(text("Str_Account_ColRecords"), ExportKind.Number, 0.7)
+             .AddColumn(text("Str_Account_ColStatus"), ExportKind.Text, 0.7);
+            foreach (var a in rows)
+                t.AddRow(a.Name, a.TypeLabel, a.OpeningBalance, a.Balance, a.LinkLabel, a.MovementCount, a.StatusLabel);
+            t.Totals = new object[] { text("Str_Account_ExportTotal"), null, null, rows.Where(a => !a.IsArchived).Sum(a => a.Balance), null, null, null };
+
+            if (selected != null)
+            {
+                var h = doc.AddSection(text("Str_Account_ExportHistory").Replace("{0}", selected.Name));
+                h.AddColumn(text("Str_Account_ColDate"), ExportKind.Date, 0.9).AddColumn(text("Str_Account_ColWhat"), ExportKind.Text, 2)
+                 .AddColumn(text("Str_Account_ColDetail"), ExportKind.Text, 1.3).AddColumn(text("Str_Account_ColKind"), ExportKind.Text, 1)
+                 .AddColumn(text("Str_Account_ColAmount"), ExportKind.Money, 1).AddColumn(text("Str_Account_ColBalance"), ExportKind.Money, 1);
+                foreach (var m in FinanceLedger.History(selected, Movements))
+                    h.AddRow(m.Date, m.Description, m.Detail, m.SourceLabel, m.Amount, m.BalanceAfter);
+            }
+            return doc;
         }
 
         private static Account NormalizeAccount(Account d) => new Account
@@ -308,8 +389,16 @@ namespace CoinTrace.WPF.Services
             OpeningBalance = Math.Round(d.OpeningBalance, 2),
             OpeningDate = d.OpeningDate.Date,
             IsArchived = d.IsArchived,
-            Notes = (d.Notes ?? string.Empty).Trim()
+            Notes = (d.Notes ?? string.Empty).Trim(),
+            LinkedGoalId = d.LinkedGoalId,
+            LinkedDebtId = d.LinkedGoalId.HasValue ? null : d.LinkedDebtId   // one link at most
         };
+
+        /// <summary>The account connected to a savings goal, if any (open accounts first).</summary>
+        public Account ForGoal(int goalId) => Accounts.Where(a => a.LinkedGoalId == goalId).OrderBy(a => a.IsArchived).FirstOrDefault();
+
+        /// <summary>The account connected to a debt, if any (open accounts first).</summary>
+        public Account ForDebt(int debtId) => Accounts.Where(a => a.LinkedDebtId == debtId).OrderBy(a => a.IsArchived).FirstOrDefault();
 
         // ---------------------------------------------------------------- transfers / adjustments
 
@@ -334,20 +423,45 @@ namespace CoinTrace.WPF.Services
 
         public void DeleteTransfer(AccountTransfer t) => _transfers.Remove(t);
 
-        public string ValidateTransfer(AccountTransfer d)
+        public const int MaxTransferNoteLength = 200;
+
+        /// <summary>Checks the transfer form and says what is wrong (code + argument), or <see cref="TransferError.None"/>.</summary>
+        public TransferIssue CheckTransfer(AccountTransfer d)
         {
-            if (d == null) return "Nothing to save.";
-            if (!d.FromAccountId.HasValue && !d.ToAccountId.HasValue) return "Pick an account.";
-            if (d.FromAccountId.HasValue && Find(d.FromAccountId) == null) return "The \"from\" account no longer exists.";
-            if (d.ToAccountId.HasValue && Find(d.ToAccountId) == null) return "The \"to\" account no longer exists.";
-            if (d.FromAccountId.HasValue && d.FromAccountId == d.ToAccountId) return "Pick two different accounts.";
-            if (d.Amount <= 0m) return "Amount must be more than 0.";
-            if (d.Fee < 0m) return "The fee can't be negative.";
-            if (d.Date == default) return "Pick the date.";
-            if (d.Date.Date > DateTime.Today) return "The date can't be in the future.";
-            if ((d.Note ?? string.Empty).Trim().Length > 200) return "Note can be at most 200 characters.";
-            return null;
+            if (d == null) return new TransferIssue(TransferError.NothingToSave);
+            if (!d.FromAccountId.HasValue && !d.ToAccountId.HasValue) return new TransferIssue(TransferError.PickAccount);
+            if (d.FromAccountId.HasValue && Find(d.FromAccountId) == null) return new TransferIssue(TransferError.FromMissing);
+            if (d.ToAccountId.HasValue && Find(d.ToAccountId) == null) return new TransferIssue(TransferError.ToMissing);
+            if (d.FromAccountId.HasValue && d.FromAccountId == d.ToAccountId) return new TransferIssue(TransferError.SameAccount);
+            if (d.Amount <= 0m) return new TransferIssue(TransferError.AmountRequired);
+            if (d.Fee < 0m) return new TransferIssue(TransferError.FeeNegative);
+            if (d.Date == default) return new TransferIssue(TransferError.DateMissing);
+            if (d.Date.Date > DateTime.Today) return new TransferIssue(TransferError.DateFuture);
+            if ((d.Note ?? string.Empty).Trim().Length > MaxTransferNoteLength) return new TransferIssue(TransferError.NoteTooLong, MaxTransferNoteLength);
+            return default;
         }
+
+        /// <summary>Developer-facing English text for an issue.</summary>
+        public static string Describe(TransferIssue issue)
+        {
+            switch (issue.Error)
+            {
+                case TransferError.None: return null;
+                case TransferError.NothingToSave: return "Nothing to save.";
+                case TransferError.PickAccount: return "Pick an account.";
+                case TransferError.FromMissing: return "The \"from\" account no longer exists.";
+                case TransferError.ToMissing: return "The \"to\" account no longer exists.";
+                case TransferError.SameAccount: return "Pick two different accounts.";
+                case TransferError.AmountRequired: return "Amount must be more than 0.";
+                case TransferError.FeeNegative: return "The fee can't be negative.";
+                case TransferError.DateMissing: return "Pick the date.";
+                case TransferError.DateFuture: return "The date can't be in the future.";
+                case TransferError.NoteTooLong: return $"Note can be at most {issue.Arg} characters.";
+                default: return "Invalid transfer.";
+            }
+        }
+
+        public string ValidateTransfer(AccountTransfer d) => Describe(CheckTransfer(d));
 
         private static AccountTransfer NormalizeTransfer(AccountTransfer d) => new AccountTransfer
         {
@@ -545,21 +659,121 @@ namespace CoinTrace.WPF.Services
             RefreshBalances();
         }
 
-        public string ValidateDebt(Debt d)
+        /// <summary>Checks the debt form and says what is wrong (code + argument), or <see cref="DebtError.None"/>.</summary>
+        public DebtIssue CheckDebt(Debt d)
         {
-            if (d == null) return "Nothing to save.";
+            if (d == null) return new DebtIssue(DebtError.NothingToSave);
             var name = (d.Name ?? string.Empty).Trim();
-            if (name.Length == 0) return "Give it a name, e.g. \"BPI credit card\" or \"SSS salary loan\".";
-            if (name.Length > MaxNameLength) return $"Name can be at most {MaxNameLength} characters.";
-            if (d.OpeningBalance < 0m) return "The balance can't be negative.";
-            if (d.InterestRate < 0m || d.InterestRate > 200m) return "Yearly interest must be between 0 and 200%.";
-            if (d.MinimumPayment < 0m) return "The minimum payment can't be negative.";
-            if (d.DueDay < 0 || d.DueDay > 31) return "Due day must be 1 to 31 (or empty).";
-            if (d.StartDate == default) return "Pick the date of the balance.";
-            if (d.StartDate.Date > DateTime.Today) return "The balance date can't be in the future.";
-            return null;
+            if (name.Length == 0) return new DebtIssue(DebtError.NameRequired);
+            if (name.Length > MaxNameLength) return new DebtIssue(DebtError.NameTooLong, MaxNameLength);
+            if (d.OpeningBalance < 0m) return new DebtIssue(DebtError.BalanceNegative);
+            if (d.InterestRate < 0m || d.InterestRate > 200m) return new DebtIssue(DebtError.RateRange);
+            if (d.MinimumPayment < 0m) return new DebtIssue(DebtError.MinimumNegative);
+            if (d.DueDay < 0 || d.DueDay > 31) return new DebtIssue(DebtError.DueDayRange);
+            if (d.StartDate == default) return new DebtIssue(DebtError.DateMissing);
+            if (d.StartDate.Date > DateTime.Today) return new DebtIssue(DebtError.DateFuture);
+            return default;
         }
 
+        /// <summary>Developer-facing English text for an issue.</summary>
+        public static string Describe(DebtIssue issue)
+        {
+            switch (issue.Error)
+            {
+                case DebtError.None: return null;
+                case DebtError.NothingToSave: return "Nothing to save.";
+                case DebtError.NameRequired: return "Give it a name, e.g. \"BPI credit card\" or \"SSS salary loan\".";
+                case DebtError.NameTooLong: return $"Name can be at most {issue.Arg} characters.";
+                case DebtError.BalanceNegative: return "The balance can't be negative.";
+                case DebtError.RateRange: return "Yearly interest must be between 0 and 200%.";
+                case DebtError.MinimumNegative: return "The minimum payment can't be negative.";
+                case DebtError.DueDayRange: return "Due day must be 1 to 31 (or empty).";
+                case DebtError.DateMissing: return "Pick the date of the balance.";
+                case DebtError.DateFuture: return "The balance date can't be in the future.";
+                default: return "Invalid debt.";
+            }
+        }
+
+        public string ValidateDebt(Debt d) => Describe(CheckDebt(d));
+
+        /// <summary>Does <paramref name="debt"/> pass the Find choices? (The grid's filter.)</summary>
+        public static bool Matches(Debt debt, DebtFilter filter)
+        {
+            if (debt == null) return false;
+            filter ??= DebtFilter.None;
+
+            if (filter.Kind.HasValue && debt.Kind != filter.Kind.Value) return false;
+            switch (filter.Status)
+            {
+                case DebtStatusFilter.StillOwed: if (debt.IsPaidOff) return false; break;
+                case DebtStatusFilter.DueSoon: if (debt.Status != DebtStatus.DueSoon) return false; break;
+                case DebtStatusFilter.PaidOff: if (!debt.IsPaidOff) return false; break;
+            }
+
+            var search = filter.Text?.Trim();
+            if (string.IsNullOrEmpty(search)) return true;
+            static bool Has(string text, string find) => text != null && text.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0;
+            return Has(debt.Name, search) || Has(debt.Lender, search) || Has(debt.Notes, search)
+                || Has(debt.DisplayId, search) || Has(debt.KindLabel, search);
+        }
+
+        /// <summary>Footer numbers over the debts shown.</summary>
+        public DebtSummary Summarize(IReadOnlyCollection<Debt> visible, DateTime? now = null)
+        {
+            var today = (now ?? DateTime.Today).Date;
+            var monthStart = new DateTime(today.Year, today.Month, 1);
+            var ids = new HashSet<int>(visible.Select(d => d.Id));
+            var open = visible.Where(d => !d.IsPaidOff).ToList();
+            return new DebtSummary(
+                Total: Debts.Count,
+                Shown: visible.Count,
+                StillOwed: open.Count,
+                PaidOff: visible.Count - open.Count,
+                Owed: open.Sum(d => d.Balance),
+                Minimums: open.Sum(d => d.MinimumPayment),
+                PaidThisMonth: Entries.Where(e => e.Kind == DebtEntryKind.Payment && e.Date >= monthStart && ids.Contains(e.DebtId)).Sum(e => e.Amount),
+                PaidTotal: visible.Sum(d => d.Paid));
+        }
+
+        /// <summary>
+        /// The grid plus both payoff plans as an export document; <paramref name="text"/> translates a
+        /// <c>Str_Debt_*</c> key. <paramref name="extra"/> is the planner's extra amount per month.
+        /// </summary>
+        public ExportDocument BuildExport(IReadOnlyList<Debt> rows, decimal extra, string scope, Func<string, string> text)
+        {
+            var doc = new ExportDocument
+            {
+                Title = text("Str_Debt_ExportTitle"),
+                Subtitle = scope + "  ·  " + CoinTrace.WPF.View.ExportHelper.ShownText(rows.Count, Debts.Count, text("Str_Debt_ExportNoun"))
+            };
+            var t = doc.AddSection(text("Str_Debt_ExportDebts"));
+            t.AddColumn(text("Str_Debt_ColDebt"), ExportKind.Text, 1.5).AddColumn(text("Str_Debt_ColType"), ExportKind.Text, 1)
+             .AddColumn(text("Str_Debt_ColLender"), ExportKind.Text, 1.1).AddColumn(text("Str_Debt_ColBalance"), ExportKind.Money, 1)
+             .AddColumn(text("Str_Debt_ColInterest"), ExportKind.Percent, 0.7).AddColumn(text("Str_Debt_ColMinimum"), ExportKind.Money, 0.9)
+             .AddColumn(text("Str_Debt_ColNextDue"), ExportKind.Date, 0.9).AddColumn(text("Str_Debt_ColPaidSoFar"), ExportKind.Money, 1);
+            foreach (var d in rows)
+                t.AddRow(d.Name, d.KindLabel, d.Lender, d.Balance, d.InterestRate, d.MinimumPayment, d.NextDueDate, d.Paid);
+            t.Totals = new object[] { text("Str_Debt_ExportTotal"), null, null, rows.Sum(d => Math.Max(0m, d.Balance)), null,
+                rows.Where(d => !d.IsPaidOff).Sum(d => d.MinimumPayment), null, rows.Sum(d => d.Paid) };
+
+            var open = Open.ToList();
+            if (open.Count > 0)
+            {
+                foreach (var strategy in new[] { PayoffStrategy.Avalanche, PayoffStrategy.Snowball })
+                {
+                    var plan = DebtPlanner.Simulate(open, extra, strategy, DateTime.Today);
+                    var s = doc.AddSection(string.Format(text(strategy == PayoffStrategy.Avalanche ? "Str_Debt_ExportPlanAval" : "Str_Debt_ExportPlanSnow"), Fmt.Money(plan.MonthlyBudget)));
+                    s.AddColumn("#", ExportKind.Number, 0.4).AddColumn(text("Str_Debt_ColDebt"), ExportKind.Text, 1.6)
+                     .AddColumn(text("Str_Debt_ExpPaidOff"), ExportKind.Text, 1).AddColumn(text("Str_Debt_ExpInterestPaid"), ExportKind.Money, 1);
+                    foreach (var r in plan.Debts)
+                        s.AddRow(r.Order, r.Debt.Name, r.PaidOffDate?.ToString("MMM yyyy") ?? "-", r.InterestPaid);
+                    s.Totals = new object[] { null,
+                        plan.Finishes ? string.Format(text("Str_Debt_ExportDebtFree"), plan.DebtFreeDate?.ToString("MMMM yyyy")) : text("Str_Debt_ExportNoFinish"),
+                        null, plan.TotalInterest };
+                }
+            }
+            return doc;
+        }
         private static Debt NormalizeDebt(Debt d) => new Debt
         {
             Name = (d.Name ?? string.Empty).Trim(),
@@ -607,25 +821,48 @@ namespace CoinTrace.WPF.Services
         public decimal BalanceExcluding(Debt debt, DebtEntry editing)
             => debt == null ? 0m : debt.Balance - (editing != null && editing.DebtId == debt.Id ? editing.SignedAmount : 0m);
 
-        public string ValidateEntry(DebtEntry d, DebtEntry editing)
+        public const int MaxEntryNoteLength = 200;
+
+        /// <summary>Checks the payment / charge / interest form and says what is wrong, or <see cref="DebtEntryError.None"/>.</summary>
+        public DebtEntryIssue CheckEntry(DebtEntry d, DebtEntry editing)
         {
-            if (d == null) return "Nothing to save.";
+            if (d == null) return new DebtEntryIssue(DebtEntryError.NothingToSave);
             var debt = Find(d.DebtId);
-            if (debt == null) return "Pick a debt.";
-            if (d.Amount <= 0m) return "Amount must be more than 0.";
-            if (d.Date == default) return "Pick the date.";
-            if (d.Date.Date > DateTime.Today) return "The date can't be in the future.";
-            if (d.Date.Date < debt.StartDate) return $"The date can't be before the debt's starting balance ({Fmt.Date(debt.StartDate)}).";
+            if (debt == null) return new DebtEntryIssue(DebtEntryError.PickDebt);
+            if (d.Amount <= 0m) return new DebtEntryIssue(DebtEntryError.AmountRequired);
+            if (d.Date == default) return new DebtEntryIssue(DebtEntryError.DateMissing);
+            if (d.Date.Date > DateTime.Today) return new DebtEntryIssue(DebtEntryError.DateFuture);
+            if (d.Date.Date < debt.StartDate) return new DebtEntryIssue(DebtEntryError.DateBeforeStart, debt.StartDate);
             if (d.Kind == DebtEntryKind.Payment)
             {
                 var owed = BalanceExcluding(debt, editing);
-                if (owed <= 0m) return $"{debt.Name} is already paid off.";
-                if (d.Amount > owed) return $"That's more than what's owed on {debt.Name} ({Fmt.Money(owed)}).";
+                if (owed <= 0m) return new DebtEntryIssue(DebtEntryError.AlreadyPaid, debt.Name);
+                if (d.Amount > owed) return new DebtEntryIssue(DebtEntryError.AmountTooHigh, owed, debt.Name);
             }
-            if ((d.Note ?? string.Empty).Trim().Length > 200) return "Note can be at most 200 characters.";
-            return null;
+            if ((d.Note ?? string.Empty).Trim().Length > MaxEntryNoteLength) return new DebtEntryIssue(DebtEntryError.NoteTooLong, MaxEntryNoteLength);
+            return default;
         }
 
+        /// <summary>Developer-facing English text for an issue.</summary>
+        public static string Describe(DebtEntryIssue issue)
+        {
+            switch (issue.Error)
+            {
+                case DebtEntryError.None: return null;
+                case DebtEntryError.NothingToSave: return "Nothing to save.";
+                case DebtEntryError.PickDebt: return "Pick a debt.";
+                case DebtEntryError.AmountRequired: return "Amount must be more than 0.";
+                case DebtEntryError.DateMissing: return "Pick the date.";
+                case DebtEntryError.DateFuture: return "The date can't be in the future.";
+                case DebtEntryError.DateBeforeStart: return $"The date can't be before the debt's starting balance ({Fmt.Date((DateTime)issue.Arg)}).";
+                case DebtEntryError.AlreadyPaid: return $"{issue.Arg} is already paid off.";
+                case DebtEntryError.AmountTooHigh: return $"That's more than what's owed on {issue.Arg2} ({Fmt.Money((decimal)issue.Arg)}).";
+                case DebtEntryError.NoteTooLong: return $"Note can be at most {issue.Arg} characters.";
+                default: return "Invalid entry.";
+            }
+        }
+
+        public string ValidateEntry(DebtEntry d, DebtEntry editing) => Describe(CheckEntry(d, editing));
         private DebtEntry NormalizeEntry(DebtEntry d) => new DebtEntry
         {
             DebtId = d.DebtId,

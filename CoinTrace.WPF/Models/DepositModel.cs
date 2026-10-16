@@ -70,7 +70,7 @@ namespace CoinTrace.WPF.Models
         public int? AccountId
         {
             get => _accountId;
-            set => Set(ref _accountId, value.HasValue && value.Value > 0 ? value : null);
+            set { if (Set(ref _accountId, value.HasValue && value.Value > 0 ? value : null)) OnPropertyChanged(nameof(IsTransfer)); }
         }
 
         /// <summary>
@@ -83,6 +83,10 @@ namespace CoinTrace.WPF.Models
             get => _loan;
             set => Set(ref _loan, value);
         }
+
+        /// <summary>How it was paid: true = bank / e-wallet transfer into <see cref="AccountId"/>, false = physical (cash in hand). Worked out from AccountId, so old files keep working.</summary>
+        [JsonIgnore]
+        public bool IsTransfer => AccountId.HasValue;
 
         [JsonIgnore]
         public string DisplayId => $"D-{Id:D4}";

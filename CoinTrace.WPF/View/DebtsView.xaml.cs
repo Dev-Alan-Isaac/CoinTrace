@@ -1,10 +1,11 @@
 using System;
+using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Threading;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Services;
@@ -18,69 +19,196 @@ namespace CoinTrace.WPF.View
     /// payments / new charges / interest move it. A payment can come out of an
     /// account. The sidebar's payoff planner compares paying the smallest balance
     /// first (snowball) with the highest interest first (avalanche) - see DebtPlanner.
+    /// All data work goes through <see cref="DebtManager"/>; this file only drives the UI.
     /// </summary>
     public partial class DebtsView : UserControl
     {
-        private static readonly Brush ErrorBrush = Frozen(Color.FromRgb(0xEF, 0x44, 0x44));
+        private static string T(string key) => Loc.Get("Str_Debt_" + key);
+        private static string T(string key, params object[] args) => Loc.Format("Str_Debt_" + key, args);
+
+        // Filter handlers can fire during InitializeComponent, before later controls exist.
+        private bool _viewConstructed;
 
         private readonly DebtManager _debts = DebtManager.Instance;
+        private readonly ListCollectionView _debtsView;
+        private readonly ListCollectionView _entriesView;
+
         private Debt _editingDebt;
         private DebtEntry _editingEntry;
         private object _pendingDelete;   // Debt or DebtEntry
         private bool _settingKind;
 
-        private sealed class KindChoice
-        {
-            public KindChoice(DebtKind kind) { Kind = kind; }
-            public DebtKind Kind { get; }
-            public override string ToString() => DebtKinds.LabelFor(Kind);
-        }
-
-        private static readonly KindChoice[] Kinds = Enum.GetValues(typeof(DebtKind)).Cast<DebtKind>().Select(k => new KindChoice(k)).ToArray();
-
         public DebtsView()
         {
             InitializeComponent();
-            CmbDebtKind.ItemsSource = Kinds;
+
+            _debtsView = new ListCollectionView(_debts.Debts) { Filter = item => DebtManager.Matches(item as Debt, CurrentFilter()) };
+            // Still owed first (biggest on top), paid-off debts last.
+            _debtsView.SortDescriptions.Add(new SortDescription(nameof(Debt.IsPaidOff), ListSortDirection.Ascending));
+            _debtsView.SortDescriptions.Add(new SortDescription(nameof(Debt.Balance), ListSortDirection.Descending));
+            DataGridDebts.ItemsSource = _debtsView;
+
+            _entriesView = new ListCollectionView(_debts.Entries) { Filter = FilterEntry };
+            _entriesView.SortDescriptions.Add(new SortDescription(nameof(DebtEntry.Date), ListSortDirection.Descending));
+            _entriesView.SortDescriptions.Add(new SortDescription(nameof(DebtEntry.Id), ListSortDirection.Descending));
+            DataGridEntries.ItemsSource = _entriesView;
+
+            CmbDebtKind.ItemsSource = DebtKinds.All;
+
             Loaded += (s, e) => Reload();
+
+            _viewConstructed = true;
         }
 
-        private static Brush Frozen(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
+        private Debt Selected => DataGridDebts.SelectedItem as Debt;
+        private DebtEntry SelectedEntry => DataGridEntries.SelectedItem as DebtEntry;
 
         // ================================================================ load
 
-        private Debt Selected => DataGridDebts.SelectedItem as Debt;
-
+        /// <summary>Re-works every balance, then redraws.</summary>
         private void Reload(Debt select = null)
         {
             Finance.Refresh();
-            var previous = select ?? Selected;
-            var list = _debts.Debts.OrderBy(d => d.IsPaidOff).ThenByDescending(d => d.Balance).ToList();
-            DataGridDebts.ItemsSource = list;
-            DataGridDebts.SelectedItem = list.Contains(previous) ? previous : list.FirstOrDefault();
-            TxtDebtCount.Text = list.Count(d => !d.IsPaidOff).ToString();
+            RefreshAll(select);
+            if (Finance.LastErrors.Count > 0)
+                TxtHeaderHint.Text = T("LoadErrors", string.Join("; ", Finance.LastErrors));
+        }
 
-            var monthStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-            TxtSumOwed.Text = _debts.TotalOwed.ToMoney();
-            TxtSumMinimum.Text = _debts.Open.Sum(d => d.MinimumPayment).ToMoney();
-            TxtSumPaidMonth.Text = _debts.Entries.Where(e => e.Kind == DebtEntryKind.Payment && e.Date >= monthStart).Sum(e => e.Amount).ToMoney();
-            TxtSumOpen.Text = $"{_debts.Open.Count()} of {_debts.Debts.Count}";
+        // ================================================================ filter + summary
 
-            if (list.Count == 0)
+        /// <summary>The Find sidebar choices, read from each item's Tag (not its position).</summary>
+        private DebtFilter CurrentFilter()
+        {
+            // Called by the grid's filter, which can run before the sidebar controls exist.
+            if (!_viewConstructed) return DebtFilter.None;
+
+            DebtKind? kind = Enum.TryParse((CmbKindFilter.SelectedItem as ComboBoxItem)?.Tag as string, out DebtKind k) ? k : (DebtKind?)null;
+            Enum.TryParse((CmbStatusFilter.SelectedItem as ComboBoxItem)?.Tag as string, out DebtStatusFilter status);
+            return new DebtFilter(TxtSearch.Text, kind, status);
+        }
+
+        private bool FilterEntry(object item)
+            => item is DebtEntry entry && Selected != null && entry.DebtId == Selected.Id;
+
+        private void Filter_Changed(object sender, EventArgs e)
+        {
+            if (!_viewConstructed || !IsLoaded) return;
+            RefreshAll();
+        }
+
+        private void BtnClearFilters_Click(object sender, RoutedEventArgs e)
+        {
+            TxtSearch.Text = string.Empty;
+            CmbKindFilter.SelectedIndex = 0;
+            CmbStatusFilter.SelectedIndex = 0;
+            TxtSearch.Focus();
+        }
+
+        private void BtnToggleFind_Click(object sender, RoutedEventArgs e)
+            => UiMotion.FadeVisibility(FindSidebar, FindSidebar.Visibility != Visibility.Visible);
+
+        /// <summary>Sets a number's text and gives it a small pop when the value really changed.</summary>
+        private void SetText(TextBlock label, string text)
+        {
+            if (label.Text == text) return;
+            label.Text = text;
+            if (IsLoaded && label.IsLoaded)
+                UiMotion.Pop(label.Parent is Border pill ? pill : label);
+        }
+
+        private void RefreshAll(Debt select = null)
+        {
+            var selected = select ?? DataGridDebts.SelectedItem;
+
+            _debtsView.Refresh();   // re-sorts too (balances and status change as money moves)
+
+            if (selected != null && _debtsView.Contains(selected))
+                DataGridDebts.SelectedItem = selected;
+            else if (DataGridDebts.SelectedItem == null && _debtsView.Count > 0)
+                DataGridDebts.SelectedIndex = 0;
+
+            var visible = _debtsView.Cast<Debt>().ToList();
+            var summary = _debts.Summarize(visible);
+            int total = summary.Total;
+
+            SetText(TxtDebtCount, summary.Shown == total ? total.ToString() : T("CountOf", summary.Shown, total));
+            SetText(TxtListOwed, summary.Owed.ToMoney());
+            TxtSummaryScope.Text = summary.Shown == total ? T("SummaryAll") : T("SummaryFiltered", summary.Shown, total);
+            SetText(TxtSumCount, summary.Shown.ToString());
+            SetText(TxtSumOwed, summary.Owed.ToMoney());
+            SetText(TxtSumMinimum, summary.Minimums.ToMoney());
+            SetText(TxtSumPaidMonth, summary.PaidThisMonth.ToMoney());
+            SetText(TxtSumOpen, T("SumOpenOf", summary.StillOwed, summary.Shown));
+
+            if (total == 0)
             {
-                TxtEmptyTitle.Text = "No debts - nice!";
-                TxtEmptyHint.Text = "If you owe on a credit card or a loan, click New Debt to track it and plan how to pay it off.";
-                EmptyState.Visibility = Visibility.Visible;
+                TxtEmptyTitle.Text = T("EmptyNoneTitle");
+                TxtEmptyHint.Text = T("EmptyNoneHint");
             }
-            else EmptyState.Visibility = Visibility.Collapsed;
+            else if (visible.Count == 0)
+            {
+                TxtEmptyTitle.Text = T("EmptyNoMatchTitle");
+                TxtEmptyHint.Text = T("EmptyNoMatchHint");
+            }
+            UiMotion.FadeVisibility(EmptyState, visible.Count == 0);
 
-            ShowSelected();
+            RefreshHistory();
+            UpdateSelectionState();
             UpdatePlan();
         }
 
-        private void DataGridDebts_SelectionChanged(object sender, SelectionChangedEventArgs e) => ShowSelected();
+        private void RefreshHistory()
+        {
+            var selectedEntry = DataGridEntries.SelectedItem;
+            _entriesView.Refresh();
+            if (selectedEntry != null && _entriesView.Contains(selectedEntry))
+                DataGridEntries.SelectedItem = selectedEntry;
 
-        private void ShowSelected()
+            var debt = Selected;
+            if (debt == null)
+            {
+                TxtEntriesTitle.Text = T("HistorySelect");
+                return;
+            }
+
+            int count = _entriesView.Count;
+            TxtEntriesTitle.Text = count == 0 ? T("HistoryNone", debt.Name, debt.OpeningBalance.ToMoney(), debt.StartDate.ToDateText())
+                : count == 1 ? T("HistoryOne", debt.Name)
+                : T("HistoryMany", debt.Name, count);
+        }
+
+        // ================================================================ grids
+
+        private void DataGridDebts_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_viewConstructed) return;
+            RefreshHistory();
+            UpdateSelectionState();
+        }
+
+        private void DataGridEntries_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_viewConstructed) return;
+            UpdateSelectionState();
+        }
+
+        private void DataGridDebts_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (RowItem(DataGridDebts, e) is Debt debt) OpenDebt(debt);
+        }
+
+        private void DataGridEntries_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (RowItem(DataGridEntries, e) is DebtEntry entry) OpenEntry(entry, entry.Kind);
+        }
+
+        private static object RowItem(DataGrid grid, MouseButtonEventArgs e)
+        {
+            var source = e.OriginalSource as DependencyObject;
+            return source != null && ItemsControl.ContainerFromElement(grid, source) is DataGridRow row ? row.Item : null;
+        }
+
+        private void UpdateSelectionState()
         {
             var debt = Selected;
             bool has = debt != null;
@@ -89,43 +217,22 @@ namespace CoinTrace.WPF.View
             BtnEditDebt.IsEnabled = has;
             BtnDeleteDebt.IsEnabled = has;
 
+            bool hasEntry = SelectedEntry != null;
+            BtnEditEntry.IsEnabled = hasEntry;
+            BtnDeleteEntry.IsEnabled = hasEntry;
+
             if (!has)
             {
-                TxtEntriesTitle.Text = "History";
-                TxtEntryCount.Text = "0";
-                DataGridEntries.ItemsSource = null;
-                TxtNoEntries.Text = string.Empty;
-                TxtHeaderHint.Text = "Select a debt to record a payment, add a charge, or see its history.";
+                TxtHeaderHint.Text = T("HeaderHintDefault");
                 return;
             }
 
-            var entries = _debts.EntriesFor(debt).OrderByDescending(e => e.Date).ThenByDescending(e => e.Id).ToList();
-            DataGridEntries.ItemsSource = entries;
-            TxtEntriesTitle.Text = $"{debt.Name} - history";
-            TxtEntryCount.Text = entries.Count.ToString();
-            TxtNoEntries.Text = entries.Count == 0 ? $"Started at {debt.OpeningBalance.ToMoney()} on {debt.StartDate.ToDateText()}. No payments or charges yet." : string.Empty;
             TxtHeaderHint.Text = debt.IsPaidOff
-                ? $"{debt.Name} is paid off. {debt.Paid.ToMoney()} paid in total."
-                : $"{debt.Name}: {debt.Balance.ToMoney()} owed"
-                  + (debt.NextDueDate.HasValue ? $" · next due {debt.NextDueDate.ToDateText()}" : string.Empty)
-                  + (debt.MinimumPayment > 0m ? $" · minimum {debt.MinimumPayment.ToMoney()}" : string.Empty)
-                  + (debt.LastPaymentDate.HasValue ? $" · last paid {debt.LastPaymentDate.ToDateText()}" : string.Empty) + ".";
-        }
-
-        private void DataGridDebts_MouseDoubleClick(object sender, MouseButtonEventArgs e)
-        {
-            if (e.OriginalSource is DependencyObject source
-                && ItemsControl.ContainerFromElement(DataGridDebts, source) is DataGridRow row
-                && row.Item is Debt debt)
-                OpenDebt(debt);
-        }
-
-        private void DataGridEntries_MouseDoubleClick(object sender, MouseButtonEventArgs e)
-        {
-            if (e.OriginalSource is DependencyObject source
-                && ItemsControl.ContainerFromElement(DataGridEntries, source) is DataGridRow row
-                && row.Item is DebtEntry entry)
-                OpenEntry(entry, entry.Kind);
+                ? T("HintPaidOff", debt.Name, debt.Paid.ToMoney())
+                : T("HintOwed", debt.Name, debt.Balance.ToMoney())
+                  + (debt.NextDueDate.HasValue ? T("HintNextDue", debt.NextDueDate.ToDateText()) : string.Empty)
+                  + (debt.MinimumPayment > 0m ? T("HintMinimum", debt.MinimumPayment.ToMoney()) : string.Empty)
+                  + (debt.LastPaymentDate.HasValue ? T("HintLastPaid", debt.LastPaymentDate.ToDateText()) : string.Empty);
         }
 
         // ================================================================ planner
@@ -140,6 +247,17 @@ namespace CoinTrace.WPF.View
             if (IsLoaded) UpdatePlan();
         }
 
+        private static string ProblemText(DebtPlanner.Plan plan)
+        {
+            switch (plan.Problem)
+            {
+                case PlanProblem.NoBudget: return T("Problem_NoBudget");
+                case PlanProblem.InterestOnly: return T("Problem_InterestOnly", plan.MonthlyBudget.ToMoney());
+                case PlanProblem.TooLong: return T("Problem_TooLong", plan.MonthlyBudget.ToMoney(), DebtPlanner.MaxMonths / 12);
+                default: return string.Empty;
+            }
+        }
+
         private void UpdatePlan()
         {
             if (!TryAmount(TxtExtra.Text, out var extra)) extra = 0m;
@@ -148,7 +266,7 @@ namespace CoinTrace.WPF.View
             {
                 TxtSnowDate.Text = TxtAvalDate.Text = "-";
                 TxtSnowDetail.Text = TxtAvalDetail.Text = string.Empty;
-                TxtPlanAdvice.Text = _debts.Debts.Count == 0 ? string.Empty : "You're debt-free!";
+                TxtPlanAdvice.Text = _debts.Debts.Count == 0 ? string.Empty : T("AdviceFree");
                 ListPlanOrder.ItemsSource = null;
                 return;
             }
@@ -160,15 +278,13 @@ namespace CoinTrace.WPF.View
             Show(aval, TxtAvalDate, TxtAvalDetail);
 
             if (!snow.Finishes || !aval.Finishes)
-                TxtPlanAdvice.Text = snow.Problem ?? aval.Problem;
+                TxtPlanAdvice.Text = ProblemText(snow.Problem != PlanProblem.None ? snow : aval);
             else if (open.Count == 1)
-                TxtPlanAdvice.Text = $"Paying {snow.MonthlyBudget.ToMoney()} a month clears it in {DebtPlanner.Duration(snow.Months)}.";
+                TxtPlanAdvice.Text = T("AdviceOne", snow.MonthlyBudget.ToMoney(), DebtPlanner.Duration(snow.Months));
             else
             {
                 decimal saved = snow.TotalInterest - aval.TotalInterest;
-                TxtPlanAdvice.Text = saved > 0.5m
-                    ? $"Avalanche saves {saved.ToMoney()} in interest. Snowball clears your first debt sooner, which can keep you motivated."
-                    : "Both orders cost about the same - snowball gives you quicker wins.";
+                TxtPlanAdvice.Text = saved > 0.5m ? T("AdviceAval", saved.ToMoney()) : T("AdviceSame");
             }
 
             var chosen = RbOrderSnow.IsChecked == true ? snow : aval;
@@ -179,44 +295,39 @@ namespace CoinTrace.WPF.View
         {
             if (!plan.Finishes)
             {
-                date.Text = "Never at this rate";
-                detail.Text = $"Paying {plan.MonthlyBudget.ToMoney()} a month.";
+                date.Text = T("PlanNever");
+                detail.Text = T("PlanDetailNever", plan.MonthlyBudget.ToMoney());
                 return;
             }
             date.Text = plan.DebtFreeDate?.ToString("MMMM yyyy") ?? "-";
-            detail.Text = $"Debt-free in {DebtPlanner.Duration(plan.Months)} · {plan.TotalInterest.ToMoney()} interest · {plan.MonthlyBudget.ToMoney()} a month";
-        }
-
-        private static bool TryAmount(string text, out decimal value)
-        {
-            var raw = (text ?? string.Empty).Trim();
-            value = 0m;
-            if (raw.Length == 0) return true;
-            return (decimal.TryParse(raw, NumberStyles.Number, CultureInfo.CurrentCulture, out value)
-                    || decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out value)) && value >= 0m;
+            detail.Text = T("PlanDetail", DebtPlanner.Duration(plan.Months), plan.TotalInterest.ToMoney(), plan.MonthlyBudget.ToMoney());
         }
 
         // ================================================================ overlays
 
-        private bool IsOverlayOpen => OverlayScrim.Visibility == Visibility.Visible;
+        private bool IsOverlayOpen => DebtEditorCard.Visibility == Visibility.Visible
+            || EntryEditorCard.Visibility == Visibility.Visible
+            || DeleteConfirmCard.Visibility == Visibility.Visible;
 
-        private void ShowOverlay(FrameworkElement card)
+        private void ShowOverlay(Border card)
         {
             DebtEditorCard.Visibility = card == DebtEditorCard ? Visibility.Visible : Visibility.Collapsed;
             EntryEditorCard.Visibility = card == EntryEditorCard ? Visibility.Visible : Visibility.Collapsed;
             DeleteConfirmCard.Visibility = card == DeleteConfirmCard ? Visibility.Visible : Visibility.Collapsed;
-            OverlayScrim.Visibility = Visibility.Visible;
+            UiMotion.FadeVisibility(OverlayScrim, true);
+            UiMotion.FadeIn(card, risePx: 10);
         }
 
         private void CloseOverlay()
         {
-            OverlayScrim.Visibility = Visibility.Collapsed;
+            UiMotion.FadeVisibility(OverlayScrim, false);
             DebtEditorCard.Visibility = Visibility.Collapsed;
             EntryEditorCard.Visibility = Visibility.Collapsed;
             DeleteConfirmCard.Visibility = Visibility.Collapsed;
             _editingDebt = null;
             _editingEntry = null;
             _pendingDelete = null;
+            DataGridDebts.Focus();
         }
 
         private void FocusLater(IInputElement element) => Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => element.Focus()));
@@ -225,8 +336,28 @@ namespace CoinTrace.WPF.View
 
         private void DebtsView_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (!IsOverlayOpen) return;
+            if (!IsOverlayOpen)
+            {
+                if (e.Key == Key.Delete)
+                {
+                    if (DataGridEntries.IsKeyboardFocusWithin && SelectedEntry != null)
+                    {
+                        OpenDeleteEntry(SelectedEntry);
+                        e.Handled = true;
+                    }
+                    else if (DataGridDebts.IsKeyboardFocusWithin && Selected != null)
+                    {
+                        OpenDeleteDebt(Selected);
+                        e.Handled = true;
+                    }
+                }
+                return;
+            }
+
             if (e.Key == Key.Escape) { CloseOverlay(); e.Handled = true; return; }
+
+            // Enter confirms - except in multi-line notes, open dropdowns, date boxes or on a
+            // focused button. The delete card is left out: Enter presses the focused button (Cancel).
             if (e.Key != Key.Enter || Keyboard.FocusedElement is Button) return;
 
             if (DebtEditorCard.Visibility == Visibility.Visible && BtnDebtConfirm.IsEnabled
@@ -243,11 +374,43 @@ namespace CoinTrace.WPF.View
             }
         }
 
-        private static void SetMessage(TextBlock target, string text, bool error)
+        // ================================================================ helpers
+
+        private static bool TryAmount(string text, out decimal value)
         {
-            target.Text = text;
-            if (error) target.Foreground = ErrorBrush;
-            else target.SetResourceReference(TextBlock.ForegroundProperty, "SidebarTextMuted");
+            var raw = (text ?? string.Empty).Trim();
+            value = 0m;
+            if (raw.Length == 0) return true;
+            return (decimal.TryParse(raw, NumberStyles.Number, CultureInfo.CurrentCulture, out value)
+                    || decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out value)) && value >= 0m;
+        }
+
+        private static string FormatInput(decimal value) => value.ToString("0.##", CultureInfo.CurrentCulture);
+
+        /// <summary>Message line under a form; the colour is a theme token so it follows Light/Dark.</summary>
+        private static void SetMessage(TextBlock target, string message, string brushKey = null)
+        {
+            target.Text = message;
+            target.SetResourceReference(TextBlock.ForegroundProperty, brushKey ?? "SidebarTextMuted");
+        }
+
+        private static string IssueText(DebtIssue issue)
+        {
+            return issue.Error == DebtError.NameTooLong
+                ? T("Err_" + issue.Error, issue.Arg)
+                : T("Err_" + issue.Error);
+        }
+
+        private static string IssueText(DebtEntryIssue issue)
+        {
+            switch (issue.Error)
+            {
+                case DebtEntryError.DateBeforeStart: return T("EntryErr_DateBeforeStart", ((DateTime)issue.Arg).ToDateText());
+                case DebtEntryError.AlreadyPaid:
+                case DebtEntryError.NoteTooLong: return T("EntryErr_" + issue.Error, issue.Arg);
+                case DebtEntryError.AmountTooHigh: return T("EntryErr_AmountTooHigh", ((decimal)issue.Arg).ToMoney(), issue.Arg2);
+                default: return T("EntryErr_" + issue.Error);
+            }
         }
 
         // ================================================================ debt editor
@@ -263,19 +426,17 @@ namespace CoinTrace.WPF.View
         {
             _editingDebt = debt;
             bool isEdit = debt != null;
-            TxtDebtTitle.Text = isEdit ? "Edit Debt" : "New Debt";
-            TxtDebtSubtitle.Text = isEdit
-                ? $"{debt.DisplayId} · owed now {debt.Balance.ToMoney()}"
-                : "A credit card, a loan you took, money borrowed from family... Enter what you owe today.";
-            BtnDebtConfirm.Content = isEdit ? "Save" : "Add";
+            TxtDebtTitle.Text = isEdit ? T("EditTitle") : T("NewTitle");
+            TxtDebtSubtitle.Text = isEdit ? T("EditSubtitle", debt.DisplayId, debt.Balance.ToMoney()) : T("NewSubtitle");
+            BtnDebtConfirm.Content = isEdit ? Loc.Get("Str_Common_Save") : Loc.Get("Str_Common_Add");
 
             TxtDebtName.Text = debt?.Name ?? string.Empty;
-            CmbDebtKind.SelectedItem = Kinds.First(k => k.Kind == (debt?.Kind ?? DebtKind.CreditCard));
+            CmbDebtKind.SelectedItem = DebtKinds.For(debt?.Kind ?? DebtKind.CreditCard);
             TxtDebtLender.Text = debt?.Lender ?? string.Empty;
-            TxtDebtBalance.Text = isEdit ? debt.OpeningBalance.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty;
+            TxtDebtBalance.Text = isEdit ? FormatInput(debt.OpeningBalance) : string.Empty;
             DpDebtStart.SelectedDate = debt?.StartDate ?? DateTime.Today;
-            TxtDebtRate.Text = isEdit && debt.InterestRate > 0m ? debt.InterestRate.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty;
-            TxtDebtMinimum.Text = isEdit && debt.MinimumPayment > 0m ? debt.MinimumPayment.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty;
+            TxtDebtRate.Text = isEdit && debt.InterestRate > 0m ? FormatInput(debt.InterestRate) : string.Empty;
+            TxtDebtMinimum.Text = isEdit && debt.MinimumPayment > 0m ? FormatInput(debt.MinimumPayment) : string.Empty;
             TxtDebtDueDay.Text = isEdit && debt.DueDay > 0 ? debt.DueDay.ToString(CultureInfo.CurrentCulture) : string.Empty;
             TxtDebtNotes.Text = debt?.Notes ?? string.Empty;
 
@@ -294,26 +455,26 @@ namespace CoinTrace.WPF.View
             BtnDebtConfirm.IsEnabled = false;
             if (!TryAmount(TxtDebtBalance.Text, out var balance) || !TryAmount(TxtDebtRate.Text, out var rate) || !TryAmount(TxtDebtMinimum.Text, out var minimum))
             {
-                SetMessage(TxtDebtValidation, "Amounts must be valid numbers (0 or more).", true);
+                SetMessage(TxtDebtValidation, T("ValAmounts"), "SidebarErrorFg");
                 return null;
             }
             int dueDay = 0;
             var dueText = (TxtDebtDueDay.Text ?? string.Empty).Trim();
             if (dueText.Length > 0 && (!int.TryParse(dueText, out dueDay) || dueDay < 1 || dueDay > 31))
             {
-                SetMessage(TxtDebtValidation, "Due day must be a number from 1 to 31.", true);
+                SetMessage(TxtDebtValidation, T("ValDueDay"), "SidebarErrorFg");
                 return null;
             }
             if (string.IsNullOrWhiteSpace(TxtDebtBalance.Text) && _editingDebt == null)
             {
-                SetMessage(TxtDebtValidation, string.IsNullOrWhiteSpace(TxtDebtName.Text) ? "Give it a name and enter what you owe." : "Enter what you owe today.", false);
+                SetMessage(TxtDebtValidation, string.IsNullOrWhiteSpace(TxtDebtName.Text) ? T("ValPrompt") : T("ValEnterBalance"));
                 return null;
             }
 
             var details = new Debt
             {
                 Name = TxtDebtName.Text,
-                Kind = (CmbDebtKind.SelectedItem as KindChoice)?.Kind ?? DebtKind.Other,
+                Kind = (CmbDebtKind.SelectedItem as DebtKinds.Info)?.Kind ?? DebtKind.Other,
                 Lender = TxtDebtLender.Text,
                 OpeningBalance = balance,
                 StartDate = DpDebtStart.SelectedDate ?? default,
@@ -322,17 +483,18 @@ namespace CoinTrace.WPF.View
                 DueDay = dueDay,
                 Notes = TxtDebtNotes.Text
             };
-            var error = _debts.ValidateDebt(details);
-            if (error != null)
+            var issue = _debts.CheckDebt(details);
+            if (issue.Error != DebtError.None)
             {
-                SetMessage(TxtDebtValidation, error, !string.IsNullOrWhiteSpace(TxtDebtName.Text));
+                // An empty name is just "not filled in yet" - no red.
+                SetMessage(TxtDebtValidation, IssueText(issue), issue.Error == DebtError.NameRequired ? null : "SidebarErrorFg");
                 return null;
             }
 
-            string hint = rate > 0m ? $"{rate:0.##}% a year is about {(balance * rate / 100m / 12m).ToMoney()} interest a month on {balance.ToMoney()}." : "No interest.";
+            string hint = rate > 0m ? T("HintRate", rate.ToString("0.##"), (balance * rate / 100m / 12m).ToMoney(), balance.ToMoney()) : T("HintNoInterest");
             if (minimum > 0m && rate > 0m && minimum <= balance * rate / 100m / 12m)
-                hint += " The minimum doesn't even cover the interest - the balance will grow.";
-            SetMessage(TxtDebtValidation, hint, false);
+                hint += T("HintMinTooLow");
+            SetMessage(TxtDebtValidation, hint);
             BtnDebtConfirm.IsEnabled = true;
             return details;
         }
@@ -351,7 +513,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                SetMessage(TxtDebtValidation, $"Couldn't save: {ex.Message}", true);
+                SetMessage(TxtDebtValidation, T("CouldntSave", ex.Message), "SidebarErrorFg");
                 return;
             }
             CloseOverlay();
@@ -362,6 +524,16 @@ namespace CoinTrace.WPF.View
 
         private void BtnPay_Click(object sender, RoutedEventArgs e) => OpenEntry(null, DebtEntryKind.Payment);
         private void BtnCharge_Click(object sender, RoutedEventArgs e) => OpenEntry(null, DebtEntryKind.Charge);
+
+        private void BtnEditEntry_Click(object sender, RoutedEventArgs e)
+        {
+            if (SelectedEntry != null) OpenEntry(SelectedEntry, SelectedEntry.Kind);
+        }
+
+        private void BtnDeleteEntry_Click(object sender, RoutedEventArgs e)
+        {
+            if (SelectedEntry != null) OpenDeleteEntry(SelectedEntry);
+        }
 
         private DebtEntryKind EntryKind => RbEntryCharge.IsChecked == true ? DebtEntryKind.Charge
             : RbEntryInterest.IsChecked == true ? DebtEntryKind.Interest : DebtEntryKind.Payment;
@@ -380,12 +552,15 @@ namespace CoinTrace.WPF.View
             CmbEntryDebt.ItemsSource = _debts.Debts.OrderBy(d => d.Name).ToList();
             CmbEntryDebt.SelectedItem = isEdit ? entry.Debt : Selected;
             var debt = CmbEntryDebt.SelectedItem as Debt;
-            TxtEntryAmount.Text = isEdit ? entry.Amount.ToString("0.##", CultureInfo.CurrentCulture)
-                : kind == DebtEntryKind.Payment && debt != null && debt.MinimumPayment > 0m ? Math.Min(debt.MinimumPayment, debt.Balance).ToString("0.##", CultureInfo.CurrentCulture)
+            TxtEntryAmount.Text = isEdit ? FormatInput(entry.Amount)
+                : kind == DebtEntryKind.Payment && debt != null && debt.MinimumPayment > 0m ? FormatInput(Math.Min(debt.MinimumPayment, debt.Balance))
                 : string.Empty;
             DpEntryDate.SelectedDate = entry?.Date ?? DateTime.Today;
             var lastAccount = _debts.Entries.Where(x => x.Kind == DebtEntryKind.Payment && x.AccountId.HasValue).OrderByDescending(x => x.Id).FirstOrDefault()?.AccountId;
-            AccountPicker.Fill(CmbEntryAccount, isEdit ? entry.AccountId : kind == DebtEntryKind.Payment ? lastAccount : null);
+            var linked = debt == null ? null : AccountManager.Instance.ForDebt(debt.Id);
+            AccountPicker.Fill(CmbEntryAccount, isEdit ? entry.AccountId
+                : linked != null && !linked.IsArchived ? linked.Id
+                : kind == DebtEntryKind.Payment ? lastAccount : null);
             TxtEntryNote.Text = entry?.Note ?? string.Empty;
             BtnEntryDelete.Visibility = isEdit ? Visibility.Visible : Visibility.Collapsed;
 
@@ -405,14 +580,11 @@ namespace CoinTrace.WPF.View
         private void UpdateEntryKind()
         {
             var kind = EntryKind;
-            bool isEdit = _editingEntry != null;
-            TxtEntryTitle.Text = (isEdit ? "Edit " : string.Empty) + (kind == DebtEntryKind.Payment ? (isEdit ? "payment" : "Record a payment")
-                : kind == DebtEntryKind.Charge ? (isEdit ? "charge" : "Add a charge") : (isEdit ? "interest / fee" : "Add interest or a fee"));
-            TxtEntrySubtitle.Text = kind == DebtEntryKind.Payment ? "Lowers what you owe."
-                : kind == DebtEntryKind.Charge ? "A new purchase on the card, or more money borrowed - raises what you owe."
-                : "Interest or a fee the lender added - raises what you owe.";
+            string name = kind == DebtEntryKind.Payment ? "Pay" : kind == DebtEntryKind.Charge ? "Charge" : "Interest";
+            TxtEntryTitle.Text = T((_editingEntry != null ? "EntryEdit" : "EntryTitle") + name);
+            TxtEntrySubtitle.Text = T("EntrySub" + name);
             PanelEntryAccount.Visibility = kind == DebtEntryKind.Interest ? Visibility.Collapsed : Visibility.Visible;
-            LblEntryAccount.Text = kind == DebtEntryKind.Payment ? "Paid from account" : "Cash received into account (leave empty for card purchases)";
+            LblEntryAccount.Text = T(kind == DebtEntryKind.Payment ? "FieldAccountPay" : "FieldAccountCharge");
             BtnEntryConfirm.Style = (Style)FindResource(kind == DebtEntryKind.Payment ? "SuccessButtonStyle" : "PrimaryButtonStyle");
         }
 
@@ -425,9 +597,9 @@ namespace CoinTrace.WPF.View
         {
             BtnEntryConfirm.IsEnabled = false;
             var debt = CmbEntryDebt.SelectedItem as Debt;
-            if (debt == null) { SetMessage(TxtEntryValidation, "Pick the debt.", false); return null; }
-            if (!TryAmount(TxtEntryAmount.Text, out var amount)) { SetMessage(TxtEntryValidation, "The amount isn't a valid number.", true); return null; }
-            if (amount <= 0m) { SetMessage(TxtEntryValidation, "Enter the amount.", false); return null; }
+            if (debt == null) { SetMessage(TxtEntryValidation, T("ValPickDebt")); return null; }
+            if (!TryAmount(TxtEntryAmount.Text, out var amount)) { SetMessage(TxtEntryValidation, T("ValAmountInvalid"), "SidebarErrorFg"); return null; }
+            if (amount <= 0m) { SetMessage(TxtEntryValidation, T("ValEnterAmount")); return null; }
 
             var kind = EntryKind;
             var details = new DebtEntry
@@ -439,15 +611,15 @@ namespace CoinTrace.WPF.View
                 AccountId = kind == DebtEntryKind.Interest ? null : AccountPicker.SelectedId(CmbEntryAccount),
                 Note = TxtEntryNote.Text
             };
-            var error = _debts.ValidateEntry(details, _editingEntry);
-            if (error != null) { SetMessage(TxtEntryValidation, error, true); return null; }
+            var issue = _debts.CheckEntry(details, _editingEntry);
+            if (issue.Error != DebtEntryError.None) { SetMessage(TxtEntryValidation, IssueText(issue), "SidebarErrorFg"); return null; }
 
             var before = _debts.BalanceExcluding(debt, _editingEntry);
             var after = before + details.SignedAmount;
             var account = AccountManager.Instance.Find(details.AccountId);
-            SetMessage(TxtEntryValidation, $"{debt.Name}: {before.ToMoney()} -> {after.ToMoney()}"
-                + (after <= 0m ? " - paid off!" : string.Empty)
-                + (account != null ? (kind == DebtEntryKind.Payment ? $" · from {account.Name}" : $" · into {account.Name}") : string.Empty), false);
+            SetMessage(TxtEntryValidation, T("PreviewLine", debt.Name, before.ToMoney(), after.ToMoney())
+                + (after <= 0m ? T("PreviewPaidOff") : string.Empty)
+                + (account != null ? T(kind == DebtEntryKind.Payment ? "PreviewFrom" : "PreviewInto", account.Name) : string.Empty));
             BtnEntryConfirm.IsEnabled = true;
             return details;
         }
@@ -466,7 +638,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                SetMessage(TxtEntryValidation, $"Couldn't save: {ex.Message}", true);
+                SetMessage(TxtEntryValidation, T("CouldntSave", ex.Message), "SidebarErrorFg");
                 return;
             }
             CloseOverlay();
@@ -477,13 +649,16 @@ namespace CoinTrace.WPF.View
 
         private void BtnDeleteDebt_Click(object sender, RoutedEventArgs e)
         {
-            var debt = Selected;
-            if (debt == null) return;
+            if (Selected != null) OpenDeleteDebt(Selected);
+        }
+
+        private void OpenDeleteDebt(Debt debt)
+        {
             _pendingDelete = debt;
             int count = _debts.EntriesFor(debt).Count();
-            TxtDeleteTitle.Text = $"Remove {debt.Name}?";
-            TxtDeleteMessage.Text = (debt.IsPaidOff ? $"{debt.Name} is paid off." : $"{debt.Name} still has {debt.Balance.ToMoney()} owed.")
-                + (count > 0 ? $" Its {count} payment(s) and charge(s) will be removed too - and taken off any linked account's history." : string.Empty);
+            TxtDeleteTitle.Text = T("DeleteTitle", debt.Name);
+            TxtDeleteMessage.Text = (debt.IsPaidOff ? T("DeleteMsgPaid", debt.Name) : T("DeleteMsgOwed", debt.Name, debt.Balance.ToMoney()))
+                + (count > 0 ? T("DeleteMsgEntries", count) : string.Empty);
             TxtDeleteError.Visibility = Visibility.Collapsed;
             ShowOverlay(DeleteConfirmCard);
             FocusLater(BtnCancelDelete);
@@ -491,11 +666,14 @@ namespace CoinTrace.WPF.View
 
         private void BtnEntryDelete_Click(object sender, RoutedEventArgs e)
         {
-            var entry = _editingEntry;
-            if (entry == null) return;
+            if (_editingEntry != null) OpenDeleteEntry(_editingEntry);
+        }
+
+        private void OpenDeleteEntry(DebtEntry entry)
+        {
             _pendingDelete = entry;
-            TxtDeleteTitle.Text = "Remove this entry?";
-            TxtDeleteMessage.Text = $"{entry.KindLabel} of {entry.Amount.ToMoney()} on {entry.Date.ToDateText()} will be removed.";
+            TxtDeleteTitle.Text = T("DeleteEntryTitle");
+            TxtDeleteMessage.Text = T("DeleteEntryMsg", entry.KindLabel, entry.Amount.ToMoney(), entry.Date.ToDateText());
             TxtDeleteError.Visibility = Visibility.Collapsed;
             ShowOverlay(DeleteConfirmCard);
             FocusLater(BtnCancelDelete);
@@ -512,7 +690,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                TxtDeleteError.Text = $"Couldn't remove: {ex.Message}";
+                TxtDeleteError.Text = T("CouldntRemove", ex.Message);
                 TxtDeleteError.Visibility = Visibility.Visible;
                 return;
             }
@@ -526,34 +704,11 @@ namespace CoinTrace.WPF.View
 
         private ExportDocument BuildExport()
         {
-            var doc = new ExportDocument { Title = "Debts", Subtitle = $"As of {DateTime.Today.ToDateText()}" };
-            var t = doc.AddSection("Debts");
-            t.AddColumn("Debt", ExportKind.Text, 1.5).AddColumn("Type", ExportKind.Text, 1).AddColumn("Lender", ExportKind.Text, 1.1)
-             .AddColumn("Balance", ExportKind.Money, 1).AddColumn("Interest %", ExportKind.Percent, 0.7).AddColumn("Minimum", ExportKind.Money, 0.9)
-             .AddColumn("Next due", ExportKind.Date, 0.9).AddColumn("Paid so far", ExportKind.Money, 1);
-            var list = DataGridDebts.Items.OfType<Debt>().ToList();
-            foreach (var d in list)
-                t.AddRow(d.Name, d.KindLabel, d.Lender, d.Balance, d.InterestRate, d.MinimumPayment, d.NextDueDate, d.Paid);
-            t.Totals = new object[] { "Total", null, null, list.Sum(d => Math.Max(0m, d.Balance)), null, list.Where(d => !d.IsPaidOff).Sum(d => d.MinimumPayment), null, list.Sum(d => d.Paid) };
-
+            var rows = _debtsView.Cast<Debt>().ToList();
+            var scope = (rows.Count == _debts.Debts.Count ? T("SummaryAll") : T("SummaryFiltered", rows.Count, _debts.Debts.Count))
+                + "  ·  " + DateTime.Today.ToDateText();
             if (!TryAmount(TxtExtra.Text, out var extra)) extra = 0m;
-            var open = _debts.Open.ToList();
-            if (open.Count > 0)
-            {
-                foreach (var strategy in new[] { PayoffStrategy.Avalanche, PayoffStrategy.Snowball })
-                {
-                    var plan = DebtPlanner.Simulate(open, extra, strategy, DateTime.Today);
-                    var s = doc.AddSection(strategy == PayoffStrategy.Avalanche
-                        ? $"Payoff plan: highest interest first ({plan.MonthlyBudget.ToMoney()} a month)"
-                        : $"Payoff plan: smallest balance first ({plan.MonthlyBudget.ToMoney()} a month)");
-                    s.AddColumn("#", ExportKind.Number, 0.4).AddColumn("Debt", ExportKind.Text, 1.6).AddColumn("Paid off", ExportKind.Text, 1)
-                     .AddColumn("Interest paid", ExportKind.Money, 1);
-                    foreach (var r in plan.Debts)
-                        s.AddRow(r.Order, r.Debt.Name, r.PaidOffDate?.ToString("MMM yyyy") ?? "-", r.InterestPaid);
-                    s.Totals = new object[] { null, plan.Finishes ? $"Debt-free {plan.DebtFreeDate:MMMM yyyy}" : "Doesn't finish", null, plan.TotalInterest };
-                }
-            }
-            return doc;
+            return _debts.BuildExport(rows, extra, scope, Loc.Get);
         }
     }
 }

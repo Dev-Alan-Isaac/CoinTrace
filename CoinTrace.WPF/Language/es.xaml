@@ -506,7 +506,12 @@
     <system:String x:Key="Str_Deposit_FieldDate">Fecha de pago *</system:String>
     <system:String x:Key="Str_Deposit_FieldDateTip">El día en que se recibió el dinero</system:String>
     <system:String x:Key="Str_Deposit_FieldAccount">Recibido en la cuenta</system:String>
-    <system:String x:Key="Str_Deposit_FieldAccountTip">Suma el pago al saldo de esa cuenta (página de Cuentas). Opcional.</system:String>
+    <system:String x:Key="Str_Deposit_FieldAccountTip">Suma el pago al saldo de esa cuenta (página de Cuentas).</system:String>
+    <system:String x:Key="Str_Deposit_PayMethod">Pagado por</system:String>
+    <system:String x:Key="Str_Deposit_PayPhysical">Físico (efectivo)</system:String>
+    <system:String x:Key="Str_Deposit_PayTransfer">Transferencia</system:String>
+    <system:String x:Key="Str_Deposit_PickAccount">Elige una cuenta</system:String>
+    <system:String x:Key="Str_Deposit_ValPickAccount">Elige la cuenta donde entró la transferencia.</system:String>
     <system:String x:Key="Str_Deposit_FieldNoteTip">Efectivo, transferencia, número de referencia...</system:String>
     <system:String x:Key="Str_Deposit_PickDate">Elige una fecha</system:String>
     <system:String x:Key="Str_Deposit_ValidationPrompt">Elige un préstamo e ingresa el monto.</system:String>
@@ -1298,4 +1303,390 @@
     <system:String x:Key="Str_Savings_Type_Other" xml:space="preserve">Otro</system:String>
     <system:String x:Key="Str_Savings_OfWord" xml:space="preserve"> de </system:String>
 
+
+    <!--  ================= Accounts page =================  -->
+    <system:String x:Key="Str_Account_Title" xml:space="preserve">Cuentas</system:String>
+    <system:String x:Key="Str_Account_New" xml:space="preserve">Nueva cuenta</system:String>
+    <system:String x:Key="Str_Account_NewTip" xml:space="preserve">Agrega una cartera, cuenta bancaria o billetera electrónica</system:String>
+    <system:String x:Key="Str_Account_EditTip" xml:space="preserve">Cambia el nombre, el saldo inicial, conéctala o ciérrala</system:String>
+    <system:String x:Key="Str_Account_Remove" xml:space="preserve">Quitar</system:String>
+    <system:String x:Key="Str_Account_RemoveTip" xml:space="preserve">Quita la cuenta (o ciérrala si tiene historial)</system:String>
+    <system:String x:Key="Str_Account_Close" xml:space="preserve">Cerrar</system:String>
+    <system:String x:Key="Str_Account_Reopen" xml:space="preserve">Reabrir</system:String>
+    <system:String x:Key="Str_Account_Transfer" xml:space="preserve">Transferir</system:String>
+    <system:String x:Key="Str_Account_TransferTip" xml:space="preserve">Mueve dinero entre dos cuentas (p. ej. banco a GCash)</system:String>
+    <system:String x:Key="Str_Account_Adjust" xml:space="preserve">Meter / sacar</system:String>
+    <system:String x:Key="Str_Account_AdjustTip" xml:space="preserve">Agrega o saca dinero que no es ingreso ni gasto, o corrige un saldo</system:String>
+    <system:String x:Key="Str_Account_HeaderHintDefault" xml:space="preserve">Selecciona una cuenta para ver su historial, transferir dinero, editarla o quitarla.</system:String>
+    <system:String x:Key="Str_Account_HintSelected" xml:space="preserve">{0}: {1} · {2} registro(s) vinculados. Doble clic para editar.</system:String>
+    <system:String x:Key="Str_Account_ExportTip" xml:space="preserve">Guarda lo que se muestra como hoja de cálculo (CSV) o PDF para imprimir</system:String>
+    <system:String x:Key="Str_Account_ToggleTip" xml:space="preserve">Muestra u oculta la búsqueda y los filtros</system:String>
+    <system:String x:Key="Str_Account_FindTitle" xml:space="preserve">Buscar una cuenta</system:String>
+    <system:String x:Key="Str_Account_SearchTip" xml:space="preserve">Parte del nombre, tipo, notas, a qué está conectada o ID (A-0001)</system:String>
+    <system:String x:Key="Str_Account_FilterType" xml:space="preserve">Tipo</system:String>
+    <system:String x:Key="Str_Account_FilterStatus" xml:space="preserve">Estado</system:String>
+    <system:String x:Key="Str_Account_FilterConnected" xml:space="preserve">Conectada a</system:String>
+    <system:String x:Key="Str_Account_All" xml:space="preserve">Todas</system:String>
+    <system:String x:Key="Str_Account_StatusOpen" xml:space="preserve">Abierta</system:String>
+    <system:String x:Key="Str_Account_StatusClosed" xml:space="preserve">Cerrada</system:String>
+    <system:String x:Key="Str_Account_ConnSavings" xml:space="preserve">Una meta de ahorro</system:String>
+    <system:String x:Key="Str_Account_ConnDebt" xml:space="preserve">Una deuda</system:String>
+    <system:String x:Key="Str_Account_ConnNothing" xml:space="preserve">Nada</system:String>
+    <system:String x:Key="Str_Account_Clear" xml:space="preserve">Limpiar</system:String>
+    <system:String x:Key="Str_Account_ClearTip" xml:space="preserve">Limpia la búsqueda y los filtros</system:String>
+    <system:String x:Key="Str_Account_ListTitle" xml:space="preserve">Cuentas</system:String>
+    <system:String x:Key="Str_Account_CountOf" xml:space="preserve">{0} de {1}</system:String>
+    <system:String x:Key="Str_Account_BalancePillTip" xml:space="preserve">Total en las cuentas abiertas que se muestran</system:String>
+    <system:String x:Key="Str_Account_GridTip" xml:space="preserve">Doble clic en una cuenta para editarla</system:String>
+    <system:String x:Key="Str_Account_ColAccount" xml:space="preserve">Cuenta</system:String>
+    <system:String x:Key="Str_Account_ColBalance" xml:space="preserve">Saldo</system:String>
+    <system:String x:Key="Str_Account_ColStarted" xml:space="preserve">Saldo inicial</system:String>
+    <system:String x:Key="Str_Account_ColConnected" xml:space="preserve">Conectada a</system:String>
+    <system:String x:Key="Str_Account_ColRecords" xml:space="preserve">Registros</system:String>
+    <system:String x:Key="Str_Account_ColStatus" xml:space="preserve">Estado</system:String>
+    <system:String x:Key="Str_Account_ColType" xml:space="preserve">Tipo</system:String>
+    <system:String x:Key="Str_Account_ColDate" xml:space="preserve">Fecha</system:String>
+    <system:String x:Key="Str_Account_ColWhat" xml:space="preserve">Qué</system:String>
+    <system:String x:Key="Str_Account_ColDetail" xml:space="preserve">Detalle</system:String>
+    <system:String x:Key="Str_Account_ColKind" xml:space="preserve">Tipo</system:String>
+    <system:String x:Key="Str_Account_ColAmount" xml:space="preserve">Monto</system:String>
+    <system:String x:Key="Str_Account_EmptyNoneTitle" xml:space="preserve">Aún no hay cuentas</system:String>
+    <system:String x:Key="Str_Account_EmptyNoneHint" xml:space="preserve">Agrega tu cartera, cuenta bancaria y billeteras con lo que tienen hoy. Después elige una cuenta al registrar ingresos, gastos, préstamos o ahorros y los saldos se actualizan solos.</system:String>
+    <system:String x:Key="Str_Account_EmptyNoMatchTitle" xml:space="preserve">Ninguna cuenta coincide</system:String>
+    <system:String x:Key="Str_Account_EmptyNoMatchHint" xml:space="preserve">Prueba otra búsqueda o limpia los filtros.</system:String>
+    <system:String x:Key="Str_Account_Summary" xml:space="preserve">Resumen</system:String>
+    <system:String x:Key="Str_Account_SummaryAll" xml:space="preserve">Todas las cuentas</system:String>
+    <system:String x:Key="Str_Account_SummaryFiltered" xml:space="preserve">{0} de {1} cuentas</system:String>
+    <system:String x:Key="Str_Account_SumAccounts" xml:space="preserve">Cuentas</system:String>
+    <system:String x:Key="Str_Account_SumBalance" xml:space="preserve">Saldo total</system:String>
+    <system:String x:Key="Str_Account_SumSavings" xml:space="preserve">Para ahorros</system:String>
+    <system:String x:Key="Str_Account_SumDebt" xml:space="preserve">Para deudas</system:String>
+    <system:String x:Key="Str_Account_SumClosed" xml:space="preserve">Cerradas</system:String>
+    <system:String x:Key="Str_Account_HistoryTitle" xml:space="preserve">Historial</system:String>
+    <system:String x:Key="Str_Account_HistorySelect" xml:space="preserve">Elige una cuenta para ver todo lo que entró y salió.</system:String>
+    <system:String x:Key="Str_Account_HistoryNone" xml:space="preserve">{0}: aún no hay nada vinculado</system:String>
+    <system:String x:Key="Str_Account_HistoryOne" xml:space="preserve">{0}: 1 registro, saldo {1}</system:String>
+    <system:String x:Key="Str_Account_HistoryMany" xml:space="preserve">{0}: {1} registros, saldo {2}</system:String>
+    <system:String x:Key="Str_Account_HistoryEmpty" xml:space="preserve">Elige esta cuenta al agregar ingresos, pagar un gasto, registrar un pago de préstamo o ahorrar, o usa Transferir / Meter / sacar arriba.</system:String>
+    <system:String x:Key="Str_Account_HistoryTip" xml:space="preserve">Doble clic en una transferencia o ajuste para editarlo</system:String>
+    <system:String x:Key="Str_Account_EditEntryTip" xml:space="preserve">Edita la transferencia o ajuste seleccionado</system:String>
+    <system:String x:Key="Str_Account_RemoveEntryTip" xml:space="preserve">Quita la transferencia o ajuste seleccionado</system:String>
+    <system:String x:Key="Str_Account_EditElsewhere" xml:space="preserve">"{0}" es un/a {1}: cámbialo donde se registró ({2}). El saldo aquí se actualiza solo.</system:String>
+    <system:String x:Key="Str_Account_Where_Income" xml:space="preserve">página de Ingresos</system:String>
+    <system:String x:Key="Str_Account_Where_Bill" xml:space="preserve">página de Gastos</system:String>
+    <system:String x:Key="Str_Account_Where_LoanOut" xml:space="preserve">página de Préstamos</system:String>
+    <system:String x:Key="Str_Account_Where_LoanPayment" xml:space="preserve">página de Depósitos</system:String>
+    <system:String x:Key="Str_Account_Where_ToSavings" xml:space="preserve">página de Ahorros</system:String>
+    <system:String x:Key="Str_Account_Where_FromSavings" xml:space="preserve">página de Ahorros</system:String>
+    <system:String x:Key="Str_Account_Where_DebtPayment" xml:space="preserve">página de Deudas</system:String>
+    <system:String x:Key="Str_Account_Where_DebtBorrowed" xml:space="preserve">página de Deudas</system:String>
+    <system:String x:Key="Str_Account_Where_Transfer" xml:space="preserve">aquí</system:String>
+    <system:String x:Key="Str_Account_Where_Adjustment" xml:space="preserve">aquí</system:String>
+    <system:String x:Key="Str_Account_Type_Cash" xml:space="preserve">Efectivo</system:String>
+    <system:String x:Key="Str_Account_Type_Bank" xml:space="preserve">Cuenta bancaria</system:String>
+    <system:String x:Key="Str_Account_Type_EWallet" xml:space="preserve">Billetera electrónica</system:String>
+    <system:String x:Key="Str_Account_Type_Other" xml:space="preserve">Otra</system:String>
+    <system:String x:Key="Str_Account_Src_Income" xml:space="preserve">Ingreso</system:String>
+    <system:String x:Key="Str_Account_Src_Bill" xml:space="preserve">Gasto pagado</system:String>
+    <system:String x:Key="Str_Account_Src_LoanOut" xml:space="preserve">Préstamo dado</system:String>
+    <system:String x:Key="Str_Account_Src_LoanPayment" xml:space="preserve">Pago de préstamo</system:String>
+    <system:String x:Key="Str_Account_Src_ToSavings" xml:space="preserve">A ahorros</system:String>
+    <system:String x:Key="Str_Account_Src_FromSavings" xml:space="preserve">De ahorros</system:String>
+    <system:String x:Key="Str_Account_Src_DebtPayment" xml:space="preserve">Pago de deuda</system:String>
+    <system:String x:Key="Str_Account_Src_DebtBorrowed" xml:space="preserve">Préstamo recibido</system:String>
+    <system:String x:Key="Str_Account_Src_Transfer" xml:space="preserve">Transferencia</system:String>
+    <system:String x:Key="Str_Account_Src_Adjustment" xml:space="preserve">Ajuste</system:String>
+    <system:String x:Key="Str_Account_Mv_Deleted" xml:space="preserve">(cuenta eliminada)</system:String>
+    <system:String x:Key="Str_Account_Mv_UnknownBorrower" xml:space="preserve">(prestatario desconocido)</system:String>
+    <system:String x:Key="Str_Account_Mv_LentTo" xml:space="preserve">Prestado a {0}</system:String>
+    <system:String x:Key="Str_Account_Mv_PaymentFrom" xml:space="preserve">Pago de {0}</system:String>
+    <system:String x:Key="Str_Account_Mv_FromSavings" xml:space="preserve">De ahorros: {0}</system:String>
+    <system:String x:Key="Str_Account_Mv_ToSavings" xml:space="preserve">A ahorros: {0}</system:String>
+    <system:String x:Key="Str_Account_Mv_Paid" xml:space="preserve">Pagado: {0}</system:String>
+    <system:String x:Key="Str_Account_Mv_Borrowed" xml:space="preserve">Recibido: {0}</system:String>
+    <system:String x:Key="Str_Account_Mv_TransferTo" xml:space="preserve">Transferencia a {0}</system:String>
+    <system:String x:Key="Str_Account_Mv_TransferFrom" xml:space="preserve">Transferencia de {0}</system:String>
+    <system:String x:Key="Str_Account_Mv_InclFee" xml:space="preserve">incl. comisión de {0}</system:String>
+    <system:String x:Key="Str_Account_Mv_MoneyAdded" xml:space="preserve">Dinero agregado</system:String>
+    <system:String x:Key="Str_Account_Mv_AddedByHand" xml:space="preserve">Agregado a mano</system:String>
+    <system:String x:Key="Str_Account_Mv_MoneyOut" xml:space="preserve">Dinero retirado</system:String>
+    <system:String x:Key="Str_Account_Mv_OutByHand" xml:space="preserve">Retirado a mano</system:String>
+    <system:String x:Key="Str_Account_KindTransfer" xml:space="preserve">Transferencia</system:String>
+    <system:String x:Key="Str_Account_KindAdded" xml:space="preserve">Agregado</system:String>
+    <system:String x:Key="Str_Account_KindOut" xml:space="preserve">Retirado</system:String>
+    <system:String x:Key="Str_Account_LinkSavings" xml:space="preserve">Ahorro: {0}</system:String>
+    <system:String x:Key="Str_Account_LinkDebt" xml:space="preserve">Deuda: {0}</system:String>
+    <system:String x:Key="Str_Account_LinkNone" xml:space="preserve">Nada</system:String>
+    <system:String x:Key="Str_Account_CloseTip" xml:space="preserve">Cerrar (Esc)</system:String>
+    <system:String x:Key="Str_Account_PickDate" xml:space="preserve">Elige una fecha</system:String>
+    <system:String x:Key="Str_Account_NewTitle" xml:space="preserve">Nueva cuenta</system:String>
+    <system:String x:Key="Str_Account_EditTitle" xml:space="preserve">Editar cuenta</system:String>
+    <system:String x:Key="Str_Account_NewSubtitle" xml:space="preserve">Una cartera, cuenta bancaria o billetera electrónica. Ingresa lo que tiene hoy.</system:String>
+    <system:String x:Key="Str_Account_EditSubtitle" xml:space="preserve">{0} · saldo actual {1}</system:String>
+    <system:String x:Key="Str_Account_FieldType" xml:space="preserve">Tipo</system:String>
+    <system:String x:Key="Str_Account_FieldName" xml:space="preserve">Nombre *</system:String>
+    <system:String x:Key="Str_Account_FieldNameTip" xml:space="preserve">p. ej. Cartera, Ahorros BPI, GCash</system:String>
+    <system:String x:Key="Str_Account_FieldOpening" xml:space="preserve">Saldo de ese día</system:String>
+    <system:String x:Key="Str_Account_FieldOpeningTip" xml:space="preserve">Lo que tiene ahora (o en la fecha que elijas). Puede ser negativo si está sobregirada.</system:String>
+    <system:String x:Key="Str_Account_FieldAsOf" xml:space="preserve">Al día</system:String>
+    <system:String x:Key="Str_Account_OpeningHint" xml:space="preserve">Desde aquí, los ingresos, gastos, pagos de préstamos, ahorros y transferencias vinculados a esta cuenta cambian su saldo solos.</system:String>
+    <system:String x:Key="Str_Account_FieldConnected" xml:space="preserve">Conectada a (opcional)</system:String>
+    <system:String x:Key="Str_Account_FieldConnectedTip" xml:space="preserve">Guarda el dinero de una meta de ahorro, o paga una deuda, desde esta cuenta.</system:String>
+    <system:String x:Key="Str_Account_ConnectedHint" xml:space="preserve">Los diálogos de ahorros y deudas elegirán esta cuenta por ti.</system:String>
+    <system:String x:Key="Str_Account_FieldNotes" xml:space="preserve">Notas</system:String>
+    <system:String x:Key="Str_Account_ClosedCheck" xml:space="preserve">Cerrada: ocúltala de los selectores de cuenta (el historial se conserva)</system:String>
+    <system:String x:Key="Str_Account_ValPrompt" xml:space="preserve">Ponle un nombre y su saldo inicial.</system:String>
+    <system:String x:Key="Str_Account_ValBalanceNumber" xml:space="preserve">El saldo no es un número válido.</system:String>
+    <system:String x:Key="Str_Account_ValBalanceBecomes" xml:space="preserve">El saldo pasará a ser {0}.</system:String>
+    <system:String x:Key="Str_Account_CouldntSave" xml:space="preserve">No se pudo guardar: {0}</system:String>
+    <system:String x:Key="Str_Account_CouldntReopen" xml:space="preserve">No se pudo reabrir: {0}</system:String>
+    <system:String x:Key="Str_Account_LoadErrors" xml:space="preserve">No se pudieron cargar algunos datos: {0}</system:String>
+    <system:String x:Key="Str_Account_Err_NothingToSave" xml:space="preserve">No hay nada que guardar.</system:String>
+    <system:String x:Key="Str_Account_Err_NameRequired" xml:space="preserve">Ponle un nombre, p. ej. "Cartera", "Ahorros BPI" o "GCash".</system:String>
+    <system:String x:Key="Str_Account_Err_NameTooLong" xml:space="preserve">El nombre puede tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_Account_Err_NameTaken" xml:space="preserve">Ya existe una cuenta llamada "{0}".</system:String>
+    <system:String x:Key="Str_Account_Err_DateMissing" xml:space="preserve">Elige la fecha del saldo inicial.</system:String>
+    <system:String x:Key="Str_Account_ModeTransfer" xml:space="preserve">Transferir</system:String>
+    <system:String x:Key="Str_Account_ModeAdd" xml:space="preserve">Meter dinero</system:String>
+    <system:String x:Key="Str_Account_ModeOut" xml:space="preserve">Sacar</system:String>
+    <system:String x:Key="Str_Account_FieldFrom" xml:space="preserve">Desde</system:String>
+    <system:String x:Key="Str_Account_FieldTo" xml:space="preserve">Hacia</system:String>
+    <system:String x:Key="Str_Account_FieldAmount" xml:space="preserve">Monto *</system:String>
+    <system:String x:Key="Str_Account_FieldFee" xml:space="preserve">Comisión</system:String>
+    <system:String x:Key="Str_Account_FieldFeeTip" xml:space="preserve">Comisión de transferencia que sale de la cuenta de origen (p. ej. 15). Opcional.</system:String>
+    <system:String x:Key="Str_Account_FieldDate" xml:space="preserve">Fecha *</system:String>
+    <system:String x:Key="Str_Account_FieldNote" xml:space="preserve">Nota</system:String>
+    <system:String x:Key="Str_Account_FieldNoteTip" xml:space="preserve">p. ej. Depósito en 7-Eleven, Corrección de saldo</system:String>
+    <system:String x:Key="Str_Account_PickAccount" xml:space="preserve">Elige una cuenta</system:String>
+    <system:String x:Key="Str_Account_TrTitleTransfer" xml:space="preserve">Transferir</system:String>
+    <system:String x:Key="Str_Account_TrTitleAdd" xml:space="preserve">Meter dinero</system:String>
+    <system:String x:Key="Str_Account_TrTitleOut" xml:space="preserve">Sacar dinero</system:String>
+    <system:String x:Key="Str_Account_TrEditTransfer" xml:space="preserve">Editar transferencia</system:String>
+    <system:String x:Key="Str_Account_TrEditAdd" xml:space="preserve">Editar dinero agregado</system:String>
+    <system:String x:Key="Str_Account_TrEditOut" xml:space="preserve">Editar dinero retirado</system:String>
+    <system:String x:Key="Str_Account_TrSubTransfer" xml:space="preserve">Mueve dinero entre dos de tus cuentas.</system:String>
+    <system:String x:Key="Str_Account_TrSubAdd" xml:space="preserve">Dinero que no es ingreso: una corrección, efectivo que encontraste, un reembolso que no registras como ingreso.</system:String>
+    <system:String x:Key="Str_Account_TrSubOut" xml:space="preserve">Dinero que no es un gasto: una corrección, efectivo gastado que no registrarás como gasto.</system:String>
+    <system:String x:Key="Str_Account_RemoveEntry" xml:space="preserve">Quitar este movimiento</system:String>
+    <system:String x:Key="Str_Account_ValAmounts" xml:space="preserve">Los montos deben ser números válidos (0 o más).</system:String>
+    <system:String x:Key="Str_Account_ValPickBoth" xml:space="preserve">Elige ambas cuentas.</system:String>
+    <system:String x:Key="Str_Account_ValEnterAmount" xml:space="preserve">Ingresa el monto.</system:String>
+    <system:String x:Key="Str_Account_PreviewTransfer" xml:space="preserve">{0} -{1} · {2} +{3}</system:String>
+    <system:String x:Key="Str_Account_PreviewAdd" xml:space="preserve">{0} +{1}</system:String>
+    <system:String x:Key="Str_Account_PreviewOut" xml:space="preserve">{0} -{1}</system:String>
+    <system:String x:Key="Str_Account_TrErr_NothingToSave" xml:space="preserve">No hay nada que guardar.</system:String>
+    <system:String x:Key="Str_Account_TrErr_PickAccount" xml:space="preserve">Elige una cuenta.</system:String>
+    <system:String x:Key="Str_Account_TrErr_FromMissing" xml:space="preserve">La cuenta de origen ya no existe.</system:String>
+    <system:String x:Key="Str_Account_TrErr_ToMissing" xml:space="preserve">La cuenta de destino ya no existe.</system:String>
+    <system:String x:Key="Str_Account_TrErr_SameAccount" xml:space="preserve">Elige dos cuentas distintas.</system:String>
+    <system:String x:Key="Str_Account_TrErr_AmountRequired" xml:space="preserve">El monto debe ser mayor que 0.</system:String>
+    <system:String x:Key="Str_Account_TrErr_FeeNegative" xml:space="preserve">La comisión no puede ser negativa.</system:String>
+    <system:String x:Key="Str_Account_TrErr_DateMissing" xml:space="preserve">Elige la fecha.</system:String>
+    <system:String x:Key="Str_Account_TrErr_DateFuture" xml:space="preserve">La fecha no puede ser futura.</system:String>
+    <system:String x:Key="Str_Account_TrErr_NoteTooLong" xml:space="preserve">La nota puede tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_Account_DeleteTitle" xml:space="preserve">¿Quitar {0}?</system:String>
+    <system:String x:Key="Str_Account_CloseTitle" xml:space="preserve">¿Cerrar {0}?</system:String>
+    <system:String x:Key="Str_Account_DeleteMsg" xml:space="preserve">{0} no tiene nada vinculado y se quitará.</system:String>
+    <system:String x:Key="Str_Account_CloseMsg" xml:space="preserve">{0} tiene {1} registro(s) vinculados, así que no se puede eliminar sin perder el historial. Al cerrarla se oculta de los selectores y del total; puedes reabrirla cuando quieras.</system:String>
+    <system:String x:Key="Str_Account_DeleteEntryTitle" xml:space="preserve">¿Quitar este movimiento?</system:String>
+    <system:String x:Key="Str_Account_DeleteEntryMsg" xml:space="preserve">{0} de {1} del {2} se quitará y los saldos se restablecerán.</system:String>
+    <system:String x:Key="Str_Account_ExportTitle" xml:space="preserve">Cuentas</system:String>
+    <system:String x:Key="Str_Account_ExportNoun" xml:space="preserve">cuenta</system:String>
+    <system:String x:Key="Str_Account_ExportAccounts" xml:space="preserve">Cuentas</system:String>
+    <system:String x:Key="Str_Account_ExportHistory" xml:space="preserve">{0} - historial</system:String>
+    <system:String x:Key="Str_Account_ExpStarted" xml:space="preserve">Saldo inicial</system:String>
+    <system:String x:Key="Str_Account_ExportTotal" xml:space="preserve">Total (abiertas)</system:String>
+
+    <!--  ================= Debts page =================  -->
+    <system:String x:Key="Str_Debt_Title" xml:space="preserve">Deudas</system:String>
+    <system:String x:Key="Str_Debt_New" xml:space="preserve">Nueva deuda</system:String>
+    <system:String x:Key="Str_Debt_NewTip" xml:space="preserve">Agrega una tarjeta de crédito o un préstamo que debes</system:String>
+    <system:String x:Key="Str_Debt_EditTip" xml:space="preserve">Edita la deuda seleccionada (o haz doble clic en ella)</system:String>
+    <system:String x:Key="Str_Debt_Remove" xml:space="preserve">Quitar</system:String>
+    <system:String x:Key="Str_Debt_RemoveTip" xml:space="preserve">Quita la deuda y su historial</system:String>
+    <system:String x:Key="Str_Debt_Pay" xml:space="preserve">Pagar</system:String>
+    <system:String x:Key="Str_Debt_PayTip" xml:space="preserve">Registra un pago en la deuda seleccionada</system:String>
+    <system:String x:Key="Str_Debt_Charge" xml:space="preserve">Cargo</system:String>
+    <system:String x:Key="Str_Debt_ChargeTip" xml:space="preserve">Agrega una compra nueva, más dinero prestado, o intereses / comisiones</system:String>
+    <system:String x:Key="Str_Debt_HeaderHintDefault" xml:space="preserve">Selecciona una deuda para registrar un pago, agregar un cargo o ver su historial.</system:String>
+    <system:String x:Key="Str_Debt_HintPaidOff" xml:space="preserve">{0} está pagada. {1} pagados en total.</system:String>
+    <system:String x:Key="Str_Debt_HintOwed" xml:space="preserve">{0}: {1} por pagar</system:String>
+    <system:String x:Key="Str_Debt_HintNextDue" xml:space="preserve"> · próximo vencimiento {0}</system:String>
+    <system:String x:Key="Str_Debt_HintMinimum" xml:space="preserve"> · mínimo {0}</system:String>
+    <system:String x:Key="Str_Debt_HintLastPaid" xml:space="preserve"> · último pago {0}</system:String>
+    <system:String x:Key="Str_Debt_ExportTip" xml:space="preserve">Guarda lo que se muestra como hoja de cálculo (CSV) o PDF para imprimir</system:String>
+    <system:String x:Key="Str_Debt_ToggleTip" xml:space="preserve">Muestra u oculta la búsqueda, los filtros y el plan de pago</system:String>
+    <system:String x:Key="Str_Debt_FindTitle" xml:space="preserve">Buscar una deuda</system:String>
+    <system:String x:Key="Str_Debt_SearchTip" xml:space="preserve">Parte del nombre, acreedor, notas, tipo o ID (DB-0001)</system:String>
+    <system:String x:Key="Str_Debt_FilterType" xml:space="preserve">Tipo</system:String>
+    <system:String x:Key="Str_Debt_FilterStatus" xml:space="preserve">Estado</system:String>
+    <system:String x:Key="Str_Debt_All" xml:space="preserve">Todas</system:String>
+    <system:String x:Key="Str_Debt_StillOwed" xml:space="preserve">Por pagar</system:String>
+    <system:String x:Key="Str_Debt_DueSoon" xml:space="preserve">Vence pronto</system:String>
+    <system:String x:Key="Str_Debt_PaidOff" xml:space="preserve">Pagadas</system:String>
+    <system:String x:Key="Str_Debt_Clear" xml:space="preserve">Limpiar</system:String>
+    <system:String x:Key="Str_Debt_ClearTip" xml:space="preserve">Limpia la búsqueda y los filtros</system:String>
+    <system:String x:Key="Str_Debt_ListTitle" xml:space="preserve">Lo que debes</system:String>
+    <system:String x:Key="Str_Debt_CountOf" xml:space="preserve">{0} de {1}</system:String>
+    <system:String x:Key="Str_Debt_OwedPillTip" xml:space="preserve">Total por pagar de las deudas que se muestran</system:String>
+    <system:String x:Key="Str_Debt_GridTip" xml:space="preserve">Doble clic en una deuda para editarla</system:String>
+    <system:String x:Key="Str_Debt_ColDebt" xml:space="preserve">Deuda</system:String>
+    <system:String x:Key="Str_Debt_ColType" xml:space="preserve">Tipo</system:String>
+    <system:String x:Key="Str_Debt_ColLender" xml:space="preserve">Acreedor</system:String>
+    <system:String x:Key="Str_Debt_ColBalance" xml:space="preserve">Saldo</system:String>
+    <system:String x:Key="Str_Debt_ColInterest" xml:space="preserve">Interés</system:String>
+    <system:String x:Key="Str_Debt_ColInterestTip" xml:space="preserve">Tasa anual</system:String>
+    <system:String x:Key="Str_Debt_ColMinimum" xml:space="preserve">Mínimo</system:String>
+    <system:String x:Key="Str_Debt_ColNextDue" xml:space="preserve">Próximo pago</system:String>
+    <system:String x:Key="Str_Debt_ColProgress" xml:space="preserve">Pagado</system:String>
+    <system:String x:Key="Str_Debt_ColStatus" xml:space="preserve">Estado</system:String>
+    <system:String x:Key="Str_Debt_ColPaidSoFar" xml:space="preserve">Pagado hasta hoy</system:String>
+    <system:String x:Key="Str_Debt_Kind_CreditCard" xml:space="preserve">Tarjeta de crédito</system:String>
+    <system:String x:Key="Str_Debt_Kind_PersonalLoan" xml:space="preserve">Préstamo personal</system:String>
+    <system:String x:Key="Str_Debt_Kind_BankLoan" xml:space="preserve">Préstamo bancario / de nómina</system:String>
+    <system:String x:Key="Str_Debt_Kind_Family" xml:space="preserve">Familia / amigos</system:String>
+    <system:String x:Key="Str_Debt_Kind_Other" xml:space="preserve">Otra</system:String>
+    <system:String x:Key="Str_Debt_Status_Open" xml:space="preserve">Abierta</system:String>
+    <system:String x:Key="Str_Debt_Status_DueSoon" xml:space="preserve">Vence pronto</system:String>
+    <system:String x:Key="Str_Debt_Status_PaidOff" xml:space="preserve">Pagada</system:String>
+    <system:String x:Key="Str_Debt_EntryKind_Payment" xml:space="preserve">Pago</system:String>
+    <system:String x:Key="Str_Debt_EntryKind_Charge" xml:space="preserve">Cargo nuevo</system:String>
+    <system:String x:Key="Str_Debt_EntryKind_Interest" xml:space="preserve">Interés / comisión</system:String>
+    <system:String x:Key="Str_Debt_EmptyNoneTitle" xml:space="preserve">Sin deudas, ¡bien!</system:String>
+    <system:String x:Key="Str_Debt_EmptyNoneHint" xml:space="preserve">Si debes en una tarjeta de crédito o un préstamo, pulsa Nueva deuda para llevar el control y planear cómo pagarla.</system:String>
+    <system:String x:Key="Str_Debt_EmptyNoMatchTitle" xml:space="preserve">Ninguna deuda coincide</system:String>
+    <system:String x:Key="Str_Debt_EmptyNoMatchHint" xml:space="preserve">Prueba otra búsqueda o limpia los filtros.</system:String>
+    <system:String x:Key="Str_Debt_Summary" xml:space="preserve">Resumen</system:String>
+    <system:String x:Key="Str_Debt_SummaryAll" xml:space="preserve">Todas las deudas</system:String>
+    <system:String x:Key="Str_Debt_SummaryFiltered" xml:space="preserve">{0} de {1} deudas</system:String>
+    <system:String x:Key="Str_Debt_SumDebts" xml:space="preserve">Deudas</system:String>
+    <system:String x:Key="Str_Debt_SumOwed" xml:space="preserve">Total por pagar</system:String>
+    <system:String x:Key="Str_Debt_SumMinimum" xml:space="preserve">Mínimos / mes</system:String>
+    <system:String x:Key="Str_Debt_SumPaidMonth" xml:space="preserve">Pagado este mes</system:String>
+    <system:String x:Key="Str_Debt_SumOpen" xml:space="preserve">Aún abiertas</system:String>
+    <system:String x:Key="Str_Debt_SumOpenOf" xml:space="preserve">{0} de {1}</system:String>
+    <system:String x:Key="Str_Debt_HistoryTitle" xml:space="preserve">Historial</system:String>
+    <system:String x:Key="Str_Debt_HistorySelect" xml:space="preserve">Elige una deuda para ver sus pagos y cargos.</system:String>
+    <system:String x:Key="Str_Debt_HistoryNone" xml:space="preserve">{0}: empezó en {1} el {2}; aún sin pagos ni cargos</system:String>
+    <system:String x:Key="Str_Debt_HistoryOne" xml:space="preserve">{0}: 1 movimiento</system:String>
+    <system:String x:Key="Str_Debt_HistoryMany" xml:space="preserve">{0}: {1} movimientos</system:String>
+    <system:String x:Key="Str_Debt_HistoryTip" xml:space="preserve">Doble clic en un movimiento para editarlo o quitarlo</system:String>
+    <system:String x:Key="Str_Debt_EditEntryTip" xml:space="preserve">Edita el movimiento seleccionado</system:String>
+    <system:String x:Key="Str_Debt_RemoveEntryTip" xml:space="preserve">Quita el movimiento seleccionado</system:String>
+    <system:String x:Key="Str_Debt_ColDate" xml:space="preserve">Fecha</system:String>
+    <system:String x:Key="Str_Debt_ColEntryType" xml:space="preserve">Tipo</system:String>
+    <system:String x:Key="Str_Debt_ColChange" xml:space="preserve">Cambio</system:String>
+    <system:String x:Key="Str_Debt_ColAccount" xml:space="preserve">Cuenta</system:String>
+    <system:String x:Key="Str_Debt_ColNote" xml:space="preserve">Nota</system:String>
+    <system:String x:Key="Str_Debt_PlannerTitle" xml:space="preserve">Plan de pago</system:String>
+    <system:String x:Key="Str_Debt_PlannerIntro" xml:space="preserve">Paga cada mínimo, más un extra cada mes en una deuda a la vez. Cuando una deuda termina, su pago pasa a la siguiente.</system:String>
+    <system:String x:Key="Str_Debt_PlannerExtra" xml:space="preserve">Extra al mes, además de los mínimos</system:String>
+    <system:String x:Key="Str_Debt_PlannerExtraTip" xml:space="preserve">p. ej. 2000</system:String>
+    <system:String x:Key="Str_Debt_PlanSnow" xml:space="preserve">Menor saldo primero (bola de nieve)</system:String>
+    <system:String x:Key="Str_Debt_PlanAval" xml:space="preserve">Mayor interés primero (avalancha)</system:String>
+    <system:String x:Key="Str_Debt_OrderSnow" xml:space="preserve">Orden bola de nieve</system:String>
+    <system:String x:Key="Str_Debt_OrderAval" xml:space="preserve">Orden avalancha</system:String>
+    <system:String x:Key="Str_Debt_PlanNever" xml:space="preserve">Nunca a este ritmo</system:String>
+    <system:String x:Key="Str_Debt_PlanDetailNever" xml:space="preserve">Pagando {0} al mes.</system:String>
+    <system:String x:Key="Str_Debt_PlanDetail" xml:space="preserve">Sin deudas en {0} · {1} de interés · {2} al mes</system:String>
+    <system:String x:Key="Str_Debt_AdviceFree" xml:space="preserve">¡Estás libre de deudas!</system:String>
+    <system:String x:Key="Str_Debt_AdviceOne" xml:space="preserve">Pagando {0} al mes la liquidas en {1}.</system:String>
+    <system:String x:Key="Str_Debt_AdviceAval" xml:space="preserve">La avalancha ahorra {0} en intereses. La bola de nieve liquida tu primera deuda antes, lo que puede mantenerte motivado.</system:String>
+    <system:String x:Key="Str_Debt_AdviceSame" xml:space="preserve">Ambos órdenes cuestan casi lo mismo; la bola de nieve da victorias más rápidas.</system:String>
+    <system:String x:Key="Str_Debt_PlanNote" xml:space="preserve">Es una estimación: el interés se cobra cada mes a la tasa anual / 12 y no se cuentan los cargos nuevos.</system:String>
+    <system:String x:Key="Str_Debt_Problem_NoBudget" xml:space="preserve">Ingresa un pago mínimo para tus deudas (o un extra) para que haya algo que pagar cada mes.</system:String>
+    <system:String x:Key="Str_Debt_Problem_InterestOnly" xml:space="preserve">{0} al mes no cubre el interés, así que la deuda sigue creciendo. Paga más cada mes.</system:String>
+    <system:String x:Key="Str_Debt_Problem_TooLong" xml:space="preserve">A {0} al mes esto toma más de {1} años. Paga más cada mes.</system:String>
+    <system:String x:Key="Str_Debt_DurNow" xml:space="preserve">ahora</system:String>
+    <system:String x:Key="Str_Debt_DurYear" xml:space="preserve">1 año</system:String>
+    <system:String x:Key="Str_Debt_DurYears" xml:space="preserve">{0} años</system:String>
+    <system:String x:Key="Str_Debt_DurMonth" xml:space="preserve">1 mes</system:String>
+    <system:String x:Key="Str_Debt_DurMonths" xml:space="preserve">{0} meses</system:String>
+    <system:String x:Key="Str_Debt_CloseTip" xml:space="preserve">Cerrar (Esc)</system:String>
+    <system:String x:Key="Str_Debt_PickDate" xml:space="preserve">Elige una fecha</system:String>
+    <system:String x:Key="Str_Debt_CouldntSave" xml:space="preserve">No se pudo guardar: {0}</system:String>
+    <system:String x:Key="Str_Debt_CouldntRemove" xml:space="preserve">No se pudo quitar: {0}</system:String>
+    <system:String x:Key="Str_Debt_LoadErrors" xml:space="preserve">No se pudieron cargar algunos datos: {0}</system:String>
+    <system:String x:Key="Str_Debt_NewTitle" xml:space="preserve">Nueva deuda</system:String>
+    <system:String x:Key="Str_Debt_EditTitle" xml:space="preserve">Editar deuda</system:String>
+    <system:String x:Key="Str_Debt_NewSubtitle" xml:space="preserve">Una tarjeta de crédito, un préstamo, dinero prestado por familia... Ingresa lo que debes hoy.</system:String>
+    <system:String x:Key="Str_Debt_EditSubtitle" xml:space="preserve">{0} · debes ahora {1}</system:String>
+    <system:String x:Key="Str_Debt_FieldName" xml:space="preserve">Nombre *</system:String>
+    <system:String x:Key="Str_Debt_FieldNameTip" xml:space="preserve">p. ej. Visa BPI, préstamo SSS, Tita Nena</system:String>
+    <system:String x:Key="Str_Debt_FieldType" xml:space="preserve">Tipo</system:String>
+    <system:String x:Key="Str_Debt_FieldLender" xml:space="preserve">Acreedor</system:String>
+    <system:String x:Key="Str_Debt_FieldLenderTip" xml:space="preserve">Banco o persona (opcional)</system:String>
+    <system:String x:Key="Str_Debt_FieldBalance" xml:space="preserve">Saldo adeudado *</system:String>
+    <system:String x:Key="Str_Debt_FieldAsOf" xml:space="preserve">Al día</system:String>
+    <system:String x:Key="Str_Debt_FieldRate" xml:space="preserve">Interés anual %</system:String>
+    <system:String x:Key="Str_Debt_FieldRateTip" xml:space="preserve">Tarjetas de crédito en Filipinas: cerca de 36-42% al año (3-3.5% al mes x 12)</system:String>
+    <system:String x:Key="Str_Debt_FieldMinimum" xml:space="preserve">Pago mínimo</system:String>
+    <system:String x:Key="Str_Debt_FieldMinimumTip" xml:space="preserve">Lo mínimo que debes pagar cada mes</system:String>
+    <system:String x:Key="Str_Debt_FieldDueDay" xml:space="preserve">Día de pago del mes</system:String>
+    <system:String x:Key="Str_Debt_FieldDueDayTip" xml:space="preserve">p. ej. 15 (opcional)</system:String>
+    <system:String x:Key="Str_Debt_FieldNotes" xml:space="preserve">Notas</system:String>
+    <system:String x:Key="Str_Debt_ValPrompt" xml:space="preserve">Ponle un nombre e ingresa lo que debes.</system:String>
+    <system:String x:Key="Str_Debt_ValEnterBalance" xml:space="preserve">Ingresa lo que debes hoy.</system:String>
+    <system:String x:Key="Str_Debt_ValAmounts" xml:space="preserve">Los montos deben ser números válidos (0 o más).</system:String>
+    <system:String x:Key="Str_Debt_ValDueDay" xml:space="preserve">El día de pago debe ser un número del 1 al 31.</system:String>
+    <system:String x:Key="Str_Debt_HintRate" xml:space="preserve">{0}% al año son unos {1} de interés al mes sobre {2}.</system:String>
+    <system:String x:Key="Str_Debt_HintNoInterest" xml:space="preserve">Sin interés.</system:String>
+    <system:String x:Key="Str_Debt_HintMinTooLow" xml:space="preserve"> El mínimo ni siquiera cubre el interés: el saldo va a crecer.</system:String>
+    <system:String x:Key="Str_Debt_Err_NothingToSave" xml:space="preserve">No hay nada que guardar.</system:String>
+    <system:String x:Key="Str_Debt_Err_NameRequired" xml:space="preserve">Ponle un nombre, p. ej. tarjeta BPI o préstamo SSS.</system:String>
+    <system:String x:Key="Str_Debt_Err_NameTooLong" xml:space="preserve">El nombre puede tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_Debt_Err_BalanceNegative" xml:space="preserve">El saldo no puede ser negativo.</system:String>
+    <system:String x:Key="Str_Debt_Err_RateRange" xml:space="preserve">El interés anual debe estar entre 0 y 200%.</system:String>
+    <system:String x:Key="Str_Debt_Err_MinimumNegative" xml:space="preserve">El pago mínimo no puede ser negativo.</system:String>
+    <system:String x:Key="Str_Debt_Err_DueDayRange" xml:space="preserve">El día de pago debe ser de 1 a 31 (o vacío).</system:String>
+    <system:String x:Key="Str_Debt_Err_DateMissing" xml:space="preserve">Elige la fecha del saldo.</system:String>
+    <system:String x:Key="Str_Debt_Err_DateFuture" xml:space="preserve">La fecha del saldo no puede ser futura.</system:String>
+    <system:String x:Key="Str_Debt_EntryTitlePay" xml:space="preserve">Registrar un pago</system:String>
+    <system:String x:Key="Str_Debt_EntryTitleCharge" xml:space="preserve">Agregar un cargo</system:String>
+    <system:String x:Key="Str_Debt_EntryTitleInterest" xml:space="preserve">Agregar interés o comisión</system:String>
+    <system:String x:Key="Str_Debt_EntryEditPay" xml:space="preserve">Editar pago</system:String>
+    <system:String x:Key="Str_Debt_EntryEditCharge" xml:space="preserve">Editar cargo</system:String>
+    <system:String x:Key="Str_Debt_EntryEditInterest" xml:space="preserve">Editar interés / comisión</system:String>
+    <system:String x:Key="Str_Debt_EntrySubPay" xml:space="preserve">Reduce lo que debes.</system:String>
+    <system:String x:Key="Str_Debt_EntrySubCharge" xml:space="preserve">Una compra nueva con la tarjeta, o más dinero prestado: aumenta lo que debes.</system:String>
+    <system:String x:Key="Str_Debt_EntrySubInterest" xml:space="preserve">Interés o comisión que agregó el acreedor: aumenta lo que debes.</system:String>
+    <system:String x:Key="Str_Debt_FieldDebt" xml:space="preserve">Deuda *</system:String>
+    <system:String x:Key="Str_Debt_FieldAmount" xml:space="preserve">Monto *</system:String>
+    <system:String x:Key="Str_Debt_FieldDate" xml:space="preserve">Fecha *</system:String>
+    <system:String x:Key="Str_Debt_FieldAccountPay" xml:space="preserve">Pagado desde la cuenta</system:String>
+    <system:String x:Key="Str_Debt_FieldAccountCharge" xml:space="preserve">Efectivo recibido en la cuenta (déjalo vacío para compras con tarjeta)</system:String>
+    <system:String x:Key="Str_Debt_FieldNote" xml:space="preserve">Nota</system:String>
+    <system:String x:Key="Str_Debt_RemoveEntry" xml:space="preserve">Quitar este movimiento</system:String>
+    <system:String x:Key="Str_Debt_ValPickDebt" xml:space="preserve">Elige la deuda.</system:String>
+    <system:String x:Key="Str_Debt_ValAmountInvalid" xml:space="preserve">El monto no es un número válido.</system:String>
+    <system:String x:Key="Str_Debt_ValEnterAmount" xml:space="preserve">Ingresa el monto.</system:String>
+    <system:String x:Key="Str_Debt_PreviewLine" xml:space="preserve">{0}: {1} -&gt; {2}</system:String>
+    <system:String x:Key="Str_Debt_PreviewPaidOff" xml:space="preserve"> - ¡pagada!</system:String>
+    <system:String x:Key="Str_Debt_PreviewFrom" xml:space="preserve"> · desde {0}</system:String>
+    <system:String x:Key="Str_Debt_PreviewInto" xml:space="preserve"> · hacia {0}</system:String>
+    <system:String x:Key="Str_Debt_EntryErr_NothingToSave" xml:space="preserve">No hay nada que guardar.</system:String>
+    <system:String x:Key="Str_Debt_EntryErr_PickDebt" xml:space="preserve">Elige una deuda.</system:String>
+    <system:String x:Key="Str_Debt_EntryErr_AmountRequired" xml:space="preserve">El monto debe ser mayor que 0.</system:String>
+    <system:String x:Key="Str_Debt_EntryErr_DateMissing" xml:space="preserve">Elige la fecha.</system:String>
+    <system:String x:Key="Str_Debt_EntryErr_DateFuture" xml:space="preserve">La fecha no puede ser futura.</system:String>
+    <system:String x:Key="Str_Debt_EntryErr_DateBeforeStart" xml:space="preserve">La fecha no puede ser anterior al saldo inicial de la deuda ({0}).</system:String>
+    <system:String x:Key="Str_Debt_EntryErr_AlreadyPaid" xml:space="preserve">{0} ya está pagada.</system:String>
+    <system:String x:Key="Str_Debt_EntryErr_AmountTooHigh" xml:space="preserve">Es más de lo que se debe en {1} ({0}).</system:String>
+    <system:String x:Key="Str_Debt_EntryErr_NoteTooLong" xml:space="preserve">La nota puede tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_Debt_DeleteTitle" xml:space="preserve">¿Quitar {0}?</system:String>
+    <system:String x:Key="Str_Debt_DeleteMsgPaid" xml:space="preserve">{0} está pagada.</system:String>
+    <system:String x:Key="Str_Debt_DeleteMsgOwed" xml:space="preserve">A {0} aún le debes {1}.</system:String>
+    <system:String x:Key="Str_Debt_DeleteMsgEntries" xml:space="preserve"> Sus {0} pago(s) y cargo(s) también se quitarán, y saldrán del historial de cualquier cuenta vinculada.</system:String>
+    <system:String x:Key="Str_Debt_DeleteEntryTitle" xml:space="preserve">¿Quitar este movimiento?</system:String>
+    <system:String x:Key="Str_Debt_DeleteEntryMsg" xml:space="preserve">{0} de {1} del {2} se quitará.</system:String>
+    <system:String x:Key="Str_Debt_ExportTitle" xml:space="preserve">Deudas</system:String>
+    <system:String x:Key="Str_Debt_ExportNoun" xml:space="preserve">deuda</system:String>
+    <system:String x:Key="Str_Debt_ExportDebts" xml:space="preserve">Deudas</system:String>
+    <system:String x:Key="Str_Debt_ExportTotal" xml:space="preserve">Total</system:String>
+    <system:String x:Key="Str_Debt_ExportPlanAval" xml:space="preserve">Plan de pago: mayor interés primero ({0} al mes)</system:String>
+    <system:String x:Key="Str_Debt_ExportPlanSnow" xml:space="preserve">Plan de pago: menor saldo primero ({0} al mes)</system:String>
+    <system:String x:Key="Str_Debt_ExpPaidOff" xml:space="preserve">Pagada</system:String>
+    <system:String x:Key="Str_Debt_ExpInterestPaid" xml:space="preserve">Interés pagado</system:String>
+    <system:String x:Key="Str_Debt_ExportDebtFree" xml:space="preserve">Sin deudas {0}</system:String>
+    <system:String x:Key="Str_Debt_ExportNoFinish" xml:space="preserve">No termina</system:String>
 </ResourceDictionary>

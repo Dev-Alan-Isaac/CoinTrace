@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
@@ -25,11 +25,11 @@ namespace CoinTrace.WPF.View
     /// </summary>
     public partial class SavingsView : UserControl
     {
-        private const double ExpandedSidebarWidth = 300;
-        private const double CollapsedSidebarWidth = 56;
+        private static string T(string key) => Loc.Get("Str_Savings_" + key);
+        private static string T(string key, params object[] args) => Loc.Format("Str_Savings_" + key, args);
 
-        private static readonly Brush ErrorBrush = Freeze(new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44)));
-        private static readonly Brush SuccessBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E)));
+        // Filter handlers can fire during InitializeComponent, before later controls exist.
+        private bool _viewConstructed;
 
         private readonly SavingsManager _savings = SavingsManager.Instance;
         private readonly ListCollectionView _goalsView;
@@ -44,13 +44,11 @@ namespace CoinTrace.WPF.View
         private string _autoName = string.Empty;
         private bool _settingName;
 
-        private bool _sidebarCollapsed;
-
         public SavingsView()
         {
             InitializeComponent();
 
-            _goalsView = new ListCollectionView(_savings.Goals) { Filter = FilterGoal };
+            _goalsView = new ListCollectionView(_savings.Goals) { Filter = item => SavingsManager.Matches(item as SavingsGoal, CurrentFilter()) };
             // Still saving first (closest to done on top), reached goals last.
             _goalsView.SortDescriptions.Add(new SortDescription(nameof(SavingsGoal.IsReached), ListSortDirection.Ascending));
             _goalsView.SortDescriptions.Add(new SortDescription(nameof(SavingsGoal.Percent), ListSortDirection.Descending));
@@ -66,12 +64,8 @@ namespace CoinTrace.WPF.View
 
             Loaded += SavingsView_Loaded;
             Unloaded += SavingsView_Unloaded;
-        }
 
-        private static Brush Freeze(Brush brush)
-        {
-            brush.Freeze();
-            return brush;
+            _viewConstructed = true;
         }
 
         private SavingsGoal SelectedGoal => DataGridGoals.SelectedItem as SavingsGoal;
@@ -87,7 +81,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Couldn't load your savings:\n\n{ex.Message}", "Savings", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(T("LoadFailed", ex.Message), T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
 
             _savings.Goals.CollectionChanged -= Data_CollectionChanged;
@@ -109,38 +103,42 @@ namespace CoinTrace.WPF.View
 
         // ================================================================ filter + summary
 
-        private bool FilterGoal(object item)
+        /// <summary>The Find sidebar choices, read from each item's Tag (not its position).</summary>
+        private SavingsFilter CurrentFilter()
         {
-            if (!(item is SavingsGoal goal)) return false;
+            // Called by the grid's filter, which can run before the sidebar controls exist.
+            if (!_viewConstructed) return SavingsFilter.None;
 
-            // 0 All, 1 Still saving, 2 On track, 3 Behind, 4 Missed, 5 No deadline, 6 Reached
-            switch (CmbStatusFilter?.SelectedIndex ?? 0)
-            {
-                case 1 when goal.IsReached: return false;
-                case 2 when goal.Status != SavingsGoalStatus.OnTrack: return false;
-                case 3 when goal.Status != SavingsGoalStatus.Behind: return false;
-                case 4 when goal.Status != SavingsGoalStatus.Missed: return false;
-                case 5 when goal.Status != SavingsGoalStatus.NoDeadline: return false;
-                case 6 when !goal.IsReached: return false;
-            }
-
-            var search = TxtSearch?.Text?.Trim();
-            if (string.IsNullOrEmpty(search)) return true;
-
-            return Contains(goal.Name, search) || Contains(goal.TypeLabel, search)
-                || Contains(goal.Notes, search) || Contains(goal.DisplayId, search);
+            Enum.TryParse((CmbStatusFilter.SelectedItem as ComboBoxItem)?.Tag as string, out SavingsStatusFilter status);
+            return new SavingsFilter(TxtSearch.Text, status);
         }
 
         private bool FilterEntry(object item)
             => item is SavingsEntry entry && SelectedGoal != null && entry.GoalId == SelectedGoal.Id;
 
-        private static bool Contains(string text, string search)
-            => text != null && text.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
-
         private void Filter_Changed(object sender, EventArgs e)
         {
-            if (_goalsView == null || !IsLoaded) return;
+            if (!_viewConstructed || !IsLoaded) return;
             RefreshAll();
+        }
+
+        private void BtnClearFilters_Click(object sender, RoutedEventArgs e)
+        {
+            TxtSearch.Text = string.Empty;
+            CmbStatusFilter.SelectedIndex = 0;
+            TxtSearch.Focus();
+        }
+
+        private void BtnToggleFind_Click(object sender, RoutedEventArgs e)
+            => UiMotion.FadeVisibility(FindSidebar, FindSidebar.Visibility != Visibility.Visible);
+
+        /// <summary>Sets a number's text and gives it a small pop when the value really changed.</summary>
+        private void SetText(TextBlock label, string text)
+        {
+            if (label.Text == text) return;
+            label.Text = text;
+            if (IsLoaded && label.IsLoaded)
+                UiMotion.Pop(label.Parent is Border pill ? pill : label);
         }
 
         private void RefreshAll()
@@ -153,39 +151,32 @@ namespace CoinTrace.WPF.View
                 DataGridGoals.SelectedItem = selected;
 
             var visible = _goalsView.Cast<SavingsGoal>().ToList();
-            int total = _savings.Goals.Count;
+            var summary = _savings.Summarize(visible);
+            int total = summary.Total;
 
-            decimal target = visible.Sum(g => g.TargetAmount);
-            decimal saved = visible.Sum(g => g.Saved);
+            SetText(TxtGoalCount, summary.Shown == total ? total.ToString() : T("CountOf", summary.Shown, total));
+            SetText(TxtListSaved, summary.Saved.ToMoney());
+            TxtSummaryScope.Text = summary.Shown == total ? T("SummaryAll") : T("SummaryFiltered", summary.Shown, total);
+            SetText(TxtSumCount, summary.Shown.ToString());
+            SetText(TxtSumTarget, summary.Target.ToMoney());
+            SetText(TxtSumSaved, summary.Saved.ToMoney());
+            SetText(TxtSumLeft, summary.Left.ToMoney());
+            SetText(TxtSumReached, T("SumReachedOf", summary.Reached, summary.Shown));
 
-            TxtGoalCount.Text = visible.Count == total ? total.ToString() : $"{visible.Count} of {total}";
-            TxtSummaryScope.Text = visible.Count == total ? "All goals" : $"Filtered: {visible.Count} of {total} goals";
-            TxtSumCount.Text = visible.Count.ToString();
-            TxtSumTarget.Text = target.ToMoney();
-            TxtSumSaved.Text = saved.ToMoney();
-            TxtSumLeft.Text = visible.Sum(g => g.Remaining).ToMoney();
-            TxtSumReached.Text = $"{visible.Count(g => g.IsReached)} of {visible.Count}";
-
-            double overall = target <= 0m ? 0 : (double)Math.Min(100m, saved / target * 100m);
-            BarOverall.Value = overall;
-            TxtOverallPercent.Text = $"{overall:0.#}% of all targets saved";
+            BarOverall.Value = summary.OverallPercent;
+            TxtOverallPercent.Text = T("OverallPercent", summary.OverallPercent.ToString("0.#"));
 
             if (total == 0)
             {
-                TxtEmptyTitle.Text = "No savings goals yet";
-                TxtEmptyHint.Text = "Click New Goal - an emergency fund is a great first one.";
-                EmptyState.Visibility = Visibility.Visible;
+                TxtEmptyTitle.Text = T("EmptyNoneTitle");
+                TxtEmptyHint.Text = T("EmptyNoneHint");
             }
             else if (visible.Count == 0)
             {
-                TxtEmptyTitle.Text = "No goals match the filter";
-                TxtEmptyHint.Text = "Try a different search or status.";
-                EmptyState.Visibility = Visibility.Visible;
+                TxtEmptyTitle.Text = T("EmptyNoMatchTitle");
+                TxtEmptyHint.Text = T("EmptyNoMatchHint");
             }
-            else
-            {
-                EmptyState.Visibility = Visibility.Collapsed;
-            }
+            UiMotion.FadeVisibility(EmptyState, visible.Count == 0);
 
             RefreshHistory();
             UpdateSelectionState();
@@ -201,14 +192,15 @@ namespace CoinTrace.WPF.View
             var goal = SelectedGoal;
             if (goal == null)
             {
-                TxtHistoryTitle.Text = "Select a goal to see its history.";
+                TxtHistoryTitle.Text = T("HistorySelect");
             }
             else
             {
                 int count = _entriesView.Count;
                 TxtHistoryTitle.Text = count == 0
-                    ? $"{goal.Name} - nothing added yet."
-                    : $"{goal.Name} · {count} entr{(count == 1 ? "y" : "ies")} · {goal.Saved.ToMoney()} saved";
+                    ? T("HistoryNone", goal.Name)
+                    : count == 1 ? T("HistoryOne", goal.Name, goal.Saved.ToMoney())
+                    : T("HistoryMany", goal.Name, count, goal.Saved.ToMoney());
             }
         }
 
@@ -254,11 +246,11 @@ namespace CoinTrace.WPF.View
             BtnDeleteEntry.IsEnabled = hasEntry;
 
             if (!hasGoal)
-                TxtHeaderHint.Text = "Select a goal to add money, withdraw, edit or remove it.";
+                TxtHeaderHint.Text = T("HeaderHintDefault");
             else if (goal.IsReached)
-                TxtHeaderHint.Text = $"{goal.Name}: {goal.Saved.ToMoney()} saved - target of {goal.TargetAmount.ToMoney()} reached!";
+                TxtHeaderHint.Text = T("HintReached", goal.Name, goal.Saved.ToMoney(), goal.TargetAmount.ToMoney());
             else
-                TxtHeaderHint.Text = $"{goal.Name}: {goal.Saved.ToMoney()} of {goal.TargetAmount.ToMoney()} ({goal.Percent:0.#}%) · {goal.PaceText.ToLowerInvariant()}.";
+                TxtHeaderHint.Text = T("HintProgress", goal.Name, goal.Saved.ToMoney(), goal.TargetAmount.ToMoney(), goal.Percent.ToString("0.#"), goal.PaceText.ToLowerInvariant());
         }
 
         private void SelectGoal(SavingsGoal goal)
@@ -298,19 +290,22 @@ namespace CoinTrace.WPF.View
 
         // ================================================================ overlay plumbing
 
-        private bool IsOverlayOpen => OverlayScrim.Visibility == Visibility.Visible;
+        private bool IsOverlayOpen => GoalEditorCard.Visibility == Visibility.Visible
+            || MoneyCard.Visibility == Visibility.Visible
+            || DeleteConfirmCard.Visibility == Visibility.Visible;
 
         private void ShowOverlay(Border card)
         {
             GoalEditorCard.Visibility = card == GoalEditorCard ? Visibility.Visible : Visibility.Collapsed;
             MoneyCard.Visibility = card == MoneyCard ? Visibility.Visible : Visibility.Collapsed;
             DeleteConfirmCard.Visibility = card == DeleteConfirmCard ? Visibility.Visible : Visibility.Collapsed;
-            OverlayScrim.Visibility = Visibility.Visible;
+            UiMotion.FadeVisibility(OverlayScrim, true);
+            UiMotion.FadeIn(card, risePx: 10);
         }
 
         private void CloseOverlay()
         {
-            OverlayScrim.Visibility = Visibility.Collapsed;
+            UiMotion.FadeVisibility(OverlayScrim, false);
             GoalEditorCard.Visibility = Visibility.Collapsed;
             MoneyCard.Visibility = Visibility.Collapsed;
             DeleteConfirmCard.Visibility = Visibility.Collapsed;
@@ -394,13 +389,29 @@ namespace CoinTrace.WPF.View
 
         private static string FormatInput(decimal value) => value.ToString("0.##", CultureInfo.CurrentCulture);
 
-        private static void SetMessage(TextBlock target, string message, Brush brush = null)
+        /// <summary>Message line under a form; the colour is a theme token so it follows Light/Dark.</summary>
+        private static void SetMessage(TextBlock target, string message, string brushKey = null)
         {
             target.Text = message;
-            if (brush != null)
-                target.Foreground = brush;
-            else
-                target.SetResourceReference(TextBlock.ForegroundProperty, "SidebarTextMuted");
+            target.SetResourceReference(TextBlock.ForegroundProperty, brushKey ?? "SidebarTextMuted");
+        }
+
+        /// <summary>The translated text for a problem found by the manager's Check methods.</summary>
+        private static string IssueText(SavingsIssue i)
+        {
+            switch (i.Error)
+            {
+                case SavingsError.NameTooLong:
+                case SavingsError.NotesTooLong:
+                case SavingsError.NoteTooLong:
+                case SavingsError.MoveBelowZero:
+                case SavingsError.NothingToWithdraw:
+                    return T("Err_" + i.Error, i.Arg1);
+                case SavingsError.WithdrawAtMost:
+                    return T("Err_WithdrawAtMost", ((decimal)i.Arg1).ToMoney(), i.Arg2);
+                default:
+                    return T("Err_" + i.Error);
+            }
         }
 
         // ================================================================ goal dialog
@@ -410,11 +421,11 @@ namespace CoinTrace.WPF.View
             _editingGoal = goal;
             bool isEdit = goal != null;
 
-            TxtGoalTitle.Text = isEdit ? "Edit Goal" : "New Goal";
+            TxtGoalTitle.Text = isEdit ? T("GoalEditTitle") : T("GoalNewTitle");
             TxtGoalSubtitle.Text = isEdit
-                ? $"{goal.DisplayId} · started {goal.CreatedAt.ToDateText()} · {goal.Saved.ToMoney()} saved so far"
-                : "What are you saving for?";
-            BtnConfirmGoal.Content = isEdit ? "Save" : "Create";
+                ? T("GoalEditSubtitle", goal.DisplayId, goal.CreatedAt.ToDateText(), goal.Saved.ToMoney())
+                : T("GoalNewSubtitle");
+            BtnConfirmGoal.Content = isEdit ? Loc.Get("Str_Common_Save") : T("Create");
 
             var type = goal?.Type ?? SavingsGoalType.EmergencyFund;
             CmbGoalType.SelectedItem = SavingsGoalTypes.For(type);
@@ -482,17 +493,17 @@ namespace CoinTrace.WPF.View
 
             if (string.IsNullOrWhiteSpace(TxtGoalTarget.Text))
             {
-                SetMessage(TxtGoalValidation, "Set a target amount.");
+                SetMessage(TxtGoalValidation, T("ValTargetSet"));
                 return null;
             }
             if (!TryParseAmount(TxtGoalTarget.Text, false, out var target))
             {
-                SetMessage(TxtGoalValidation, "The target isn't a valid number.", ErrorBrush);
+                SetMessage(TxtGoalValidation, T("ValTargetInvalid"), "SidebarErrorFg");
                 return null;
             }
             if (!TryParseAmount(TxtGoalStart.Text, true, out var start) || start < 0m)
             {
-                SetMessage(TxtGoalValidation, "\"Already saved\" isn't a valid amount.", ErrorBrush);
+                SetMessage(TxtGoalValidation, T("ValStartInvalid"), "SidebarErrorFg");
                 return null;
             }
 
@@ -505,10 +516,10 @@ namespace CoinTrace.WPF.View
                 Notes = TxtGoalNotes.Text
             };
 
-            var error = _savings.ValidateGoal(details, _editingGoal);
-            if (error != null)
+            var issue = _savings.CheckGoal(details, _editingGoal);
+            if (issue.Error != SavingsError.None)
             {
-                SetMessage(TxtGoalValidation, error, ErrorBrush);
+                SetMessage(TxtGoalValidation, IssueText(issue), "SidebarErrorFg");
                 return null;
             }
 
@@ -524,11 +535,11 @@ namespace CoinTrace.WPF.View
 
             string message;
             if (preview.IsReached)
-                message = $"You already have {alreadySaved.ToMoney()} - that meets the target.";
+                message = T("ValAlready", alreadySaved.ToMoney());
             else if (!details.TargetDate.HasValue)
-                message = $"{preview.Remaining.ToMoney()} to go. Add a target date to see how much to save each month.";
+                message = T("ValNoDate", preview.Remaining.ToMoney());
             else
-                message = $"Save about {preview.NeededPerMonth.ToMoney()} a month to reach {target.ToMoney()} by {details.TargetDate.ToDateText()}.";
+                message = T("ValPace", preview.NeededPerMonth.ToMoney(), target.ToMoney(), details.TargetDate.ToDateText());
             SetMessage(TxtGoalValidation, message);
 
             BtnConfirmGoal.IsEnabled = true;
@@ -550,7 +561,7 @@ namespace CoinTrace.WPF.View
                     saved = _savings.AddGoal(result.Item1);
                     _editingGoal = saved;   // a failed starting entry below then re-saves instead of duplicating
                     if (result.Item2 > 0m)
-                        _savings.AddEntry(new SavingsEntry { GoalId = saved.Id, Amount = result.Item2, Date = DateTime.Today, Note = "Starting amount" });
+                        _savings.AddEntry(new SavingsEntry { GoalId = saved.Id, Amount = result.Item2, Date = DateTime.Today, Note = T("StartNote") });
                 }
                 else
                 {
@@ -560,7 +571,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                SetMessage(TxtGoalValidation, $"Couldn't save: {ex.Message}", ErrorBrush);
+                SetMessage(TxtGoalValidation, T("CouldntSave", ex.Message), "SidebarErrorFg");
                 return;
             }
 
@@ -585,7 +596,8 @@ namespace CoinTrace.WPF.View
             TxtMoneyNote.Text = entry?.Note ?? string.Empty;
             var lastAccount = _savings.Entries.Where(x => x.AccountId.HasValue).OrderByDescending(x => x.Id).FirstOrDefault()?.AccountId;
             Finance.Refresh();
-            AccountPicker.Fill(CmbMoneyAccount, isEdit ? entry.AccountId : lastAccount);
+            var linked = goal == null ? null : AccountManager.Instance.ForGoal(goal.Id);
+            AccountPicker.Fill(CmbMoneyAccount, isEdit ? entry.AccountId : (linked != null && !linked.IsArchived ? linked.Id : lastAccount));
 
             UpdateMoneyTexts();
             ValidateMoney();
@@ -598,14 +610,14 @@ namespace CoinTrace.WPF.View
             bool withdraw = MoneyKind == SavingsEntryKind.Withdrawal;
             bool isEdit = _editingEntry != null;
 
-            TxtMoneyTitle.Text = isEdit ? (withdraw ? "Edit Withdrawal" : "Edit Deposit") : (withdraw ? "Withdraw" : "Add Money");
-            LblMoneyAccount.Text = withdraw ? "Put back into account" : "From account";
+            TxtMoneyTitle.Text = isEdit ? (withdraw ? T("MoneyEditWithdrawal") : T("MoneyEditDeposit")) : (withdraw ? T("MoneyWithdrawTitle") : T("MoneyAdd"));
+            LblMoneyAccount.Text = withdraw ? T("MoneyBackToAccount") : T("MoneyFromAccount");
             TxtMoneySubtitle.Text = isEdit
-                ? $"{_editingEntry.DisplayId} · {_editingEntry.Date.ToDateText()}"
-                : withdraw ? "Take money out of a goal." : "Put money into a goal.";
-            BtnConfirmMoney.Content = isEdit ? "Save" : withdraw ? "Withdraw" : "Add";
-            BtnMoneyFill.Content = withdraw ? "All of it" : "Rest of target";
-            BtnMoneyFill.ToolTip = withdraw ? "Withdraw everything saved in this goal" : "Fill in what's left to reach the target";
+                ? T("MoneySubEdit", _editingEntry.DisplayId, _editingEntry.Date.ToDateText())
+                : withdraw ? T("MoneySubWithdraw") : T("MoneySubAdd");
+            BtnConfirmMoney.Content = isEdit ? Loc.Get("Str_Common_Save") : withdraw ? T("MoneyBtnWithdraw") : T("MoneyBtnAdd");
+            BtnMoneyFill.Content = withdraw ? T("FillAll") : T("FillRest");
+            BtnMoneyFill.ToolTip = withdraw ? T("FillAllTip") : T("FillRestTip");
         }
 
         private void MoneyKind_Checked(object sender, RoutedEventArgs e)
@@ -656,27 +668,27 @@ namespace CoinTrace.WPF.View
 
             if (_savings.Goals.Count == 0)
             {
-                SetMessage(TxtMoneyValidation, "Create a goal first.", ErrorBrush);
+                SetMessage(TxtMoneyValidation, T("ValCreateGoalFirst"), "SidebarErrorFg");
                 return null;
             }
             if (goal == null)
             {
-                SetMessage(TxtMoneyValidation, "Pick a goal.");
+                SetMessage(TxtMoneyValidation, T("ValPickGoal"));
                 return null;
             }
             if (string.IsNullOrWhiteSpace(TxtMoneyAmount.Text))
             {
-                SetMessage(TxtMoneyValidation, "Enter the amount.");
+                SetMessage(TxtMoneyValidation, T("ValEnterAmount"));
                 return null;
             }
             if (!TryParseAmount(TxtMoneyAmount.Text, false, out var amount))
             {
-                SetMessage(TxtMoneyValidation, "The amount isn't a valid number.", ErrorBrush);
+                SetMessage(TxtMoneyValidation, T("ValAmountInvalid"), "SidebarErrorFg");
                 return null;
             }
             if (DpMoneyDate.SelectedDate == null)
             {
-                SetMessage(TxtMoneyValidation, "Pick the date.", ErrorBrush);
+                SetMessage(TxtMoneyValidation, T("ValPickDate"), "SidebarErrorFg");
                 return null;
             }
 
@@ -690,18 +702,18 @@ namespace CoinTrace.WPF.View
                 AccountId = AccountPicker.SelectedId(CmbMoneyAccount)
             };
 
-            var error = _savings.ValidateEntry(details, _editingEntry);
-            if (error != null)
+            var issue = _savings.CheckEntry(details, _editingEntry);
+            if (issue.Error != SavingsError.None)
             {
-                SetMessage(TxtMoneyValidation, error, ErrorBrush);
+                SetMessage(TxtMoneyValidation, IssueText(issue), "SidebarErrorFg");
                 return null;
             }
 
             decimal after = savedWithoutThis + details.SignedAmount;
             if (details.Kind == SavingsEntryKind.Deposit && after >= goal.TargetAmount && savedWithoutThis < goal.TargetAmount)
-                SetMessage(TxtMoneyValidation, $"This reaches your {goal.TargetAmount.ToMoney()} target!", SuccessBrush);
+                SetMessage(TxtMoneyValidation, T("ValReaches", goal.TargetAmount.ToMoney()), "SidebarSuccessFg");
             else
-                SetMessage(TxtMoneyValidation, $"{goal.Name} will have {after.ToMoney()} saved ({(goal.TargetAmount <= 0m ? 0m : Math.Min(100m, after / goal.TargetAmount * 100m)):0.#}% of the target).");
+                SetMessage(TxtMoneyValidation, T("ValWillHave", goal.Name, after.ToMoney(), (goal.TargetAmount <= 0m ? 0m : Math.Min(100m, after / goal.TargetAmount * 100m)).ToString("0.#")));
 
             BtnConfirmMoney.IsEnabled = true;
             return details;
@@ -723,7 +735,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                SetMessage(TxtMoneyValidation, $"Couldn't save: {ex.Message}", ErrorBrush);
+                SetMessage(TxtMoneyValidation, T("CouldntSave", ex.Message), "SidebarErrorFg");
                 return;
             }
 
@@ -741,9 +753,9 @@ namespace CoinTrace.WPF.View
             _pendingDeleteEntry = null;
 
             int entries = _savings.EntriesFor(goal).Count();
-            TxtDeleteTitle.Text = "Remove Goal?";
-            TxtDeleteMessage.Text = $"\"{goal.Name}\" ({goal.DisplayId}) will be permanently removed"
-                + (entries == 0 ? "." : $", together with its {entries} history entr{(entries == 1 ? "y" : "ies")} ({goal.Saved.ToMoney()} saved).");
+            TxtDeleteTitle.Text = T("DeleteGoalTitle");
+            TxtDeleteMessage.Text = T("DeleteGoalMsg", goal.Name, goal.DisplayId)
+                + (entries == 0 ? "." : entries == 1 ? T("DeleteGoalWithHistoryOne", goal.Saved.ToMoney()) : T("DeleteGoalWithHistoryMany", entries, goal.Saved.ToMoney()));
             TxtDeleteError.Visibility = Visibility.Collapsed;
 
             ShowOverlay(DeleteConfirmCard);
@@ -755,9 +767,9 @@ namespace CoinTrace.WPF.View
             _pendingDeleteEntry = entry;
             _pendingDeleteGoal = null;
 
-            TxtDeleteTitle.Text = "Remove Entry?";
-            TxtDeleteMessage.Text = $"{entry.KindLabel} {entry.Amount.ToMoney()} on {entry.Date.ToDateText()} ({entry.DisplayId}) will be removed. "
-                + $"{entry.Goal?.Name ?? "The goal"} goes {(entry.Kind == SavingsEntryKind.Deposit ? "down" : "up")} by {entry.Amount.ToMoney()}.";
+            TxtDeleteTitle.Text = T("DeleteEntryTitle");
+            TxtDeleteMessage.Text = T("DeleteEntryMsg", entry.KindLabel, entry.Amount.ToMoney(), entry.Date.ToDateText(), entry.DisplayId,
+                entry.Goal?.Name ?? T("TheGoal"), entry.Kind == SavingsEntryKind.Deposit ? T("GoesDown") : T("GoesUp"));
             TxtDeleteError.Visibility = Visibility.Collapsed;
 
             ShowOverlay(DeleteConfirmCard);
@@ -777,7 +789,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                TxtDeleteError.Text = $"Couldn't remove: {ex.Message}";
+                TxtDeleteError.Text = T("CouldntRemove", ex.Message);
                 TxtDeleteError.Visibility = Visibility.Visible;
                 return;
             }
@@ -787,20 +799,6 @@ namespace CoinTrace.WPF.View
             SelectGoal(goalToKeepSelected);
         }
 
-        // ================================================================ sidebar
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _sidebarCollapsed = !_sidebarCollapsed;
-
-            OptionsColumn.Width = new GridLength(_sidebarCollapsed ? CollapsedSidebarWidth : ExpandedSidebarWidth);
-
-            var contentVisibility = _sidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = contentVisibility;
-            SepHeader.Visibility = contentVisibility;
-            OptionsScrollViewer.Visibility = contentVisibility;
-        }
-
         // ================================================================ export
 
         private void BtnExport_Click(object sender, RoutedEventArgs e)
@@ -808,45 +806,6 @@ namespace CoinTrace.WPF.View
 
         /// <summary>The grid as it is on screen: same filter, same sort order.</summary>
         private ExportDocument BuildExport()
-        {
-            var goals = DataGridGoals.Items.OfType<SavingsGoal>().ToList();
-            var document = new ExportDocument
-            {
-                Title = "Savings",
-                Subtitle = ExportHelper.ShownText(goals.Count, _savings.Goals.Count, "goal")
-            };
-
-            var table = document.AddSection("Goals");
-            table.AddColumn("Goal", ExportKind.Text, 1.6)
-                 .AddColumn("Type", ExportKind.Text, 1)
-                 .AddColumn("Target", ExportKind.Money, 1.1)
-                 .AddColumn("Saved", ExportKind.Money, 1.1)
-                 .AddColumn("Left", ExportKind.Money, 1.1)
-                 .AddColumn("Progress", ExportKind.Percent, 0.8)
-                 .AddColumn("Target date", ExportKind.Date, 0.9)
-                 .AddColumn("Status", ExportKind.Text, 0.9);
-            foreach (var g in goals)
-                table.AddRow(g.Name, g.TypeLabel, g.TargetAmount, g.Saved, g.Remaining, g.Percent, g.TargetDate, g.StatusLabel);
-            table.Totals = new object[]
-            {
-                "Total", null, goals.Sum(g => g.TargetAmount), goals.Sum(g => g.Saved), goals.Sum(g => g.Remaining), null, null, null
-            };
-
-            // Every deposit / withdrawal for the goals above, newest first.
-            var goalIds = new HashSet<int>(goals.Select(g => g.Id));
-            var entries = _savings.Entries.Where(en => goalIds.Contains(en.GoalId))
-                                          .OrderByDescending(en => en.Date).ThenByDescending(en => en.Id).ToList();
-            var history = document.AddSection("Money in and out");
-            history.AddColumn("ID", ExportKind.Text, 0.6)
-                   .AddColumn("Date", ExportKind.Date, 0.9)
-                   .AddColumn("Goal", ExportKind.Text, 1.6)
-                   .AddColumn("Type", ExportKind.Text, 0.8)
-                   .AddColumn("Amount", ExportKind.Money, 1.1)
-                   .AddColumn("Note", ExportKind.Text, 2.4);
-            foreach (var en in entries)
-                history.AddRow(en.DisplayId, en.Date, en.Goal?.Name ?? string.Empty, en.KindLabel, en.SignedAmount, en.Note);
-            history.Totals = new object[] { null, null, "Net", null, entries.Sum(en => en.SignedAmount), null };
-            return document;
-        }
+            => _savings.BuildExport(DataGridGoals.Items.OfType<SavingsGoal>().ToList(), key => Loc.Get(key));
     }
 }

@@ -46,6 +46,18 @@ Adapted from Smart Tools (`Smart-Finder/Smart Tools.WPF/Themes/ui-style-guide.md
 - Dashboard numbers use `SetText` (pop only when the value changed) and the whole dashboard fades in once per refresh.
 - Status badges and bars in report lists use `Status*` tokens (they sit on the theme card surface, not the sidebar).
 
+## Learned on Accounts
+- Same layout as Savings: actions card, accounts grid + footer summary, history card of the selected account, find sidebar (`Str_Account_*` keys; `AccountManager.Matches/Summarize/BuildExport`, `CheckAccount/CheckTransfer` return codes).
+- The status filter defaults to "Open"; saving a closed account switches it to "All" so the row doesn't vanish.
+- Ledger text built in `FinanceLedger` (history descriptions, `AccountMovement.SourceLabel`) reads `Loc` at refresh time; it updates on the next reload after a language switch.
+- An account can be connected to one savings goal or one debt (`LinkedGoalId` / `LinkedDebtId`); the Savings and Debts money dialogs preselect that account.
+
+## Learned on Debts
+- Same layout as Savings; the sidebar holds two cards (Find, Payoff planner) and is 320 px wide. Strings are `Str_Debt_*`.
+- `DebtManager` returns `DebtIssue` / `DebtEntryIssue` codes (`CheckDebt`, `CheckEntry`), plus `Matches`, `Summarize`, `BuildExport` (grid + both payoff plans).
+- `DebtPlanner.Plan.Problem` is a `PlanProblem` code and `DebtPlanner.Duration` reads `Loc`; the view turns them into text.
+- Debt status (`Open` / `DueSoon` / `PaidOff`) is computed on the model; `DueSoon` means due within 7 days.
+
 ## Language and Settings sections
 - The saved language (`AppSettingsStore.Language`, "en"/"es") is applied in the `MainWindow` constructor with `LanguageManager.Apply`, before `InitializeComponent`, like the theme. Without that call no `Str_` key resolves. Only the UI culture follows the language; numbers and dates keep the Windows region and the Settings formats.
 - Settings is split into sections (Appearance, Language, Security, Backup) chosen in a left list (`NavButtonStyle`); each section is a panel shown with `ShowSection`, and the last one stays selected. Backup holds the backups card and the "Your data" card.

@@ -333,15 +333,24 @@ namespace CoinTrace.WPF.View
             DpDepositDate.SelectedDate = deposit?.Date ?? DateTime.Today;
             TxtDepositNote.Text = deposit?.Note ?? string.Empty;
 
-            // A new payment suggests the account used last time.
+            // New payments start as physical; a transfer suggests the account used last time.
             var lastAccount = _deposits.Deposits.Where(d => d.AccountId.HasValue).OrderByDescending(d => d.Id).FirstOrDefault()?.AccountId;
             Finance.Refresh();
-            AccountPicker.Fill(CmbDepositAccount, isEdit ? deposit.AccountId : lastAccount);
+            AccountPicker.Fill(CmbDepositAccount, isEdit ? deposit.AccountId : lastAccount, T("PickAccount"));
+            (isEdit && deposit.IsTransfer ? RbPayTransfer : RbPayPhysical).IsChecked = true;
+            PanelDepositAccount.Visibility = RbPayTransfer.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
 
             ValidateEditor();
             ShowOverlay(DepositEditorCard);
 
             FocusLater(CmbDepositLoan.SelectedItem == null ? (IInputElement)CmbDepositLoan : TxtDepositAmount);
+        }
+
+        private void PayMethod_Checked(object sender, RoutedEventArgs e)
+        {
+            if (!IsLoaded) return;
+            PanelDepositAccount.Visibility = RbPayTransfer.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+            ValidateEditor();
         }
 
         private void DepositEditor_Changed(object sender, EventArgs e)
@@ -443,8 +452,14 @@ namespace CoinTrace.WPF.View
                 Amount = amount,
                 Date = DpDepositDate.SelectedDate.Value,
                 Note = TxtDepositNote.Text,
-                AccountId = AccountPicker.SelectedId(CmbDepositAccount)
+                AccountId = RbPayTransfer.IsChecked == true ? AccountPicker.SelectedId(CmbDepositAccount) : null
             };
+
+            if (RbPayTransfer.IsChecked == true && !details.AccountId.HasValue)
+            {
+                SetMessage(TxtDepositValidation, T("ValPickAccount"));
+                return null;
+            }
 
             var issue = _deposits.Check(details, _editing);
             if (issue.Error != DepositError.None)
