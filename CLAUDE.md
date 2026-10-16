@@ -27,6 +27,8 @@ No MVVM framework or DI container. Views are code-behind UserControls in `View/`
 
 **`Controllers/` is a misnomer-prone folder: namespaces do not match the folder.** Files there declare `CoinTrace.WPF.Services` (managers, calculators, stores), `CoinTrace.WPF.Models` (model classes), or `CoinTrace.WPF.View` (value converters and chart controls, so XAML can reach them via `local:`). `ControllersNamespace.cs` exists only to keep `using CoinTrace.WPF.Controllers;` valid. Find types by name, not by namespace.
 
+**`Models/` folder (started with Borrower).** `Models/BorrowerModel.cs` holds `Borrower`, `BorrowerStatus` and the Find/summary records; the rest of the models are still in `Controllers/*Model.cs`. Namespace stays `CoinTrace.WPF.Models`, so moving a model needs no `using` changes. UI/structure rules (Smart Tools style) are in `CoinTrace.WPF/Themes/ui-style-guide.md`; the Borrower page is the reference. Code-behind strings use `Loc.Get(...)` (`Modules/Loc.cs`).
+
 ### Data layer
 - Each domain (Borrowers, Loans, Collateral, Deposits, Expenses, Savings, Income, Accounts, Debts, Budget, Projects…) has a `*Manager` singleton (`Manager.Instance`) holding `ObservableCollection`s that views bind to. Models live in `*Model.cs` files (`FinanceModel.cs`/`FinanceManagers.cs` hold the newer income/accounts/debts/budget group).
 - Persistence is JSON files in `%AppData%\CoinTrace\` (`DataPaths.File(name)`), shaped `{ "NextId": n, "<ListName>": [...] }`.

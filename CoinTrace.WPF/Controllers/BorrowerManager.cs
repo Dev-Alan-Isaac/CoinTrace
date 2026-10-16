@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -308,17 +308,95 @@ namespace CoinTrace.WPF.Services
         }
 
         /// <summary>
-        /// Returns a user-facing error message, or null when the name is OK.
-        /// Used by the dialog to enable/disable its confirm button live.
+        /// Checks a name and says what is wrong with it (or None). The view turns the
+        /// result into a translated message and enables/disables its confirm button live.
         /// </summary>
-        public static string ValidateName(string name)
+        public static BorrowerNameError ValidateName(string name)
         {
             var trimmed = (name ?? string.Empty).Trim();
             if (trimmed.Length == 0)
-                return "Name is required.";
+                return BorrowerNameError.Required;
             if (trimmed.Length > MaxNameLength)
-                return $"Name can be at most {MaxNameLength} characters.";
-            return null;
+                return BorrowerNameError.TooLong;
+            return BorrowerNameError.None;
+        }
+
+        // ---------------------------------------------------------------- find / summary / delete / export
+
+        /// <summary>Does <paramref name="b"/> pass the Find choices? (Used as the grid's filter.)</summary>
+        public static bool Matches(Borrower b, BorrowerFilter filter)
+        {
+            if (b == null) return false;
+            filter ??= BorrowerFilter.None;
+
+            if (filter.Status.HasValue && b.Status != filter.Status.Value)
+                return false;
+
+            switch (filter.Balance)
+            {
+                case BorrowerBalanceFilter.OwesMoney: if (b.Balance <= 0m) return false; break;
+                case BorrowerBalanceFilter.OwesNothing: if (b.Balance > 0m) return false; break;
+                case BorrowerBalanceFilter.HasLoans: if (b.LoanCount <= 0) return false; break;
+                case BorrowerBalanceFilter.NoLoans: if (b.LoanCount > 0) return false; break;
+            }
+
+            var text = filter.Text?.Trim();
+            if (string.IsNullOrEmpty(text)) return true;
+
+            bool Has(string field) => field != null && field.IndexOf(text, StringComparison.CurrentCultureIgnoreCase) >= 0;
+
+            switch (filter.Field)
+            {
+                case BorrowerSearchField.Name: return Has(b.Name);
+                case BorrowerSearchField.Id: return Has(b.DisplayId);
+                case BorrowerSearchField.Address: return Has(b.Address);
+                case BorrowerSearchField.Contact: return Has(b.Contact);
+                case BorrowerSearchField.Notes: return Has(b.Notes);
+                default: return Has(b.Name) || Has(b.DisplayId) || Has(b.Address) || Has(b.Contact) || Has(b.Notes);
+            }
+        }
+
+        /// <summary>Counts for the list header and sidebar. <paramref name="shown"/> is how many rows pass the filter.</summary>
+        public BorrowerSummary Summarize(int shown) => new BorrowerSummary(
+            Total: Borrowers.Count,
+            Shown: shown,
+            Active: CountByStatus(BorrowerStatus.Active),
+            Overdue: CountByStatus(BorrowerStatus.Overdue),
+            Settled: CountByStatus(BorrowerStatus.Settled),
+            Inactive: CountByStatus(BorrowerStatus.Inactive));
+
+        /// <summary>
+        /// How many loans stop this borrower from being removed (they would be left
+        /// pointing at nobody). 0 means the borrower can be deleted.
+        /// </summary>
+        public int DeleteBlockers(Borrower borrower, LoanManager loans)
+            => borrower == null || loans == null ? 0 : loans.CountForBorrower(borrower);
+
+        /// <summary>
+        /// The grid as an export document. <paramref name="text"/> translates a
+        /// <c>Str_Borrower_*</c> key, so headers follow the app language.
+        /// </summary>
+        public ExportDocument BuildExport(IReadOnlyList<Borrower> rows, Func<string, string> text)
+        {
+            var document = new ExportDocument
+            {
+                Title = text("Str_Borrower_ExportTitle"),
+                Subtitle = CoinTrace.WPF.View.ExportHelper.ShownText(rows.Count, Borrowers.Count, text("Str_Borrower_ExportNoun"))
+            };
+
+            var table = document.AddSection();
+            table.AddColumn(text("Str_Borrower_ColId"), ExportKind.Text, 0.7)
+                 .AddColumn(text("Str_Borrower_ColName"), ExportKind.Text, 1.6)
+                 .AddColumn(text("Str_Borrower_ColAddress"), ExportKind.Text, 2)
+                 .AddColumn(text("Str_Borrower_ColContact"), ExportKind.Text, 1.2)
+                 .AddColumn(text("Str_Borrower_ColStatus"), ExportKind.Text, 0.8)
+                 .AddColumn(text("Str_Borrower_ColLoans"), ExportKind.Number, 0.6)
+                 .AddColumn(text("Str_Borrower_ColBalance"), ExportKind.Money, 1.1)
+                 .AddColumn(text("Str_Borrower_ColNotes"), ExportKind.Text, 2);
+            foreach (var b in rows)
+                table.AddRow(b.DisplayId, b.Name, b.Address, b.Contact, text("Str_Borrower_Status_" + b.Status), b.LoanCount, b.Balance, b.Notes);
+            table.Totals = new object[] { null, text("Str_Borrower_ExportTotal"), null, null, null, rows.Sum(b => b.LoanCount), rows.Sum(b => b.Balance), null };
+            return document;
         }
 
         /// <summary>
@@ -335,8 +413,10 @@ namespace CoinTrace.WPF.Services
         private static void ThrowIfInvalid(string name)
         {
             var error = ValidateName(name);
-            if (error != null)
-                throw new ArgumentException(error, nameof(name));
+            if (error != BorrowerNameError.None)
+                throw new ArgumentException(
+                    error == BorrowerNameError.Required ? "Name is required." : $"Name can be at most {MaxNameLength} characters.",
+                    nameof(name));
         }
 
         private static Borrower Normalize(Borrower details) => new Borrower
