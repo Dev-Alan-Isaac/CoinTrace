@@ -18,7 +18,7 @@ Adapted from Smart Tools (`Smart-Finder/Smart Tools.WPF/Themes/ui-style-guide.md
 - Managers return codes (`BorrowerNameError`) not English text; the view translates them. Exception messages thrown by managers are developer-facing only.
 
 ## Colour and theme
-- Only `{DynamicResource}` tokens in views. Set colours from code with `SetResourceReference` (never hex, never `TryFindResource`) so they follow Light/Dark switches. Overlay scrims are `Black` with `Opacity`.
+- Only `{DynamicResource}` tokens in views. Set colours from code with `SetResourceReference` (never hex, never `TryFindResource`) so they follow Light/Dark switches. Overlay scrims use `Background="{DynamicResource GlassScrim}"` (theme-tinted translucent veil) plus `GlassBackdrop.Show/Hide(OverlayScrim)` from `ShowOverlay`/`CloseOverlay`, which blurs every sibling declared *before* the scrim (page content) and leaves the dialogs after it sharp. Scrim and dialog cards need `Grid.RowSpan` over all root rows or they centre in the top row only.
 - Status colours: `Status{Success,Info,Warning,Error}{Bg,Fg}`; chips/badges colour themselves with DataTriggers on the enum, not in the model.
 
 ## Controls and input

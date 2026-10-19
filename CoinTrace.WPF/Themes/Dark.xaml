@@ -15,6 +15,9 @@
     <!--  Page / content area background (behind cards)  -->
     <SolidColorBrush x:Key="ContentBg" Color="#12161D" />
 
+    <!--  Frosted-glass veil behind dialogs (see GlassBackdrop)  -->
+    <SolidColorBrush x:Key="GlassScrim" Color="#A012161D" />
+
     <!--  Card / panel surfaces  -->
     <SolidColorBrush x:Key="CardBg" Color="#1B212C" />
     <SolidColorBrush x:Key="CardBorder" Color="#2A3242" />

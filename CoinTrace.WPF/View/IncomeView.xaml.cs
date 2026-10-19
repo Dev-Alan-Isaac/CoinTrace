@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -192,12 +192,14 @@ namespace CoinTrace.WPF.View
             EditorCard.Visibility = card == EditorCard ? Visibility.Visible : Visibility.Collapsed;
             DeleteConfirmCard.Visibility = card == DeleteConfirmCard ? Visibility.Visible : Visibility.Collapsed;
             UiMotion.FadeVisibility(OverlayScrim, true);
+            GlassBackdrop.Show(OverlayScrim);
             UiMotion.FadeIn(card, risePx: 10);
         }
 
         private void CloseOverlay()
         {
             UiMotion.FadeVisibility(OverlayScrim, false);
+            GlassBackdrop.Hide(OverlayScrim);
             EditorCard.Visibility = Visibility.Collapsed;
             DeleteConfirmCard.Visibility = Visibility.Collapsed;
             _editing = null;

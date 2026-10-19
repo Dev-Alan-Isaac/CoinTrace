@@ -986,8 +986,7 @@
         <Border
             x:Name="OverlayScrim"
             Grid.RowSpan="2"
-            Background="Black"
-            Opacity="0.7"
+            Background="{DynamicResource GlassScrim}"
             MouseDown="OverlayScrim_MouseDown"
             Visibility="Collapsed" />
 

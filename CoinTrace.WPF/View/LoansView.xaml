@@ -724,6 +724,58 @@
                             Text="{DynamicResource Str_Loan_EmptyNoneHint}" />
                     </StackPanel>
 
+                    <!--  Footer: summary of the loans currently shown  -->
+                    <Border
+                        Grid.Row="2"
+                        Margin="0,12,0,0"
+                        Padding="14,10"
+                        Background="{DynamicResource RowBg}"
+                        BorderBrush="{DynamicResource CardBorder}"
+                        BorderThickness="1"
+                        CornerRadius="8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="ChartBoxOutline" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_Loan_Summary}" />
+                                    <TextBlock x:Name="TxtSummaryScope" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Loan_SummaryAll}" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Loan_SumLoans}" />
+                                    <TextBlock x:Name="TxtSumCount" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="0" />
+                                </StackPanel>
+                                <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Loan_SumLent}" />
+                                    <TextBlock x:Name="TxtSumLent" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="0" />
+                                </StackPanel>
+                                <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Loan_SumExpected}" />
+                                    <TextBlock x:Name="TxtSumExpected" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="0" />
+                                </StackPanel>
+                                <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Loan_SumCollected}" />
+                                    <TextBlock x:Name="TxtSumCollected" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource StatusSuccessFg}" Text="0" />
+                                </StackPanel>
+                                <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Loan_SumOutstanding}" />
+                                    <TextBlock x:Name="TxtSumOutstanding" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource StatusWarningFg}" Text="0" />
+                                </StackPanel>
+                                <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Loan_SumOverdue}" />
+                                    <TextBlock x:Name="TxtSumOverdue" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource StatusErrorFg}" Text="0" />
+                                </StackPanel>
+                            </WrapPanel>
+                        </Grid>
+                    </Border>
+
                 </Grid>
 
             </Border>
@@ -795,98 +847,6 @@
                             </StackPanel>
                         </Border>
 
-                        <!--  Summary of what is shown  -->
-                        <Border Padding="12" Style="{StaticResource SidebarGroupCardStyle}">
-                            <StackPanel>
-                                <ContentControl
-                                    Content="{DynamicResource Str_Loan_Summary}"
-                                    Style="{StaticResource SidebarGroupHeader}"
-                                    Tag="{x:Static materialDesign:PackIconKind.ChartBoxOutline}" />
-                                <TextBlock
-                                    x:Name="TxtSummaryScope"
-                                    Margin="0,-4,0,6"
-                                    FontSize="10.5"
-                                    Foreground="{DynamicResource SidebarTextMuted}"
-                                    Text="{DynamicResource Str_Loan_SummaryAll}" />
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-                                    <TextBlock
-                                        Grid.Row="0"
-                                        Style="{StaticResource SummaryLabel}"
-                                        Text="{DynamicResource Str_Loan_SumLoans}" />
-                                    <TextBlock
-                                        x:Name="TxtSumCount"
-                                        Grid.Row="0"
-                                        Grid.Column="1"
-                                        Style="{StaticResource SummaryValue}"
-                                        Text="0" />
-                                    <TextBlock
-                                        Grid.Row="1"
-                                        Style="{StaticResource SummaryLabel}"
-                                        Text="{DynamicResource Str_Loan_SumLent}" />
-                                    <TextBlock
-                                        x:Name="TxtSumLent"
-                                        Grid.Row="1"
-                                        Grid.Column="1"
-                                        Style="{StaticResource SummaryValue}"
-                                        Text="0" />
-                                    <TextBlock
-                                        Grid.Row="2"
-                                        Style="{StaticResource SummaryLabel}"
-                                        Text="{DynamicResource Str_Loan_SumExpected}" />
-                                    <TextBlock
-                                        x:Name="TxtSumExpected"
-                                        Grid.Row="2"
-                                        Grid.Column="1"
-                                        Style="{StaticResource SummaryValue}"
-                                        Text="0" />
-                                    <TextBlock
-                                        Grid.Row="3"
-                                        Style="{StaticResource SummaryLabel}"
-                                        Text="{DynamicResource Str_Loan_SumCollected}" />
-                                    <TextBlock
-                                        x:Name="TxtSumCollected"
-                                        Grid.Row="3"
-                                        Grid.Column="1"
-                                        Foreground="{DynamicResource SidebarSuccessFg}"
-                                        Style="{StaticResource SummaryValue}"
-                                        Text="0" />
-                                    <TextBlock
-                                        Grid.Row="4"
-                                        Style="{StaticResource SummaryLabel}"
-                                        Text="{DynamicResource Str_Loan_SumOutstanding}" />
-                                    <TextBlock
-                                        x:Name="TxtSumOutstanding"
-                                        Grid.Row="4"
-                                        Grid.Column="1"
-                                        Foreground="{DynamicResource SidebarWarningFg}"
-                                        Style="{StaticResource SummaryValue}"
-                                        Text="0" />
-                                    <TextBlock
-                                        Grid.Row="5"
-                                        Style="{StaticResource SummaryLabel}"
-                                        Text="{DynamicResource Str_Loan_SumOverdue}" />
-                                    <TextBlock
-                                        x:Name="TxtSumOverdue"
-                                        Grid.Row="5"
-                                        Grid.Column="1"
-                                        Foreground="{DynamicResource SidebarErrorFg}"
-                                        Style="{StaticResource SummaryValue}"
-                                        Text="0" />
-                                </Grid>
-                            </StackPanel>
-                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </Border>
@@ -898,14 +858,15 @@
         <!--  Dimmed backdrop behind every dialog; clicking it cancels  -->
         <Border
             x:Name="OverlayScrim"
-            Background="Black"
+            Grid.RowSpan="2"
+            Background="{DynamicResource GlassScrim}"
             MouseDown="OverlayScrim_MouseDown"
-            Opacity="0.7"
             Visibility="Collapsed" />
 
         <!--  New / Edit loan (scrolls on small windows - the card's Margin keeps it off the edges)  -->
         <Border
             x:Name="LoanEditorCard"
+            Grid.RowSpan="2"
             Width="600"
             Margin="0,20"
             HorizontalAlignment="Center"
@@ -1373,6 +1334,7 @@
         <!--  Record a payment on the selected loan (same rules as the Deposits page)  -->
         <Border
             x:Name="PaymentCard"
+            Grid.RowSpan="2"
             Width="480"
             Margin="0,20"
             HorizontalAlignment="Center"
@@ -1570,11 +1532,12 @@
         </Border>
 
         <!--  Loan details: schedule, payments, collateral, reminder, statement  -->
-        <local:LoanDetailsPanel x:Name="LoanDetails" Visibility="Collapsed" />
+        <local:LoanDetailsPanel x:Name="LoanDetails" Grid.RowSpan="2" Visibility="Collapsed" />
 
         <!--  Delete confirmation  -->
         <Border
             x:Name="DeleteConfirmCard"
+            Grid.RowSpan="2"
             Width="400"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"

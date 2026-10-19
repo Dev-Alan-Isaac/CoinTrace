@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -186,11 +186,13 @@ namespace CoinTrace.WPF.View
             GoalCard.Visibility = card == GoalCard ? Visibility.Visible : Visibility.Collapsed;
             DeleteConfirmCard.Visibility = card == DeleteConfirmCard ? Visibility.Visible : Visibility.Collapsed;
             OverlayScrim.Visibility = Visibility.Visible;
+            GlassBackdrop.Show(OverlayScrim);
         }
 
         private void CloseOverlay()
         {
             OverlayScrim.Visibility = Visibility.Collapsed;
+            GlassBackdrop.Hide(OverlayScrim);
             ProjectEditorCard.Visibility = Visibility.Collapsed;
             LineEditorCard.Visibility = Visibility.Collapsed;
             GoalCard.Visibility = Visibility.Collapsed;

@@ -260,12 +260,14 @@ namespace CoinTrace.WPF.View
             DeleteConfirmCard.Visibility = card == DeleteConfirmCard ? Visibility.Visible : Visibility.Collapsed;
             BorrowerReminder.Visibility = card == BorrowerReminder ? Visibility.Visible : Visibility.Collapsed;
             UiMotion.FadeVisibility(OverlayScrim, true);
+            GlassBackdrop.Show(OverlayScrim);
             UiMotion.FadeIn(card, risePx: 10);
         }
 
         private void CloseOverlay()
         {
             UiMotion.FadeVisibility(OverlayScrim, false);
+            GlassBackdrop.Hide(OverlayScrim);
             BorrowerEditorCard.Visibility = Visibility.Collapsed;
             DeleteConfirmCard.Visibility = Visibility.Collapsed;
             BorrowerReminder.Visibility = Visibility.Collapsed;

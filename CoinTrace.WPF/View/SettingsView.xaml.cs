@@ -838,6 +838,7 @@ namespace CoinTrace.WPF.View
             PinCard.Visibility = card == PinCard ? Visibility.Visible : Visibility.Collapsed;
             ConfirmCard.Visibility = card == ConfirmCard ? Visibility.Visible : Visibility.Collapsed;
             OverlayScrim.Visibility = Visibility.Visible;
+            GlassBackdrop.Show(OverlayScrim);
         }
 
         private void ShowConfirm(string title, string message, PackIconKind icon, string fgKey, string bgKey,
@@ -873,6 +874,7 @@ namespace CoinTrace.WPF.View
         private void CloseOverlay()
         {
             OverlayScrim.Visibility = Visibility.Collapsed;
+            GlassBackdrop.Hide(OverlayScrim);
             PinCard.Visibility = Visibility.Collapsed;
             ConfirmCard.Visibility = Visibility.Collapsed;
             _confirmAction = null;

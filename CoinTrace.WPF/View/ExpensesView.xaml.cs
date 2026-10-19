@@ -305,12 +305,14 @@ namespace CoinTrace.WPF.View
             PayCard.Visibility = card == PayCard ? Visibility.Visible : Visibility.Collapsed;
             DeleteConfirmCard.Visibility = card == DeleteConfirmCard ? Visibility.Visible : Visibility.Collapsed;
             UiMotion.FadeVisibility(OverlayScrim, true);
+            GlassBackdrop.Show(OverlayScrim);
             UiMotion.FadeIn(card, risePx: 10);
         }
 
         private void CloseOverlay()
         {
             UiMotion.FadeVisibility(OverlayScrim, false);
+            GlassBackdrop.Hide(OverlayScrim);
             BudgetCard.Visibility = Visibility.Collapsed;
             ExpenseEditorCard.Visibility = Visibility.Collapsed;
             PayCard.Visibility = Visibility.Collapsed;
