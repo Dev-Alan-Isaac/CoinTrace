@@ -43,6 +43,14 @@ namespace CoinTrace.WPF.View
         {
             InitializeComponent();
 
+            GridMenu.Attach(DataGridDeposits, _ => new Control[]
+            {
+                GridMenu.FromButton(Loc.Get("Str_Common_Edit"), "PencilOutline", BtnEditDeposit),
+                GridMenu.FromButton(T("Receipt"), "FileDocumentOutline", BtnReceipt),
+                GridMenu.Divider(),
+                GridMenu.FromButton(T("Remove"), "DeleteOutline", BtnDeleteDeposit, "Del")
+            });
+
             _view = new ListCollectionView(_deposits.Deposits) { Filter = item => DepositManager.Matches(item as Deposit, CurrentFilter()) };
             _view.SortDescriptions.Add(new SortDescription(nameof(Deposit.Date), ListSortDirection.Descending));
             _view.SortDescriptions.Add(new SortDescription(nameof(Deposit.Id), ListSortDirection.Descending));

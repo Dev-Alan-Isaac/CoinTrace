@@ -176,21 +176,6 @@
             <Setter Property="Margin" Value="0,0,8,0" />
         </Style>
 
-        <!--  Rows of the sidebar summary  -->
-        <Style x:Key="SummaryLabel" TargetType="TextBlock">
-            <Setter Property="Margin" Value="0,4" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="{DynamicResource SidebarText}" />
-        </Style>
-        <Style x:Key="SummaryValue" TargetType="TextBlock">
-            <Setter Property="Margin" Value="0,4" />
-            <Setter Property="HorizontalAlignment" Value="Right" />
-            <Setter Property="FontFamily" Value="Consolas" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="{DynamicResource SidebarText}" />
-        </Style>
-
         <!--  Labelled figure in the dialog (Total / Paid / Left)  -->
         <Style x:Key="StatBox" TargetType="Border">
             <Setter Property="Padding" Value="10,8" />
@@ -393,6 +378,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
                     <StackPanel
@@ -600,6 +586,44 @@
                             Text="{DynamicResource Str_Deposit_EmptyNoneHint}" />
                     </StackPanel>
 
+                    <!--  Footer: summary of the rows currently shown  -->
+                    <Border Grid.Row="2" Style="{StaticResource SummaryFooterCard}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="ChartBoxOutline" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_Deposit_SidebarSummary}" />
+                                    <TextBlock x:Name="TxtSummaryScope" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Deposit_SummaryAll}" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Deposit_Title}" />
+                                    <TextBlock x:Name="TxtSumCount" Style="{StaticResource SummaryStatValue}" Text="0" />
+                                </StackPanel>
+                                <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Deposit_SumTotal}" />
+                                    <TextBlock x:Name="TxtSumTotal" Style="{StaticResource SummaryStatValue}" Foreground="{DynamicResource StatusSuccessFg}" Text="0.00" />
+                                </StackPanel>
+                                <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Deposit_SumAverage}" />
+                                    <TextBlock x:Name="TxtSumAverage" Style="{StaticResource SummaryStatValue}" Text="0.00" />
+                                </StackPanel>
+                                <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Deposit_SumOwed}" />
+                                    <TextBlock x:Name="TxtSumOwed" Style="{StaticResource SummaryStatValue}" Foreground="{DynamicResource StatusWarningFg}" Text="0.00" />
+                                </StackPanel>
+                            </WrapPanel>
+                        </Grid>
+                    </Border>
+
+
                 </Grid>
 
             </Border>
@@ -659,79 +683,6 @@
                             </StackPanel>
                         </Border>
 
-                        <!--  Summary of the deposits currently shown  -->
-                        <Border Padding="12" Style="{StaticResource SidebarGroupCardStyle}">
-                            <StackPanel>
-                                <ContentControl
-                                    Content="{DynamicResource Str_Deposit_SidebarSummary}"
-                                    Style="{StaticResource SidebarGroupHeader}"
-                                    Tag="{x:Static materialDesign:PackIconKind.ChartBoxOutline}" />
-                                <TextBlock
-                                    x:Name="TxtSummaryScope"
-                                    Margin="0,-4,0,6"
-                                    FontSize="10.5"
-                                    Foreground="{DynamicResource SidebarTextMuted}"
-                                    Text="{DynamicResource Str_Deposit_SummaryAll}" />
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-
-                                    <TextBlock
-                                        Grid.Row="0"
-                                        Style="{StaticResource SummaryLabel}"
-                                        Text="{DynamicResource Str_Deposit_Title}" />
-                                    <TextBlock
-                                        x:Name="TxtSumCount"
-                                        Grid.Row="0"
-                                        Grid.Column="1"
-                                        Style="{StaticResource SummaryValue}"
-                                        Text="0" />
-
-                                    <TextBlock
-                                        Grid.Row="1"
-                                        Style="{StaticResource SummaryLabel}"
-                                        Text="{DynamicResource Str_Deposit_SumTotal}" />
-                                    <TextBlock
-                                        x:Name="TxtSumTotal"
-                                        Grid.Row="1"
-                                        Grid.Column="1"
-                                        Foreground="{DynamicResource SidebarSuccessFg}"
-                                        Style="{StaticResource SummaryValue}"
-                                        Text="0.00" />
-
-                                    <TextBlock
-                                        Grid.Row="2"
-                                        Style="{StaticResource SummaryLabel}"
-                                        Text="{DynamicResource Str_Deposit_SumAverage}" />
-                                    <TextBlock
-                                        x:Name="TxtSumAverage"
-                                        Grid.Row="2"
-                                        Grid.Column="1"
-                                        Style="{StaticResource SummaryValue}"
-                                        Text="0.00" />
-
-                                    <TextBlock
-                                        Grid.Row="3"
-                                        Style="{StaticResource SummaryLabel}"
-                                        Text="{DynamicResource Str_Deposit_SumOwed}" />
-                                    <TextBlock
-                                        x:Name="TxtSumOwed"
-                                        Grid.Row="3"
-                                        Grid.Column="1"
-                                        Foreground="{DynamicResource SidebarWarningFg}"
-                                        Style="{StaticResource SummaryValue}"
-                                        Text="0.00" />
-                                </Grid>
-                            </StackPanel>
-                        </Border>
 
                     </StackPanel>
                 </ScrollViewer>

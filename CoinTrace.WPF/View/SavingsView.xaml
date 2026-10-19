@@ -689,14 +689,7 @@
                         </StackPanel>
 
                         <!--  Footer: summary of the goals currently shown  -->
-                        <Border
-                            Grid.Row="2"
-                            Margin="0,12,0,0"
-                            Padding="14,10"
-                            Background="{DynamicResource RowBg}"
-                            BorderBrush="{DynamicResource CardBorder}"
-                            BorderThickness="1"
-                            CornerRadius="8">
+                        <Border Grid.Row="2" Style="{StaticResource SummaryFooterCard}">
                             <StackPanel>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -714,24 +707,24 @@
 
                                     <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
                                         <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
-                                            <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Savings_SumGoals}" />
-                                            <TextBlock x:Name="TxtSumCount" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="0" />
+                                            <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Savings_SumGoals}" />
+                                            <TextBlock x:Name="TxtSumCount" Style="{StaticResource SummaryStatValue}" Text="0" />
                                         </StackPanel>
                                         <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
-                                            <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Savings_SumTarget}" />
-                                            <TextBlock x:Name="TxtSumTarget" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="0.00" />
+                                            <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Savings_SumTarget}" />
+                                            <TextBlock x:Name="TxtSumTarget" Style="{StaticResource SummaryStatValue}" Text="0.00" />
                                         </StackPanel>
                                         <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
-                                            <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Savings_SumSaved}" />
-                                            <TextBlock x:Name="TxtSumSaved" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource StatusSuccessFg}" Text="0.00" />
+                                            <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Savings_SumSaved}" />
+                                            <TextBlock x:Name="TxtSumSaved" Style="{StaticResource SummaryStatValue}" Foreground="{DynamicResource StatusSuccessFg}" Text="0.00" />
                                         </StackPanel>
                                         <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
-                                            <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Savings_SumLeft}" />
-                                            <TextBlock x:Name="TxtSumLeft" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource StatusWarningFg}" Text="0.00" />
+                                            <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Savings_SumLeft}" />
+                                            <TextBlock x:Name="TxtSumLeft" Style="{StaticResource SummaryStatValue}" Foreground="{DynamicResource StatusWarningFg}" Text="0.00" />
                                         </StackPanel>
                                         <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
-                                            <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Savings_SumReached}" />
-                                            <TextBlock x:Name="TxtSumReached" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="0" />
+                                            <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Savings_SumReached}" />
+                                            <TextBlock x:Name="TxtSumReached" Style="{StaticResource SummaryStatValue}" Text="0" />
                                         </StackPanel>
                                     </WrapPanel>
                                 </Grid>

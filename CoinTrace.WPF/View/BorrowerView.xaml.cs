@@ -47,6 +47,7 @@ namespace CoinTrace.WPF.View
             CmbBorrowerStatus.ItemTemplate = BuildStatusTemplate();
             _view = new ListCollectionView(_manager.Borrowers) { Filter = item => BorrowerManager.Matches(item as Borrower, CurrentFilter()) };
             DataGridBorrowers.ItemsSource = _view;
+            GridMenu.Attach(DataGridBorrowers, BuildRowMenu);
 
             Loaded += BorrowerView_Loaded;
             Unloaded += BorrowerView_Unloaded;
@@ -495,68 +496,29 @@ namespace CoinTrace.WPF.View
 
         // ================================================================ row menu
 
-        /// <summary>Right-click selects the row under the pointer first, so the menu acts on what was clicked.</summary>
-        private void DataGridBorrowers_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+        private IEnumerable<Control> BuildRowMenu(object row)
         {
-            var source = e.OriginalSource as DependencyObject;
-            if (source != null
-                && ItemsControl.ContainerFromElement(DataGridBorrowers, source) is DataGridRow row)
-            {
-                row.IsSelected = true;
-                row.Focus();
-            }
-        }
+            var borrower = (Borrower)row;
 
-        private void DataGridBorrowers_ContextMenuOpening(object sender, ContextMenuEventArgs e)
-        {
-            if (!(DataGridBorrowers.SelectedItem is Borrower borrower))
-            {
-                e.Handled = true;   // right-click on empty space: no menu
-                return;
-            }
+            yield return GridMenu.Item(Loc.Get("Str_Common_Edit"), "PencilOutline", () => OpenEditor(borrower));
+            yield return GridMenu.Item(T("Remove"), "DeleteOutline", () => OpenDeleteConfirm(borrower));
+            yield return GridMenu.Divider();
 
-            var menu = new ContextMenu();
-
-            menu.Items.Add(MenuEntry(Loc.Get("Str_Common_Edit"), "PencilOutline", () => OpenEditor(borrower)));
-            menu.Items.Add(MenuEntry(T("Remove"), "DeleteOutline", () => OpenDeleteConfirm(borrower)));
-            menu.Items.Add(new Separator());
-
-            var status = new MenuItem { Header = T("MenuChangeStatus"), Icon = MenuIcon("TagOutline") };
+            var status = new MenuItem { Header = T("MenuChangeStatus"), Icon = GridMenu.Icon("TagOutline") };
             foreach (BorrowerStatus value in Enum.GetValues(typeof(BorrowerStatus)))
             {
                 var target = value;
-                var item = MenuEntry(T("Status_" + target), target == borrower.Status ? "Check" : null, () => ChangeStatus(borrower, target));
-                item.IsEnabled = target != borrower.Status;
-                status.Items.Add(item);
+                status.Items.Add(GridMenu.Item(T("Status_" + target), target == borrower.Status ? "Check" : null,
+                    () => ChangeStatus(borrower, target), enabled: target != borrower.Status));
             }
-            menu.Items.Add(status);
-            menu.Items.Add(new Separator());
+            yield return status;
+            yield return GridMenu.Divider();
 
-            var statement = MenuEntry(T("MenuStatement"), "FileAccountOutline", () => BtnStatement_Click(BtnStatement, new RoutedEventArgs()));
-            statement.IsEnabled = BtnStatement.IsEnabled;
-            menu.Items.Add(statement);
-
-            var reminder = MenuEntry(T("MenuReminder"), "MessageTextOutline", () => BtnReminder_Click(BtnReminder, new RoutedEventArgs()));
-            reminder.IsEnabled = BtnReminder.IsEnabled;
-            menu.Items.Add(reminder);
-
-            DataGridBorrowers.ContextMenu = menu;
+            yield return GridMenu.Item(T("MenuStatement"), "FileAccountOutline",
+                () => BtnStatement_Click(BtnStatement, new RoutedEventArgs()), enabled: BtnStatement.IsEnabled);
+            yield return GridMenu.Item(T("MenuReminder"), "MessageTextOutline",
+                () => BtnReminder_Click(BtnReminder, new RoutedEventArgs()), enabled: BtnReminder.IsEnabled);
         }
-
-        private static MenuItem MenuEntry(string header, string icon, Action action)
-        {
-            var item = new MenuItem { Header = header, Icon = icon == null ? null : MenuIcon(icon) };
-            item.Click += (s, e) => action();
-            return item;
-        }
-
-        private static FrameworkElement MenuIcon(string kind)
-            => new MaterialDesignThemes.Wpf.PackIcon
-            {
-                Kind = (MaterialDesignThemes.Wpf.PackIconKind)Enum.Parse(typeof(MaterialDesignThemes.Wpf.PackIconKind), kind),
-                Width = 16,
-                Height = 16
-            };
 
         private void ChangeStatus(Borrower borrower, BorrowerStatus status)
         {

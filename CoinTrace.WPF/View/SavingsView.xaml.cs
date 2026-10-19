@@ -48,6 +48,20 @@ namespace CoinTrace.WPF.View
         {
             InitializeComponent();
 
+            GridMenu.Attach(DataGridGoals, _ => new Control[]
+            {
+                GridMenu.FromButton(Loc.Get("Str_Common_Edit"), "PencilOutline", BtnEditGoal),
+                GridMenu.FromButton(T("AddMoney"), "CashPlus", BtnAddMoney),
+                GridMenu.FromButton(T("Withdraw"), "CashMinus", BtnWithdraw),
+                GridMenu.Divider(),
+                GridMenu.FromButton(T("Remove"), "DeleteOutline", BtnDeleteGoal)
+            });
+            GridMenu.Attach(DataGridEntries, _ => new Control[]
+            {
+                GridMenu.FromButton(Loc.Get("Str_Common_Edit"), "PencilOutline", BtnEditEntry),
+                GridMenu.FromButton(Loc.Get("Str_Common_Delete"), "DeleteOutline", BtnDeleteEntry)
+            });
+
             _goalsView = new ListCollectionView(_savings.Goals) { Filter = item => SavingsManager.Matches(item as SavingsGoal, CurrentFilter()) };
             // Still saving first (closest to done on top), reached goals last.
             _goalsView.SortDescriptions.Add(new SortDescription(nameof(SavingsGoal.IsReached), ListSortDirection.Ascending));

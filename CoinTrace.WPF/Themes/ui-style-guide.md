@@ -62,3 +62,7 @@ Adapted from Smart Tools (`Smart-Finder/Smart Tools.WPF/Themes/ui-style-guide.md
 - The saved language (`AppSettingsStore.Language`, "en"/"es") is applied in the `MainWindow` constructor with `LanguageManager.Apply`, before `InitializeComponent`, like the theme. Without that call no `Str_` key resolves. Only the UI culture follows the language; numbers and dates keep the Windows region and the Settings formats.
 - Settings is split into sections (Appearance, Language, Security, Backup) chosen in a left list (`NavButtonStyle`); each section is a panel shown with `ShowSection`, and the last one stays selected. Backup holds the backups card and the "Your data" card.
 - Every Settings card, dialog and message is localized (`Str_Settings_*`); dropdown entries with text (`FillChoices`) are rebuilt when the language changes. Services that show messages (`BackupService`, `PinService`) and the backup list labels read their text with `Loc`.
+
+## List pages: row menu and summary footer
+- Every DataGrid gets a right-click menu through `GridMenu.Attach(grid, build)` (`Themes/GridMenu.cs`). The row under the pointer is selected first. Use `GridMenu.FromButton(...)` so a menu entry presses the matching header button and inherits its enabled rules; use `GridMenu.Item(...)` when there is no button.
+- The summary of the rows shown lives in a **footer under the DataGrid** (list card row 2, `Style="{StaticResource SummaryFooterCard}"` with `SummaryStatLabel` / `SummaryStatValue`), not in the options sidebar, so it stays visible when the sidebar is collapsed.

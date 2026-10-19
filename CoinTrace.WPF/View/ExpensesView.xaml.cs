@@ -60,6 +60,14 @@ namespace CoinTrace.WPF.View
         {
             InitializeComponent();
 
+            GridMenu.Attach(DataGridExpenses, _ => new Control[]
+            {
+                GridMenu.FromButton(Loc.Get("Str_Common_Edit"), "PencilOutline", BtnEditExpense),
+                GridMenu.FromButton(TxtTogglePaid.Text, IconTogglePaid.Kind == PackIconKind.Undo ? "Undo" : "CheckCircleOutline", BtnTogglePaid),
+                GridMenu.Divider(),
+                GridMenu.FromButton(T("Remove"), "DeleteOutline", BtnDeleteExpense, "Del")
+            });
+
             _view = new ListCollectionView(_expenses.Expenses) { Filter = item => ExpenseManager.Matches(item as Expense, CurrentFilter()), CustomSort = new DueOrder() };
             DataGridExpenses.ItemsSource = _view;
 

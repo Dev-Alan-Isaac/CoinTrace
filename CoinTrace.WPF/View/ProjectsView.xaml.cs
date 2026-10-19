@@ -35,6 +35,12 @@ namespace CoinTrace.WPF.View
         public ProjectsView()
         {
             InitializeComponent();
+
+            GridMenu.Attach(DataGridLines, _ => new Control[]
+            {
+                GridMenu.FromButton(Loc.Get("Str_Common_Edit"), "PencilOutline", BtnEditLine),
+                GridMenu.FromButton(Loc.Get("Str_Common_Delete"), "DeleteOutline", BtnDeleteLine, "Del")
+            });
             CmbLineCategory.ItemsSource = ProjectLineCategories.All;
             CmbLineUnit.ItemsSource = CommonUnits;
             CmbLineUnit.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler(LineEditor_Changed));

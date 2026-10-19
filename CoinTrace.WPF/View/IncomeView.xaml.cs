@@ -37,6 +37,13 @@ namespace CoinTrace.WPF.View
         {
             InitializeComponent();
 
+            GridMenu.Attach(DataGridIncome, _ => new Control[]
+            {
+                GridMenu.FromButton(Loc.Get("Str_Common_Edit"), "PencilOutline", BtnEditIncome),
+                GridMenu.Divider(),
+                GridMenu.FromButton(T("Remove"), "DeleteOutline", BtnDeleteIncome, "Del")
+            });
+
             _view = new ListCollectionView(_incomes.Incomes) { Filter = item => IncomeManager.Matches(item as Income, CurrentFilter()) };
             _view.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(Income.Date), System.ComponentModel.ListSortDirection.Descending));
             _view.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(Income.Id), System.ComponentModel.ListSortDirection.Descending));

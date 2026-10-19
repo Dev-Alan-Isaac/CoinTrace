@@ -42,6 +42,20 @@ namespace CoinTrace.WPF.View
         {
             InitializeComponent();
 
+            GridMenu.Attach(DataGridDebts, _ => new Control[]
+            {
+                GridMenu.FromButton(Loc.Get("Str_Common_Edit"), "PencilOutline", BtnEditDebt),
+                GridMenu.FromButton(T("Pay"), "CashMinus", BtnPay),
+                GridMenu.FromButton(T("Charge"), "CashPlus", BtnCharge),
+                GridMenu.Divider(),
+                GridMenu.FromButton(T("Remove"), "DeleteOutline", BtnDeleteDebt)
+            });
+            GridMenu.Attach(DataGridEntries, _ => new Control[]
+            {
+                GridMenu.FromButton(Loc.Get("Str_Common_Edit"), "PencilOutline", BtnEditEntry),
+                GridMenu.FromButton(T("RemoveEntry"), "DeleteOutline", BtnDeleteEntry)
+            });
+
             _debtsView = new ListCollectionView(_debts.Debts) { Filter = item => DebtManager.Matches(item as Debt, CurrentFilter()) };
             // Still owed first (biggest on top), paid-off debts last.
             _debtsView.SortDescriptions.Add(new SortDescription(nameof(Debt.IsPaidOff), ListSortDirection.Ascending));

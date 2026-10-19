@@ -45,6 +45,20 @@ namespace CoinTrace.WPF.View
         {
             InitializeComponent();
 
+            GridMenu.Attach(DataGridAccounts, _ => new Control[]
+            {
+                GridMenu.FromButton(Loc.Get("Str_Common_Edit"), "PencilOutline", BtnEditAccount),
+                GridMenu.FromButton(T("Transfer"), "SwapHorizontal", BtnTransfer),
+                GridMenu.FromButton(T("Adjust"), "CashPlus", BtnAdjust),
+                GridMenu.Divider(),
+                GridMenu.FromButton(TxtDeleteAccountLabel.Text, "DeleteOutline", BtnDeleteAccount)
+            });
+            GridMenu.Attach(DataGridHistory, _ => new Control[]
+            {
+                GridMenu.FromButton(Loc.Get("Str_Common_Edit"), "PencilOutline", BtnEditEntry),
+                GridMenu.FromButton(T("RemoveEntry"), "DeleteOutline", BtnDeleteEntry)
+            });
+
             _accountsView = new ListCollectionView(_accounts.Accounts) { Filter = item => AccountManager.Matches(item as Account, CurrentFilter()) };
             _accountsView.SortDescriptions.Add(new SortDescription(nameof(Account.IsArchived), ListSortDirection.Ascending));
             _accountsView.SortDescriptions.Add(new SortDescription(nameof(Account.Type), ListSortDirection.Ascending));

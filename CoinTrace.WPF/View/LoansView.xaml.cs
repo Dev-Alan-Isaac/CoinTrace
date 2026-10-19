@@ -75,6 +75,7 @@ namespace CoinTrace.WPF.View
             // filter/sort never leaks into anything else bound to the same list.
             _view = new ListCollectionView(_loans.Loans) { Filter = item => LoanManager.Matches(item as Loan, CurrentFilter()) };
             DataGridLoans.ItemsSource = _view;
+            GridMenu.Attach(DataGridLoans, BuildRowMenu);
 
             CmbLoanBorrower.ItemsSource = _borrowers.Borrowers;
             CmbLoanPriority.ItemsSource = Enum.GetValues(typeof(LoanPriority));
@@ -270,57 +271,15 @@ namespace CoinTrace.WPF.View
 
         // ================================================================ row menu
 
-        /// <summary>Right-click selects the row under the pointer first, so the menu acts on what was clicked.</summary>
-        private void DataGridLoans_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+        private IEnumerable<Control> BuildRowMenu(object row)
         {
-            var source = e.OriginalSource as DependencyObject;
-            if (source != null
-                && ItemsControl.ContainerFromElement(DataGridLoans, source) is DataGridRow row)
-            {
-                row.IsSelected = true;
-                row.Focus();
-            }
-        }
+            var loan = (Loan)row;
 
-        private void DataGridLoans_ContextMenuOpening(object sender, ContextMenuEventArgs e)
-        {
-            if (!(DataGridLoans.SelectedItem is Loan loan))
-            {
-                e.Handled = true;   // right-click on empty space: no menu
-                return;
-            }
-
-            var menu = new ContextMenu();
-
-            var pay = MenuEntry(T("MenuPay"), "CashPlus", () => OpenPayment(loan));
-            pay.IsEnabled = loan.Remaining > 0m;
-            pay.InputGestureText = "P";
-            menu.Items.Add(pay);
-            menu.Items.Add(MenuEntry(T("MenuDetails"), "TextBoxSearchOutline", () => OpenDetails(loan)));
-            menu.Items.Add(new Separator());
-            menu.Items.Add(MenuEntry(T("MenuEdit"), "PencilOutline", () => OpenEditor(loan)));
-
-            var remove = MenuEntry(T("MenuRemove"), "DeleteOutline", () => OpenDeleteConfirm(loan));
-            remove.InputGestureText = "Del";
-            menu.Items.Add(remove);
-
-            DataGridLoans.ContextMenu = menu;
-        }
-
-        private static MenuItem MenuEntry(string header, string icon, Action action)
-        {
-            var item = new MenuItem
-            {
-                Header = header,
-                Icon = new MaterialDesignThemes.Wpf.PackIcon
-                {
-                    Kind = (MaterialDesignThemes.Wpf.PackIconKind)Enum.Parse(typeof(MaterialDesignThemes.Wpf.PackIconKind), icon),
-                    Width = 16,
-                    Height = 16
-                }
-            };
-            item.Click += (s, e) => action();
-            return item;
+            yield return GridMenu.Item(T("MenuPay"), "CashPlus", () => OpenPayment(loan), "P", loan.Remaining > 0m);
+            yield return GridMenu.Item(T("MenuDetails"), "TextBoxSearchOutline", () => OpenDetails(loan));
+            yield return GridMenu.Divider();
+            yield return GridMenu.Item(T("MenuEdit"), "PencilOutline", () => OpenEditor(loan));
+            yield return GridMenu.Item(T("MenuRemove"), "DeleteOutline", () => OpenDeleteConfirm(loan), "Del");
         }
 
         // ================================================================ overlay plumbing

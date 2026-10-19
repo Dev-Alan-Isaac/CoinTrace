@@ -426,14 +426,7 @@
                         </StackPanel>
 
                         <!--  Footer: summary of the debts currently shown  -->
-                        <Border
-                            Grid.Row="2"
-                            Margin="0,12,0,0"
-                            Padding="14,10"
-                            Background="{DynamicResource RowBg}"
-                            BorderBrush="{DynamicResource CardBorder}"
-                            BorderThickness="1"
-                            CornerRadius="8">
+                        <Border Grid.Row="2" Style="{StaticResource SummaryFooterCard}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -450,24 +443,24 @@
 
                                 <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
                                     <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Debt_SumDebts}" />
-                                        <TextBlock x:Name="TxtSumCount" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="0" />
+                                        <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Debt_SumDebts}" />
+                                        <TextBlock x:Name="TxtSumCount" Style="{StaticResource SummaryStatValue}" Text="0" />
                                     </StackPanel>
                                     <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Debt_SumOwed}" />
-                                        <TextBlock x:Name="TxtSumOwed" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource StatusErrorFg}" Text="0.00" />
+                                        <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Debt_SumOwed}" />
+                                        <TextBlock x:Name="TxtSumOwed" Style="{StaticResource SummaryStatValue}" Foreground="{DynamicResource StatusErrorFg}" Text="0.00" />
                                     </StackPanel>
                                     <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Debt_SumMinimum}" />
-                                        <TextBlock x:Name="TxtSumMinimum" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource StatusWarningFg}" Text="0.00" />
+                                        <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Debt_SumMinimum}" />
+                                        <TextBlock x:Name="TxtSumMinimum" Style="{StaticResource SummaryStatValue}" Foreground="{DynamicResource StatusWarningFg}" Text="0.00" />
                                     </StackPanel>
                                     <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Debt_SumPaidMonth}" />
-                                        <TextBlock x:Name="TxtSumPaidMonth" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource StatusSuccessFg}" Text="0.00" />
+                                        <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Debt_SumPaidMonth}" />
+                                        <TextBlock x:Name="TxtSumPaidMonth" Style="{StaticResource SummaryStatValue}" Foreground="{DynamicResource StatusSuccessFg}" Text="0.00" />
                                     </StackPanel>
                                     <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Debt_SumOpen}" />
-                                        <TextBlock x:Name="TxtSumOpen" Margin="0,1,0,0" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="0" />
+                                        <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Debt_SumOpen}" />
+                                        <TextBlock x:Name="TxtSumOpen" Style="{StaticResource SummaryStatValue}" Text="0" />
                                     </StackPanel>
                                 </WrapPanel>
                             </Grid>
