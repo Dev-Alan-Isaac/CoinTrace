@@ -1,4 +1,4 @@
-﻿# CLAUDE.md
+# CLAUDE.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
@@ -6,11 +6,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `CoinTrace.slnx` (new Visual Studio XML solution format) contains three projects:
 
-- **CoinTrace.WPF** â€“ the real app ("Coin Trace", personal finance + lending tracker). .NET 10, WPF, `net10.0-windows10.0.17763.0`, nullable + implicit usings on. Packages: MaterialDesignThemes, Newtonsoft.Json, PDFsharp, Microsoft.Toolkit.Uwp.Notifications (toasts).
-- **CoinTrace.WF** â€“ small WinForms stub (`Form1`, `View/Borrower`). Not the active app; don't add features here.
-- **CoinTrace.Setup** â€“ `.vdproj` MSI installer (Visual Studio Installer Projects extension). Only buildable from Visual Studio, not `dotnet`.
+- **CoinTrace.WPF** – the real app ("Coin Trace", personal finance + lending tracker). .NET 10, WPF, `net10.0-windows10.0.17763.0`, nullable + implicit usings on. Packages: MaterialDesignThemes, Newtonsoft.Json, PDFsharp, Microsoft.Toolkit.Uwp.Notifications (toasts).
+- **CoinTrace.WF** – small WinForms stub (`Form1`, `View/Borrower`). Not the active app; don't add features here.
+- **CoinTrace.Setup** – `.vdproj` MSI installer (Visual Studio Installer Projects extension). Only buildable from Visual Studio, not `dotnet`.
 
-There are no test projects and no lint config.
+There are no test projects and no lint config. If a build fails with a "file is locked" error copying `CoinTrace.WPF.exe`, the app is still running — close it first.
 
 ## Commands
 
@@ -30,9 +30,9 @@ No MVVM framework or DI container. Views are code-behind UserControls in `View/`
 **`Models/` folder (started with Borrower).** `Models/BorrowerModel.cs`, `Models/LoanModel.cs` and `Models/DepositModel.cs` and `Models/IncomeModel.cs` and `Models/ExpenseModel.cs` and `Models/SavingsModel.cs` and `Models/AccountModel.cs` hold `Borrower`/`Loan`/`Deposit`/`Income`/`Expense`/`SavingsGoal`/`Account`+`AccountTransfer` (and `Models/DebtModel.cs` for `Debt`+`DebtEntry`) (+ enums, Find/summary records, `LoanError`); the rest of the models are still in `Controllers/*Model.cs`. Namespace stays `CoinTrace.WPF.Models`, so moving a model needs no `using` changes. UI/structure rules (Smart Tools style) are in `CoinTrace.WPF/Themes/ui-style-guide.md`; the Borrower page is the reference. Code-behind strings use `Loc.Get(...)` (`Modules/Loc.cs`).
 
 ### Data layer
-- Each domain (Borrowers, Loans, Collateral, Deposits, Expenses, Savings, Income, Accounts, Debts, Budget, Projectsâ€¦) has a `*Manager` singleton (`Manager.Instance`) holding `ObservableCollection`s that views bind to. Models live in `*Model.cs` files (`FinanceModel.cs`/`FinanceManagers.cs` hold the newer income/accounts/debts/budget group).
+- Each domain (Borrowers, Loans, Collateral, Deposits, Expenses, Savings, Income, Accounts, Debts, Budget, Projects…) has a `*Manager` singleton (`Manager.Instance`) holding `ObservableCollection`s that views bind to. Models live in `*Model.cs` files (`FinanceModel.cs`/`FinanceManagers.cs` hold the newer income/accounts/debts/budget group).
 - Persistence is JSON files in `%AppData%\CoinTrace\` (`DataPaths.File(name)`), shaped `{ "NextId": n, "<ListName>": [...] }`.
-- `JsonDataFile` is a deliberately **forgiving reader**: records are read as raw `JObject` and built field-by-field with tolerant getters (`Str/Dec/Int/Date`) that accept multiple alias names per field and never throw (supports older/hand-edited files). A non-JSON file is copied to a timestamped backup before erroring, so a save can't destroy it. Preserve this tolerance when adding fields â€” add aliases rather than breaking old files.
+- `JsonDataFile` is a deliberately **forgiving reader**: records are read as raw `JObject` and built field-by-field with tolerant getters (`Str/Dec/Int/Date`) that accept multiple alias names per field and never throw (supports older/hand-edited files). A non-JSON file is copied to a timestamped backup before erroring, so a save can't destroy it. Preserve this tolerance when adding fields — add aliases rather than breaking old files.
 - `JsonListStore<T>` is the shared load/save/rollback plumbing for newer managers: IDs repaired if missing/duplicate, deleted IDs never reused, saves immediately on every change, memory rolled back if the save fails. Older managers (Borrower, Loan, Deposit, Expense, Savings) implement the same rules by hand.
 - `BackupService` zips the data files. Its `DataFiles` array is a **whitelist** used for both backup and restore: a new data file must be added there or it won't be backed up/restored. Settings (`AppSettingsStore`, `settings.json`) are intentionally excluded from restore.
 - `AppSettingsStore` is a static, lazily loaded settings object; it must never throw (bad file â†’ defaults).
@@ -44,6 +44,10 @@ No MVVM framework or DI container. Views are code-behind UserControls in `View/`
 - `Modules/ThemeManager` swaps `Themes/Light.xaml` / `Dark.xaml` merged dictionaries at runtime; `Themes/Controls.xaml` and `View/DialogStyles.xaml` hold shared styles.
 - `Modules/LanguageManager` swaps `Language/en.xaml` / `es.xaml`. UI text must use `{DynamicResource Str_...}`, and **`en.xaml` and `es.xaml` must keep the exact same `x:Key` set**. To add a language: add it to `LanguageManager.Supported` plus a matching xaml file.
 - Language dictionaries are identified by filename (`{code}.xaml`), so don't give theme files language-code names.
+
+### Misc notes
+- `PROJECT_DOCUMENTATION.md` (repo root) is a longer human-oriented walkthrough; read it for per-screen detail instead of duplicating it here.
+- `CoinTrace.WPF/graphify-out/` is a generated knowledge graph (`GRAPH_REPORT.md`); `/graphify` queries it. It is not source.
 
 ### Other services
 `PdfExporter`/`ExportDocument`/`ExportHelper` (PDFsharp exports), `ReportCalculator` + `LendReport`/`PersonalReport` views, `PinService` (app lock), `ToastNotificationManager`, `PhotoHelper`.
