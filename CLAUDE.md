@@ -38,11 +38,13 @@ No MVVM framework or DI container. Views are code-behind UserControls in `View/`
 - `AppSettingsStore` is a static, lazily loaded settings object; it must never throw (bad file â†’ defaults).
 
 ### Calculators
-`CalcFramework.cs` defines `Calculator` and the `Qty` unit system: calculators work in **metric internally**, and `Units` converts for display/input per Settings > Units. To add a calculator, write a class in `CalcCatalog.cs` and list it in `CalcCatalog.All`. `FinanceCalculators.cs` / `LoanSchedule.cs` hold the loan/interest math.
+`CalcFramework.cs` defines `Calculator` and the `Qty` unit system: calculators work in **metric internally**, and `Units` converts for display/input per Settings > Units. To add a calculator, write a class in `CalcCatalog.cs` and list it in `CalcCatalog.All`. Each `CalcGroup` (Home & Construction, Loans & Money, Vehicles, Household) is its own sidebar page: `MainWindow` creates one `CalculatorsView(group)` per group, which lists only that group's calculators, so a new calculator just needs the right `Group`. `FinanceCalculators.cs` / `LoanSchedule.cs` hold the loan/interest math.
 
 ### Theming and localization (runtime swapping)
 - `Modules/ThemeManager` swaps `Themes/Light.xaml` / `Dark.xaml` merged dictionaries at runtime; `Themes/Controls.xaml` and `View/DialogStyles.xaml` hold shared styles.
 - `Modules/LanguageManager` swaps `Language/en.xaml` / `es.xaml`. UI text must use `{DynamicResource Str_...}`, and **`en.xaml` and `es.xaml` must keep the exact same `x:Key` set**. To add a language: add it to `LanguageManager.Supported` plus a matching xaml file.
+- The language is applied in `App.OnStartup`, before `MainWindow` (and the pages it creates as fields) is constructed. Code-behind text must come from `Loc.Get/Format` when it is **used** (e.g. in `Refresh()`), not be cached in a constructor, or it falls back to the raw `Str_` key and ignores later language switches. `MainWindow` bumps its format version on `LanguageChanged` so pages rebuild code-set text when shown again.
+- Calculator text lives in the language files too (`Str_Calc_*`): `CalcInput` label/hint/choices hold keys and resolve lazily; names, results and tips use `Loc.Get/Format`. The same goes for text built in services (`LoanSchedule` reminders/plan text, `LoanDocuments`, `ProjectQuote`, `ExportHelper`, `PdfExporter`).
 - Language dictionaries are identified by filename (`{code}.xaml`), so don't give theme files language-code names.
 
 ### Misc notes

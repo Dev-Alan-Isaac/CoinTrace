@@ -75,7 +75,10 @@ namespace CoinTrace.WPF
         private readonly AccountsView _accountsView = new AccountsView();
         private readonly DebtsView _debtsView = new DebtsView();
         private readonly NetWorthView _netWorthView = new NetWorthView();
-        private readonly CalculatorsView _calculatorsView = new CalculatorsView();
+        private readonly CalculatorsView _calcHomeView = new CalculatorsView(CalcGroup.HomeConstruction);
+        private readonly CalculatorsView _calcLoansView = new CalculatorsView(CalcGroup.LoansMoney);
+        private readonly CalculatorsView _calcVehiclesView = new CalculatorsView(CalcGroup.Vehicles);
+        private readonly CalculatorsView _calcHouseholdView = new CalculatorsView(CalcGroup.Household);
         private readonly ProjectsView _projectsView = new ProjectsView();
 
         private readonly PersonalReport _reportsView = new PersonalReport();
@@ -85,6 +88,7 @@ namespace CoinTrace.WPF
 
         // ---------------- Lock ----------------
         private bool _isLocked;
+        private bool _unlockThrottled;   // throttle message is on screen
         private DateTime _lastInput = DateTime.Now;
         private readonly DispatcherTimer _idleTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
         private readonly DispatcherTimer _retryTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -118,7 +122,6 @@ namespace CoinTrace.WPF
         {
             // Apply the saved theme before the window builds its visuals, so it
             // opens in the right colors instead of flashing the default first.
-            LanguageManager.Apply(AppSettingsStore.Language);
             ThemeManager.Apply(AppSettingsStore.Theme);
 
             InitializeComponent();
@@ -130,6 +133,7 @@ namespace CoinTrace.WPF
 
             ThemeManager.ThemeChanged += ThemeManager_ThemeChanged;
             Fmt.FormatChanged += Fmt_FormatChanged;
+            LanguageManager.LanguageChanged += Fmt_FormatChanged;   // pages rebuild code-set text when shown again
             PinService.Instance.PinChanged += Pin_PinChanged;
             ToolsNavigation.Requested += ToolsNavigation_Requested;
             PinService.Instance.LockRequested += Pin_LockRequested;
@@ -166,7 +170,10 @@ namespace CoinTrace.WPF
             _navButtonForView[_accountsView] = BtnAccounts;
             _navButtonForView[_debtsView] = BtnDebts;
             _navButtonForView[_netWorthView] = BtnNetWorth;
-            _navButtonForView[_calculatorsView] = BtnCalculators;
+            _navButtonForView[_calcHomeView] = BtnCalcHome;
+            _navButtonForView[_calcLoansView] = BtnCalcLoans;
+            _navButtonForView[_calcVehiclesView] = BtnCalcVehicles;
+            _navButtonForView[_calcHouseholdView] = BtnCalcHousehold;
             _navButtonForView[_projectsView] = BtnProjects;
             _navButtonForView[_reportsView] = BtnReports;
             _navButtonForView[_settingsView] = BtnSettings;
@@ -198,6 +205,7 @@ namespace CoinTrace.WPF
             // Static events would otherwise keep this window alive.
             ThemeManager.ThemeChanged -= ThemeManager_ThemeChanged;
             Fmt.FormatChanged -= Fmt_FormatChanged;
+            LanguageManager.LanguageChanged -= Fmt_FormatChanged;
             PinService.Instance.PinChanged -= Pin_PinChanged;
             ToolsNavigation.Requested -= ToolsNavigation_Requested;
             PinService.Instance.LockRequested -= Pin_LockRequested;
@@ -272,47 +280,70 @@ namespace CoinTrace.WPF
         // names come from the XAML). Checked only fires when a button goes
         // from unchecked to checked, so re-clicking the current page is a no-op.
 
-        private void BtnBorrower_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_borrowerView, "Borrowers");
+        private void BtnBorrower_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_borrowerView, Loc.Get("Str_Nav_Borrowers"));
 
-        private void BtnLoans_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_loansView, "Loans");
+        private void BtnLoans_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_loansView, Loc.Get("Str_Nav_Loans"));
 
-        private void BtnDeposits_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_depositsView, "Deposits");
+        private void BtnDeposits_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_depositsView, Loc.Get("Str_Nav_Deposits"));
 
-        private void BtnLendReport_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_lendReportView, "Lending Report");
+        private void BtnLendReport_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_lendReportView, Loc.Get("Str_Nav_LendingReport"));
 
-        private void BtnExpenses_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_expensesView, "Expenses");
+        private void BtnExpenses_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_expensesView, Loc.Get("Str_Nav_Expenses"));
 
-        private void BtnSavings_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_savingsView, "Savings");
+        private void BtnSavings_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_savingsView, Loc.Get("Str_Nav_Savings"));
 
-        private void BtnIncome_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_incomeView, "Income");
+        private void BtnIncome_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_incomeView, Loc.Get("Str_Nav_Income"));
 
-        private void BtnAccounts_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_accountsView, "Accounts");
+        private void BtnAccounts_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_accountsView, Loc.Get("Str_Nav_Accounts"));
 
-        private void BtnDebts_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_debtsView, "Debts");
+        private void BtnDebts_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_debtsView, Loc.Get("Str_Nav_Debts"));
 
-        private void BtnNetWorth_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_netWorthView, "Net Worth");
+        private void BtnNetWorth_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_netWorthView, Loc.Get("Str_Nav_NetWorth"));
 
-        private void BtnCalculators_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_calculatorsView, "Calculators");
+        private void BtnCalcHome_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_calcHomeView, Loc.Get("Str_Nav_HomeConstruction"));
 
-        private void BtnProjects_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_projectsView, "Project Estimator");
+        private void BtnCalcLoans_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_calcLoansView, Loc.Get("Str_Nav_LoansMoney"));
 
-        /// <summary>The Calculators and Projects pages link to each other.</summary>
+        private void BtnCalcVehicles_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_calcVehiclesView, Loc.Get("Str_Nav_Vehicles"));
+
+        private void BtnCalcHousehold_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_calcHouseholdView, Loc.Get("Str_Nav_Household"));
+
+        private void BtnProjects_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_projectsView, Loc.Get("Str_Nav_ProjectEstimator"));
+
+        /// <summary>The calculator pages and Projects link to each other.</summary>
         private void ToolsNavigation_Requested(string page)
         {
-            var target = page == ToolsNavigation.Projects ? BtnProjects : page == ToolsNavigation.Calculators ? BtnCalculators : null;
-            if (target == null) return;
+            UIElement view;
+            RadioButton target;
+            string label;
+            if (page == ToolsNavigation.Projects)
+            {
+                view = _projectsView; target = BtnProjects; label = Loc.Get("Str_Nav_ProjectEstimator");
+            }
+            else if (page == ToolsNavigation.Calculators)
+            {
+                switch (ToolsNavigation.CalculatorGroup)
+                {
+                    case CalcGroup.LoansMoney: view = _calcLoansView; target = BtnCalcLoans; label = Loc.Get("Str_Nav_LoansMoney"); break;
+                    case CalcGroup.Vehicles: view = _calcVehiclesView; target = BtnCalcVehicles; label = Loc.Get("Str_Nav_Vehicles"); break;
+                    case CalcGroup.Household: view = _calcHouseholdView; target = BtnCalcHousehold; label = Loc.Get("Str_Nav_Household"); break;
+                    default: view = _calcHomeView; target = BtnCalcHome; label = Loc.Get("Str_Nav_HomeConstruction"); break;
+                }
+            }
+            else return;
+
             if (target.IsChecked == true)
             {
                 // Already there - Checked won't fire again.
-                NavigateFromSidebar(page == ToolsNavigation.Projects ? (UIElement)_projectsView : _calculatorsView, page == ToolsNavigation.Projects ? "Project Estimator" : "Calculators");
+                NavigateFromSidebar(view, label);
                 return;
             }
             target.IsChecked = true;
         }
 
-        private void BtnReports_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_reportsView, "Personal Report");
+        private void BtnReports_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_reportsView, Loc.Get("Str_Nav_PersonalReport"));
 
-        private void BtnSettings_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_settingsView, "Settings");
+        private void BtnSettings_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_settingsView, Loc.Get("Str_Nav_Settings"));
 
         /// <summary>Any real navigation click also breaks an in-progress easter-egg streak.</summary>
         private void NavigateFromSidebar(UIElement view, string label)
@@ -327,7 +358,7 @@ namespace CoinTrace.WPF
         {
             ResetEasterEgg();
             ClearNavSelection();
-            NavigateTo(_contactDeveloperView, "Contact Developer");
+            NavigateTo(_contactDeveloperView, Loc.Get("Str_Nav_ContactDeveloper"));
         }
 
         private void TxtAppTitle_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -350,7 +381,7 @@ namespace CoinTrace.WPF
                 return;   // already there
 
             ClearNavSelection();
-            NavigateTo(_memorialView, "Memorial");
+            NavigateTo(_memorialView, Loc.Get("Str_Nav_Memorial"));
         }
 
         private void MemorialView_BackRequested(object? sender, EventArgs e)
@@ -360,7 +391,7 @@ namespace CoinTrace.WPF
             {
                 BtnBorrower.IsChecked = true;
                 if (!ReferenceEquals(MainContentArea.Content, _borrowerView))
-                    NavigateTo(_borrowerView, "Borrowers");
+                    NavigateTo(_borrowerView, Loc.Get("Str_Nav_Borrowers"));
                 return;
             }
 
@@ -563,9 +594,9 @@ namespace CoinTrace.WPF
             PbUnlock.Focus();
             int left = PinService.FreeAttempts - pin.FailedAttempts;
             if (left > 0)
-                ShowUnlockError(left <= 2
-                    ? $"Wrong PIN. {left} {(left == 1 ? "try" : "tries")} left before a short wait."
-                    : "Wrong PIN. Try again.");
+                ShowUnlockError(left == 1 ? Loc.Get("Str_Nav_WrongPinOneTry")
+                    : left == 2 ? Loc.Format("Str_Nav_WrongPinTries", left)
+                    : Loc.Get("Str_Nav_WrongPin"));
             else
                 UpdateRetryCountdown();
         }
@@ -581,14 +612,16 @@ namespace CoinTrace.WPF
 
             if (waiting)
             {
-                ShowUnlockError($"Too many wrong tries. Try again in {wait} s.");
+                _unlockThrottled = true;
+                ShowUnlockError(Loc.Format("Str_Nav_TooManyTries", wait));
                 if (!_retryTimer.IsEnabled) _retryTimer.Start();
             }
             else
             {
                 _retryTimer.Stop();
-                if (TxtUnlockError.Text.StartsWith("Too many", StringComparison.Ordinal))
+                if (_unlockThrottled)
                     TxtUnlockError.Visibility = Visibility.Collapsed;
+                _unlockThrottled = false;
                 if (_isLocked) PbUnlock.Focus();
             }
         }
@@ -601,11 +634,7 @@ namespace CoinTrace.WPF
 
         private void LinkForgotPin_Click(object sender, RoutedEventArgs e)
         {
-            TxtForgotPin.Text =
-                "For your privacy, the PIN can't be shown or reset from here. To remove it: close Coin Trace, open "
-                + AppSettingsStore.FilePath
-                + " in Notepad, clear the values of \"PinHash\" and \"PinSalt\" (leave the quotes: \"\"), save, and open Coin Trace again. "
-                + "Your borrowers, loans and other data are not affected.";
+            TxtForgotPin.Text = Loc.Format("Str_Nav_ForgotPin", AppSettingsStore.FilePath);
             TxtForgotPin.Visibility = TxtForgotPin.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
         }
     }

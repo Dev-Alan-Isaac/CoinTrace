@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using CoinTrace.WPF.Models;
@@ -28,8 +28,8 @@ namespace CoinTrace.WPF.Services
 
             var doc = new ExportDocument
             {
-                Title = "Statement of Account",
-                Subtitle = $"{borrower.Name}  ·  as of {Fmt.Date(today)}",
+                Title = Loc.Get("Str_Doc_StatementOfAccount"),
+                Subtitle = Loc.Format("Str_Doc_0AsOf1", borrower.Name, Fmt.Date(today)),
                 Portrait = true,
                 FileName = $"Statement-{borrower.Name}-{today:yyyy-MM-dd}"
             };
@@ -50,72 +50,72 @@ namespace CoinTrace.WPF.Services
             var next = loans.Where(l => l.Remaining > 0m && l.NextDueDate.HasValue)
                             .OrderBy(l => l.NextDueDate).FirstOrDefault();
 
-            var facts = doc.AddSection("Summary");
-            facts.AddFact("Balance", Fmt.Money(balance))
-                 .AddFact("Overdue now", overdue > 0m ? Fmt.Money(overdue) : "Nothing")
-                 .AddFact(next == null ? "Next payment" : $"Next payment · due {Fmt.Date(next.NextDueDate.Value)}",
-                          next == null ? "Nothing due" : Fmt.Money(next.NextAmountDue))
-                 .AddFact("Borrowed", Fmt.Money(borrowed))
-                 .AddFact("Total to pay (with interest)", Fmt.Money(toPay))
-                 .AddFact("Paid so far", Fmt.Money(paid));
-            if (fees > 0m) facts.AddFact("Late fees charged", Fmt.Money(fees));
+            var facts = doc.AddSection(Loc.Get("Str_Doc_Summary"));
+            facts.AddFact(Loc.Get("Str_Doc_Balance"), Fmt.Money(balance))
+                 .AddFact(Loc.Get("Str_Doc_OverdueNow"), overdue > 0m ? Fmt.Money(overdue) : Loc.Get("Str_Doc_Nothing"))
+                 .AddFact(next == null ? Loc.Get("Str_Doc_NextPayment") : Loc.Format("Str_Doc_NextPaymentDue0", Fmt.Date(next.NextDueDate.Value)),
+                          next == null ? Loc.Get("Str_Doc_NothingDue") : Fmt.Money(next.NextAmountDue))
+                 .AddFact(Loc.Get("Str_Doc_Borrowed"), Fmt.Money(borrowed))
+                 .AddFact(Loc.Get("Str_Doc_TotalToPayWith"), Fmt.Money(toPay))
+                 .AddFact(Loc.Get("Str_Doc_PaidSoFar"), Fmt.Money(paid));
+            if (fees > 0m) facts.AddFact(Loc.Get("Str_Doc_LateFeesCharged"), Fmt.Money(fees));
 
             // Loans
-            var table = doc.AddSection("Loans");
-            table.AddColumn("Loan", ExportKind.Text, 1.5)
-                 .AddColumn("Start", ExportKind.Date, 0.9)
-                 .AddColumn("Total", ExportKind.Money, 1)
-                 .AddColumn("Fees", ExportKind.Money, 0.8)
-                 .AddColumn("Paid", ExportKind.Money, 1)
-                 .AddColumn("Balance", ExportKind.Money, 1)
-                 .AddColumn("Status", ExportKind.Text, 0.8);
+            var table = doc.AddSection(Loc.Get("Str_Doc_Loans"));
+            table.AddColumn(Loc.Get("Str_Doc_Loan"), ExportKind.Text, 1.5)
+                 .AddColumn(Loc.Get("Str_Doc_Start"), ExportKind.Date, 0.9)
+                 .AddColumn(Loc.Get("Str_Doc_Total"), ExportKind.Money, 1)
+                 .AddColumn(Loc.Get("Str_Doc_Fees"), ExportKind.Money, 0.8)
+                 .AddColumn(Loc.Get("Str_Doc_Paid"), ExportKind.Money, 1)
+                 .AddColumn(Loc.Get("Str_Doc_Balance"), ExportKind.Money, 1)
+                 .AddColumn(Loc.Get("Str_Doc_Status"), ExportKind.Text, 0.8);
             foreach (var l in loans)
                 table.AddRow(l.DisplayName, l.StartDate, l.TotalDue, l.LateFees, l.AmountPaid, l.Remaining, l.Status.ToString());
-            table.Totals = new object[] { "Total", null, toPay, fees, paid, balance, null };
+            table.Totals = new object[] { Loc.Get("Str_Doc_Total"), null, toPay, fees, paid, balance, null };
 
             // Schedules of loans still being paid
             foreach (var l in loans.Where(l => l.Remaining > 0m && l.HasInstallments && l.Schedule != null))
             {
                 var s = doc.AddSection($"{l.DisplayName}: {LoanSchedule.DescribePlan(l)}");
                 s.AddColumn("#", ExportKind.Number, 0.4)
-                 .AddColumn("Due", ExportKind.Date, 0.9)
-                 .AddColumn("Amount", ExportKind.Money, 1)
-                 .AddColumn("Late fee", ExportKind.Money, 0.8)
-                 .AddColumn("Paid", ExportKind.Money, 1)
-                 .AddColumn("Left", ExportKind.Money, 1)
-                 .AddColumn("Status", ExportKind.Text, 1.3);
+                 .AddColumn(Loc.Get("Str_Doc_Due"), ExportKind.Date, 0.9)
+                 .AddColumn(Loc.Get("Str_Doc_Amount"), ExportKind.Money, 1)
+                 .AddColumn(Loc.Get("Str_Doc_LateFee"), ExportKind.Money, 0.8)
+                 .AddColumn(Loc.Get("Str_Doc_Paid"), ExportKind.Money, 1)
+                 .AddColumn(Loc.Get("Str_Doc_Left"), ExportKind.Money, 1)
+                 .AddColumn(Loc.Get("Str_Doc_Status"), ExportKind.Text, 1.3);
                 foreach (var i in l.Schedule)
                     s.AddRow(i.Number, i.DueDate, i.Amount, i.Fee, i.Paid, i.Left, i.StateLabel);
             }
 
             // Payments
-            var pays = doc.AddSection("Payments received");
-            pays.AddColumn("Date", ExportKind.Date, 0.9)
-                .AddColumn("Receipt", ExportKind.Text, 0.7)
-                .AddColumn("Loan", ExportKind.Text, 1.5)
-                .AddColumn("Amount", ExportKind.Money, 1)
-                .AddColumn("Note", ExportKind.Text, 1.8);
+            var pays = doc.AddSection(Loc.Get("Str_Doc_PaymentsReceived"));
+            pays.AddColumn(Loc.Get("Str_Doc_Date"), ExportKind.Date, 0.9)
+                .AddColumn(Loc.Get("Str_Doc_Receipt"), ExportKind.Text, 0.7)
+                .AddColumn(Loc.Get("Str_Doc_Loan"), ExportKind.Text, 1.5)
+                .AddColumn(Loc.Get("Str_Doc_Amount"), ExportKind.Money, 1)
+                .AddColumn(Loc.Get("Str_Doc_Note"), ExportKind.Text, 1.8);
             foreach (var d in deposits)
                 pays.AddRow(d.Date, d.DisplayId, d.Loan?.DisplayName ?? string.Empty, d.Amount, d.Note);
-            pays.Totals = new object[] { "Total", null, null, deposits.Sum(d => d.Amount), null };
+            pays.Totals = new object[] { Loc.Get("Str_Doc_Total"), null, null, deposits.Sum(d => d.Amount), null };
 
             decimal untracked = paid - deposits.Sum(d => d.Amount);
             if (untracked > 0m)
-                pays.Totals = new object[] { "Total", null, $"+ {Fmt.Money(untracked)} paid before records", paid, null };
+                pays.Totals = new object[] { Loc.Get("Str_Doc_Total"), null, Loc.Format("Str_Doc_0PaidBeforeRecords", Fmt.Money(untracked)), paid, null };
 
             // Collateral
             if (collateral.Count > 0)
             {
-                var c = doc.AddSection("Items held as security");
-                c.AddColumn("Item", ExportKind.Text, 2)
-                 .AddColumn("Loan", ExportKind.Text, 1.3)
-                 .AddColumn("Received", ExportKind.Date, 0.9)
-                 .AddColumn("Status", ExportKind.Text, 1.1);
+                var c = doc.AddSection(Loc.Get("Str_Doc_ItemsHeldAsSecurity"));
+                c.AddColumn(Loc.Get("Str_Doc_Item"), ExportKind.Text, 2)
+                 .AddColumn(Loc.Get("Str_Doc_Loan"), ExportKind.Text, 1.3)
+                 .AddColumn(Loc.Get("Str_Doc_Received"), ExportKind.Date, 0.9)
+                 .AddColumn(Loc.Get("Str_Doc_Status"), ExportKind.Text, 1.1);
                 foreach (var item in collateral.OrderBy(i => i.ReceivedDate))
                     c.AddRow(item.Description, item.Loan?.DisplayName ?? string.Empty, item.ReceivedDate, item.StatusLabel);
             }
 
-            doc.AddSection().AddText("If anything on this statement doesn't match your own records, please get in touch.");
+            doc.AddSection().AddText(Loc.Get("Str_Doc_IfAnythingOnThis"));
             return doc;
         }
 
@@ -136,7 +136,7 @@ namespace CoinTrace.WPF.Services
         /// </summary>
         public static PaymentEffect EffectOf(Deposit deposit, IEnumerable<Deposit> depositSource)
         {
-            var loan = deposit?.Loan ?? throw new ArgumentException("The payment isn't linked to a loan.");
+            var loan = deposit?.Loan ?? throw new ArgumentException(Loc.Get("Str_Doc_ThePaymentIsnT"));
             var all = (depositSource ?? Enumerable.Empty<Deposit>()).Where(d => d.LoanId == loan.Id).ToList();
             bool IsBefore(Deposit d) => d.Date < deposit.Date || (d.Date == deposit.Date && d.Id < deposit.Id);
 
@@ -168,50 +168,50 @@ namespace CoinTrace.WPF.Services
         public static ExportDocument Receipt(Deposit deposit, IEnumerable<Deposit> depositSource)
         {
             if (deposit == null) throw new ArgumentNullException(nameof(deposit));
-            var loan = deposit.Loan ?? throw new ArgumentException("The payment isn't linked to a loan.");
-            string name = loan.Borrower?.Name ?? "(unknown borrower)";
+            var loan = deposit.Loan ?? throw new ArgumentException(Loc.Get("Str_Doc_ThePaymentIsnT"));
+            string name = loan.Borrower?.Name ?? Loc.Get("Str_Doc_UnknownBorrower");
             var effect = EffectOf(deposit, depositSource);
 
             var doc = new ExportDocument
             {
-                Title = "Payment Receipt",
-                Subtitle = $"Receipt {deposit.DisplayId}",
+                Title = Loc.Get("Str_Doc_PaymentReceipt"),
+                Subtitle = Loc.Format("Str_Doc_Receipt0", deposit.DisplayId),
                 Portrait = true,
                 FileName = $"Receipt-{deposit.DisplayId}-{name}"
             };
 
             doc.AddSection().AddText(
-                $"Received from {name} the amount of {Fmt.Money(deposit.Amount)} on {Fmt.Date(deposit.Date)}, "
-                + $"as payment for {loan.DisplayName} ({loan.DisplayId}).");
+                Loc.Format("Str_Doc_ReceivedFrom0The", name, Fmt.Money(deposit.Amount), Fmt.Date(deposit.Date))
+                + Loc.Format("Str_Doc_AsPaymentFor0", loan.DisplayName, loan.DisplayId));
 
             var facts = doc.AddSection();
-            facts.AddFact("Amount received", Fmt.Money(deposit.Amount))
-                 .AddFact("Date", Fmt.Date(deposit.Date))
-                 .AddFact("Receipt no.", deposit.DisplayId)
-                 .AddFact("Balance before", Fmt.Money(effect.BalanceBefore))
-                 .AddFact("Balance after", effect.BalanceAfter <= 0m ? "Fully paid" : Fmt.Money(effect.BalanceAfter))
-                 .AddFact("Paid to date", Fmt.Money(effect.PaidToDate));
+            facts.AddFact(Loc.Get("Str_Doc_AmountReceived"), Fmt.Money(deposit.Amount))
+                 .AddFact(Loc.Get("Str_Doc_Date"), Fmt.Date(deposit.Date))
+                 .AddFact(Loc.Get("Str_Doc_ReceiptNo"), deposit.DisplayId)
+                 .AddFact(Loc.Get("Str_Doc_BalanceBefore"), Fmt.Money(effect.BalanceBefore))
+                 .AddFact(Loc.Get("Str_Doc_BalanceAfter"), effect.BalanceAfter <= 0m ? Loc.Get("Str_Doc_FullyPaid") : Fmt.Money(effect.BalanceAfter))
+                 .AddFact(Loc.Get("Str_Doc_PaidToDate"), Fmt.Money(effect.PaidToDate));
 
             if (effect.Applied.Count > 0)
             {
-                var t = doc.AddSection("Applied to");
-                t.AddColumn(loan.HasInstallments ? "Instalment" : "Payment", ExportKind.Text, 1.2)
-                 .AddColumn("Due", ExportKind.Date, 1)
-                 .AddColumn("Owed", ExportKind.Money, 1)
-                 .AddColumn("This payment", ExportKind.Money, 1)
-                 .AddColumn("Still to pay", ExportKind.Money, 1);
+                var t = doc.AddSection(Loc.Get("Str_Doc_AppliedTo"));
+                t.AddColumn(loan.HasInstallments ? Loc.Get("Str_Doc_Instalment") : Loc.Get("Str_Doc_Payment"), ExportKind.Text, 1.2)
+                 .AddColumn(Loc.Get("Str_Doc_Due"), ExportKind.Date, 1)
+                 .AddColumn(Loc.Get("Str_Doc_Owed"), ExportKind.Money, 1)
+                 .AddColumn(Loc.Get("Str_Doc_ThisPayment"), ExportKind.Money, 1)
+                 .AddColumn(Loc.Get("Str_Doc_StillToPay"), ExportKind.Money, 1);
                 foreach (var (inst, applied) in effect.Applied)
                 {
-                    string label = loan.HasInstallments ? $"#{inst.Number} of {loan.InstallmentCount}" : loan.DisplayName;
-                    if (inst.Fee > 0m) label += " (incl. late fee)";
+                    string label = loan.HasInstallments ? Loc.Format("Str_Doc_0Of1", inst.Number, loan.InstallmentCount) : loan.DisplayName;
+                    if (inst.Fee > 0m) label += Loc.Get("Str_Doc_InclLateFee");
                     t.AddRow(label, inst.DueDate, inst.Owed, applied, inst.Left);
                 }
             }
 
             var end = doc.AddSection();
-            if (!string.IsNullOrWhiteSpace(deposit.Note)) end.AddText($"Note: {deposit.Note.Trim()}");
+            if (!string.IsNullOrWhiteSpace(deposit.Note)) end.AddText(Loc.Format("Str_Doc_Note0", deposit.Note.Trim()));
             end.AddText(" ");
-            end.AddText("Received by: ________________________________        Signature: ________________________");
+            end.AddText(Loc.Get("Str_Doc_ReceivedBySignature"));
             return doc;
         }
     }

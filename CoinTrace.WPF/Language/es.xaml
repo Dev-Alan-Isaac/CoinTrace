@@ -1689,4 +1689,951 @@
     <system:String x:Key="Str_Debt_ExpInterestPaid" xml:space="preserve">Interés pagado</system:String>
     <system:String x:Key="Str_Debt_ExportDebtFree" xml:space="preserve">Sin deudas {0}</system:String>
     <system:String x:Key="Str_Debt_ExportNoFinish" xml:space="preserve">No termina</system:String>
+
+    <!--  Shell, calculators page, projects, net worth, personal report, reminder (translated UI)  -->
+    <system:String x:Key="Str_Nav_LendingTracker" xml:space="preserve">Control de préstamos</system:String>
+    <system:String x:Key="Str_Nav_Settings" xml:space="preserve">Configuración</system:String>
+    <system:String x:Key="Str_Nav_Lending" xml:space="preserve">PRÉSTAMOS</system:String>
+    <system:String x:Key="Str_Nav_ManageYourBorrowers" xml:space="preserve">Administra a tus prestatarios</system:String>
+    <system:String x:Key="Str_Nav_Borrowers" xml:space="preserve">Prestatarios</system:String>
+    <system:String x:Key="Str_Nav_LoansPaymentsAndBalances" xml:space="preserve">Préstamos, pagos y saldos</system:String>
+    <system:String x:Key="Str_Nav_Loans" xml:space="preserve">Préstamos</system:String>
+    <system:String x:Key="Str_Nav_Deposits" xml:space="preserve">Depósitos</system:String>
+    <system:String x:Key="Str_Nav_LentCollectedInterestAndWhat" xml:space="preserve">Prestado, cobrado, intereses y lo que requiere atención</system:String>
+    <system:String x:Key="Str_Nav_LendingReport" xml:space="preserve">Informe de préstamos</system:String>
+    <system:String x:Key="Str_Nav_Personal" xml:space="preserve">PERSONAL</system:String>
+    <system:String x:Key="Str_Nav_SalarySideJobsSales" xml:space="preserve">Sueldo, trabajos extra, ventas</system:String>
+    <system:String x:Key="Str_Nav_Income" xml:space="preserve">Ingresos</system:String>
+    <system:String x:Key="Str_Nav_YourPersonalSpending" xml:space="preserve">Tus gastos personales</system:String>
+    <system:String x:Key="Str_Nav_Expenses" xml:space="preserve">Gastos</system:String>
+    <system:String x:Key="Str_Nav_SavingsAndGoals" xml:space="preserve">Ahorros y metas</system:String>
+    <system:String x:Key="Str_Nav_Savings" xml:space="preserve">Ahorros</system:String>
+    <system:String x:Key="Str_Nav_CashBankAndEWallet" xml:space="preserve">Saldos de efectivo, banco y billeteras digitales</system:String>
+    <system:String x:Key="Str_Nav_Accounts" xml:space="preserve">Cuentas</system:String>
+    <system:String x:Key="Str_Nav_CreditCardsAndLoansYou" xml:space="preserve">Tarjetas de crédito y préstamos que debes</system:String>
+    <system:String x:Key="Str_Nav_Debts" xml:space="preserve">Deudas</system:String>
+    <system:String x:Key="Str_Nav_EverythingYouOwnMinusEverything" xml:space="preserve">Todo lo que tienes menos todo lo que debes</system:String>
+    <system:String x:Key="Str_Nav_NetWorth" xml:space="preserve">Patrimonio neto</system:String>
+    <system:String x:Key="Str_Nav_SpendingBillsAndSavings" xml:space="preserve">Gastos, facturas y ahorros</system:String>
+    <system:String x:Key="Str_Nav_PersonalReport" xml:space="preserve">Informe personal</system:String>
+    <system:String x:Key="Str_Nav_Tools" xml:space="preserve">HERRAMIENTAS</system:String>
+    <system:String x:Key="Str_Nav_AreasTilesConcreteBlocksPlaster" xml:space="preserve">Áreas, baldosas, concreto, bloques, revoque, pintura y mano de obra</system:String>
+    <system:String x:Key="Str_Nav_HomeConstruction" xml:space="preserve">Hogar y construcción</system:String>
+    <system:String x:Key="Str_Nav_MortgageLoansSavingsPlansBudgets" xml:space="preserve">Hipoteca, préstamos, planes de ahorro, presupuestos y descuentos</system:String>
+    <system:String x:Key="Str_Nav_LoansMoney" xml:space="preserve">Préstamos y dinero</system:String>
+    <system:String x:Key="Str_Nav_VehicleAffordabilityFuelTripAnd" xml:space="preserve">Costo de comprar, combustible, viajes y mantenimiento de un vehículo</system:String>
+    <system:String x:Key="Str_Nav_Vehicles" xml:space="preserve">Vehículos</system:String>
+    <system:String x:Key="Str_Nav_ElectricityAndWaterBills" xml:space="preserve">Facturas de electricidad y agua</system:String>
+    <system:String x:Key="Str_Nav_Household" xml:space="preserve">Hogar</system:String>
+    <system:String x:Key="Str_Nav_ProjectEstimatesMaterialsLaborTotal" xml:space="preserve">Presupuestos de proyectos: materiales + mano de obra = total, con cotización en PDF</system:String>
+    <system:String x:Key="Str_Nav_ProjectEstimator" xml:space="preserve">Estimador de proyectos</system:String>
+    <system:String x:Key="Str_Nav_CoinTraceIsLocked" xml:space="preserve">Coin Trace está bloqueado</system:String>
+    <system:String x:Key="Str_Nav_EnterYourPinToContinue" xml:space="preserve">Ingresa tu PIN para continuar</system:String>
+    <system:String x:Key="Str_Nav_Unlock" xml:space="preserve">Desbloquear</system:String>
+    <system:String x:Key="Str_CalcUi_Calculators" xml:space="preserve">Calculadoras</system:String>
+    <system:String x:Key="Str_CalcUi_HomeConstructionLoansVehiclesAnd" xml:space="preserve">Hogar y construcción, préstamos, vehículos y costos del hogar: agrega los resultados a un presupuesto</system:String>
+    <system:String x:Key="Str_CalcUi_SaveWhatSShownAs" xml:space="preserve">Guarda lo que se muestra como hoja de cálculo (CSV) o PDF imprimible</system:String>
+    <system:String x:Key="Str_CalcUi_Export" xml:space="preserve">Exportar</system:String>
+    <system:String x:Key="Str_CalcUi_FindACalculatorEG" xml:space="preserve">Busca una calculadora (p. ej. baldosa, préstamo, combustible)</system:String>
+    <system:String x:Key="Str_CalcUi_SearchCalculators" xml:space="preserve">Buscar calculadoras...</system:String>
+    <system:String x:Key="Str_CalcUi_MetricMKgL" xml:space="preserve">Métrico (m, kg, L)</system:String>
+    <system:String x:Key="Str_CalcUi_MetersSquareMetersKilogramsLiters" xml:space="preserve">Metros, metros cuadrados, kilogramos, litros, kilómetros</system:String>
+    <system:String x:Key="Str_CalcUi_ImperialFtLbGal" xml:space="preserve">Imperial (ft, lb, gal)</system:String>
+    <system:String x:Key="Str_CalcUi_FeetSquareFeetPoundsUs" xml:space="preserve">Pies, pies cuadrados, libras, galones de EE. UU., millas</system:String>
+    <system:String x:Key="Str_CalcUi_PickACalculatorOnThe" xml:space="preserve">Elige una calculadora a la izquierda. Los resultados se actualizan mientras escribes.</system:String>
+    <system:String x:Key="Str_CalcUi_Calculators2" xml:space="preserve">CALCULADORAS</system:String>
+    <system:String x:Key="Str_CalcUi_NoCalculatorMatches" xml:space="preserve">Ninguna calculadora coincide.</system:String>
+    <system:String x:Key="Str_CalcUi_PickACalculator" xml:space="preserve">Elige una calculadora</system:String>
+    <system:String x:Key="Str_CalcUi_FillInTheAveragesOf" xml:space="preserve">Rellena con los promedios de tus últimos 3 meses completos de Ingresos, Gastos, Ahorros y Deudas</system:String>
+    <system:String x:Key="Str_CalcUi_UseMyData" xml:space="preserve">Usar mis datos</system:String>
+    <system:String x:Key="Str_CalcUi_PutEveryValueBackTo" xml:space="preserve">Devuelve cada valor a su valor inicial</system:String>
+    <system:String x:Key="Str_CalcUi_Reset" xml:space="preserve">Restablecer</system:String>
+    <system:String x:Key="Str_CalcUi_Result" xml:space="preserve">RESULTADO</system:String>
+    <system:String x:Key="Str_CalcUi_ForAProjectEstimate" xml:space="preserve">PARA UN PRESUPUESTO DE PROYECTO</system:String>
+    <system:String x:Key="Str_CalcUi_AddTheseItemsToA" xml:space="preserve">Agrega estos artículos a un presupuesto guardado (Herramientas &gt; Proyectos)</system:String>
+    <system:String x:Key="Str_CalcUi_AddToProject" xml:space="preserve">Agregar al proyecto</system:String>
+    <system:String x:Key="Str_CalcUi_TrackThisLoanOnThe" xml:space="preserve">Registra este préstamo en la página de Deudas</system:String>
+    <system:String x:Key="Str_CalcUi_AddAsDebt" xml:space="preserve">Agregar como deuda</system:String>
+    <system:String x:Key="Str_CalcUi_StartSavingForItOn" xml:space="preserve">Empieza a ahorrar para ello en la página de Ahorros</system:String>
+    <system:String x:Key="Str_CalcUi_CreateSavingsGoal" xml:space="preserve">Crear meta de ahorro</system:String>
+    <system:String x:Key="Str_CalcUi_OpenTheProject" xml:space="preserve">Abrir el proyecto</system:String>
+    <system:String x:Key="Str_CalcUi_CloseEsc" xml:space="preserve">Cerrar (Esc)</system:String>
+    <system:String x:Key="Str_CalcUi_Project" xml:space="preserve">Proyecto</system:String>
+    <system:String x:Key="Str_CalcUi_NewProjectName" xml:space="preserve">Nombre del nuevo proyecto *</system:String>
+    <system:String x:Key="Str_CalcUi_EGKitchenFloorGarage" xml:space="preserve">p. ej. Piso de cocina, Losa del garaje, Repintar el dormitorio</system:String>
+    <system:String x:Key="Str_CalcUi_TheseLinesWillBeAdded" xml:space="preserve">Se agregarán estas líneas</system:String>
+    <system:String x:Key="Str_CalcUi_Cancel" xml:space="preserve">Cancelar</system:String>
+    <system:String x:Key="Str_CalcUi_Add" xml:space="preserve">Agregar</system:String>
+    <system:String x:Key="Str_CalcUi_Name" xml:space="preserve">Nombre *</system:String>
+    <system:String x:Key="Str_CalcUi_Lender" xml:space="preserve">Acreedor</system:String>
+    <system:String x:Key="Str_CalcUi_BankCooperativeOrLendingApp" xml:space="preserve">Banco, cooperativa o app de préstamos (opcional)</system:String>
+    <system:String x:Key="Str_CalcUi_BalanceOwed" xml:space="preserve">Saldo adeudado *</system:String>
+    <system:String x:Key="Str_CalcUi_YearlyInterest" xml:space="preserve">Interés anual %</system:String>
+    <system:String x:Key="Str_CalcUi_MonthlyPayment" xml:space="preserve">Pago mensual</system:String>
+    <system:String x:Key="Str_CalcUi_AddDebt" xml:space="preserve">Agregar deuda</system:String>
+    <system:String x:Key="Str_CalcUi_GoalName" xml:space="preserve">Nombre de la meta *</system:String>
+    <system:String x:Key="Str_CalcUi_TargetAmount" xml:space="preserve">Monto objetivo *</system:String>
+    <system:String x:Key="Str_CalcUi_TargetDate" xml:space="preserve">Fecha objetivo</system:String>
+    <system:String x:Key="Str_CalcUi_CreateGoal" xml:space="preserve">Crear meta</system:String>
+    <system:String x:Key="Str_Contact_Email" xml:space="preserve">CORREO</system:String>
+    <system:String x:Key="Str_Contact_Github" xml:space="preserve">GITHUB</system:String>
+    <system:String x:Key="Str_Dialog_PickADate" xml:space="preserve">Elige una fecha</system:String>
+    <system:String x:Key="Str_Reminder_PaymentReminder" xml:space="preserve">Recordatorio de pago</system:String>
+    <system:String x:Key="Str_Reminder_CloseEsc" xml:space="preserve">Cerrar (Esc)</system:String>
+    <system:String x:Key="Str_Reminder_Friendly" xml:space="preserve">Amistoso</system:String>
+    <system:String x:Key="Str_Reminder_Firm" xml:space="preserve">Firme</system:String>
+    <system:String x:Key="Str_Reminder_MessageYouCanEditIt" xml:space="preserve">Mensaje (puedes editarlo)</system:String>
+    <system:String x:Key="Str_Reminder_CopiedPasteItIntoSms" xml:space="preserve">Copiado: pégalo en SMS, Messenger o Viber.</system:String>
+    <system:String x:Key="Str_Reminder_Close" xml:space="preserve">Cerrar</system:String>
+    <system:String x:Key="Str_Reminder_CopyMessage" xml:space="preserve">Copiar mensaje</system:String>
+    <system:String x:Key="Str_NetWorth_NetWorth" xml:space="preserve">Patrimonio neto</system:String>
+    <system:String x:Key="Str_NetWorth_EverythingYouOwnMinusEverything" xml:space="preserve">Todo lo que tienes menos todo lo que debes, registrado cada mes</system:String>
+    <system:String x:Key="Str_NetWorth_SaveWhatSShownAs" xml:space="preserve">Guarda lo que se muestra como hoja de cálculo (CSV) o PDF imprimible</system:String>
+    <system:String x:Key="Str_NetWorth_Export" xml:space="preserve">Exportar</system:String>
+    <system:String x:Key="Str_NetWorth_RecordTodaySNetWorth" xml:space="preserve">Registra el patrimonio de hoy como el punto de este mes en el gráfico (también se hace automáticamente una vez al mes)</system:String>
+    <system:String x:Key="Str_NetWorth_SaveSnapshotNow" xml:space="preserve">Guardar instantánea ahora</system:String>
+    <system:String x:Key="Str_NetWorth_NetWorthIsSavedAutomatically" xml:space="preserve">El patrimonio neto se guarda automáticamente una vez al mes, así el gráfico crece con el tiempo.</system:String>
+    <system:String x:Key="Str_NetWorth_NetWorth2" xml:space="preserve">PATRIMONIO NETO</system:String>
+    <system:String x:Key="Str_NetWorth_WhatYouOwn" xml:space="preserve">LO QUE TIENES</system:String>
+    <system:String x:Key="Str_NetWorth_Accounts" xml:space="preserve">Cuentas</system:String>
+    <system:String x:Key="Str_NetWorth_CashBankAndEWallet" xml:space="preserve">Saldos de efectivo, banco y billeteras digitales (página Cuentas)</system:String>
+    <system:String x:Key="Str_NetWorth_SavingsGoals" xml:space="preserve">Metas de ahorro</system:String>
+    <system:String x:Key="Str_NetWorth_MoneyPutIntoSavingsGoals" xml:space="preserve">Dinero puesto en metas de ahorro (página Ahorros)</system:String>
+    <system:String x:Key="Str_NetWorth_MoneyLentOut" xml:space="preserve">Dinero prestado</system:String>
+    <system:String x:Key="Str_NetWorth_WhatBorrowersStillOweYou" xml:space="preserve">Lo que tus prestatarios aún te deben (página Préstamos)</system:String>
+    <system:String x:Key="Str_NetWorth_TotalYouOwn" xml:space="preserve">Total de lo que tienes</system:String>
+    <system:String x:Key="Str_NetWorth_WhatYouOwe" xml:space="preserve">LO QUE DEBES</system:String>
+    <system:String x:Key="Str_NetWorth_Debts" xml:space="preserve">Deudas</system:String>
+    <system:String x:Key="Str_NetWorth_CreditCardsAndLoansDebts" xml:space="preserve">Tarjetas de crédito y préstamos (página Deudas)</system:String>
+    <system:String x:Key="Str_NetWorth_OverdrawnAccounts" xml:space="preserve">Cuentas sobregiradas</system:String>
+    <system:String x:Key="Str_NetWorth_AccountsBelowZero" xml:space="preserve">Cuentas por debajo de cero</system:String>
+    <system:String x:Key="Str_NetWorth_TotalYouOwe" xml:space="preserve">Total de lo que debes</system:String>
+    <system:String x:Key="Str_NetWorth_MoneyYouAddToSavings" xml:space="preserve">El dinero que pasas a ahorros desde una cuenta vinculada sale de esa cuenta, así nunca se cuenta dos veces.</system:String>
+    <system:String x:Key="Str_NetWorth_OverTime" xml:space="preserve">A lo largo del tiempo</system:String>
+    <system:String x:Key="Str_NetWorth_MonthByMonth" xml:space="preserve">Mes a mes</system:String>
+    <system:String x:Key="Str_NetWorth_Month" xml:space="preserve">Mes</system:String>
+    <system:String x:Key="Str_NetWorth_YouOwn" xml:space="preserve">Tienes</system:String>
+    <system:String x:Key="Str_NetWorth_YouOwe" xml:space="preserve">Debes</system:String>
+    <system:String x:Key="Str_NetWorth_NetWorth3" xml:space="preserve">Patrimonio neto</system:String>
+    <system:String x:Key="Str_NetWorth_Change" xml:space="preserve">Cambio</system:String>
+    <system:String x:Key="Str_PerReport_PersonalReport" xml:space="preserve">Informe personal</system:String>
+    <system:String x:Key="Str_PerReport_WhereYourMoneyGoesBills" xml:space="preserve">A dónde va tu dinero: facturas, gastos y ahorros</system:String>
+    <system:String x:Key="Str_PerReport_SaveWhatSShownAs" xml:space="preserve">Guarda lo que se muestra como hoja de cálculo (CSV) o PDF imprimible</system:String>
+    <system:String x:Key="Str_PerReport_Export" xml:space="preserve">Exportar</system:String>
+    <system:String x:Key="Str_PerReport_Period" xml:space="preserve">Periodo</system:String>
+    <system:String x:Key="Str_PerReport_ThisMonth" xml:space="preserve">Este mes</system:String>
+    <system:String x:Key="Str_PerReport_LastMonth" xml:space="preserve">Mes pasado</system:String>
+    <system:String x:Key="Str_PerReport_ThisYear" xml:space="preserve">Este año</system:String>
+    <system:String x:Key="Str_PerReport_Last12Months" xml:space="preserve">Últimos 12 meses</system:String>
+    <system:String x:Key="Str_PerReport_AllTime" xml:space="preserve">Todo el tiempo</system:String>
+    <system:String x:Key="Str_PerReport_RecalculateWithTheLatestData" xml:space="preserve">Recalcular con los datos más recientes</system:String>
+    <system:String x:Key="Str_PerReport_Refresh" xml:space="preserve">Actualizar</system:String>
+    <system:String x:Key="Str_PerReport_ThisMonth2" xml:space="preserve">ESTE MES</system:String>
+    <system:String x:Key="Str_PerReport_BillsAndExpensesPaidIn" xml:space="preserve">Facturas y gastos pagados en este periodo</system:String>
+    <system:String x:Key="Str_PerReport_Spent" xml:space="preserve">Gastado</system:String>
+    <system:String x:Key="Str_PerReport_AddedToSavingsGoalsMinus" xml:space="preserve">Agregado a metas de ahorro menos retiros, en este periodo</system:String>
+    <system:String x:Key="Str_PerReport_Saved" xml:space="preserve">Ahorrado</system:String>
+    <system:String x:Key="Str_PerReport_LoanPaymentsReceivedInThis" xml:space="preserve">Pagos de préstamos recibidos en este periodo</system:String>
+    <system:String x:Key="Str_PerReport_MoneyIn" xml:space="preserve">Dinero recibido</system:String>
+    <system:String x:Key="Str_PerReport_CollectedFromLoansMinusSpent" xml:space="preserve">Cobrado de préstamos menos gastado menos ahorrado</system:String>
+    <system:String x:Key="Str_PerReport_LeftOver" xml:space="preserve">Sobrante</system:String>
+    <system:String x:Key="Str_PerReport_RightNow" xml:space="preserve">AHORA MISMO</system:String>
+    <system:String x:Key="Str_PerReport_UnpaidBillsPastTheirDue" xml:space="preserve">Facturas sin pagar vencidas</system:String>
+    <system:String x:Key="Str_PerReport_OverdueBills" xml:space="preserve">Facturas vencidas</system:String>
+    <system:String x:Key="Str_PerReport_UnpaidBillsDueFromToday" xml:space="preserve">Facturas sin pagar que vencen de hoy a 30 días</system:String>
+    <system:String x:Key="Str_PerReport_DueInTheNext30" xml:space="preserve">Vencen en los próximos 30 días</system:String>
+    <system:String x:Key="Str_PerReport_EverythingInYourSavingsGoals" xml:space="preserve">Todo lo que hay en tus metas de ahorro</system:String>
+    <system:String x:Key="Str_PerReport_TotalSaved" xml:space="preserve">Total ahorrado</system:String>
+    <system:String x:Key="Str_PerReport_SavingsGoalsThatHitTheir" xml:space="preserve">Metas de ahorro que alcanzaron su objetivo</system:String>
+    <system:String x:Key="Str_PerReport_GoalsReached" xml:space="preserve">Metas alcanzadas</system:String>
+    <system:String x:Key="Str_PerReport_SpentVsSaved" xml:space="preserve">Gastado vs ahorrado</system:String>
+    <system:String x:Key="Str_PerReport_Last12MonthsHoverA" xml:space="preserve">Últimos 12 meses. Pasa el cursor sobre un mes para ver los montos exactos.</system:String>
+    <system:String x:Key="Str_PerReport_SpendingByCategory" xml:space="preserve">Gastos por categoría</system:String>
+    <system:String x:Key="Str_PerReport_PaidInThisPeriod" xml:space="preserve">Pagado en este periodo.</system:String>
+    <system:String x:Key="Str_PerReport_UpcomingBills" xml:space="preserve">Próximas facturas</system:String>
+    <system:String x:Key="Str_PerReport_OverdueAndDueWithinThe" xml:space="preserve">Vencidas y por vencer en los próximos 30 días.</system:String>
+    <system:String x:Key="Str_PerReport_NoBillsDueInThe" xml:space="preserve">No hay facturas que venzan en los próximos 30 días.</system:String>
+    <system:String x:Key="Str_PerReport_Due" xml:space="preserve"> · vence </system:String>
+    <system:String x:Key="Str_PerReport_SavingsGoals" xml:space="preserve">Metas de ahorro</system:String>
+    <system:String x:Key="Str_PerReport_ClosestToDoneFirst" xml:space="preserve">Las más cerca de completarse primero.</system:String>
+    <system:String x:Key="Str_PerReport_NoSavingsGoalsYetAdd" xml:space="preserve">Aún no hay metas de ahorro: agrega una en la página Ahorros.</system:String>
+    <system:String x:Key="Str_PerReport_Of" xml:space="preserve"> de </system:String>
+    <system:String x:Key="Str_Proj_ProjectEstimator" xml:space="preserve">Estimador de proyectos</system:String>
+    <system:String x:Key="Str_Proj_MaterialsLaborExtrasTotalProject" xml:space="preserve">Materiales + mano de obra + extras = costo total del proyecto, con cotización en PDF</system:String>
+    <system:String x:Key="Str_Proj_SaveWhatSShownAs" xml:space="preserve">Guarda lo que se muestra como hoja de cálculo (CSV) o PDF imprimible</system:String>
+    <system:String x:Key="Str_Proj_Export" xml:space="preserve">Exportar</system:String>
+    <system:String x:Key="Str_Proj_StartANewEstimateOr" xml:space="preserve">Empieza un nuevo presupuesto (o agrega líneas desde la página de Calculadoras)</system:String>
+    <system:String x:Key="Str_Proj_NewProject" xml:space="preserve">Nuevo proyecto</system:String>
+    <system:String x:Key="Str_Proj_Edit" xml:space="preserve">Editar</system:String>
+    <system:String x:Key="Str_Proj_NameClientContingencyTaxDelivery" xml:space="preserve">Nombre, cliente, imprevistos, impuesto, entrega y descuento</system:String>
+    <system:String x:Key="Str_Proj_Copy" xml:space="preserve">Copiar</system:String>
+    <system:String x:Key="Str_Proj_MakeACopyOfThe" xml:space="preserve">Hace una copia del proyecto con todas sus líneas</system:String>
+    <system:String x:Key="Str_Proj_Remove" xml:space="preserve">Eliminar</system:String>
+    <system:String x:Key="Str_Proj_RemoveTheProject" xml:space="preserve">Elimina el proyecto</system:String>
+    <system:String x:Key="Str_Proj_SelectAProjectToSee" xml:space="preserve">Selecciona un proyecto para ver sus líneas. Agrega líneas aquí o desde cualquier calculadora con Agregar al proyecto.</system:String>
+    <system:String x:Key="Str_Proj_Projects" xml:space="preserve">PROYECTOS</system:String>
+    <system:String x:Key="Str_Proj_Lines" xml:space="preserve">líneas</system:String>
+    <system:String x:Key="Str_Proj_NoProjectsYet" xml:space="preserve">Aún no hay proyectos.</system:String>
+    <system:String x:Key="Str_Proj_Estimate" xml:space="preserve">PRESUPUESTO</system:String>
+    <system:String x:Key="Str_Proj_Materials" xml:space="preserve">Materiales</system:String>
+    <system:String x:Key="Str_Proj_Labor" xml:space="preserve">Mano de obra</system:String>
+    <system:String x:Key="Str_Proj_Equipment" xml:space="preserve">Equipo</system:String>
+    <system:String x:Key="Str_Proj_Other" xml:space="preserve">Otros</system:String>
+    <system:String x:Key="Str_Proj_Subtotal" xml:space="preserve">Subtotal</system:String>
+    <system:String x:Key="Str_Proj_Delivery" xml:space="preserve">Entrega</system:String>
+    <system:String x:Key="Str_Proj_Contingency" xml:space="preserve">Imprevistos</system:String>
+    <system:String x:Key="Str_Proj_Discount" xml:space="preserve">Descuento</system:String>
+    <system:String x:Key="Str_Proj_Tax" xml:space="preserve">Impuesto</system:String>
+    <system:String x:Key="Str_Proj_TotalProject" xml:space="preserve">TOTAL DEL PROYECTO</system:String>
+    <system:String x:Key="Str_Proj_AQuotationWithYourLine" xml:space="preserve">Una cotización con tus líneas, totales y fecha de validez, lista para enviar</system:String>
+    <system:String x:Key="Str_Proj_QuotationPdf" xml:space="preserve">Cotización en PDF</system:String>
+    <system:String x:Key="Str_Proj_SaveUpForThisProject" xml:space="preserve">Ahorra para este proyecto en la página de Ahorros</system:String>
+    <system:String x:Key="Str_Proj_CreateSavingsGoal" xml:space="preserve">Crear meta de ahorro</system:String>
+    <system:String x:Key="Str_Proj_Project" xml:space="preserve">Proyecto</system:String>
+    <system:String x:Key="Str_Proj_WorkOutQuantitiesWithA" xml:space="preserve">Calcula cantidades con una calculadora y luego usa Agregar al proyecto</system:String>
+    <system:String x:Key="Str_Proj_Calculators" xml:space="preserve">Calculadoras</system:String>
+    <system:String x:Key="Str_Proj_TypeInAMaterialLabor" xml:space="preserve">Escribe un costo de material, mano de obra, equipo u otro</system:String>
+    <system:String x:Key="Str_Proj_AddLine" xml:space="preserve">Agregar línea</system:String>
+    <system:String x:Key="Str_Proj_EditTheSelectedLineOr" xml:space="preserve">Edita la línea seleccionada (o haz doble clic en ella)</system:String>
+    <system:String x:Key="Str_Proj_RemoveTheSelectedLinesDelete" xml:space="preserve">Elimina las líneas seleccionadas (Supr)</system:String>
+    <system:String x:Key="Str_Proj_Category" xml:space="preserve">Categoría</system:String>
+    <system:String x:Key="Str_Proj_Item" xml:space="preserve">Artículo</system:String>
+    <system:String x:Key="Str_Proj_Qty" xml:space="preserve">Cant.</system:String>
+    <system:String x:Key="Str_Proj_Unit" xml:space="preserve">Unidad</system:String>
+    <system:String x:Key="Str_Proj_UnitCost" xml:space="preserve">Costo unitario</system:String>
+    <system:String x:Key="Str_Proj_Amount" xml:space="preserve">Monto</system:String>
+    <system:String x:Key="Str_Proj_CloseEsc" xml:space="preserve">Cerrar (Esc)</system:String>
+    <system:String x:Key="Str_Proj_ProjectName" xml:space="preserve">Nombre del proyecto *</system:String>
+    <system:String x:Key="Str_Proj_EGKitchenFloorGarage" xml:space="preserve">p. ej. Piso de cocina, Losa del garaje, Casa de 2 pisos</system:String>
+    <system:String x:Key="Str_Proj_Client" xml:space="preserve">Cliente</system:String>
+    <system:String x:Key="Str_Proj_WhoTheEstimateIsFor" xml:space="preserve">Para quién es el presupuesto (opcional)</system:String>
+    <system:String x:Key="Str_Proj_Location" xml:space="preserve">Ubicación</system:String>
+    <system:String x:Key="Str_Proj_SiteAddressOptional" xml:space="preserve">Dirección de la obra (opcional)</system:String>
+    <system:String x:Key="Str_Proj_Contingency2" xml:space="preserve">Imprevistos %</system:String>
+    <system:String x:Key="Str_Proj_ABufferForPriceChanges" xml:space="preserve">Un margen para cambios de precio e imprevistos, normalmente 5-10 %</system:String>
+    <system:String x:Key="Str_Proj_Tax2" xml:space="preserve">Impuesto %</system:String>
+    <system:String x:Key="Str_Proj_EG12ForVat" xml:space="preserve">p. ej. 12 para IVA (déjalo vacío si no aplica)</system:String>
+    <system:String x:Key="Str_Proj_DeliveryHauling" xml:space="preserve">Entrega / acarreo</system:String>
+    <system:String x:Key="Str_Proj_AnAmountTakenOffBefore" xml:space="preserve">Un monto que se descuenta antes del impuesto</system:String>
+    <system:String x:Key="Str_Proj_NotesPrintedOnTheQuotation" xml:space="preserve">Notas (se imprimen en la cotización)</system:String>
+    <system:String x:Key="Str_Proj_ScopeOfWorkPaymentTerms" xml:space="preserve">Alcance del trabajo, condiciones de pago, exclusiones...</system:String>
+    <system:String x:Key="Str_Proj_Cancel" xml:space="preserve">Cancelar</system:String>
+    <system:String x:Key="Str_Proj_Create" xml:space="preserve">Crear</system:String>
+    <system:String x:Key="Str_Proj_PcBoxBagMM" xml:space="preserve">pza, caja, bolsa, m², m³, día, lote...</system:String>
+    <system:String x:Key="Str_Proj_Description" xml:space="preserve">Descripción *</system:String>
+    <system:String x:Key="Str_Proj_EGFloorTiles60x60" xml:space="preserve">p. ej. Baldosas 60x60, Albañil (diario), Alquiler de mezcladora</system:String>
+    <system:String x:Key="Str_Proj_Quantity" xml:space="preserve">Cantidad *</system:String>
+    <system:String x:Key="Str_Proj_UnitCost2" xml:space="preserve">Costo unitario *</system:String>
+    <system:String x:Key="Str_Proj_Add" xml:space="preserve">Agregar</system:String>
+    <system:String x:Key="Str_Proj_GoalName" xml:space="preserve">Nombre de la meta *</system:String>
+    <system:String x:Key="Str_Proj_TargetAmount" xml:space="preserve">Monto objetivo *</system:String>
+    <system:String x:Key="Str_Proj_TargetDate" xml:space="preserve">Fecha objetivo</system:String>
+    <system:String x:Key="Str_Proj_CreateGoal" xml:space="preserve">Crear meta</system:String>
+    <system:String x:Key="Str_Proj_Remove2" xml:space="preserve">¿Eliminar?</system:String>
+
+    <!--  Shell (lock screen, page labels), reminder card, contact, account picker  -->
+    <system:String x:Key="Str_Nav_ContactDeveloper" xml:space="preserve">Contactar al desarrollador</system:String>
+    <system:String x:Key="Str_Nav_Memorial" xml:space="preserve">Memorial</system:String>
+    <system:String x:Key="Str_Nav_WrongPinOneTry" xml:space="preserve">PIN incorrecto. Te queda 1 intento antes de una breve espera.</system:String>
+    <system:String x:Key="Str_Nav_WrongPinTries" xml:space="preserve">PIN incorrecto. Te quedan {0} intentos antes de una breve espera.</system:String>
+    <system:String x:Key="Str_Nav_WrongPin" xml:space="preserve">PIN incorrecto. Inténtalo de nuevo.</system:String>
+    <system:String x:Key="Str_Nav_TooManyTries" xml:space="preserve">Demasiados intentos fallidos. Inténtalo de nuevo en {0} s.</system:String>
+    <system:String x:Key="Str_Nav_ForgotPin" xml:space="preserve">Por tu privacidad, el PIN no se puede mostrar ni restablecer desde aquí. Para quitarlo: cierra Coin Trace, abre {0} en el Bloc de notas, borra los valores de "PinHash" y "PinSalt" (deja las comillas: ""), guarda y abre Coin Trace de nuevo. Tus prestatarios, préstamos y demás datos no se ven afectados.</system:String>
+    <system:String x:Key="Str_Reminder_UnknownBorrower" xml:space="preserve">(prestatario desconocido)</system:String>
+    <system:String x:Key="Str_Reminder_Copied" xml:space="preserve">Copiado: pégalo en SMS, Messenger o Viber.</system:String>
+    <system:String x:Key="Str_Reminder_ClipboardBusy" xml:space="preserve">El portapapeles está ocupado: selecciona el texto y presiona Ctrl+C.</system:String>
+    <system:String x:Key="Str_Contact_NoMailClient" xml:space="preserve">No se pudo abrir tu app de correo: no hay un cliente de correo predeterminado.</system:String>
+    <system:String x:Key="Str_Contact_NoBrowser" xml:space="preserve">No se pudo abrir tu navegador para mostrar el enlace de GitHub.</system:String>
+    <system:String x:Key="Str_Picker_NoAccount" xml:space="preserve">Sin cuenta</system:String>
+    <system:String x:Key="Str_Picker_Closed" xml:space="preserve">cerrada</system:String>
+
+    <!--  Net Worth and Personal Report (code-behind text)  -->
+    <system:String x:Key="Str_NetWorth_ReadHistoryFailed" xml:space="preserve">No se pudo leer el historial: {0}</system:String>
+    <system:String x:Key="Str_NetWorth_SomeDataNotLoaded" xml:space="preserve">No se pudieron cargar algunos datos, por lo que este mes no se registró: {0}</system:String>
+    <system:String x:Key="Str_NetWorth_AsOf" xml:space="preserve">Al {0}</system:String>
+    <system:String x:Key="Str_NetWorth_ComeBack" xml:space="preserve">Vuelve el próximo mes para ver cómo cambió.</system:String>
+    <system:String x:Key="Str_NetWorth_ChangeSince" xml:space="preserve">{0} desde {1}</system:String>
+    <system:String x:Key="Str_NetWorth_LentOverdue" xml:space="preserve">{0} de eso está vencido.</system:String>
+    <system:String x:Key="Str_NetWorth_MonthNetWorth" xml:space="preserve">{0} · patrimonio neto {1}</system:String>
+    <system:String x:Key="Str_NetWorth_ChartFills" xml:space="preserve">El gráfico se va llenando con los meses: se guarda un punto cada mes.</system:String>
+    <system:String x:Key="Str_NetWorth_TrendRange" xml:space="preserve">{0} a {1}: patrimonio neto {2}. Pasa el cursor sobre un mes para ver los montos exactos.</system:String>
+    <system:String x:Key="Str_NetWorth_NothingYet" xml:space="preserve">Aún no hay nada que medir</system:String>
+    <system:String x:Key="Str_NetWorth_NothingYetHint" xml:space="preserve">Agrega tus cuentas, ahorros, préstamos o deudas: el patrimonio neto se calcula a partir de ellos.</system:String>
+    <system:String x:Key="Str_NetWorth_SnapshotSaved" xml:space="preserve">Se guardó {0} como el patrimonio neto de {1}.</system:String>
+    <system:String x:Key="Str_NetWorth_SnapshotFailed" xml:space="preserve">No se pudo guardar la instantánea: verifica que se pueda escribir en la carpeta de datos (página Configuración).</system:String>
+    <system:String x:Key="Str_NetWorth_ExpNow" xml:space="preserve">Ahora</system:String>
+    <system:String x:Key="Str_NetWorth_ExpBreakdown" xml:space="preserve">Desglose</system:String>
+    <system:String x:Key="Str_NetWorth_ExpItem" xml:space="preserve">Concepto</system:String>
+    <system:String x:Key="Str_NetWorth_ExpAmount" xml:space="preserve">Monto</system:String>
+    <system:String x:Key="Str_NetWorth_ExpDebtsOwed" xml:space="preserve">Deudas (adeudadas)</system:String>
+    <system:String x:Key="Str_NetWorth_ExpOverdrawnOwed" xml:space="preserve">Cuentas sobregiradas (adeudadas)</system:String>
+    <system:String x:Key="Str_PerReport_HeadingAll" xml:space="preserve">TODO EL TIEMPO</system:String>
+    <system:String x:Key="Str_PerReport_HeadingIn" xml:space="preserve">EN {0}</system:String>
+    <system:String x:Key="Str_PerReport_LoadFailed" xml:space="preserve">No se pudieron cargar todos los datos: {0}</system:String>
+    <system:String x:Key="Str_PerReport_RangeAll" xml:space="preserve">Todo lo registrado hasta ahora</system:String>
+    <system:String x:Key="Str_PerReport_BillPaidOne" xml:space="preserve">1 factura pagada</system:String>
+    <system:String x:Key="Str_PerReport_BillsPaidMany" xml:space="preserve">{0} facturas pagadas</system:String>
+    <system:String x:Key="Str_PerReport_MoreWithdrawn" xml:space="preserve">Se retiró más de lo que se agregó</system:String>
+    <system:String x:Key="Str_PerReport_PutIntoGoals" xml:space="preserve">Puesto en metas de ahorro</system:String>
+    <system:String x:Key="Str_PerReport_IncomePlusLoans" xml:space="preserve">{0} de ingresos + {1} de pagos de préstamos</system:String>
+    <system:String x:Key="Str_PerReport_LoansOnly" xml:space="preserve">Pagos de préstamos recibidos: agrega ingresos en la página Ingresos</system:String>
+    <system:String x:Key="Str_PerReport_LeftOverFormula" xml:space="preserve">Dinero recibido - gastado - ahorrado</system:String>
+    <system:String x:Key="Str_PerReport_NothingOverdue" xml:space="preserve">Nada vencido</system:String>
+    <system:String x:Key="Str_PerReport_PastDueOne" xml:space="preserve">1 factura vencida</system:String>
+    <system:String x:Key="Str_PerReport_PastDueMany" xml:space="preserve">{0} facturas vencidas</system:String>
+    <system:String x:Key="Str_PerReport_NothingComing" xml:space="preserve">Nada por vencer</system:String>
+    <system:String x:Key="Str_PerReport_ComingOne" xml:space="preserve">1 factura por vencer</system:String>
+    <system:String x:Key="Str_PerReport_ComingMany" xml:space="preserve">{0} facturas por vencer</system:String>
+    <system:String x:Key="Str_PerReport_PercentOfTargets" xml:space="preserve">{0} % de {1} en metas</system:String>
+    <system:String x:Key="Str_PerReport_NoGoalsShort" xml:space="preserve">Aún no hay metas de ahorro</system:String>
+    <system:String x:Key="Str_PerReport_XofY" xml:space="preserve">{0} de {1}</system:String>
+    <system:String x:Key="Str_PerReport_AddOneOnSavings" xml:space="preserve">Agrega una en la página Ahorros</system:String>
+    <system:String x:Key="Str_PerReport_GoalsAtTarget" xml:space="preserve">Metas de ahorro en su objetivo</system:String>
+    <system:String x:Key="Str_PerReport_ChartSub" xml:space="preserve">Últimos 12 meses: {0} gastados, {1} ahorrados. Pasa el cursor sobre un mes para ver los montos exactos.</system:String>
+    <system:String x:Key="Str_PerReport_PaidAmount" xml:space="preserve">{0} pagados en este periodo.</system:String>
+    <system:String x:Key="Str_PerReport_ExpSpentOnBills" xml:space="preserve">Gastado en facturas</system:String>
+    <system:String x:Key="Str_PerReport_ExpIncome" xml:space="preserve">Ingresos</system:String>
+    <system:String x:Key="Str_PerReport_ExpLoanPaymentsIn" xml:space="preserve">Pagos de préstamos recibidos</system:String>
+    <system:String x:Key="Str_PerReport_ExpRightNow" xml:space="preserve">Ahora mismo</system:String>
+    <system:String x:Key="Str_PerReport_ExpDueIn30" xml:space="preserve">Vencen en 30 días</system:String>
+    <system:String x:Key="Str_PerReport_ExpMonth" xml:space="preserve">Mes</system:String>
+    <system:String x:Key="Str_PerReport_ExpTotal" xml:space="preserve">Total</system:String>
+    <system:String x:Key="Str_PerReport_ExpCategory" xml:space="preserve">Categoría</system:String>
+    <system:String x:Key="Str_PerReport_ExpDetails" xml:space="preserve">Detalles</system:String>
+    <system:String x:Key="Str_PerReport_ExpShare" xml:space="preserve">Porcentaje</system:String>
+    <system:String x:Key="Str_PerReport_ExpBillsComing" xml:space="preserve">Próximas facturas</system:String>
+    <system:String x:Key="Str_PerReport_ExpBill" xml:space="preserve">Factura</system:String>
+    <system:String x:Key="Str_PerReport_ExpAmount" xml:space="preserve">Monto</system:String>
+    <system:String x:Key="Str_PerReport_ExpDue" xml:space="preserve">Vence</system:String>
+    <system:String x:Key="Str_PerReport_ExpStatus" xml:space="preserve">Estado</system:String>
+    <system:String x:Key="Str_PerReport_ExpGoal" xml:space="preserve">Meta</system:String>
+    <system:String x:Key="Str_PerReport_ExpTarget" xml:space="preserve">Objetivo</system:String>
+    <system:String x:Key="Str_PerReport_ExpProgress" xml:space="preserve">Progreso</system:String>
+
+    <!--  Projects page code text, project validation, quotation, savings/debt validation messages  -->
+    <system:String x:Key="Str_Proj_Cat_Material" xml:space="preserve">Materiales</system:String>
+    <system:String x:Key="Str_Proj_Cat_Labor" xml:space="preserve">Mano de obra</system:String>
+    <system:String x:Key="Str_Proj_Cat_Equipment" xml:space="preserve">Equipo</system:String>
+    <system:String x:Key="Str_Proj_Cat_Other" xml:space="preserve">Otros</system:String>
+    <system:String x:Key="Str_Proj_ReadFailed" xml:space="preserve">No se pudieron leer tus proyectos: {0}</system:String>
+    <system:String x:Key="Str_Proj_NoneSelected" xml:space="preserve">Ningún proyecto seleccionado</system:String>
+    <system:String x:Key="Str_Proj_NoProjectsTitle" xml:space="preserve">Aún no hay proyectos</system:String>
+    <system:String x:Key="Str_Proj_NoProjectsHint" xml:space="preserve">Haz clic en Nuevo proyecto, o abre Calculadoras (p. ej. Baldosa de piso) y usa Agregar al proyecto.&#10;Ejemplo: baldosas para 30 m² -&gt; materiales, + mano de obra -&gt; costo total del proyecto.</system:String>
+    <system:String x:Key="Str_Proj_Updated" xml:space="preserve">actualizado {0}</system:String>
+    <system:String x:Key="Str_Proj_AddLinesHint" xml:space="preserve">Agrega líneas para armar el total.</system:String>
+    <system:String x:Key="Str_Proj_GrandSub" xml:space="preserve">Materiales {0} + mano de obra {1}</system:String>
+    <system:String x:Key="Str_Proj_GrandSubOther" xml:space="preserve"> + otros {0}</system:String>
+    <system:String x:Key="Str_Proj_GrandSubExtras" xml:space="preserve">, con extras {0}.</system:String>
+    <system:String x:Key="Str_Proj_NoLinesTitle" xml:space="preserve">Aún no hay líneas</system:String>
+    <system:String x:Key="Str_Proj_NoLinesHint" xml:space="preserve">Haz clic en Agregar línea para escribir un costo, o abre Calculadoras y usa Agregar al proyecto.</system:String>
+    <system:String x:Key="Str_Proj_EditProject" xml:space="preserve">Editar proyecto</system:String>
+    <system:String x:Key="Str_Proj_NameItHint" xml:space="preserve">Ponle un nombre y luego agrega líneas aquí o desde la página de Calculadoras.</system:String>
+    <system:String x:Key="Str_Proj_Save" xml:space="preserve">Guardar</system:String>
+    <system:String x:Key="Str_Proj_ValPercentAmounts" xml:space="preserve">Los porcentajes y montos deben ser números válidos (0 o más).</system:String>
+    <system:String x:Key="Str_Proj_TotalPreview" xml:space="preserve">Total del proyecto: {0} (antes {1}).</system:String>
+    <system:String x:Key="Str_Proj_ContingencyHint" xml:space="preserve">Los imprevistos son un margen para sorpresas; el impuesto se agrega al final.</system:String>
+    <system:String x:Key="Str_Proj_CouldntSave" xml:space="preserve">No se pudo guardar: {0}</system:String>
+    <system:String x:Key="Str_Proj_Created" xml:space="preserve">Se creó "{0}". Agrega líneas, o abre Calculadoras y usa Agregar al proyecto.</system:String>
+    <system:String x:Key="Str_Proj_SavedName" xml:space="preserve">Se guardó "{0}".</system:String>
+    <system:String x:Key="Str_Proj_CopiedTo" xml:space="preserve">Copiado a "{0}": cámbiale el nombre con Editar.</system:String>
+    <system:String x:Key="Str_Proj_CouldntCopy" xml:space="preserve">No se pudo copiar: {0}</system:String>
+    <system:String x:Key="Str_Proj_RemoveProjectTitle" xml:space="preserve">¿Eliminar el proyecto?</system:String>
+    <system:String x:Key="Str_Proj_RemoveProjectMsgOne" xml:space="preserve">"{0}" y su {1} línea ({2}) se eliminarán. Esta acción no se puede deshacer.</system:String>
+    <system:String x:Key="Str_Proj_RemoveProjectMsgMany" xml:space="preserve">"{0}" y sus {1} líneas ({2}) se eliminarán. Esta acción no se puede deshacer.</system:String>
+    <system:String x:Key="Str_Proj_EditLine" xml:space="preserve">Editar línea</system:String>
+    <system:String x:Key="Str_Proj_FromSource" xml:space="preserve">Desde {0} · {1}</system:String>
+    <system:String x:Key="Str_Proj_ValQtyCost" xml:space="preserve">La cantidad y el costo unitario deben ser números válidos (0 o más).</system:String>
+    <system:String x:Key="Str_Proj_LineTotal" xml:space="preserve">Total de la línea: {0}</system:String>
+    <system:String x:Key="Str_Proj_RemoveLineTitle" xml:space="preserve">¿Eliminar la línea?</system:String>
+    <system:String x:Key="Str_Proj_RemoveLinesTitle" xml:space="preserve">¿Eliminar {0} líneas?</system:String>
+    <system:String x:Key="Str_Proj_RemoveLineMsg" xml:space="preserve">"{0}" ({1}) se eliminará de {2}.</system:String>
+    <system:String x:Key="Str_Proj_RemoveLinesMsg" xml:space="preserve">{0} líneas ({1}) se eliminarán de {2}.</system:String>
+    <system:String x:Key="Str_Proj_Removed" xml:space="preserve">Se eliminó "{0}".</system:String>
+    <system:String x:Key="Str_Proj_CouldntRemove" xml:space="preserve">No se pudo eliminar: {0}</system:String>
+    <system:String x:Key="Str_Proj_SaveUpFor" xml:space="preserve">Ahorra los {0} para {1}.</system:String>
+    <system:String x:Key="Str_Proj_ValTarget" xml:space="preserve">El objetivo debe ser un monto válido.</system:String>
+    <system:String x:Key="Str_Proj_AboutPerMonthOne" xml:space="preserve">Unos {0} al mes durante {1} mes.</system:String>
+    <system:String x:Key="Str_Proj_AboutPerMonthMany" xml:space="preserve">Unos {0} al mes durante {1} meses.</system:String>
+    <system:String x:Key="Str_Proj_PickDateHint" xml:space="preserve">Elige una fecha para ver cuánto ahorrar cada mes (opcional).</system:String>
+    <system:String x:Key="Str_Proj_GoalCreated" xml:space="preserve">Se creó la meta de ahorro "{0}" ({1}): míralo en la página Ahorros.</system:String>
+    <system:String x:Key="Str_Proj_ExpProjects" xml:space="preserve">Proyectos</system:String>
+    <system:String x:Key="Str_Proj_ExpAllProjects" xml:space="preserve">Todos los proyectos</system:String>
+    <system:String x:Key="Str_Proj_ExpNo" xml:space="preserve">N.º</system:String>
+    <system:String x:Key="Str_Proj_ExpLines" xml:space="preserve">Líneas</system:String>
+    <system:String x:Key="Str_Proj_ExpTotal" xml:space="preserve">Total</system:String>
+    <system:String x:Key="Str_Proj_Untitled" xml:space="preserve">Proyecto sin título</system:String>
+    <system:String x:Key="Str_Proj_CopySuffix" xml:space="preserve">(copia)</system:String>
+    <system:String x:Key="Str_ProjVal_NothingToSave" xml:space="preserve">No hay nada que guardar.</system:String>
+    <system:String x:Key="Str_ProjVal_NameRequired" xml:space="preserve">Ponle un nombre al proyecto, p. ej. "Piso de cocina" o "Losa del garaje".</system:String>
+    <system:String x:Key="Str_ProjVal_NameTooLong" xml:space="preserve">El nombre puede tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_ProjVal_ClientTooLong" xml:space="preserve">El cliente puede tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_ProjVal_LocationTooLong" xml:space="preserve">La ubicación puede tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_ProjVal_NotesTooLong" xml:space="preserve">Las notas pueden tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_ProjVal_ContingencyRange" xml:space="preserve">Los imprevistos deben estar entre 0 y 100 %.</system:String>
+    <system:String x:Key="Str_ProjVal_TaxRange" xml:space="preserve">El impuesto debe estar entre 0 y 100 %.</system:String>
+    <system:String x:Key="Str_ProjVal_DeliveryNegative" xml:space="preserve">La entrega no puede ser negativa.</system:String>
+    <system:String x:Key="Str_ProjVal_DiscountNegative" xml:space="preserve">El descuento no puede ser negativo.</system:String>
+    <system:String x:Key="Str_ProjVal_DescRequired" xml:space="preserve">Describe el artículo, p. ej. "Baldosas de piso 60x60".</system:String>
+    <system:String x:Key="Str_ProjVal_DescTooLong" xml:space="preserve">La descripción puede tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_ProjVal_UnitTooLong" xml:space="preserve">La unidad puede tener como máximo 20 caracteres.</system:String>
+    <system:String x:Key="Str_ProjVal_QtyNegative" xml:space="preserve">La cantidad no puede ser negativa.</system:String>
+    <system:String x:Key="Str_ProjVal_CostNegative" xml:space="preserve">El costo unitario no puede ser negativo.</system:String>
+    <system:String x:Key="Str_ProjVal_TooBig" xml:space="preserve">Ese número es demasiado grande.</system:String>
+    <system:String x:Key="Str_ProjQuote_Quotation" xml:space="preserve">Cotización</system:String>
+    <system:String x:Key="Str_ProjQuote_Estimate" xml:space="preserve">Presupuesto</system:String>
+    <system:String x:Key="Str_ProjQuote_KindNo" xml:space="preserve">{0} N.º {1} · {2}</system:String>
+    <system:String x:Key="Str_ProjQuote_Details" xml:space="preserve">Detalles</system:String>
+    <system:String x:Key="Str_ProjQuote_PreparedFor" xml:space="preserve">Preparado para</system:String>
+    <system:String x:Key="Str_ProjQuote_Date" xml:space="preserve">Fecha</system:String>
+    <system:String x:Key="Str_ProjQuote_ValidUntil" xml:space="preserve">Válida hasta</system:String>
+    <system:String x:Key="Str_ProjQuote_CatTotal" xml:space="preserve">Total de {0}</system:String>
+    <system:String x:Key="Str_ProjQuote_Items" xml:space="preserve">Artículos</system:String>
+    <system:String x:Key="Str_ProjQuote_NoItems" xml:space="preserve">Aún no hay artículos.</system:String>
+    <system:String x:Key="Str_ProjQuote_Summary" xml:space="preserve">Resumen</system:String>
+    <system:String x:Key="Str_ProjQuote_TotalAmount" xml:space="preserve">Monto total</system:String>
+    <system:String x:Key="Str_ProjQuote_EstimatedTotal" xml:space="preserve">Total estimado</system:String>
+    <system:String x:Key="Str_ProjQuote_Notes" xml:space="preserve">Notas</system:String>
+    <system:String x:Key="Str_ProjQuote_QuoteNote" xml:space="preserve">Los precios son válidos por {0} días y pueden cambiar con los precios de los proveedores. Las cantidades son estimadas y pueden variar en obra.</system:String>
+    <system:String x:Key="Str_ProjQuote_EstimateNote" xml:space="preserve">Esto es un presupuesto. Las cantidades incluyen margen por desperdicio; los precios y montos reales pueden variar.</system:String>
+    <system:String x:Key="Str_SavVal_NothingToSave" xml:space="preserve">No hay nada que guardar.</system:String>
+    <system:String x:Key="Str_SavVal_NameRequired" xml:space="preserve">Ponle un nombre a la meta, p. ej. "Viaje a Japón" o "Fondo de emergencia".</system:String>
+    <system:String x:Key="Str_SavVal_NameTooLong" xml:space="preserve">El nombre puede tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_SavVal_TargetRequired" xml:space="preserve">El monto objetivo debe ser mayor que 0.</system:String>
+    <system:String x:Key="Str_SavVal_DatePast" xml:space="preserve">La fecha objetivo no puede estar en el pasado.</system:String>
+    <system:String x:Key="Str_SavVal_NotesTooLong" xml:space="preserve">Las notas pueden tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_DebtVal_NothingToSave" xml:space="preserve">No hay nada que guardar.</system:String>
+    <system:String x:Key="Str_DebtVal_NameRequired" xml:space="preserve">Ponle un nombre, p. ej. "Tarjeta de crédito del banco" o "Préstamo de nómina".</system:String>
+    <system:String x:Key="Str_DebtVal_NameTooLong" xml:space="preserve">El nombre puede tener como máximo {0} caracteres.</system:String>
+    <system:String x:Key="Str_DebtVal_BalanceNegative" xml:space="preserve">El saldo no puede ser negativo.</system:String>
+    <system:String x:Key="Str_DebtVal_RateRange" xml:space="preserve">El interés anual debe estar entre 0 y 200 %.</system:String>
+    <system:String x:Key="Str_DebtVal_MinimumNegative" xml:space="preserve">El pago mínimo no puede ser negativo.</system:String>
+    <system:String x:Key="Str_DebtVal_DueDayRange" xml:space="preserve">El día de vencimiento debe ser de 1 a 31 (o vacío).</system:String>
+    <system:String x:Key="Str_DebtVal_DateMissing" xml:space="preserve">Elige la fecha del saldo.</system:String>
+    <system:String x:Key="Str_DebtVal_DateFuture" xml:space="preserve">La fecha del saldo no puede estar en el futuro.</system:String>
+
+    <!--  Calculators page (code-behind text, group titles)  -->
+    <system:String x:Key="Str_CalcUi_GroupSub_Home" xml:space="preserve">Áreas, baldosas, concreto, bloques, revoque, pintura y mano de obra: agrega los resultados a un presupuesto</system:String>
+    <system:String x:Key="Str_CalcUi_GroupSub_Loans" xml:space="preserve">Hipoteca, préstamos, planes de ahorro, presupuestos, descuentos y división de cuentas</system:String>
+    <system:String x:Key="Str_CalcUi_GroupSub_Vehicles" xml:space="preserve">Costo de comprar, combustible, viajes y mantenimiento</system:String>
+    <system:String x:Key="Str_CalcUi_GroupSub_Household" xml:space="preserve">Facturas de electricidad y agua</system:String>
+    <system:String x:Key="Str_CalcUi_ImperialHint" xml:space="preserve">Unidades imperiales: pies, pies cuadrados, yardas cúbicas, libras, galones de EE. UU., millas.</system:String>
+    <system:String x:Key="Str_CalcUi_MetricHint" xml:space="preserve">Unidades métricas: metros, metros cuadrados, metros cúbicos, kilogramos, litros, kilómetros.</system:String>
+    <system:String x:Key="Str_CalcUi_EnterNumber" xml:space="preserve">Escribe un número para "{0}".</system:String>
+    <system:String x:Key="Str_CalcUi_BelowMin" xml:space="preserve">"{0}" no puede ser menor que {1}.</system:String>
+    <system:String x:Key="Str_CalcUi_AboveMax" xml:space="preserve">"{0}" puede ser como máximo {1}.</system:String>
+    <system:String x:Key="Str_CalcUi_ReadRecordsFailed" xml:space="preserve">No se pudieron leer tus registros: {0}</system:String>
+    <system:String x:Key="Str_CalcUi_NoRecords" xml:space="preserve">Aún no hay ingresos, facturas pagadas ni ahorros en los últimos 3 meses completos: escribe los números tú mismo.</system:String>
+    <system:String x:Key="Str_CalcUi_MonthlyAverages" xml:space="preserve">Promedios mensuales de tus registros, de {0} a {1} (ingresos + pagos de préstamos recibidos; facturas pagadas; ahorros y pagos de deudas).</system:String>
+    <system:String x:Key="Str_CalcUi_CouldntWorkOut" xml:space="preserve">No se pudo calcular: {0}</system:String>
+    <system:String x:Key="Str_CalcUi_SaveFor" xml:space="preserve">Ahorrar para: {0}</system:String>
+    <system:String x:Key="Str_CalcUi_CouldntOpenProjects" xml:space="preserve">No se pudieron abrir tus proyectos: {0}</system:String>
+    <system:String x:Key="Str_CalcUi_NewProjectChoice" xml:space="preserve">+ Nuevo proyecto...</system:String>
+    <system:String x:Key="Str_CalcUi_LinesFromOne" xml:space="preserve">{0} línea de {1} · {2}</system:String>
+    <system:String x:Key="Str_CalcUi_LinesFromMany" xml:space="preserve">{0} líneas de {1} · {2}</system:String>
+    <system:String x:Key="Str_CalcUi_CreateAndAdd" xml:space="preserve">Crear y agregar</system:String>
+    <system:String x:Key="Str_CalcUi_PickProject" xml:space="preserve">Elige un proyecto.</system:String>
+    <system:String x:Key="Str_CalcUi_NewProjectNote" xml:space="preserve">Se crea un proyecto nuevo con estas líneas. Agrega imprevistos, impuesto y mano de obra en la página Proyectos.</system:String>
+    <system:String x:Key="Str_CalcUi_HasLinesOne" xml:space="preserve">{0} tiene {1} línea hasta ahora.</system:String>
+    <system:String x:Key="Str_CalcUi_HasLinesMany" xml:space="preserve">{0} tiene {1} líneas hasta ahora.</system:String>
+    <system:String x:Key="Str_CalcUi_AddedLinesOne" xml:space="preserve">Se agregó {0} línea a "{1}": el total del proyecto ahora es {2}.</system:String>
+    <system:String x:Key="Str_CalcUi_AddedLinesMany" xml:space="preserve">Se agregaron {0} líneas a "{1}": el total del proyecto ahora es {2}.</system:String>
+    <system:String x:Key="Str_CalcUi_DebtAddOnNote" xml:space="preserve">El saldo incluye todo el interés añadido, por lo que la tasa anual aquí es 0.</system:String>
+    <system:String x:Key="Str_CalcUi_DebtTrackNote" xml:space="preserve">Cuando tomes el préstamo, haz seguimiento de él y de sus pagos en la página Deudas.</system:String>
+    <system:String x:Key="Str_CalcUi_ValAmounts" xml:space="preserve">Los montos deben ser números válidos (0 o más).</system:String>
+    <system:String x:Key="Str_CalcUi_ValBalance" xml:space="preserve">Escribe el saldo adeudado.</system:String>
+    <system:String x:Key="Str_CalcUi_DebtPreview" xml:space="preserve">Suma {0} a lo que debes, con pagos hacia el día {1} de cada mes.</system:String>
+    <system:String x:Key="Str_CalcUi_DebtAdded" xml:space="preserve">"{0}" se agregó a Deudas ({1}).</system:String>
+    <system:String x:Key="Str_CalcUi_GoalTrackNote" xml:space="preserve">Haz seguimiento de lo que apartes en la página Ahorros.</system:String>
+    <system:String x:Key="Str_CalcUi_GoalCreated" xml:space="preserve">Se creó la meta de ahorro "{0}" ({1}).</system:String>
+    <system:String x:Key="Str_CalcUi_ExpCalculator" xml:space="preserve">Calculadora</system:String>
+    <system:String x:Key="Str_CalcUi_ExpImperial" xml:space="preserve">Unidades imperiales</system:String>
+    <system:String x:Key="Str_CalcUi_ExpMetric" xml:space="preserve">Unidades métricas</system:String>
+    <system:String x:Key="Str_CalcUi_ExpInputs" xml:space="preserve">Datos</system:String>
+    <system:String x:Key="Str_CalcUi_ExpResults" xml:space="preserve">Resultados</system:String>
+    <system:String x:Key="Str_CalcUi_Yes" xml:space="preserve">Sí</system:String>
+    <system:String x:Key="Str_CalcUi_No" xml:space="preserve">No</system:String>
+
+    <!--  Calculators: names, inputs, results, tips  -->
+    <system:String x:Key="Str_Calc_WallFloorArea" xml:space="preserve">Área de pared / piso</system:String>
+    <system:String x:Key="Str_Calc_FloorCeilingAndWall" xml:space="preserve">Área de piso, techo y paredes de una habitación, sin puertas ni ventanas.</system:String>
+    <system:String x:Key="Str_Calc_RoomLength" xml:space="preserve">Largo de la habitación</system:String>
+    <system:String x:Key="Str_Calc_RoomWidth" xml:space="preserve">Ancho de la habitación</system:String>
+    <system:String x:Key="Str_Calc_WallHeight" xml:space="preserve">Altura de la pared</system:String>
+    <system:String x:Key="Str_Calc_Doors" xml:space="preserve">Puertas</system:String>
+    <system:String x:Key="Str_Calc_SizeOfOneDoor" xml:space="preserve">Tamaño de una puerta</system:String>
+    <system:String x:Key="Str_Calc_About09X" xml:space="preserve">Unos 0,9 x 2,1 m</system:String>
+    <system:String x:Key="Str_Calc_Windows" xml:space="preserve">Ventanas</system:String>
+    <system:String x:Key="Str_Calc_SizeOfOneWindow" xml:space="preserve">Tamaño de una ventana</system:String>
+    <system:String x:Key="Str_Calc_About12X" xml:space="preserve">Unos 1,2 x 1,2 m</system:String>
+    <system:String x:Key="Str_Calc_FloorArea" xml:space="preserve">Área de piso</system:String>
+    <system:String x:Key="Str_Calc_WallAreaToPaint" xml:space="preserve">Área de paredes (para pintar / revocar)</system:String>
+    <system:String x:Key="Str_Calc_DoorsAndWindowsTaken" xml:space="preserve">sin puertas ni ventanas</system:String>
+    <system:String x:Key="Str_Calc_CeilingArea" xml:space="preserve">Área de techo</system:String>
+    <system:String x:Key="Str_Calc_WallsBeforeOpenings" xml:space="preserve">Paredes antes de los huecos</system:String>
+    <system:String x:Key="Str_Calc_DoorsAndWindows" xml:space="preserve">Puertas y ventanas</system:String>
+    <system:String x:Key="Str_Calc_PerimeterForSkirting" xml:space="preserve">Perímetro (para zócalos)</system:String>
+    <system:String x:Key="Str_Calc_Use0InThe" xml:space="preserve">Usa {0} en la calculadora de baldosas y {1} en la de pintura o revoque.</system:String>
+    <system:String x:Key="Str_Calc_TheDoorsAndWindows" xml:space="preserve">Las puertas y ventanas son más grandes que las paredes: revisa los tamaños.</system:String>
+    <system:String x:Key="Str_Calc_FloorTile" xml:space="preserve">Baldosa de piso</system:String>
+    <system:String x:Key="Str_Calc_HowManyTilesAnd" xml:space="preserve">Cuántas baldosas y cajas comprar para un área, con desperdicio por cortes y roturas.</system:String>
+    <system:String x:Key="Str_Calc_AreaToTile" xml:space="preserve">Área a enlosar</system:String>
+    <system:String x:Key="Str_Calc_TileLength" xml:space="preserve">Largo de la baldosa</system:String>
+    <system:String x:Key="Str_Calc_TileWidth" xml:space="preserve">Ancho de la baldosa</system:String>
+    <system:String x:Key="Str_Calc_ExtraForCutsAnd" xml:space="preserve">Extra por cortes y roturas</system:String>
+    <system:String x:Key="Str_Calc_10ForStraightLayouts" xml:space="preserve">10 % para colocación recta, 15 % para diagonal</system:String>
+    <system:String x:Key="Str_Calc_TilesPerBox" xml:space="preserve">Baldosas por caja</system:String>
+    <system:String x:Key="Str_Calc_PricePerBox" xml:space="preserve">Precio por caja</system:String>
+    <system:String x:Key="Str_Calc_TileAdhesivePerBag" xml:space="preserve">Cada bolsa de adhesivo cubre</system:String>
+    <system:String x:Key="Str_Calc_A25KgBag" xml:space="preserve">Una bolsa de 25 kg cubre unos 4 m² (0 = no contar adhesivo)</system:String>
+    <system:String x:Key="Str_Calc_PricePerAdhesiveBag" xml:space="preserve">Precio por bolsa de adhesivo</system:String>
+    <system:String x:Key="Str_Calc_EnterTheAreaAnd" xml:space="preserve">Escribe el área y el tamaño de la baldosa.</system:String>
+    <system:String x:Key="Str_Calc_BoxesToBuy" xml:space="preserve">Cajas a comprar</system:String>
+    <system:String x:Key="Str_Calc_0Tiles" xml:space="preserve">{0} baldosas</system:String>
+    <system:String x:Key="Str_Calc_MaterialCost" xml:space="preserve">Costo de materiales</system:String>
+    <system:String x:Key="Str_Calc_Tiles" xml:space="preserve">Baldosas</system:String>
+    <system:String x:Key="Str_Calc_TileCost" xml:space="preserve">Costo de baldosas</system:String>
+    <system:String x:Key="Str_Calc_AdhesiveBags" xml:space="preserve">Bolsas de adhesivo</system:String>
+    <system:String x:Key="Str_Calc_AdhesiveCost" xml:space="preserve">Costo de adhesivo</system:String>
+    <system:String x:Key="Str_Calc_CostPerArea" xml:space="preserve">Costo por área</system:String>
+    <system:String x:Key="Str_Calc_0X12" xml:space="preserve">{0}x{1} {2}</system:String>
+    <system:String x:Key="Str_Calc_FloorTiles0" xml:space="preserve">Baldosas de piso {0}</system:String>
+    <system:String x:Key="Str_Calc_TileAdhesive" xml:space="preserve">Adhesivo para baldosas</system:String>
+    <system:String x:Key="Str_Calc_0With10" xml:space="preserve">{0} con {1:0} % extra = {2} baldosas en {3} cajas.</system:String>
+    <system:String x:Key="Str_Calc_Concrete" xml:space="preserve">Concreto</system:String>
+    <system:String x:Key="Str_Calc_CementSandAndGravel" xml:space="preserve">Cemento, arena y grava para una losa, zapata o columna, según la clase de mezcla.</system:String>
+    <system:String x:Key="Str_Calc_ClassAa11" xml:space="preserve">Clase AA 1:1.5:3 (resistente - columnas, vigas)</system:String>
+    <system:String x:Key="Str_Calc_ClassA12" xml:space="preserve">Clase A 1:2:4 (losas, zapatas)</system:String>
+    <system:String x:Key="Str_Calc_ClassB12" xml:space="preserve">Clase B 1:2.5:5 (andadores, losas ligeras)</system:String>
+    <system:String x:Key="Str_Calc_ClassC13" xml:space="preserve">Clase C 1:3:6 (relleno, concreto pobre)</system:String>
+    <system:String x:Key="Str_Calc_Shape" xml:space="preserve">Forma</system:String>
+    <system:String x:Key="Str_Calc_SlabFootingLengthX" xml:space="preserve">Losa / zapata (largo x ancho x grosor)</system:String>
+    <system:String x:Key="Str_Calc_RoundColumnPost" xml:space="preserve">Columna / poste redondo</system:String>
+    <system:String x:Key="Str_Calc_Length" xml:space="preserve">Largo</system:String>
+    <system:String x:Key="Str_Calc_Width" xml:space="preserve">Ancho</system:String>
+    <system:String x:Key="Str_Calc_Thickness" xml:space="preserve">Grosor</system:String>
+    <system:String x:Key="Str_Calc_SlabsAreUsually10" xml:space="preserve">Las losas suelen ser de 10 cm</system:String>
+    <system:String x:Key="Str_Calc_Diameter" xml:space="preserve">Diámetro</system:String>
+    <system:String x:Key="Str_Calc_Height" xml:space="preserve">Altura</system:String>
+    <system:String x:Key="Str_Calc_HowMany" xml:space="preserve">Cuántos</system:String>
+    <system:String x:Key="Str_Calc_Mix" xml:space="preserve">Mezcla</system:String>
+    <system:String x:Key="Str_Calc_ExtraForWaste" xml:space="preserve">Extra por desperdicio</system:String>
+    <system:String x:Key="Str_Calc_CementBagSize" xml:space="preserve">Tamaño de la bolsa de cemento</system:String>
+    <system:String x:Key="Str_Calc_PricePerCementBag" xml:space="preserve">Precio por bolsa de cemento</system:String>
+    <system:String x:Key="Str_Calc_SandPrice" xml:space="preserve">Precio de la arena</system:String>
+    <system:String x:Key="Str_Calc_GravelPrice" xml:space="preserve">Precio de la grava</system:String>
+    <system:String x:Key="Str_Calc_EnterTheSize" xml:space="preserve">Escribe el tamaño.</system:String>
+    <system:String x:Key="Str_Calc_ConcreteVolume" xml:space="preserve">Volumen de concreto</system:String>
+    <system:String x:Key="Str_Calc_Incl00Extra" xml:space="preserve">incl. {0:0} % extra</system:String>
+    <system:String x:Key="Str_Calc_Cement" xml:space="preserve">Cemento</system:String>
+    <system:String x:Key="Str_Calc_BagsOf0" xml:space="preserve">bolsas de {0}</system:String>
+    <system:String x:Key="Str_Calc_Sand" xml:space="preserve">Arena</system:String>
+    <system:String x:Key="Str_Calc_Gravel" xml:space="preserve">Grava</system:String>
+    <system:String x:Key="Str_Calc_CostPerVolume" xml:space="preserve">Costo por volumen</system:String>
+    <system:String x:Key="Str_Calc_Cement012" xml:space="preserve">Cemento {0} ({1} {2})</system:String>
+    <system:String x:Key="Str_Calc_0Of1Concrete" xml:space="preserve">{0} de concreto {1}: {2} bolsas de cemento, {3} de arena, {4} de grava.</system:String>
+    <system:String x:Key="Str_Calc_HollowBlockWallChb" xml:space="preserve">Pared de bloques huecos (CHB)</system:String>
+    <system:String x:Key="Str_Calc_ConcreteHollowBlocksPlus" xml:space="preserve">Bloques huecos de concreto más cemento y arena para asentarlos.</system:String>
+    <system:String x:Key="Str_Calc_4InchBlock10" xml:space="preserve">4-pulgadas (10 cm) - divisiones</system:String>
+    <system:String x:Key="Str_Calc_6InchBlock15" xml:space="preserve">6-pulgadas (15 cm) - muros exteriores / de carga</system:String>
+    <system:String x:Key="Str_Calc_WallArea" xml:space="preserve">Área de pared</system:String>
+    <system:String x:Key="Str_Calc_UseTheWallFloor" xml:space="preserve">Usa la calculadora de Área de pared / piso si solo conoces el tamaño de la habitación</system:String>
+    <system:String x:Key="Str_Calc_BlockSize" xml:space="preserve">Tamaño del bloque</system:String>
+    <system:String x:Key="Str_Calc_ExtraForBreakage" xml:space="preserve">Extra por roturas</system:String>
+    <system:String x:Key="Str_Calc_PricePerBlock" xml:space="preserve">Precio por bloque</system:String>
+    <system:String x:Key="Str_Calc_PricePerCementBag_2b7f" xml:space="preserve">Precio por bolsa de cemento (40 kg)</system:String>
+    <system:String x:Key="Str_Calc_EnterTheWallArea" xml:space="preserve">Escribe el área de la pared.</system:String>
+    <system:String x:Key="Str_Calc_Blocks" xml:space="preserve">Bloques</system:String>
+    <system:String x:Key="Str_Calc_125PerM" xml:space="preserve">12,5 por m² + extra</system:String>
+    <system:String x:Key="Str_Calc_CementForLaying" xml:space="preserve">Cemento para asentar</system:String>
+    <system:String x:Key="Str_Calc_Bags" xml:space="preserve">bolsas</system:String>
+    <system:String x:Key="Str_Calc_SandForLaying" xml:space="preserve">Arena para asentar</system:String>
+    <system:String x:Key="Str_Calc_HollowBlocks0" xml:space="preserve">Bloques huecos {0}</system:String>
+    <system:String x:Key="Str_Calc_CementBlockLaying" xml:space="preserve">Cemento (asentado de bloques)</system:String>
+    <system:String x:Key="Str_Calc_SandBlockLaying" xml:space="preserve">Arena (asentado de bloques)</system:String>
+    <system:String x:Key="Str_Calc_PlasteringBothFacesIs" xml:space="preserve">El revoque de ambas caras va aparte: usa la calculadora de Mortero / Revoque con el doble del área de la pared.</system:String>
+    <system:String x:Key="Str_Calc_MortarPlaster" xml:space="preserve">Mortero / Revoque</system:String>
+    <system:String x:Key="Str_Calc_CementAndSandTo" xml:space="preserve">Cemento y arena para revocar paredes, según grosor y mezcla.</system:String>
+    <system:String x:Key="Str_Calc_ClassA12_9ee3" xml:space="preserve">Clase A 1:2 (resistente, impermeabilizante)</system:String>
+    <system:String x:Key="Str_Calc_ClassB13" xml:space="preserve">Clase B 1:3 (revoque normal)</system:String>
+    <system:String x:Key="Str_Calc_ClassC14" xml:space="preserve">Clase C 1:4 (interior)</system:String>
+    <system:String x:Key="Str_Calc_ClassD15" xml:space="preserve">Clase D 1:5 (ligero)</system:String>
+    <system:String x:Key="Str_Calc_AreaToPlaster" xml:space="preserve">Área a revocar</system:String>
+    <system:String x:Key="Str_Calc_Faces" xml:space="preserve">Caras</system:String>
+    <system:String x:Key="Str_Calc_OneSide" xml:space="preserve">Un lado</system:String>
+    <system:String x:Key="Str_Calc_BothSides" xml:space="preserve">Ambos lados</system:String>
+    <system:String x:Key="Str_Calc_Usually162" xml:space="preserve">Normalmente 1,6 - 2,5 cm</system:String>
+    <system:String x:Key="Str_Calc_EnterTheAreaAnd_8c7a" xml:space="preserve">Escribe el área y el grosor.</system:String>
+    <system:String x:Key="Str_Calc_BagsOf40Kg" xml:space="preserve">bolsas de 40 kg</system:String>
+    <system:String x:Key="Str_Calc_MortarVolume" xml:space="preserve">Volumen de mortero</system:String>
+    <system:String x:Key="Str_Calc_AreaPlastered" xml:space="preserve">Área revocada</system:String>
+    <system:String x:Key="Str_Calc_CementPlaster" xml:space="preserve">Cemento (revoque)</system:String>
+    <system:String x:Key="Str_Calc_SandPlaster" xml:space="preserve">Arena (revoque)</system:String>
+    <system:String x:Key="Str_Calc_Paint" xml:space="preserve">Pintura</system:String>
+    <system:String x:Key="Str_Calc_HowMuchPaintAnd" xml:space="preserve">Cuánta pintura (y sellador) para paredes o techos, en latas.</system:String>
+    <system:String x:Key="Str_Calc_AreaToPaint" xml:space="preserve">Área a pintar</system:String>
+    <system:String x:Key="Str_Calc_WallsMinusDoorsAnd" xml:space="preserve">Paredes sin puertas ni ventanas</system:String>
+    <system:String x:Key="Str_Calc_Coats" xml:space="preserve">Manos</system:String>
+    <system:String x:Key="Str_Calc_CoveragePerCoat" xml:space="preserve">Rendimiento por mano</system:String>
+    <system:String x:Key="Str_Calc_OnTheLabelUsually" xml:space="preserve">En la etiqueta: normalmente 8 a 12 m² por litro</system:String>
+    <system:String x:Key="Str_Calc_CanSize" xml:space="preserve">Tamaño de la lata</system:String>
+    <system:String x:Key="Str_Calc_AGallonCanIn" xml:space="preserve">Una lata de 'galón' en las tiendas es de unos 4 L</system:String>
+    <system:String x:Key="Str_Calc_PricePerCan" xml:space="preserve">Precio por lata</system:String>
+    <system:String x:Key="Str_Calc_AddOneCoatOf" xml:space="preserve">Agregar una mano de sellador</system:String>
+    <system:String x:Key="Str_Calc_PrimerPricePerCan" xml:space="preserve">Precio del sellador por lata</system:String>
+    <system:String x:Key="Str_Calc_EnterTheAreaCoverage" xml:space="preserve">Escribe el área, el rendimiento y el tamaño de la lata.</system:String>
+    <system:String x:Key="Str_Calc_PaintToBuy" xml:space="preserve">Pintura a comprar</system:String>
+    <system:String x:Key="Str_Calc_CansOf0" xml:space="preserve">latas de {0}</system:String>
+    <system:String x:Key="Str_Calc_PaintNeeded" xml:space="preserve">Pintura necesaria</system:String>
+    <system:String x:Key="Str_Calc_Incl10Extra" xml:space="preserve">incl. 10 % extra</system:String>
+    <system:String x:Key="Str_Calc_PrimerCans" xml:space="preserve">Latas de sellador</system:String>
+    <system:String x:Key="Str_Calc_Paint0Coats" xml:space="preserve">Pintura ({0} manos)</system:String>
+    <system:String x:Key="Str_Calc_Primer" xml:space="preserve">Sellador</system:String>
+    <system:String x:Key="Str_Calc_LaborCost" xml:space="preserve">Costo de mano de obra</system:String>
+    <system:String x:Key="Str_Calc_WorkersXDaysA" xml:space="preserve">Trabajadores x días, una tarifa por área o un porcentaje del costo de materiales.</system:String>
+    <system:String x:Key="Str_Calc_PayBy" xml:space="preserve">Pagar por</system:String>
+    <system:String x:Key="Str_Calc_DayRateWorkersX" xml:space="preserve">Tarifa diaria (trabajadores x días)</system:String>
+    <system:String x:Key="Str_Calc_RatePerAreaPakyaw" xml:space="preserve">Tarifa por área (a destajo)</system:String>
+    <system:String x:Key="Str_Calc_PercentOfMaterials" xml:space="preserve">Porcentaje de materiales</system:String>
+    <system:String x:Key="Str_Calc_Workers" xml:space="preserve">Trabajadores</system:String>
+    <system:String x:Key="Str_Calc_Days" xml:space="preserve">Días</system:String>
+    <system:String x:Key="Str_Calc_DailyRatePerWorker" xml:space="preserve">Tarifa diaria por trabajador</system:String>
+    <system:String x:Key="Str_Calc_Area" xml:space="preserve">Área</system:String>
+    <system:String x:Key="Str_Calc_Rate" xml:space="preserve">Tarifa</system:String>
+    <system:String x:Key="Str_Calc_LaborAsOfMaterials" xml:space="preserve">Mano de obra como % de materiales</system:String>
+    <system:String x:Key="Str_Calc_Often3040For" xml:space="preserve">A menudo 30-40 % en trabajos de acabado</system:String>
+    <system:String x:Key="Str_Calc_LaborCost_2713" xml:space="preserve">Costo de mano de obra</system:String>
+    <system:String x:Key="Str_Calc_LaborPerArea" xml:space="preserve">Mano de obra (por área)</system:String>
+    <system:String x:Key="Str_Calc_Labor00Of" xml:space="preserve">Mano de obra ({0:0} % de los materiales)</system:String>
+    <system:String x:Key="Str_Calc_ManDays" xml:space="preserve">Jornales</system:String>
+    <system:String x:Key="Str_Calc_Labor0WorkersX" xml:space="preserve">Mano de obra: {0} trabajadores x {1} días</system:String>
+    <system:String x:Key="Str_Calc_MortgageHouseLoan" xml:space="preserve">Hipoteca / Préstamo de vivienda</system:String>
+    <system:String x:Key="Str_Calc_MonthlyAmortizationTotalInterest" xml:space="preserve">Cuota mensual, interés total y el ingreso que piden los bancos.</system:String>
+    <system:String x:Key="Str_Calc_PropertyPrice" xml:space="preserve">Precio de la propiedad</system:String>
+    <system:String x:Key="Str_Calc_DownPayment" xml:space="preserve">Pago inicial</system:String>
+    <system:String x:Key="Str_Calc_InterestPerYear" xml:space="preserve">Interés por año</system:String>
+    <system:String x:Key="Str_Calc_LoanTerm" xml:space="preserve">Plazo del préstamo</system:String>
+    <system:String x:Key="Str_Calc_MonthlyInsuranceFees" xml:space="preserve">Seguro / cargos mensuales</system:String>
+    <system:String x:Key="Str_Calc_FireLifeInsuranceAdded" xml:space="preserve">Seguro de incendio / vida añadido a cada pago (opcional)</system:String>
+    <system:String x:Key="Str_Calc_EnterThePriceDown" xml:space="preserve">Escribe el precio, el pago inicial y el plazo.</system:String>
+    <system:String x:Key="Str_Calc_MonthlyAmortization" xml:space="preserve">Cuota mensual</system:String>
+    <system:String x:Key="Str_Calc_01Fees" xml:space="preserve">{0} + {1} de cargos</system:String>
+    <system:String x:Key="Str_Calc_TotalInterest" xml:space="preserve">Interés total</system:String>
+    <system:String x:Key="Str_Calc_LoanAmount" xml:space="preserve">Monto del préstamo</system:String>
+    <system:String x:Key="Str_Calc_TotalOfPayments" xml:space="preserve">Total de pagos</system:String>
+    <system:String x:Key="Str_Calc_IncomeNeededPayment35" xml:space="preserve">Ingreso necesario (pago ≤ 35 %)</system:String>
+    <system:String x:Key="Str_Calc_PerMonthWhatMost" xml:space="preserve">por mes: lo que piden la mayoría de los bancos</system:String>
+    <system:String x:Key="Str_Calc_Borrowing0For1" xml:space="preserve">Pedir prestado {0} por {1} años al {2:0.##} % cuesta {3} en intereses.</system:String>
+    <system:String x:Key="Str_Calc_HouseLoan" xml:space="preserve">Préstamo de vivienda</system:String>
+    <system:String x:Key="Str_Calc_HouseDownPayment" xml:space="preserve">Pago inicial de la vivienda</system:String>
+    <system:String x:Key="Str_Calc_PersonalLoan" xml:space="preserve">Préstamo personal</system:String>
+    <system:String x:Key="Str_Calc_MonthlyPaymentAndThe" xml:space="preserve">Pago mensual y la tasa anual real, incluidas las tasas 'add-on' cotizadas por mes.</system:String>
+    <system:String x:Key="Str_Calc_AmountBorrowed" xml:space="preserve">Monto prestado</system:String>
+    <system:String x:Key="Str_Calc_HowTheRateIs" xml:space="preserve">Cómo se cotiza la tasa</system:String>
+    <system:String x:Key="Str_Calc_PerYearOnThe" xml:space="preserve">Por año, sobre el saldo restante (bancos)</system:String>
+    <system:String x:Key="Str_Calc_PerMonthAddOn" xml:space="preserve">Por mes, add-on / fija (apps de préstamos, cooperativas)</system:String>
+    <system:String x:Key="Str_Calc_PerYearForBanks" xml:space="preserve">Por año en bancos; p. ej. 1,5 para 1,5 % mensual add-on</system:String>
+    <system:String x:Key="Str_Calc_Term" xml:space="preserve">Plazo</system:String>
+    <system:String x:Key="Str_Calc_ProcessingFeeDeducted" xml:space="preserve">Comisión de trámite (descontada)</system:String>
+    <system:String x:Key="Str_Calc_SomeLendersDeductA" xml:space="preserve">Algunos prestamistas descuentan una comisión del monto que recibes</system:String>
+    <system:String x:Key="Str_Calc_EnterTheAmountAnd" xml:space="preserve">Escribe el monto y el plazo.</system:String>
+    <system:String x:Key="Str_Calc_MonthlyPayment" xml:space="preserve">Pago mensual</system:String>
+    <system:String x:Key="Str_Calc_TotalToPay" xml:space="preserve">Total a pagar</system:String>
+    <system:String x:Key="Str_Calc_CashYouReceive" xml:space="preserve">Efectivo que recibes</system:String>
+    <system:String x:Key="Str_Calc_TrueYearlyRate" xml:space="preserve">Tasa anual real</system:String>
+    <system:String x:Key="Str_Calc_WhatItReallyCosts" xml:space="preserve">lo que realmente cuesta, comisiones incluidas</system:String>
+    <system:String x:Key="Str_Calc_A00A" xml:space="preserve">Una tasa add-on del {0:0.##} % mensual equivale en realidad a cerca del {1:0.#} % anual sobre saldo decreciente.</system:String>
+    <system:String x:Key="Str_Calc_ThatSAVery" xml:space="preserve">Es un préstamo muy caro: compáralo antes con un banco o una cooperativa.</system:String>
+    <system:String x:Key="Str_Calc_PersonalLoan_9f7a" xml:space="preserve">Préstamo personal</system:String>
+    <system:String x:Key="Str_Calc_SavingsGoalPlanner" xml:space="preserve">Planificador de metas de ahorro</system:String>
+    <system:String x:Key="Str_Calc_HowMuchToPut" xml:space="preserve">Cuánto apartar cada mes para llegar a un monto en una fecha.</system:String>
+    <system:String x:Key="Str_Calc_GoalAmount" xml:space="preserve">Monto de la meta</system:String>
+    <system:String x:Key="Str_Calc_AlreadySaved" xml:space="preserve">Ya ahorrado</system:String>
+    <system:String x:Key="Str_Calc_MonthsToReachIt" xml:space="preserve">Meses para lograrlo</system:String>
+    <system:String x:Key="Str_Calc_InterestEarnedPerYear" xml:space="preserve">Interés ganado por año</system:String>
+    <system:String x:Key="Str_Calc_EG4For" xml:space="preserve">p. ej. 4 para un banco digital; 0 si es efectivo</system:String>
+    <system:String x:Key="Str_Calc_SaveEachMonth" xml:space="preserve">Ahorrar cada mes</system:String>
+    <system:String x:Key="Str_Calc_SaveEachWeek" xml:space="preserve">Ahorrar cada semana</system:String>
+    <system:String x:Key="Str_Calc_SaveEachDay" xml:space="preserve">Ahorrar cada día</system:String>
+    <system:String x:Key="Str_Calc_StillToSave" xml:space="preserve">Aún por ahorrar</system:String>
+    <system:String x:Key="Str_Calc_YouAlreadyHaveEnough" xml:space="preserve">Ya tienes suficiente: la meta está cumplida.</system:String>
+    <system:String x:Key="Str_Calc_SavingsGoal" xml:space="preserve">Meta de ahorro</system:String>
+    <system:String x:Key="Str_Calc_BudgetAnalyzer5030" xml:space="preserve">Analizador de presupuesto (50/30/20)</system:String>
+    <system:String x:Key="Str_Calc_ComparesYourSpendingTo" xml:space="preserve">Compara tus gastos con 50 % necesidades, 30 % deseos, 20 % ahorros; puede leer tus propios registros.</system:String>
+    <system:String x:Key="Str_Calc_MonthlyIncomeTakeHome" xml:space="preserve">Ingreso mensual (neto)</system:String>
+    <system:String x:Key="Str_Calc_NeedsRentBillsFood" xml:space="preserve">Necesidades: alquiler, facturas, comida, transporte</system:String>
+    <system:String x:Key="Str_Calc_WantsEatingOutShopping" xml:space="preserve">Deseos: comer fuera, compras, suscripciones</system:String>
+    <system:String x:Key="Str_Calc_SavingsAndExtraDebt" xml:space="preserve">Ahorros y pagos extra de deudas</system:String>
+    <system:String x:Key="Str_Calc_EnterYourMonthlyIncome" xml:space="preserve">Escribe tu ingreso mensual.</system:String>
+    <system:String x:Key="Str_Calc_Needs" xml:space="preserve">Necesidades</system:String>
+    <system:String x:Key="Str_Calc_0Target501" xml:space="preserve">{0} · objetivo 50 % = {1}</system:String>
+    <system:String x:Key="Str_Calc_Wants" xml:space="preserve">Deseos</system:String>
+    <system:String x:Key="Str_Calc_0Target301" xml:space="preserve">{0} · objetivo 30 % = {1}</system:String>
+    <system:String x:Key="Str_Calc_Savings" xml:space="preserve">Ahorros</system:String>
+    <system:String x:Key="Str_Calc_0Target201" xml:space="preserve">{0} · objetivo 20 % = {1}</system:String>
+    <system:String x:Key="Str_Calc_NotYetAssigned" xml:space="preserve">Sin asignar aún</system:String>
+    <system:String x:Key="Str_Calc_ShortBy" xml:space="preserve">Faltan</system:String>
+    <system:String x:Key="Str_Calc_NeedsAre00" xml:space="preserve">las necesidades son {0:0} %: revisa el alquiler, los servicios o el transporte</system:String>
+    <system:String x:Key="Str_Calc_WantsCouldDropBy" xml:space="preserve">los deseos podrían bajar {0}</system:String>
+    <system:String x:Key="Str_Calc_Saving0MoreA" xml:space="preserve">ahorrar {0} más al mes llega al 20 %</system:String>
+    <system:String x:Key="Str_Calc_TheUnassigned0Could" xml:space="preserve">los {0} sin asignar podrían ir a ahorros</system:String>
+    <system:String x:Key="Str_Calc_BalancedNeedsWantsAnd" xml:space="preserve">Equilibrado: necesidades, deseos y ahorros están dentro de la guía 50/30/20.</system:String>
+    <system:String x:Key="Str_Calc_Tip" xml:space="preserve">Consejo: </system:String>
+    <system:String x:Key="Str_Calc_YouReSpending0" xml:space="preserve">Estás gastando {0} más de lo que ganas cada mes.</system:String>
+    <system:String x:Key="Str_Calc_EmergencyFund3Months" xml:space="preserve">Fondo de emergencia (3 meses de necesidades)</system:String>
+    <system:String x:Key="Str_Calc_DiscountVat" xml:space="preserve">Descuento e IVA</system:String>
+    <system:String x:Key="Str_Calc_SalePriceAfterA" xml:space="preserve">Precio de venta tras un descuento, y el IVA incluido (o añadido) en un precio.</system:String>
+    <system:String x:Key="Str_Calc_Price" xml:space="preserve">Precio</system:String>
+    <system:String x:Key="Str_Calc_Discount" xml:space="preserve">Descuento</system:String>
+    <system:String x:Key="Str_Calc_Vat" xml:space="preserve">IVA</system:String>
+    <system:String x:Key="Str_Calc_12InThePhilippines" xml:space="preserve">12 % en Filipinas</system:String>
+    <system:String x:Key="Str_Calc_ThePrice" xml:space="preserve">El precio</system:String>
+    <system:String x:Key="Str_Calc_AlreadyIncludesVat" xml:space="preserve">Ya incluye IVA</system:String>
+    <system:String x:Key="Str_Calc_IsBeforeVatAdd" xml:space="preserve">Es antes de IVA (agregarlo)</system:String>
+    <system:String x:Key="Str_Calc_YouPay" xml:space="preserve">Pagas</system:String>
+    <system:String x:Key="Str_Calc_YouSave" xml:space="preserve">Ahorras</system:String>
+    <system:String x:Key="Str_Calc_VatInIt" xml:space="preserve">IVA incluido</system:String>
+    <system:String x:Key="Str_Calc_PriceWithoutVat" xml:space="preserve">Precio sin IVA</system:String>
+    <system:String x:Key="Str_Calc_SplitTheBill" xml:space="preserve">Dividir la cuenta</system:String>
+    <system:String x:Key="Str_Calc_ShareABillPlus" xml:space="preserve">Reparte una cuenta (más propina o servicio) entre varias personas.</system:String>
+    <system:String x:Key="Str_Calc_BillTotal" xml:space="preserve">Total de la cuenta</system:String>
+    <system:String x:Key="Str_Calc_TipServiceCharge" xml:space="preserve">Propina / servicio</system:String>
+    <system:String x:Key="Str_Calc_People" xml:space="preserve">Personas</system:String>
+    <system:String x:Key="Str_Calc_EachPersonPays" xml:space="preserve">Cada persona paga</system:String>
+    <system:String x:Key="Str_Calc_TotalWithTip" xml:space="preserve">Total con propina</system:String>
+    <system:String x:Key="Str_Calc_Tip_12ae" xml:space="preserve">Propina</system:String>
+    <system:String x:Key="Str_Calc_WhichIsCheaper" xml:space="preserve">¿Cuál es más barato?</system:String>
+    <system:String x:Key="Str_Calc_CompareTwoPackSizes" xml:space="preserve">Compara dos tamaños de empaque por precio por gramo / ml / pieza.</system:String>
+    <system:String x:Key="Str_Calc_PackAPrice" xml:space="preserve">Precio del paquete A</system:String>
+    <system:String x:Key="Str_Calc_PackASizeG" xml:space="preserve">Tamaño del paquete A (g, ml o piezas)</system:String>
+    <system:String x:Key="Str_Calc_PackBPrice" xml:space="preserve">Precio del paquete B</system:String>
+    <system:String x:Key="Str_Calc_PackBSizeSame" xml:space="preserve">Tamaño del paquete B (misma unidad)</system:String>
+    <system:String x:Key="Str_Calc_EnterBothSizes" xml:space="preserve">Escribe ambos tamaños.</system:String>
+    <system:String x:Key="Str_Calc_PackAIsCheaper" xml:space="preserve">El paquete A es más barato por</system:String>
+    <system:String x:Key="Str_Calc_PackBIsCheaper" xml:space="preserve">El paquete B es más barato por</system:String>
+    <system:String x:Key="Str_Calc_SamePrice" xml:space="preserve">Mismo precio</system:String>
+    <system:String x:Key="Str_Calc_PackAPer100" xml:space="preserve">Paquete A por 100 unidades</system:String>
+    <system:String x:Key="Str_Calc_PackBPer100" xml:space="preserve">Paquete B por 100 unidades</system:String>
+    <system:String x:Key="Str_Calc_VehicleAffordability" xml:space="preserve">Costo accesible de un vehículo</system:String>
+    <system:String x:Key="Str_Calc_TheMostYouCan" xml:space="preserve">Lo máximo que puedes gastar en un auto o moto según tus ingresos.</system:String>
+    <system:String x:Key="Str_Calc_MonthlyTakeHomeIncome" xml:space="preserve">Ingreso mensual neto</system:String>
+    <system:String x:Key="Str_Calc_OtherLoanPaymentsPer" xml:space="preserve">Otros pagos de préstamos por mes</system:String>
+    <system:String x:Key="Str_Calc_MaxShareOfIncome" xml:space="preserve">Máximo porcentaje del ingreso para el préstamo del vehículo</system:String>
+    <system:String x:Key="Str_Calc_1015IsComfortable" xml:space="preserve">10-15 % es cómodo; más del 20 % es ajustado</system:String>
+    <system:String x:Key="Str_Calc_DownPaymentYouHave" xml:space="preserve">Pago inicial que tienes</system:String>
+    <system:String x:Key="Str_Calc_CarLoansInPh" xml:space="preserve">Los préstamos de auto suelen cotizarse como add-on; usa la calculadora de Préstamo personal para convertir</system:String>
+    <system:String x:Key="Str_Calc_VehiclePriceYouCan" xml:space="preserve">Precio de vehículo que puedes pagar</system:String>
+    <system:String x:Key="Str_Calc_YourOtherLoansLimit" xml:space="preserve">Tus otros préstamos limitan esto: todos los pagos de préstamos juntos deberían quedar por debajo del 40 % del ingreso.</system:String>
+    <system:String x:Key="Str_Calc_AimForAtLeast" xml:space="preserve">Intenta dar al menos 20 % de inicial ({0}) para mantener pequeño el préstamo.</system:String>
+    <system:String x:Key="Str_Calc_VehicleDownPayment" xml:space="preserve">Pago inicial del vehículo</system:String>
+    <system:String x:Key="Str_Calc_RememberFuelInsuranceRegistration" xml:space="preserve">Recuerda el combustible, el seguro, el registro y el mantenimiento: mira Costo de tener un vehículo.</system:String>
+    <system:String x:Key="Str_Calc_VehicleLoan" xml:space="preserve">Préstamo de vehículo</system:String>
+    <system:String x:Key="Str_Calc_FuelCost" xml:space="preserve">Costo de combustible</system:String>
+    <system:String x:Key="Str_Calc_FuelUsedAndIts" xml:space="preserve">Combustible usado y su costo para una distancia, por semana, mes o año.</system:String>
+    <system:String x:Key="Str_Calc_Distance" xml:space="preserve">Distancia</system:String>
+    <system:String x:Key="Str_Calc_EGYourDaily" xml:space="preserve">p. ej. tu trayecto diario (ida y vuelta)</system:String>
+    <system:String x:Key="Str_Calc_HowOften" xml:space="preserve">Con qué frecuencia</system:String>
+    <system:String x:Key="Str_Calc_Once" xml:space="preserve">Una vez</system:String>
+    <system:String x:Key="Str_Calc_EveryWorkingDay22" xml:space="preserve">Cada día laborable (22 al mes)</system:String>
+    <system:String x:Key="Str_Calc_EveryDay30A" xml:space="preserve">Todos los días (30 al mes)</system:String>
+    <system:String x:Key="Str_Calc_FuelEconomy" xml:space="preserve">Rendimiento de combustible</system:String>
+    <system:String x:Key="Str_Calc_Cars1014Km" xml:space="preserve">Autos ~10-14 km/L, motos ~35-50 km/L</system:String>
+    <system:String x:Key="Str_Calc_FuelPrice" xml:space="preserve">Precio del combustible</system:String>
+    <system:String x:Key="Str_Calc_EnterTheFuelEconomy" xml:space="preserve">Escribe el rendimiento de combustible.</system:String>
+    <system:String x:Key="Str_Calc_PerMonth" xml:space="preserve">Por mes</system:String>
+    <system:String x:Key="Str_Calc_PerYear" xml:space="preserve">Por año</system:String>
+    <system:String x:Key="Str_Calc_PerTrip" xml:space="preserve">Por viaje</system:String>
+    <system:String x:Key="Str_Calc_FuelCost_a2be" xml:space="preserve">Costo de combustible</system:String>
+    <system:String x:Key="Str_Calc_FuelPerTrip" xml:space="preserve">Combustible por viaje</system:String>
+    <system:String x:Key="Str_Calc_CostPerDistance" xml:space="preserve">Costo por distancia</system:String>
+    <system:String x:Key="Str_Calc_TripCost" xml:space="preserve">Costo de viaje</system:String>
+    <system:String x:Key="Str_Calc_FuelTollsAndParking" xml:space="preserve">Combustible, peajes y estacionamiento de un viaje, y la parte de cada persona.</system:String>
+    <system:String x:Key="Str_Calc_DistanceOneWay" xml:space="preserve">Distancia de ida</system:String>
+    <system:String x:Key="Str_Calc_RoundTrip" xml:space="preserve">Ida y vuelta</system:String>
+    <system:String x:Key="Str_Calc_TollsTotal" xml:space="preserve">Peajes (total)</system:String>
+    <system:String x:Key="Str_Calc_Parking" xml:space="preserve">Estacionamiento</system:String>
+    <system:String x:Key="Str_Calc_FoodAndOtherCosts" xml:space="preserve">Comida y otros gastos</system:String>
+    <system:String x:Key="Str_Calc_PeopleSharing" xml:space="preserve">Personas que comparten</system:String>
+    <system:String x:Key="Str_Calc_TripTotal" xml:space="preserve">Total del viaje</system:String>
+    <system:String x:Key="Str_Calc_PerPerson" xml:space="preserve">Por persona</system:String>
+    <system:String x:Key="Str_Calc_FuelNeeded" xml:space="preserve">Combustible necesario</system:String>
+    <system:String x:Key="Str_Calc_TotalDistance" xml:space="preserve">Distancia total</system:String>
+    <system:String x:Key="Str_Calc_VehicleOwnershipCost" xml:space="preserve">Costo de tener un vehículo</system:String>
+    <system:String x:Key="Str_Calc_WhatAVehicleReally" xml:space="preserve">Lo que realmente cuesta un vehículo por mes y por km: pérdida de valor, combustible, seguro, mantenimiento.</system:String>
+    <system:String x:Key="Str_Calc_PurchasePrice" xml:space="preserve">Precio de compra</system:String>
+    <system:String x:Key="Str_Calc_YearsYouLlKeep" xml:space="preserve">Años que lo conservarás</system:String>
+    <system:String x:Key="Str_Calc_ResaleValueAfterThat" xml:space="preserve">Valor de reventa después</system:String>
+    <system:String x:Key="Str_Calc_ShareOfThePrice" xml:space="preserve">Porcentaje del precio por el que lo venderás</system:String>
+    <system:String x:Key="Str_Calc_DistancePerYear" xml:space="preserve">Distancia por año</system:String>
+    <system:String x:Key="Str_Calc_InsurancePerYear" xml:space="preserve">Seguro por año</system:String>
+    <system:String x:Key="Str_Calc_RegistrationPerYear" xml:space="preserve">Registro por año</system:String>
+    <system:String x:Key="Str_Calc_MaintenanceRepairsPerYear" xml:space="preserve">Mantenimiento / reparaciones por año</system:String>
+    <system:String x:Key="Str_Calc_ParkingTollsPerMonth" xml:space="preserve">Estacionamiento / peajes por mes</system:String>
+    <system:String x:Key="Str_Calc_LoanInterestTotalIf" xml:space="preserve">Interés del préstamo (total, si se financia)</system:String>
+    <system:String x:Key="Str_Calc_PerDistance" xml:space="preserve">Por distancia</system:String>
+    <system:String x:Key="Str_Calc_LossInValuePer" xml:space="preserve">Pérdida de valor por año</system:String>
+    <system:String x:Key="Str_Calc_FuelPerYear" xml:space="preserve">Combustible por año</system:String>
+    <system:String x:Key="Str_Calc_TotalOver0Years" xml:space="preserve">Total en {0} años</system:String>
+    <system:String x:Key="Str_Calc_LossInValueIs" xml:space="preserve">La pérdida de valor es el {0:0} % del costo: la parte que la mayoría olvida.</system:String>
+    <system:String x:Key="Str_Calc_ElectricityConsumption" xml:space="preserve">Consumo de electricidad</system:String>
+    <system:String x:Key="Str_Calc_WhatAnApplianceCosts" xml:space="preserve">Lo que cuesta al mes usar un electrodoméstico. Agrega cada uno a un proyecto para totalizar tu casa.</system:String>
+    <system:String x:Key="Str_Calc_AppliancePower" xml:space="preserve">Potencia del aparato</system:String>
+    <system:String x:Key="Str_Calc_OnTheLabelE" xml:space="preserve">En la etiqueta, p. ej. aire acondicionado 750-1500 W, refrigerador 150 W, TV 100 W</system:String>
+    <system:String x:Key="Str_Calc_HoursUsedPerDay" xml:space="preserve">Horas de uso por día</system:String>
+    <system:String x:Key="Str_Calc_DaysPerMonth" xml:space="preserve">Días por mes</system:String>
+    <system:String x:Key="Str_Calc_RatePerKwh" xml:space="preserve">Tarifa por kWh</system:String>
+    <system:String x:Key="Str_Calc_OnYourElectricBill" xml:space="preserve">En tu factura de luz (aprox. 11-13 por kWh)</system:String>
+    <system:String x:Key="Str_Calc_EnergyPerMonth" xml:space="preserve">Energía por mes</system:String>
+    <system:String x:Key="Str_Calc_EnergyPerDay" xml:space="preserve">Energía por día</system:String>
+    <system:String x:Key="Str_Calc_CostPerHour" xml:space="preserve">Costo por hora</system:String>
+    <system:String x:Key="Str_Calc_Electricity0WX" xml:space="preserve">Electricidad: {0} W x {1} x {2} h/día</system:String>
+    <system:String x:Key="Str_Calc_KwhMonth" xml:space="preserve">kWh/mes</system:String>
+    <system:String x:Key="Str_Calc_WaterConsumptionCost" xml:space="preserve">Costo de consumo de agua</system:String>
+    <system:String x:Key="Str_Calc_MonthlyWaterUseAnd" xml:space="preserve">Uso y costo mensual de agua, según el tamaño del hogar o las lecturas del medidor.</system:String>
+    <system:String x:Key="Str_Calc_WorkItOutFrom" xml:space="preserve">Calcular a partir de</system:String>
+    <system:String x:Key="Str_Calc_HouseholdSize" xml:space="preserve">Tamaño del hogar</system:String>
+    <system:String x:Key="Str_Calc_MeterReadings" xml:space="preserve">Lecturas del medidor</system:String>
+    <system:String x:Key="Str_Calc_PeopleInTheHouse" xml:space="preserve">Personas en la casa</system:String>
+    <system:String x:Key="Str_Calc_WaterPerPersonPer" xml:space="preserve">Agua por persona por día</system:String>
+    <system:String x:Key="Str_Calc_About100200L" xml:space="preserve">Unos 100-200 L (25-50 gal) por persona por día</system:String>
+    <system:String x:Key="Str_Calc_PreviousReading" xml:space="preserve">Lectura anterior</system:String>
+    <system:String x:Key="Str_Calc_CurrentReading" xml:space="preserve">Lectura actual</system:String>
+    <system:String x:Key="Str_Calc_AveragePerCubicMeter" xml:space="preserve">Promedio por metro cúbico en tu factura</system:String>
+    <system:String x:Key="Str_Calc_FixedMonthlyCharges" xml:space="preserve">Cargos mensuales fijos</system:String>
+    <system:String x:Key="Str_Calc_BasicEnvironmentalMaintenanceCharges" xml:space="preserve">Cargos básicos / ambientales / de mantenimiento</system:String>
+    <system:String x:Key="Str_Calc_TheCurrentReadingIs" xml:space="preserve">La lectura actual es menor que la anterior.</system:String>
+    <system:String x:Key="Str_Calc_WaterUsed" xml:space="preserve">Agua usada</system:String>
+
+    <!--  Unit words used by the calculators  -->
+    <system:String x:Key="Str_Units_Per" xml:space="preserve">por {0}</system:String>
+    <system:String x:Key="Str_Units_Hours" xml:space="preserve">horas</system:String>
+    <system:String x:Key="Str_Units_Days" xml:space="preserve">días</system:String>
+    <system:String x:Key="Str_Units_Months" xml:space="preserve">meses</system:String>
+    <system:String x:Key="Str_Units_Years" xml:space="preserve">años</system:String>
+
+    <!--  Loan plan description and payment reminder messages  -->
+    <system:String x:Key="Str_Sched_TwiceAMonth" xml:space="preserve">dos veces al mes</system:String>
+    <system:String x:Key="Str_Sched_EveryTwoWeeks" xml:space="preserve">cada 2 semanas</system:String>
+    <system:String x:Key="Str_Sched_Weekly" xml:space="preserve">semanales</system:String>
+    <system:String x:Key="Str_Sched_Daily" xml:space="preserve">diarios</system:String>
+    <system:String x:Key="Str_Sched_Monthly" xml:space="preserve">mensuales</system:String>
+    <system:String x:Key="Str_Sched_OnePaymentDue" xml:space="preserve">Un pago, vence el {0}</system:String>
+    <system:String x:Key="Str_Sched_OnePaymentNoDue" xml:space="preserve">Un pago, sin fecha de vencimiento</system:String>
+    <system:String x:Key="Str_Sched_EachLast" xml:space="preserve">{0} (el último {1})</system:String>
+    <system:String x:Key="Str_Sched_PlanRegular" xml:space="preserve">{0} pagos {1} de {2}</system:String>
+    <system:String x:Key="Str_Sched_PlanIrregular" xml:space="preserve">{0} pagos de {1}, {2}</system:String>
+    <system:String x:Key="Str_Sched_Hi" xml:space="preserve">Hola</system:String>
+    <system:String x:Key="Str_Sched_HiName" xml:space="preserve">Hola {0}</system:String>
+    <system:String x:Key="Str_Sched_YourLoan" xml:space="preserve">tu préstamo</system:String>
+    <system:String x:Key="Str_Sched_WhichOf" xml:space="preserve"> ({0} de {1})</system:String>
+    <system:String x:Key="Str_Sched_RemainingBalance" xml:space="preserve">Tu saldo pendiente es {0}.</system:String>
+    <system:String x:Key="Str_Sched_LateOne" xml:space="preserve">tu pago de {0} por {1}{2} venció el {3}</system:String>
+    <system:String x:Key="Str_Sched_LateMany" xml:space="preserve">{0} pagos de {1} están vencidos, {2} en total (el primero venció el {3})</system:String>
+    <system:String x:Key="Str_Sched_IncludesFees" xml:space="preserve"> Esto incluye {0} en recargos por mora.</system:String>
+    <system:String x:Key="Str_Sched_FeeAppliesAfter" xml:space="preserve"> Se aplica un recargo por mora de {0} después del {1}.</system:String>
+    <system:String x:Key="Str_Sched_LateFirm" xml:space="preserve">{0}, {1} y aún no se ha pagado.{2}{3} Por favor regularízalo lo antes posible, o avísame cuándo puedes pagar. {4}</system:String>
+    <system:String x:Key="Str_Sched_LateFriendly" xml:space="preserve">{0}, solo un recordatorio de que {1}.{2}{3} ¿Podrías avisarme cuándo puedes pagar? {4} ¡Gracias!</system:String>
+    <system:String x:Key="Str_Sched_NoDueDate" xml:space="preserve">{0}, solo un recordatorio sobre {1}: aún faltan por pagar {2}. ¡Gracias!</system:String>
+    <system:String x:Key="Str_Sched_Today" xml:space="preserve">hoy</system:String>
+    <system:String x:Key="Str_Sched_Tomorrow" xml:space="preserve">mañana</system:String>
+    <system:String x:Key="Str_Sched_OnDate" xml:space="preserve">el {0}</system:String>
+    <system:String x:Key="Str_Sched_FeeNoteOne" xml:space="preserve"> Ten en cuenta que se aplica un recargo por mora de {0} si se retrasa más de {1} día.</system:String>
+    <system:String x:Key="Str_Sched_FeeNoteMany" xml:space="preserve"> Ten en cuenta que se aplica un recargo por mora de {0} si se retrasa más de {1} días.</system:String>
+    <system:String x:Key="Str_Sched_DueFirm" xml:space="preserve">{0}, tu pago de {1} por {2}{3} vence {4}.{5} Por favor asegúrate de pagarlo a tiempo.</system:String>
+    <system:String x:Key="Str_Sched_DueFriendly" xml:space="preserve">{0}, un recordatorio amistoso de que tu pago de {1} por {2}{3} vence {4}.{5} ¡Gracias!</system:String>
+
+    <!--  Statement and receipt PDFs  -->
+    <system:String x:Key="Str_Doc_StatementOfAccount" xml:space="preserve">Estado de cuenta</system:String>
+    <system:String x:Key="Str_Doc_0AsOf1" xml:space="preserve">{0}  ·  al {1}</system:String>
+    <system:String x:Key="Str_Doc_Summary" xml:space="preserve">Resumen</system:String>
+    <system:String x:Key="Str_Doc_Balance" xml:space="preserve">Saldo</system:String>
+    <system:String x:Key="Str_Doc_OverdueNow" xml:space="preserve">Vencido ahora</system:String>
+    <system:String x:Key="Str_Doc_Nothing" xml:space="preserve">Nada</system:String>
+    <system:String x:Key="Str_Doc_NextPayment" xml:space="preserve">Próximo pago</system:String>
+    <system:String x:Key="Str_Doc_NextPaymentDue0" xml:space="preserve">Próximo pago · vence el {0}</system:String>
+    <system:String x:Key="Str_Doc_NothingDue" xml:space="preserve">Nada pendiente</system:String>
+    <system:String x:Key="Str_Doc_Borrowed" xml:space="preserve">Prestado</system:String>
+    <system:String x:Key="Str_Doc_TotalToPayWith" xml:space="preserve">Total a pagar (con interés)</system:String>
+    <system:String x:Key="Str_Doc_PaidSoFar" xml:space="preserve">Pagado hasta ahora</system:String>
+    <system:String x:Key="Str_Doc_LateFeesCharged" xml:space="preserve">Recargos por mora cobrados</system:String>
+    <system:String x:Key="Str_Doc_Loans" xml:space="preserve">Préstamos</system:String>
+    <system:String x:Key="Str_Doc_Loan" xml:space="preserve">Préstamo</system:String>
+    <system:String x:Key="Str_Doc_Start" xml:space="preserve">Inicio</system:String>
+    <system:String x:Key="Str_Doc_Total" xml:space="preserve">Total</system:String>
+    <system:String x:Key="Str_Doc_Fees" xml:space="preserve">Recargos</system:String>
+    <system:String x:Key="Str_Doc_Paid" xml:space="preserve">Pagado</system:String>
+    <system:String x:Key="Str_Doc_Status" xml:space="preserve">Estado</system:String>
+    <system:String x:Key="Str_Doc_Due" xml:space="preserve">Vence</system:String>
+    <system:String x:Key="Str_Doc_Amount" xml:space="preserve">Monto</system:String>
+    <system:String x:Key="Str_Doc_LateFee" xml:space="preserve">Recargo por mora</system:String>
+    <system:String x:Key="Str_Doc_Left" xml:space="preserve">Pendiente</system:String>
+    <system:String x:Key="Str_Doc_PaymentsReceived" xml:space="preserve">Pagos recibidos</system:String>
+    <system:String x:Key="Str_Doc_Date" xml:space="preserve">Fecha</system:String>
+    <system:String x:Key="Str_Doc_Receipt" xml:space="preserve">Recibo</system:String>
+    <system:String x:Key="Str_Doc_Note" xml:space="preserve">Nota</system:String>
+    <system:String x:Key="Str_Doc_0PaidBeforeRecords" xml:space="preserve">+ {0} pagados antes de los registros</system:String>
+    <system:String x:Key="Str_Doc_ItemsHeldAsSecurity" xml:space="preserve">Artículos en garantía</system:String>
+    <system:String x:Key="Str_Doc_Item" xml:space="preserve">Artículo</system:String>
+    <system:String x:Key="Str_Doc_Received" xml:space="preserve">Recibido</system:String>
+    <system:String x:Key="Str_Doc_IfAnythingOnThis" xml:space="preserve">Si algo de este estado de cuenta no coincide con tus registros, por favor contáctame.</system:String>
+    <system:String x:Key="Str_Doc_ThePaymentIsnT" xml:space="preserve">El pago no está vinculado a un préstamo.</system:String>
+    <system:String x:Key="Str_Doc_UnknownBorrower" xml:space="preserve">(prestatario desconocido)</system:String>
+    <system:String x:Key="Str_Doc_PaymentReceipt" xml:space="preserve">Recibo de pago</system:String>
+    <system:String x:Key="Str_Doc_Receipt0" xml:space="preserve">Recibo {0}</system:String>
+    <system:String x:Key="Str_Doc_ReceivedFrom0The" xml:space="preserve">Recibí de {0} la cantidad de {1} el {2}, </system:String>
+    <system:String x:Key="Str_Doc_AsPaymentFor0" xml:space="preserve">como pago de {0} ({1}).</system:String>
+    <system:String x:Key="Str_Doc_AmountReceived" xml:space="preserve">Monto recibido</system:String>
+    <system:String x:Key="Str_Doc_ReceiptNo" xml:space="preserve">Recibo N.º</system:String>
+    <system:String x:Key="Str_Doc_BalanceBefore" xml:space="preserve">Saldo anterior</system:String>
+    <system:String x:Key="Str_Doc_BalanceAfter" xml:space="preserve">Saldo posterior</system:String>
+    <system:String x:Key="Str_Doc_FullyPaid" xml:space="preserve">Pagado por completo</system:String>
+    <system:String x:Key="Str_Doc_PaidToDate" xml:space="preserve">Pagado a la fecha</system:String>
+    <system:String x:Key="Str_Doc_AppliedTo" xml:space="preserve">Aplicado a</system:String>
+    <system:String x:Key="Str_Doc_Instalment" xml:space="preserve">Cuota</system:String>
+    <system:String x:Key="Str_Doc_Payment" xml:space="preserve">Pago</system:String>
+    <system:String x:Key="Str_Doc_Owed" xml:space="preserve">Adeudado</system:String>
+    <system:String x:Key="Str_Doc_ThisPayment" xml:space="preserve">Este pago</system:String>
+    <system:String x:Key="Str_Doc_StillToPay" xml:space="preserve">Aún por pagar</system:String>
+    <system:String x:Key="Str_Doc_0Of1" xml:space="preserve">#{0} de {1}</system:String>
+    <system:String x:Key="Str_Doc_InclLateFee" xml:space="preserve"> (incl. recargo por mora)</system:String>
+    <system:String x:Key="Str_Doc_Note0" xml:space="preserve">Nota: {0}</system:String>
+    <system:String x:Key="Str_Doc_ReceivedBySignature" xml:space="preserve">Recibido por: ________________________________        Firma: ________________________</system:String>
+
+    <!--  Export dialogs, PDF footer, chart text  -->
+    <system:String x:Key="Str_Export_SpreadsheetCsv" xml:space="preserve">Hoja de cálculo (CSV)</system:String>
+    <system:String x:Key="Str_Export_OpensInExcelGoogle" xml:space="preserve">Se abre en Excel, Google Sheets, Numbers...</system:String>
+    <system:String x:Key="Str_Export_PrintablePdf" xml:space="preserve">PDF imprimible</system:String>
+    <system:String x:Key="Str_Export_FormattedPagesReadyTo" xml:space="preserve">Páginas con formato listas para imprimir o compartir</system:String>
+    <system:String x:Key="Str_Export_CouldnTPrepareThe" xml:space="preserve">No se pudo preparar la exportación:&#10;&#10;{0}</system:String>
+    <system:String x:Key="Str_Export_Export" xml:space="preserve">Exportar</system:String>
+    <system:String x:Key="Str_Export_SaveAsPdf" xml:space="preserve">Guardar como PDF</system:String>
+    <system:String x:Key="Str_Export_SaveAsSpreadsheetCsv" xml:space="preserve">Guardar como hoja de cálculo (CSV)</system:String>
+    <system:String x:Key="Str_Export_PdfDocumentPdfPdf" xml:space="preserve">Documento PDF (*.pdf)|*.pdf</system:String>
+    <system:String x:Key="Str_Export_CsvSpreadsheetCsvCsv" xml:space="preserve">Hoja de cálculo CSV (*.csv)|*.csv</system:String>
+    <system:String x:Key="Str_Export_CouldnTWriteThe" xml:space="preserve">No se pudo escribir el archivo: si está abierto en otro programa, ciérralo e inténtalo de nuevo.&#10;&#10;{0}</system:String>
+    <system:String x:Key="Str_Export_ExportFailed0" xml:space="preserve">La exportación falló:&#10;&#10;{0}</system:String>
+    <system:String x:Key="Str_Export_SavedTo0Open" xml:space="preserve">Guardado en:&#10;{0}&#10;&#10;¿Abrirlo ahora?</system:String>
+    <system:String x:Key="Str_Export_Save0AsPdf" xml:space="preserve">Guardar {0} como PDF</system:String>
+    <system:String x:Key="Str_Export_CouldnTWriteThe_9db4" xml:space="preserve">No se pudo escribir el archivo: si está abierto en un visor de PDF, ciérralo e inténtalo de nuevo.&#10;&#10;{0}</system:String>
+    <system:String x:Key="Str_Export_CouldnTMakeThe" xml:space="preserve">No se pudo crear el PDF:&#10;&#10;{0}</system:String>
+    <system:String x:Key="Str_Export_All01" xml:space="preserve">Todos: {0} {1}</system:String>
+    <system:String x:Key="Str_Export_0Of12" xml:space="preserve">{0} de {1} {2} (filtrado)</system:String>
+    <system:String x:Key="Str_Export_CouldnTOpenIt" xml:space="preserve">No se pudo abrir:&#10;&#10;{0}</system:String>
+    <system:String x:Key="Str_Export_CoinTrace" xml:space="preserve">Coin Trace</system:String>
+
+    <!--  Export dialogs, PDF footer, chart text  -->
+    <system:String x:Key="Str_Pdf_CoinTrace" xml:space="preserve">Coin Trace</system:String>
+    <system:String x:Key="Str_Pdf_Generated01Hh" xml:space="preserve">Generado el {0} {1:HH:mm}</system:String>
+    <system:String x:Key="Str_Pdf_0Generated12" xml:space="preserve">{0}  ·  Generado el {1} {2:HH:mm}</system:String>
+    <system:String x:Key="Str_Pdf_NothingToShow" xml:space="preserve">No hay nada que mostrar.</system:String>
+    <system:String x:Key="Str_Pdf_Page0Of1" xml:space="preserve">Página {0} de {1}</system:String>
+    <system:String x:Key="Str_Pdf_NoUsableFontFound" xml:space="preserve">No se encontró una fuente utilizable en </system:String>
+    <system:String x:Key="Str_Pdf_LookedForSegoeUi" xml:space="preserve"> (se buscó Segoe UI y Arial).</system:String>
+
+    <!--  Export dialogs, PDF footer, chart text  -->
+    <system:String x:Key="Str_Chart_Left" xml:space="preserve"> restante</system:String>
+    <system:String x:Key="Str_Chart_NothingRecordedInThe" xml:space="preserve">Aún no hay registros en los últimos 12 meses.</system:String>
+    <system:String x:Key="Str_Chart_01Yy" xml:space="preserve">{0} {1:yy}</system:String>
+    <system:String x:Key="Str_Chart_NothingToShowYet" xml:space="preserve">Aún no hay nada que mostrar.</system:String>
+    <system:String x:Key="Str_Chart_010" xml:space="preserve">{0}&#10;{1:0.#} %</system:String>
+    <system:String x:Key="Str_Chart_0120" xml:space="preserve">{0}: {1} ({2:0.#} % del total)</system:String>
 </ResourceDictionary>

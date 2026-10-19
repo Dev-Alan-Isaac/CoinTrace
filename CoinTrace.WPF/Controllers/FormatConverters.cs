@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -29,7 +29,7 @@ namespace CoinTrace.WPF.View
                 ? Fmt.SignedMoney(amount.Value)
                 : Fmt.Money(amount.Value);
 
-            return mode.Equals("left", StringComparison.OrdinalIgnoreCase) ? text + " left" : text;
+            return mode.Equals("left", StringComparison.OrdinalIgnoreCase) ? text + Loc.Get("Str_Chart_Left") : text;
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
@@ -233,7 +233,7 @@ namespace CoinTrace.WPF.View
 
             if (max <= 0m)
             {
-                var empty = MutedText("Nothing recorded in the last 12 months yet.", 12);
+                var empty = MutedText(Loc.Get("Str_Chart_NothingRecordedInThe"), 12);
                 empty.HorizontalAlignment = HorizontalAlignment.Center;
                 empty.VerticalAlignment = VerticalAlignment.Center;
                 plot.Children.Add(empty);
@@ -249,7 +249,7 @@ namespace CoinTrace.WPF.View
             {
                 var p = points[i];
                 bool withYear = i == 0 || p.Month.Month == 1;
-                var label = MutedText(withYear ? $"{p.Label} {p.Month:yy}" : p.Label, 10.5);
+                var label = MutedText(withYear ? Loc.Format("Str_Chart_01Yy", p.Label, p.Month) : p.Label, 10.5);
                 label.HorizontalAlignment = HorizontalAlignment.Center;
                 months.Children.Add(label);
             }
@@ -318,7 +318,7 @@ namespace CoinTrace.WPF.View
     /// </summary>
     public class RankedBarList : UserControl
     {
-        public string EmptyText { get; set; } = "Nothing to show yet.";
+        public string EmptyText { get; set; } = Loc.Get("Str_Chart_NothingToShowYet");
 
         public void SetData(IEnumerable<ReportCalculator.RankedRow> rows, bool showPercent = true)
         {
@@ -370,7 +370,7 @@ namespace CoinTrace.WPF.View
                     TextAlignment = TextAlignment.Right,
                     VerticalAlignment = VerticalAlignment.Center,
                     Margin = new Thickness(12, 0, 0, 0),
-                    Text = showPercent ? $"{row.Amount.ToMoney()}\n{row.Percent:0.#}%" : row.Amount.ToMoney()
+                    Text = showPercent ? Loc.Format("Str_Chart_010", row.Amount.ToMoney(), row.Percent) : row.Amount.ToMoney()
                 };
                 amount.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
                 Grid.SetColumn(amount, 2);
@@ -391,7 +391,7 @@ namespace CoinTrace.WPF.View
                 Grid.SetColumnSpan(bar, 2);
                 item.Children.Add(bar);
 
-                item.ToolTip = $"{row.Label}: {row.Amount.ToMoney()} ({row.Percent:0.#}% of the total)";
+                item.ToolTip = Loc.Format("Str_Chart_0120", row.Label, row.Amount.ToMoney(), row.Percent);
                 stack.Children.Add(item);
             }
 

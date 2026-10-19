@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using CoinTrace.WPF.Services;
@@ -27,14 +27,14 @@ namespace CoinTrace.WPF.Models
         public sealed class Info
         {
             public ProjectLineCategory Category { get; }
-            public string Label { get; }
+            /// <summary>The name in the current language (Str_Proj_Cat_*).</summary>
+            public string Label => Loc.Get("Str_Proj_Cat_" + Category);
             public string Icon { get; }
             public string Color { get; }
 
             public Info(ProjectLineCategory category, string label, string icon, string color)
             {
                 Category = category;
-                Label = label;
                 Icon = icon;
                 Color = color;
             }

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Controls;
 using CoinTrace.WPF.Services;
@@ -23,19 +23,19 @@ namespace CoinTrace.WPF.View
         }
 
         /// <summary>Fills <paramref name="combo"/> and selects <paramref name="selectedId"/> (or "No account").</summary>
-        public static void Fill(ComboBox combo, int? selectedId, string noneLabel = "No account")
+        public static void Fill(ComboBox combo, int? selectedId, string noneLabel = null)
         {
             var manager = AccountManager.Instance;
             try { manager.EnsureLoaded(); } catch { /* shown on the Accounts page */ }
 
-            var choices = new List<Choice> { new Choice { Id = null, Label = noneLabel } };
+            var choices = new List<Choice> { new Choice { Id = null, Label = noneLabel ?? Loc.Get("Str_Picker_NoAccount") } };
             choices.AddRange(manager.Accounts
                 .Where(a => !a.IsArchived || a.Id == selectedId)
                 .OrderBy(a => a.IsArchived).ThenBy(a => a.Type).ThenBy(a => a.Name)
                 .Select(a => new Choice
                 {
                     Id = a.Id,
-                    Label = a.IsArchived ? a.Name + " (closed)" : a.Name,
+                    Label = a.IsArchived ? a.Name + " (" + Loc.Get("Str_Picker_Closed") + ")" : a.Name,
                     BalanceText = Fmt.Money(a.Balance)
                 }));
 

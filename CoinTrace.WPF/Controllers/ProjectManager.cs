@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -61,7 +61,7 @@ namespace CoinTrace.WPF.Services
                 CreatedAt = (JsonDataFile.Date(r, "CreatedAt", "Date") ?? DateTime.Today).Date
             };
             p.UpdatedAt = (JsonDataFile.Date(r, "UpdatedAt") ?? p.CreatedAt).Date;
-            if (p.Name.Length == 0) p.Name = "Untitled project";
+            if (p.Name.Length == 0) p.Name = Loc.Get("Str_Proj_Untitled");
 
             if (JsonDataFile.Find(r, "Lines", "Items") is JArray lines)
             {
@@ -96,17 +96,17 @@ namespace CoinTrace.WPF.Services
 
         public string ValidateProject(Project p)
         {
-            if (p == null) return "Nothing to save.";
+            if (p == null) return Loc.Get("Str_ProjVal_NothingToSave");
             var name = (p.Name ?? string.Empty).Trim();
-            if (name.Length == 0) return "Give the project a name, e.g. \"Kitchen floor\" or \"Garage slab\".";
-            if (name.Length > MaxNameLength) return $"Name can be at most {MaxNameLength} characters.";
-            if ((p.Client ?? string.Empty).Trim().Length > MaxTextLength) return $"Client can be at most {MaxTextLength} characters.";
-            if ((p.Location ?? string.Empty).Trim().Length > MaxTextLength) return $"Location can be at most {MaxTextLength} characters.";
-            if ((p.Notes ?? string.Empty).Trim().Length > MaxNotesLength) return $"Notes can be at most {MaxNotesLength} characters.";
-            if (p.ContingencyPercent < 0m || p.ContingencyPercent > 100m) return "Contingency must be between 0 and 100%.";
-            if (p.TaxPercent < 0m || p.TaxPercent > 100m) return "Tax must be between 0 and 100%.";
-            if (p.Delivery < 0m) return "Delivery can't be negative.";
-            if (p.Discount < 0m) return "Discount can't be negative.";
+            if (name.Length == 0) return Loc.Get("Str_ProjVal_NameRequired");
+            if (name.Length > MaxNameLength) return Loc.Format("Str_ProjVal_NameTooLong", MaxNameLength);
+            if ((p.Client ?? string.Empty).Trim().Length > MaxTextLength) return Loc.Format("Str_ProjVal_ClientTooLong", MaxTextLength);
+            if ((p.Location ?? string.Empty).Trim().Length > MaxTextLength) return Loc.Format("Str_ProjVal_LocationTooLong", MaxTextLength);
+            if ((p.Notes ?? string.Empty).Trim().Length > MaxNotesLength) return Loc.Format("Str_ProjVal_NotesTooLong", MaxNotesLength);
+            if (p.ContingencyPercent < 0m || p.ContingencyPercent > 100m) return Loc.Get("Str_ProjVal_ContingencyRange");
+            if (p.TaxPercent < 0m || p.TaxPercent > 100m) return Loc.Get("Str_ProjVal_TaxRange");
+            if (p.Delivery < 0m) return Loc.Get("Str_ProjVal_DeliveryNegative");
+            if (p.Discount < 0m) return Loc.Get("Str_ProjVal_DiscountNegative");
             return null;
         }
 
@@ -151,7 +151,7 @@ namespace CoinTrace.WPF.Services
             if (source == null || !Projects.Contains(source)) throw new InvalidOperationException("That project no longer exists.");
             var copy = new Project { CreatedAt = DateTime.Today, UpdatedAt = DateTime.Today };
             copy.CopyDetailsFrom(source);
-            var name = source.Name + " (copy)";
+            var name = source.Name + " " + Loc.Get("Str_Proj_CopySuffix");
             copy.Name = name.Length > MaxNameLength ? name.Substring(0, MaxNameLength) : name;
             copy.Lines = source.Lines.Select(l => l.Clone()).ToList();
             _store.Add(copy);
@@ -170,14 +170,14 @@ namespace CoinTrace.WPF.Services
 
         public string ValidateLine(ProjectLine l)
         {
-            if (l == null) return "Nothing to save.";
+            if (l == null) return Loc.Get("Str_ProjVal_NothingToSave");
             var d = (l.Description ?? string.Empty).Trim();
-            if (d.Length == 0) return "Describe the item, e.g. \"Floor tiles 60x60\".";
-            if (d.Length > MaxTextLength) return $"Description can be at most {MaxTextLength} characters.";
-            if ((l.Unit ?? string.Empty).Trim().Length > 20) return "Unit can be at most 20 characters.";
-            if (l.Quantity < 0m) return "Quantity can't be negative.";
-            if (l.UnitCost < 0m) return "Unit cost can't be negative.";
-            if (l.Quantity > 1_000_000_000m || l.UnitCost > 1_000_000_000_000m) return "That number is too big.";
+            if (d.Length == 0) return Loc.Get("Str_ProjVal_DescRequired");
+            if (d.Length > MaxTextLength) return Loc.Format("Str_ProjVal_DescTooLong", MaxTextLength);
+            if ((l.Unit ?? string.Empty).Trim().Length > 20) return Loc.Get("Str_ProjVal_UnitTooLong");
+            if (l.Quantity < 0m) return Loc.Get("Str_ProjVal_QtyNegative");
+            if (l.UnitCost < 0m) return Loc.Get("Str_ProjVal_CostNegative");
+            if (l.Quantity > 1_000_000_000m || l.UnitCost > 1_000_000_000_000m) return Loc.Get("Str_ProjVal_TooBig");
             return null;
         }
 
@@ -261,55 +261,55 @@ namespace CoinTrace.WPF.Services
         public static ExportDocument Build(Project p, bool quotation = false, int validDays = 30)
         {
             if (p == null) throw new ArgumentNullException(nameof(p));
-            string kind = quotation ? "Quotation" : "Estimate";
+            string kind = Loc.Get(quotation ? "Str_ProjQuote_Quotation" : "Str_ProjQuote_Estimate");
             var doc = new ExportDocument
             {
                 Title = $"{kind}: {p.Name}",
-                Subtitle = $"{kind} No. {p.DisplayId} · {Fmt.Date(DateTime.Today)}",
+                Subtitle = Loc.Format("Str_ProjQuote_KindNo", kind, p.DisplayId, Fmt.Date(DateTime.Today)),
                 Portrait = true,
                 FileName = $"{kind}-{p.DisplayId}-{ExportDocument.SafeName(p.Name)}"
             };
 
-            var info = doc.AddSection("Details");
-            info.AddFact("Project", p.Name);
-            if (p.Client.Length > 0) info.AddFact(quotation ? "Prepared for" : "Client", p.Client);
-            if (p.Location.Length > 0) info.AddFact("Location", p.Location);
-            info.AddFact("Date", Fmt.Date(DateTime.Today));
-            if (quotation) info.AddFact("Valid until", Fmt.Date(DateTime.Today.AddDays(validDays)));
+            var info = doc.AddSection(Loc.Get("Str_ProjQuote_Details"));
+            info.AddFact(Loc.Get("Str_Proj_Project"), p.Name);
+            if (p.Client.Length > 0) info.AddFact(quotation ? Loc.Get("Str_ProjQuote_PreparedFor") : Loc.Get("Str_Proj_Client"), p.Client);
+            if (p.Location.Length > 0) info.AddFact(Loc.Get("Str_Proj_Location"), p.Location);
+            info.AddFact(Loc.Get("Str_ProjQuote_Date"), Fmt.Date(DateTime.Today));
+            if (quotation) info.AddFact(Loc.Get("Str_ProjQuote_ValidUntil"), Fmt.Date(DateTime.Today.AddDays(validDays)));
 
             foreach (var cat in ProjectLineCategories.All)
             {
                 var lines = p.Lines.Where(l => l.Category == cat.Category).ToList();
                 if (lines.Count == 0) continue;
                 var s = doc.AddSection(cat.Label);
-                s.AddColumn("Item", ExportKind.Text, 3).AddColumn("Qty", ExportKind.Number, 0.8).AddColumn("Unit", ExportKind.Text, 0.8)
-                 .AddColumn("Unit cost", ExportKind.Money, 1.2).AddColumn("Amount", ExportKind.Money, 1.3);
+                s.AddColumn(Loc.Get("Str_Proj_Item"), ExportKind.Text, 3).AddColumn(Loc.Get("Str_Proj_Qty"), ExportKind.Number, 0.8).AddColumn(Loc.Get("Str_Proj_Unit"), ExportKind.Text, 0.8)
+                 .AddColumn(Loc.Get("Str_Proj_UnitCost"), ExportKind.Money, 1.2).AddColumn(Loc.Get("Str_Proj_Amount"), ExportKind.Money, 1.3);
                 foreach (var l in lines)
                     s.AddRow(l.Description, l.Quantity, l.Unit, l.UnitCost, l.Total);
-                s.Totals = new object[] { $"{cat.Label} total", null, null, null, lines.Sum(l => l.Total) };
+                s.Totals = new object[] { Loc.Format("Str_ProjQuote_CatTotal", cat.Label), null, null, null, lines.Sum(l => l.Total) };
             }
 
             if (p.Lines.Count == 0)
-                doc.AddSection("Items").AddText("No items yet.");
+                doc.AddSection(Loc.Get("Str_ProjQuote_Items")).AddText(Loc.Get("Str_ProjQuote_NoItems"));
 
-            var sum = doc.AddSection("Summary");
+            var sum = doc.AddSection(Loc.Get("Str_ProjQuote_Summary"));
             foreach (var cat in ProjectLineCategories.All)
             {
                 var t = p.TotalFor(cat.Category);
                 if (t != 0m) sum.AddFact(cat.Label, t.ToMoney());
             }
-            sum.AddFact("Subtotal", p.Subtotal.ToMoney());
-            if (p.Delivery != 0m) sum.AddFact("Delivery", p.Delivery.ToMoney());
-            if (p.ContingencyPercent != 0m) sum.AddFact($"Contingency ({Pct(p.ContingencyPercent)})", p.Contingency.ToMoney());
-            if (p.Discount != 0m) sum.AddFact("Discount", (-p.Discount).ToMoney());
-            if (p.TaxPercent != 0m) sum.AddFact($"Tax ({Pct(p.TaxPercent)})", p.Tax.ToMoney());
-            sum.AddFact(quotation ? "Total amount" : "Estimated total", p.GrandTotal.ToMoney());
+            sum.AddFact(Loc.Get("Str_Proj_Subtotal"), p.Subtotal.ToMoney());
+            if (p.Delivery != 0m) sum.AddFact(Loc.Get("Str_Proj_Delivery"), p.Delivery.ToMoney());
+            if (p.ContingencyPercent != 0m) sum.AddFact($"{Loc.Get("Str_Proj_Contingency")} ({Pct(p.ContingencyPercent)})", p.Contingency.ToMoney());
+            if (p.Discount != 0m) sum.AddFact(Loc.Get("Str_Proj_Discount"), (-p.Discount).ToMoney());
+            if (p.TaxPercent != 0m) sum.AddFact($"{Loc.Get("Str_Proj_Tax")} ({Pct(p.TaxPercent)})", p.Tax.ToMoney());
+            sum.AddFact(Loc.Get(quotation ? "Str_ProjQuote_TotalAmount" : "Str_ProjQuote_EstimatedTotal"), p.GrandTotal.ToMoney());
 
-            var notes = doc.AddSection("Notes");
+            var notes = doc.AddSection(Loc.Get("Str_ProjQuote_Notes"));
             if (p.Notes.Length > 0) notes.AddText(p.Notes);
             notes.AddText(quotation
-                ? $"Prices are valid for {validDays} days and may change with supplier prices. Quantities are estimates and may vary on site."
-                : "This is an estimate. Quantities include allowances for waste; actual prices and amounts may vary.");
+                ? Loc.Format("Str_ProjQuote_QuoteNote", validDays)
+                : Loc.Get("Str_ProjQuote_EstimateNote"));
             return doc;
         }
 

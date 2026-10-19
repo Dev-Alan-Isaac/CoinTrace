@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -48,6 +48,8 @@ namespace CoinTrace.WPF.Services
 
     public static class Units
     {
+        private static string Per(string unit) => Loc.Format("Str_Units_Per", unit);
+
         public static bool Imperial => AppSettingsStore.IsImperial;
 
         /// <summary>How many metric units one imperial display unit is (1 ft = 0.3048 m). 1 for unit-free quantities.</summary>
@@ -98,17 +100,17 @@ namespace CoinTrace.WPF.Services
                 case Qty.Mass: return i ? "lb" : "kg";
                 case Qty.FuelEconomy: return i ? "mpg" : "km/L";
                 case Qty.AreaPerLiquid: return i ? "ft²/gal" : "m²/L";
-                case Qty.PricePerArea: return i ? "per ft²" : "per m²";
-                case Qty.PricePerVolume: return i ? "per yd³" : "per m³";
-                case Qty.PricePerLiquid: return i ? "per gal" : "per L";
-                case Qty.PricePerWater: return i ? "per gal" : "per m³";
-                case Qty.PricePerDistance: return i ? "per mi" : "per km";
+                case Qty.PricePerArea: return i ? Per("ft²") : Per("m²");
+                case Qty.PricePerVolume: return i ? Per("yd³") : Per("m³");
+                case Qty.PricePerLiquid: return i ? Per("gal") : Per("L");
+                case Qty.PricePerWater: return i ? Per("gal") : Per("m³");
+                case Qty.PricePerDistance: return i ? Per("mi") : Per("km");
                 case Qty.Power: return "W";
                 case Qty.Energy: return "kWh";
-                case Qty.Hours: return "hours";
-                case Qty.Days: return "days";
-                case Qty.Months: return "months";
-                case Qty.Years: return "years";
+                case Qty.Hours: return Loc.Get("Str_Units_Hours");
+                case Qty.Days: return Loc.Get("Str_Units_Days");
+                case Qty.Months: return Loc.Get("Str_Units_Months");
+                case Qty.Years: return Loc.Get("Str_Units_Years");
                 default: return string.Empty;
             }
         }
@@ -156,7 +158,11 @@ namespace CoinTrace.WPF.Services
     public sealed class CalcInput
     {
         public string Key { get; set; }
-        public string Label { get; set; }
+        // Label / Hint / Choices may be Str_ keys: they are looked up each time they are read,
+        // so the form follows the language even though calculators are created once.
+        private string _label, _hint;
+        private string[] _choices;
+        public string Label { get => Text(_label); set => _label = value; }
         public Qty Qty { get; set; }
         /// <summary>Starting value in METRIC units (or the choice index / 1 for "on").</summary>
         public double Default { get; set; }
@@ -164,8 +170,10 @@ namespace CoinTrace.WPF.Services
         public double? DefaultImperial { get; set; }
         public double Min { get; set; } = 0;
         public double Max { get; set; } = double.MaxValue;
-        public string Hint { get; set; }
-        public string[] Choices { get; set; }
+        public string Hint { get => Text(_hint); set => _hint = value; }
+        public string[] Choices { get => _choices?.Select(Text).ToArray(); set => _choices = value; }
+
+        private static string Text(string s) => s != null && s.StartsWith("Str_", StringComparison.Ordinal) ? Loc.Get(s) : s;
         /// <summary>Only shown when another (choice) input has one of these values.</summary>
         public string ShowWhenKey { get; set; }
         public int[] ShowWhenValues { get; set; }

@@ -681,15 +681,15 @@ namespace CoinTrace.WPF.Services
             switch (issue.Error)
             {
                 case DebtError.None: return null;
-                case DebtError.NothingToSave: return "Nothing to save.";
-                case DebtError.NameRequired: return "Give it a name, e.g. \"BPI credit card\" or \"SSS salary loan\".";
-                case DebtError.NameTooLong: return $"Name can be at most {issue.Arg} characters.";
-                case DebtError.BalanceNegative: return "The balance can't be negative.";
-                case DebtError.RateRange: return "Yearly interest must be between 0 and 200%.";
-                case DebtError.MinimumNegative: return "The minimum payment can't be negative.";
-                case DebtError.DueDayRange: return "Due day must be 1 to 31 (or empty).";
-                case DebtError.DateMissing: return "Pick the date of the balance.";
-                case DebtError.DateFuture: return "The balance date can't be in the future.";
+                case DebtError.NothingToSave: return Loc.Get("Str_DebtVal_NothingToSave");
+                case DebtError.NameRequired: return Loc.Get("Str_DebtVal_NameRequired");
+                case DebtError.NameTooLong: return Loc.Format("Str_DebtVal_NameTooLong", issue.Arg);
+                case DebtError.BalanceNegative: return Loc.Get("Str_DebtVal_BalanceNegative");
+                case DebtError.RateRange: return Loc.Get("Str_DebtVal_RateRange");
+                case DebtError.MinimumNegative: return Loc.Get("Str_DebtVal_MinimumNegative");
+                case DebtError.DueDayRange: return Loc.Get("Str_DebtVal_DueDayRange");
+                case DebtError.DateMissing: return Loc.Get("Str_DebtVal_DateMissing");
+                case DebtError.DateFuture: return Loc.Get("Str_DebtVal_DateFuture");
                 default: return "Invalid debt.";
             }
         }

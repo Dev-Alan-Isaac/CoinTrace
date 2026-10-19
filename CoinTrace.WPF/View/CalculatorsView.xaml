@@ -39,6 +39,7 @@
 
                 <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource PageHeaderIconBadgeStyle}">
                     <materialDesign:PackIcon
+                        x:Name="IconPage"
                         Width="20"
                         Height="20"
                         HorizontalAlignment="Center"
@@ -52,8 +53,8 @@
                     Grid.Column="1"
                     Margin="0,0,110,0"
                     VerticalAlignment="Center">
-                    <TextBlock Style="{StaticResource PageTitle}" Text="Calculators" />
-                    <TextBlock Style="{StaticResource PageSubtitle}" Text="Home &amp; construction, loans, vehicles and household costs - add results to a project estimate" />
+                    <TextBlock x:Name="TxtPageTitle" Style="{StaticResource PageTitle}" Text="{DynamicResource Str_CalcUi_Calculators}" />
+                    <TextBlock x:Name="TxtPageSubtitle" Style="{StaticResource PageSubtitle}" Text="{DynamicResource Str_CalcUi_HomeConstructionLoansVehiclesAnd}" />
                 </StackPanel>
 
                 <!--  Export what's on screen to CSV or PDF  -->
@@ -64,7 +65,7 @@
                     HorizontalAlignment="Right"
                     VerticalAlignment="Center"
                     Click="BtnExport_Click"
-                    ToolTip="Save what's shown as a spreadsheet (CSV) or a printable PDF">
+                    ToolTip="{DynamicResource Str_CalcUi_SaveWhatSShownAs}">
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon
                             Width="15"
@@ -72,7 +73,7 @@
                             Margin="0,0,6,0"
                             VerticalAlignment="Center"
                             Kind="FileExportOutline" />
-                        <TextBlock VerticalAlignment="Center" Text="Export" />
+                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_CalcUi_Export}" />
                     </StackPanel>
                 </Button>
 
@@ -98,13 +99,13 @@
                             Margin="0,0,16,0"
                             VerticalAlignment="Center">
                             <Grid>
-                                <TextBox x:Name="TxtSearch" Height="34" Padding="30,0,8,0" VerticalContentAlignment="Center" TextChanged="TxtSearch_TextChanged" ToolTip="Find a calculator (e.g. tile, loan, fuel)" />
+                                <TextBox x:Name="TxtSearch" Height="34" Padding="30,0,8,0" VerticalContentAlignment="Center" TextChanged="TxtSearch_TextChanged" ToolTip="{DynamicResource Str_CalcUi_FindACalculatorEG}" />
                                 <materialDesign:PackIcon Width="16" Height="16" Margin="9,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" IsHitTestVisible="False" Kind="Magnify" />
-                                <TextBlock x:Name="TxtSearchPlaceholder" Margin="31,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}" IsHitTestVisible="False" Text="Search calculators..." />
+                                <TextBlock x:Name="TxtSearchPlaceholder" Margin="31,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}" IsHitTestVisible="False" Text="{DynamicResource Str_CalcUi_SearchCalculators}" />
                             </Grid>
                             <UniformGrid Margin="0,8,0,0" Columns="2">
-                                <RadioButton x:Name="RbMetric" Margin="0,0,3,0" Checked="Units_Checked" Content="Metric (m, kg, L)" GroupName="UnitSystem" Style="{StaticResource ModeToggleButtonStyle}" ToolTip="Meters, square meters, kilograms, liters, kilometers" />
-                                <RadioButton x:Name="RbImperial" Margin="3,0,0,0" Checked="Units_Checked" Content="Imperial (ft, lb, gal)" GroupName="UnitSystem" Style="{StaticResource ModeToggleButtonStyle}" ToolTip="Feet, square feet, pounds, US gallons, miles" />
+                                <RadioButton x:Name="RbMetric" Margin="0,0,3,0" Checked="Units_Checked" Content="{DynamicResource Str_CalcUi_MetricMKgL}" GroupName="UnitSystem" Style="{StaticResource ModeToggleButtonStyle}" ToolTip="{DynamicResource Str_CalcUi_MetersSquareMetersKilogramsLiters}" />
+                                <RadioButton x:Name="RbImperial" Margin="3,0,0,0" Checked="Units_Checked" Content="{DynamicResource Str_CalcUi_ImperialFtLbGal}" GroupName="UnitSystem" Style="{StaticResource ModeToggleButtonStyle}" ToolTip="{DynamicResource Str_CalcUi_FeetSquareFeetPoundsUs}" />
                             </UniformGrid>
                         </StackPanel>
                         <TextBlock
@@ -113,7 +114,7 @@
                             VerticalAlignment="Center"
                             FontSize="12"
                             Foreground="{DynamicResource TextSecondary}"
-                            Text="Pick a calculator on the left. Results update as you type."
+                            Text="{DynamicResource Str_CalcUi_PickACalculatorOnThe}"
                             TextWrapping="Wrap" />
                     </Grid>
                 </Border>
@@ -132,7 +133,7 @@
             <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="16">
-                        <TextBlock Style="{StaticResource SidebarGroupLabel}" Text="CALCULATORS" />
+                        <TextBlock x:Name="TxtListLabel" Style="{StaticResource SidebarGroupLabel}" Text="{DynamicResource Str_CalcUi_Calculators2}" />
                         <ListBox
                             x:Name="ListCalcs"
                             Background="Transparent"
@@ -141,15 +142,6 @@
                             PreviewMouseWheel="List_PreviewMouseWheel"
                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                             SelectionChanged="ListCalcs_SelectionChanged">
-                            <ListBox.GroupStyle>
-                                <GroupStyle>
-                                    <GroupStyle.HeaderTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Margin="2,12,0,6" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Name}" />
-                                        </DataTemplate>
-                                    </GroupStyle.HeaderTemplate>
-                                </GroupStyle>
-                            </ListBox.GroupStyle>
                             <ListBox.ItemContainerStyle>
                                 <Style TargetType="ListBoxItem">
                                     <Setter Property="Padding" Value="0" />
@@ -197,7 +189,7 @@
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
-                        <TextBlock x:Name="TxtNoMatch" Margin="2,10,0,0" FontSize="12" Foreground="{DynamicResource SidebarTextMuted}" Text="No calculator matches." TextWrapping="Wrap" Visibility="Collapsed" />
+                        <TextBlock x:Name="TxtNoMatch" Margin="2,10,0,0" FontSize="12" Foreground="{DynamicResource SidebarTextMuted}" Text="{DynamicResource Str_CalcUi_NoCalculatorMatches}" TextWrapping="Wrap" Visibility="Collapsed" />
                     </StackPanel>
                 </ScrollViewer>
             </Border>
@@ -224,20 +216,20 @@
                         <materialDesign:PackIcon x:Name="IconCalc" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="Calculator" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock x:Name="TxtCalcName" Style="{StaticResource ListTitle}" Text="Pick a calculator" />
+                        <TextBlock x:Name="TxtCalcName" Style="{StaticResource ListTitle}" Text="{DynamicResource Str_CalcUi_PickACalculator}" />
                         <TextBlock x:Name="TxtCalcDescription" Margin="0,2,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal">
-                        <Button x:Name="BtnUseMyData" Height="30" Margin="0,0,8,0" Click="BtnUseMyData_Click" Style="{StaticResource PrimaryButtonStyle}" ToolTip="Fill in the averages of your last 3 full months from Income, Expenses, Savings and Debts" Visibility="Collapsed">
+                        <Button x:Name="BtnUseMyData" Height="30" Margin="0,0,8,0" Click="BtnUseMyData_Click" Style="{StaticResource PrimaryButtonStyle}" ToolTip="{DynamicResource Str_CalcUi_FillInTheAveragesOf}" Visibility="Collapsed">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Kind="DatabaseImportOutline" />
-                                <TextBlock VerticalAlignment="Center" Text="Use my data" />
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_CalcUi_UseMyData}" />
                             </StackPanel>
                         </Button>
-                        <Button x:Name="BtnReset" Height="30" Click="BtnReset_Click" ToolTip="Put every value back to its starting value">
+                        <Button x:Name="BtnReset" Height="30" Click="BtnReset_Click" ToolTip="{DynamicResource Str_CalcUi_PutEveryValueBackTo}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Restore" />
-                                <TextBlock VerticalAlignment="Center" Text="Reset" />
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_CalcUi_Reset}" />
                             </StackPanel>
                         </Button>
                     </StackPanel>
@@ -260,7 +252,7 @@
                     <!--  Results  -->
                     <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
-                            <TextBlock Margin="0,0,0,8" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Text="RESULT" />
+                            <TextBlock Margin="0,0,0,8" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_CalcUi_Result}" />
                             <UniformGrid x:Name="PanelMain" Columns="2" />
                             <Border x:Name="BorderWarning" Margin="0,10,0,0" Padding="10,8" Background="#1FF59E0B" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="8" Visibility="Collapsed">
                                 <StackPanel Orientation="Horizontal">
@@ -273,7 +265,7 @@
 
                             <!--  What "Add to project" will add  -->
                             <StackPanel x:Name="PanelProjectLines" Margin="0,16,0,0" Visibility="Collapsed">
-                                <TextBlock FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Text="FOR A PROJECT ESTIMATE" />
+                                <TextBlock FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_CalcUi_ForAProjectEstimate}" />
                                 <ItemsControl x:Name="ListProjectLines" Margin="0,6,0,0">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
@@ -294,29 +286,29 @@
 
                             <!--  One-click actions  -->
                             <WrapPanel Margin="0,16,0,0">
-                                <Button x:Name="BtnAddToProject" Height="34" Margin="0,0,8,8" Click="BtnAddToProject_Click" Style="{StaticResource AccentPrimaryButtonStyle}" ToolTip="Add these items to a saved project estimate (Tools &gt; Projects)" Visibility="Collapsed">
+                                <Button x:Name="BtnAddToProject" Height="34" Margin="0,0,8,8" Click="BtnAddToProject_Click" Style="{StaticResource AccentPrimaryButtonStyle}" ToolTip="{DynamicResource Str_CalcUi_AddTheseItemsToA}" Visibility="Collapsed">
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ClipboardPlusOutline" />
-                                        <TextBlock VerticalAlignment="Center" Text="Add to project" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_CalcUi_AddToProject}" />
                                     </StackPanel>
                                 </Button>
-                                <Button x:Name="BtnAddDebt" Height="34" Margin="0,0,8,8" Click="BtnAddDebt_Click" Style="{StaticResource PrimaryButtonStyle}" ToolTip="Track this loan on the Debts page" Visibility="Collapsed">
+                                <Button x:Name="BtnAddDebt" Height="34" Margin="0,0,8,8" Click="BtnAddDebt_Click" Style="{StaticResource PrimaryButtonStyle}" ToolTip="{DynamicResource Str_CalcUi_TrackThisLoanOnThe}" Visibility="Collapsed">
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="CreditCardPlusOutline" />
-                                        <TextBlock VerticalAlignment="Center" Text="Add as debt" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_CalcUi_AddAsDebt}" />
                                     </StackPanel>
                                 </Button>
-                                <Button x:Name="BtnCreateGoal" Height="34" Margin="0,0,8,8" Click="BtnCreateGoal_Click" Style="{StaticResource SuccessButtonStyle}" ToolTip="Start saving for it on the Savings page" Visibility="Collapsed">
+                                <Button x:Name="BtnCreateGoal" Height="34" Margin="0,0,8,8" Click="BtnCreateGoal_Click" Style="{StaticResource SuccessButtonStyle}" ToolTip="{DynamicResource Str_CalcUi_StartSavingForItOn}" Visibility="Collapsed">
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="PiggyBankOutline" />
-                                        <TextBlock x:Name="LblCreateGoal" VerticalAlignment="Center" Text="Create savings goal" />
+                                        <TextBlock x:Name="LblCreateGoal" VerticalAlignment="Center" Text="{DynamicResource Str_CalcUi_CreateSavingsGoal}" />
                                     </StackPanel>
                                 </Button>
                             </WrapPanel>
                             <TextBlock x:Name="TxtActionResult" Margin="0,4,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
                             <Button x:Name="BtnOpenProjects" Margin="0,6,0,0" HorizontalAlignment="Left" Height="28" Click="BtnOpenProjects_Click" Visibility="Collapsed">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Text="Open the project" />
+                                    <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Text="{DynamicResource Str_CalcUi_OpenTheProject}" />
                                     <materialDesign:PackIcon Width="14" Height="14" Margin="4,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="ArrowRight" />
                                 </StackPanel>
                             </Button>
@@ -350,7 +342,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock x:Name="TxtProjectTitle" Style="{StaticResource DialogTitle}" Text="Add to project" />
+                            <TextBlock x:Name="TxtProjectTitle" Style="{StaticResource DialogTitle}" Text="{DynamicResource Str_CalcUi_AddToProject}" />
                             <TextBlock x:Name="TxtProjectSubtitle" Style="{StaticResource DialogSubtitle}" />
                         </StackPanel>
                         <Button
@@ -362,15 +354,15 @@
                             Content="✕"
                             Foreground="{DynamicResource SidebarText}"
                             Style="{StaticResource NeutralIconButtonStyle}"
-                            ToolTip="Close (Esc)" />
+                            ToolTip="{DynamicResource Str_CalcUi_CloseEsc}" />
                     </Grid>
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Project" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_CalcUi_Project}" />
                     <ComboBox x:Name="CmbProject" DisplayMemberPath="Label" SelectionChanged="ProjectEditor_Changed" />
                     <StackPanel x:Name="PanelNewProject">
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="New project name *" />
-                        <TextBox x:Name="TxtNewProjectName" MaxLength="80" TextChanged="ProjectEditor_Changed" ToolTip="e.g. Kitchen floor, Garage slab, Bedroom repaint" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_CalcUi_NewProjectName}" />
+                        <TextBox x:Name="TxtNewProjectName" MaxLength="80" TextChanged="ProjectEditor_Changed" ToolTip="{DynamicResource Str_CalcUi_EGKitchenFloorGarage}" />
                     </StackPanel>
-                    <TextBlock Margin="0,14,0,4" Style="{StaticResource DialogFieldLabel}" Text="These lines will be added" />
+                    <TextBlock Margin="0,14,0,4" Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_CalcUi_TheseLinesWillBeAdded}" />
                     <Border Padding="10,6" Background="{DynamicResource SidebarCardBg}" BorderBrush="{DynamicResource SidebarBorder}" BorderThickness="1" CornerRadius="8">
                         <ItemsControl x:Name="ListAddLines">
                             <ItemsControl.ItemTemplate>
@@ -402,12 +394,12 @@
                             Width="90"
                             Margin="0,0,8,0"
                             Click="BtnCloseOverlay_Click"
-                            Content="Cancel" />
+                            Content="{DynamicResource Str_CalcUi_Cancel}" />
                         <Button
                             x:Name="BtnProjectConfirm"
                             MinWidth="90"
                             Click="BtnProjectConfirm_Click"
-                            Content="Add"
+                            Content="{DynamicResource Str_CalcUi_Add}"
                             IsEnabled="False"
                             Style="{StaticResource AccentPrimaryButtonStyle}" />
                     </StackPanel>
@@ -430,7 +422,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock x:Name="TxtDebtTitle" Style="{StaticResource DialogTitle}" Text="Add as debt" />
+                            <TextBlock x:Name="TxtDebtTitle" Style="{StaticResource DialogTitle}" Text="{DynamicResource Str_CalcUi_AddAsDebt}" />
                             <TextBlock x:Name="TxtDebtSubtitle" Style="{StaticResource DialogSubtitle}" />
                         </StackPanel>
                         <Button
@@ -442,12 +434,12 @@
                             Content="✕"
                             Foreground="{DynamicResource SidebarText}"
                             Style="{StaticResource NeutralIconButtonStyle}"
-                            ToolTip="Close (Esc)" />
+                            ToolTip="{DynamicResource Str_CalcUi_CloseEsc}" />
                     </Grid>
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Name *" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_CalcUi_Name}" />
                     <TextBox x:Name="TxtDebtName" MaxLength="80" TextChanged="DebtEditor_Changed" />
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Lender" />
-                    <TextBox x:Name="TxtDebtLender" MaxLength="80" ToolTip="Bank, cooperative or lending app (optional)" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_CalcUi_Lender}" />
+                    <TextBox x:Name="TxtDebtLender" MaxLength="80" ToolTip="{DynamicResource Str_CalcUi_BankCooperativeOrLendingApp}" />
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -455,15 +447,15 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Balance owed *" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_CalcUi_BalanceOwed}" />
                             <TextBox x:Name="TxtDebtBalance" Style="{StaticResource AmountTextBoxStyle}" TextChanged="DebtEditor_Changed" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Yearly interest %" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_CalcUi_YearlyInterest}" />
                             <TextBox x:Name="TxtDebtRate" Style="{StaticResource AmountTextBoxStyle}" TextChanged="DebtEditor_Changed" />
                         </StackPanel>
                     </Grid>
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Monthly payment" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_CalcUi_MonthlyPayment}" />
                     <TextBox x:Name="TxtDebtMinimum" Style="{StaticResource AmountTextBoxStyle}" TextChanged="DebtEditor_Changed" />
                     <TextBlock
                         x:Name="TxtDebtValidation"
@@ -477,12 +469,12 @@
                             Width="90"
                             Margin="0,0,8,0"
                             Click="BtnCloseOverlay_Click"
-                            Content="Cancel" />
+                            Content="{DynamicResource Str_CalcUi_Cancel}" />
                         <Button
                             x:Name="BtnDebtConfirm"
                             MinWidth="90"
                             Click="BtnDebtConfirm_Click"
-                            Content="Add debt"
+                            Content="{DynamicResource Str_CalcUi_AddDebt}"
                             IsEnabled="False"
                             Style="{StaticResource PrimaryButtonStyle}" />
                     </StackPanel>
@@ -505,7 +497,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock x:Name="TxtGoalTitle" Style="{StaticResource DialogTitle}" Text="Create savings goal" />
+                            <TextBlock x:Name="TxtGoalTitle" Style="{StaticResource DialogTitle}" Text="{DynamicResource Str_CalcUi_CreateSavingsGoal}" />
                             <TextBlock x:Name="TxtGoalSubtitle" Style="{StaticResource DialogSubtitle}" />
                         </StackPanel>
                         <Button
@@ -517,9 +509,9 @@
                             Content="✕"
                             Foreground="{DynamicResource SidebarText}"
                             Style="{StaticResource NeutralIconButtonStyle}"
-                            ToolTip="Close (Esc)" />
+                            ToolTip="{DynamicResource Str_CalcUi_CloseEsc}" />
                     </Grid>
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Goal name *" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_CalcUi_GoalName}" />
                     <TextBox x:Name="TxtGoalName" MaxLength="80" TextChanged="GoalEditor_Changed" />
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -528,11 +520,11 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Target amount *" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_CalcUi_TargetAmount}" />
                             <TextBox x:Name="TxtGoalTarget" Style="{StaticResource AmountTextBoxStyle}" TextChanged="GoalEditor_Changed" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Target date" />
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_CalcUi_TargetDate}" />
                             <DatePicker x:Name="DpGoalDate" SelectedDateChanged="GoalEditor_Changed" Style="{StaticResource DialogDatePickerStyle}" />
                         </StackPanel>
                     </Grid>
@@ -548,12 +540,12 @@
                             Width="90"
                             Margin="0,0,8,0"
                             Click="BtnCloseOverlay_Click"
-                            Content="Cancel" />
+                            Content="{DynamicResource Str_CalcUi_Cancel}" />
                         <Button
                             x:Name="BtnGoalConfirm"
                             MinWidth="90"
                             Click="BtnGoalConfirm_Click"
-                            Content="Create goal"
+                            Content="{DynamicResource Str_CalcUi_CreateGoal}"
                             IsEnabled="False"
                             Style="{StaticResource SuccessButtonStyle}" />
                     </StackPanel>

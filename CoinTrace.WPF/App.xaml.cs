@@ -9,8 +9,10 @@ namespace CoinTrace.WPF
     {
         protected override void OnStartup(StartupEventArgs e)
         {
+            // The language must be in place before MainWindow (and the pages it creates as
+            // fields) is constructed, so code-behind text never falls back to a raw Str_ key.
+            Services.LanguageManager.Apply(Services.AppSettingsStore.Language);
             base.OnStartup(e);
-            // Perform any startup logic here
         }
 
         protected override void OnExit(ExitEventArgs e)

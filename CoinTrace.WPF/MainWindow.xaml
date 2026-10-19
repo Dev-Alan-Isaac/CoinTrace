@@ -343,7 +343,7 @@
                                     Margin="0,2,0,0"
                                     FontSize="11"
                                     Foreground="{DynamicResource SidebarTextMuted}"
-                                    Text="Lending Tracker" />
+                                    Text="{DynamicResource Str_Nav_LendingTracker}" />
                             </StackPanel>
                         </StackPanel>
 
@@ -392,7 +392,7 @@
                         Checked="BtnSettings_Click"
                         GroupName="MainNav"
                         Style="{StaticResource SidebarNavButtonStyle}"
-                        ToolTip="Settings">
+                        ToolTip="{DynamicResource Str_Nav_Settings}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon
                                 Width="18"
@@ -403,7 +403,7 @@
                             <TextBlock
                                 x:Name="LblSettings"
                                 VerticalAlignment="Center"
-                                Text="Settings"
+                                Text="{DynamicResource Str_Nav_Settings}"
                                 TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </RadioButton>
@@ -416,14 +416,14 @@
                         <TextBlock
                             x:Name="HeaderLending"
                             Style="{StaticResource SidebarHeaderStyle}"
-                            Text="LENDING" />
+                            Text="{DynamicResource Str_Nav_Lending}" />
 
                         <RadioButton
                             x:Name="BtnBorrower"
                             Checked="BtnBorrower_Click"
                             GroupName="MainNav"
                             Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="Manage your borrowers">
+                            ToolTip="{DynamicResource Str_Nav_ManageYourBorrowers}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon
                                     Width="18"
@@ -434,7 +434,7 @@
                                 <TextBlock
                                     x:Name="LblBorrowers"
                                     VerticalAlignment="Center"
-                                    Text="Borrowers"
+                                    Text="{DynamicResource Str_Nav_Borrowers}"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </RadioButton>
@@ -444,7 +444,7 @@
                             Checked="BtnLoans_Click"
                             GroupName="MainNav"
                             Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="Loans, payments and balances">
+                            ToolTip="{DynamicResource Str_Nav_LoansPaymentsAndBalances}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon
                                     Width="18"
@@ -455,7 +455,7 @@
                                 <TextBlock
                                     x:Name="LblLoans"
                                     VerticalAlignment="Center"
-                                    Text="Loans"
+                                    Text="{DynamicResource Str_Nav_Loans}"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </RadioButton>
@@ -465,7 +465,7 @@
                             Checked="BtnDeposits_Click"
                             GroupName="MainNav"
                             Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="Deposits">
+                            ToolTip="{DynamicResource Str_Nav_Deposits}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon
                                     Width="18"
@@ -476,7 +476,7 @@
                                 <TextBlock
                                     x:Name="LblDeposits"
                                     VerticalAlignment="Center"
-                                    Text="Deposits"
+                                    Text="{DynamicResource Str_Nav_Deposits}"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </RadioButton>
@@ -486,7 +486,7 @@
                             Checked="BtnLendReport_Click"
                             GroupName="MainNav"
                             Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="Lent, collected, interest and what needs attention">
+                            ToolTip="{DynamicResource Str_Nav_LentCollectedInterestAndWhat}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon
                                     Width="18"
@@ -497,7 +497,7 @@
                                 <TextBlock
                                     x:Name="LblLendReport"
                                     VerticalAlignment="Center"
-                                    Text="Lending Report"
+                                    Text="{DynamicResource Str_Nav_LendingReport}"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </RadioButton>
@@ -506,14 +506,14 @@
                         <TextBlock
                             x:Name="HeaderPersonal"
                             Style="{StaticResource SidebarHeaderStyle}"
-                            Text="PERSONAL" />
+                            Text="{DynamicResource Str_Nav_Personal}" />
 
                         <RadioButton
                             x:Name="BtnIncome"
                             Checked="BtnIncome_Click"
                             GroupName="MainNav"
                             Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="Salary, side jobs, sales">
+                            ToolTip="{DynamicResource Str_Nav_SalarySideJobsSales}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon
                                     Width="18"
@@ -524,7 +524,7 @@
                                 <TextBlock
                                     x:Name="LblIncome"
                                     VerticalAlignment="Center"
-                                    Text="Income"
+                                    Text="{DynamicResource Str_Nav_Income}"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </RadioButton>
@@ -534,7 +534,7 @@
                             Checked="BtnExpenses_Click"
                             GroupName="MainNav"
                             Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="Your personal spending">
+                            ToolTip="{DynamicResource Str_Nav_YourPersonalSpending}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon
                                     Width="18"
@@ -545,7 +545,7 @@
                                 <TextBlock
                                     x:Name="LblExpenses"
                                     VerticalAlignment="Center"
-                                    Text="Expenses"
+                                    Text="{DynamicResource Str_Nav_Expenses}"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </RadioButton>
@@ -555,7 +555,7 @@
                             Checked="BtnSavings_Click"
                             GroupName="MainNav"
                             Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="Savings and goals">
+                            ToolTip="{DynamicResource Str_Nav_SavingsAndGoals}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon
                                     Width="18"
@@ -566,7 +566,7 @@
                                 <TextBlock
                                     x:Name="LblSavings"
                                     VerticalAlignment="Center"
-                                    Text="Savings"
+                                    Text="{DynamicResource Str_Nav_Savings}"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </RadioButton>
@@ -576,7 +576,7 @@
                             Checked="BtnAccounts_Click"
                             GroupName="MainNav"
                             Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="Cash, bank and e-wallet balances">
+                            ToolTip="{DynamicResource Str_Nav_CashBankAndEWallet}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon
                                     Width="18"
@@ -587,7 +587,7 @@
                                 <TextBlock
                                     x:Name="LblAccounts"
                                     VerticalAlignment="Center"
-                                    Text="Accounts"
+                                    Text="{DynamicResource Str_Nav_Accounts}"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </RadioButton>
@@ -597,7 +597,7 @@
                             Checked="BtnDebts_Click"
                             GroupName="MainNav"
                             Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="Credit cards and loans you owe">
+                            ToolTip="{DynamicResource Str_Nav_CreditCardsAndLoansYou}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon
                                     Width="18"
@@ -608,7 +608,7 @@
                                 <TextBlock
                                     x:Name="LblDebts"
                                     VerticalAlignment="Center"
-                                    Text="Debts"
+                                    Text="{DynamicResource Str_Nav_Debts}"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </RadioButton>
@@ -618,7 +618,7 @@
                             Checked="BtnNetWorth_Click"
                             GroupName="MainNav"
                             Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="Everything you own minus everything you owe">
+                            ToolTip="{DynamicResource Str_Nav_EverythingYouOwnMinusEverything}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon
                                     Width="18"
@@ -629,7 +629,7 @@
                                 <TextBlock
                                     x:Name="LblNetWorth"
                                     VerticalAlignment="Center"
-                                    Text="Net Worth"
+                                    Text="{DynamicResource Str_Nav_NetWorth}"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </RadioButton>
@@ -639,7 +639,7 @@
                             Checked="BtnReports_Click"
                             GroupName="MainNav"
                             Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="Spending, bills and savings">
+                            ToolTip="{DynamicResource Str_Nav_SpendingBillsAndSavings}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon
                                     Width="18"
@@ -650,7 +650,7 @@
                                 <TextBlock
                                     x:Name="LblReports"
                                     VerticalAlignment="Center"
-                                    Text="Personal Report"
+                                    Text="{DynamicResource Str_Nav_PersonalReport}"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </RadioButton>
@@ -659,36 +659,100 @@
                         <TextBlock
                             x:Name="HeaderTools"
                             Style="{StaticResource SidebarHeaderStyle}"
-                            Text="TOOLS" />
+                            Text="{DynamicResource Str_Nav_Tools}" />
 
 
                         <RadioButton
-                            x:Name="BtnCalculators"
-                            Checked="BtnCalculators_Click"
+                            x:Name="BtnCalcHome"
+                            Checked="BtnCalcHome_Click"
                             GroupName="MainNav"
                             Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="Home &amp; construction, loan, vehicle and household calculators">
+                            ToolTip="{DynamicResource Str_Nav_AreasTilesConcreteBlocksPlaster}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon
                                     Width="18"
                                     Height="18"
                                     Margin="0,0,10,0"
                                     VerticalAlignment="Center"
-                                    Kind="Calculator" />
+                                    Kind="Hammer" />
                                 <TextBlock
-                                    x:Name="LblCalculators"
+                                    x:Name="LblCalcHome"
                                     VerticalAlignment="Center"
-                                    Text="Calculators"
+                                    Text="{DynamicResource Str_Nav_HomeConstruction}"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </RadioButton>
+
+                        <RadioButton
+                            x:Name="BtnCalcLoans"
+                            Checked="BtnCalcLoans_Click"
+                            GroupName="MainNav"
+                            Style="{StaticResource SidebarNavButtonStyle}"
+                            ToolTip="{DynamicResource Str_Nav_MortgageLoansSavingsPlansBudgets}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon
+                                    Width="18"
+                                    Height="18"
+                                    Margin="0,0,10,0"
+                                    VerticalAlignment="Center"
+                                    Kind="CashMultiple" />
+                                <TextBlock
+                                    x:Name="LblCalcLoans"
+                                    VerticalAlignment="Center"
+                                    Text="{DynamicResource Str_Nav_LoansMoney}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton
+                            x:Name="BtnCalcVehicles"
+                            Checked="BtnCalcVehicles_Click"
+                            GroupName="MainNav"
+                            Style="{StaticResource SidebarNavButtonStyle}"
+                            ToolTip="{DynamicResource Str_Nav_VehicleAffordabilityFuelTripAnd}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon
+                                    Width="18"
+                                    Height="18"
+                                    Margin="0,0,10,0"
+                                    VerticalAlignment="Center"
+                                    Kind="Car" />
+                                <TextBlock
+                                    x:Name="LblCalcVehicles"
+                                    VerticalAlignment="Center"
+                                    Text="{DynamicResource Str_Nav_Vehicles}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton
+                            x:Name="BtnCalcHousehold"
+                            Checked="BtnCalcHousehold_Click"
+                            GroupName="MainNav"
+                            Style="{StaticResource SidebarNavButtonStyle}"
+                            ToolTip="{DynamicResource Str_Nav_ElectricityAndWaterBills}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon
+                                    Width="18"
+                                    Height="18"
+                                    Margin="0,0,10,0"
+                                    VerticalAlignment="Center"
+                                    Kind="HomeLightningBolt" />
+                                <TextBlock
+                                    x:Name="LblCalcHousehold"
+                                    VerticalAlignment="Center"
+                                    Text="{DynamicResource Str_Nav_Household}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </RadioButton>
+
 
                         <RadioButton
                             x:Name="BtnProjects"
                             Checked="BtnProjects_Click"
                             GroupName="MainNav"
                             Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="Project estimates: materials + labor = total, with a quotation PDF">
+                            ToolTip="{DynamicResource Str_Nav_ProjectEstimatesMaterialsLaborTotal}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon
                                     Width="18"
@@ -699,7 +763,7 @@
                                 <TextBlock
                                     x:Name="LblProjects"
                                     VerticalAlignment="Center"
-                                    Text="Project Estimator"
+                                    Text="{DynamicResource Str_Nav_ProjectEstimator}"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </RadioButton>
@@ -762,7 +826,7 @@
                                 FontSize="12.5"
                                 FontWeight="SemiBold"
                                 Foreground="{DynamicResource TextPrimary}"
-                                Text="Borrowers" />
+                                Text="{DynamicResource Str_Nav_Borrowers}" />
                         </StackPanel>
 
                         <StackPanel
@@ -847,13 +911,13 @@
                         FontSize="18"
                         FontWeight="Bold"
                         Foreground="{DynamicResource TextPrimary}"
-                        Text="Coin Trace is locked" />
+                        Text="{DynamicResource Str_Nav_CoinTraceIsLocked}" />
                     <TextBlock
                         Margin="0,4,0,0"
                         HorizontalAlignment="Center"
                         FontSize="12"
                         Foreground="{DynamicResource TextSecondary}"
-                        Text="Enter your PIN to continue" />
+                        Text="{DynamicResource Str_Nav_EnterYourPinToContinue}" />
 
                     <PasswordBox
                         x:Name="PbUnlock"
@@ -881,7 +945,7 @@
                         Margin="0,14,0,0"
                         HorizontalAlignment="Stretch"
                         Click="BtnUnlock_Click"
-                        Content="Unlock"
+                        Content="{DynamicResource Str_Nav_Unlock}"
                         Style="{StaticResource PrimaryButtonStyle}" />
 
                     <TextBlock

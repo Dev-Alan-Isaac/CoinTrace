@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -38,8 +38,6 @@ namespace CoinTrace.WPF.View
         public NetWorthView()
         {
             InitializeComponent();
-            ChartTrend.SeriesAName = "You own";
-            ChartTrend.SeriesBName = "You owe";
             Loaded += (s, e) => Reload(record: true);
         }
 
@@ -48,39 +46,41 @@ namespace CoinTrace.WPF.View
         private void Reload(bool record)
         {
             _now = Finance.Refresh();
+            ChartTrend.SeriesAName = Loc.Get("Str_NetWorth_YouOwn");
+            ChartTrend.SeriesBName = Loc.Get("Str_NetWorth_YouOwe");
             var history = NetWorthHistory.Instance;
-            try { history.EnsureLoaded(); } catch (Exception ex) { TxtHeaderHint.Text = $"Couldn't read the history: {ex.Message}"; }
+            try { history.EnsureLoaded(); } catch (Exception ex) { TxtHeaderHint.Text = Loc.Format("Str_NetWorth_ReadHistoryFailed", ex.Message); }
 
             bool anything = AccountManager.Instance.Accounts.Count > 0 || DebtManager.Instance.Debts.Count > 0
                             || SavingsManager.Instance.Goals.Count > 0 || LoanManager.Instance.Loans.Count > 0;
             if (record && anything && Finance.LastErrors.Count == 0)
                 history.Record(_now, DateTime.Now);
             if (Finance.LastErrors.Count > 0)
-                TxtHeaderHint.Text = "Some data couldn't be loaded, so this month wasn't recorded: " + string.Join("; ", Finance.LastErrors);
+                TxtHeaderHint.Text = Loc.Format("Str_NetWorth_SomeDataNotLoaded", string.Join("; ", Finance.LastErrors));
 
             // ---- now
             TxtNetWorth.Text = _now.NetWorth.ToMoney();
             TxtNetWorth.Foreground = _now.NetWorth < 0m ? Down : (Brush)FindResource("SidebarText");
-            TxtAsOf.Text = $"As of {DateTime.Today.ToDateText()}";
+            TxtAsOf.Text = Loc.Format("Str_NetWorth_AsOf", DateTime.Today.ToDateText());
 
             var thisMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
             var previous = history.Snapshots.Where(s => s.Month < thisMonth).OrderByDescending(s => s.Month).FirstOrDefault();
             if (previous == null)
             {
-                TxtChange.Text = "Come back next month to see how it changed.";
+                TxtChange.Text = Loc.Get("Str_NetWorth_ComeBack");
                 TxtChange.SetResourceReference(TextBlock.ForegroundProperty, "SidebarTextMuted");
             }
             else
             {
                 var change = _now.NetWorth - previous.NetWorth;
-                TxtChange.Text = $"{change.ToSignedMoney()} since {previous.Month:MMMM}";
+                TxtChange.Text = Loc.Format("Str_NetWorth_ChangeSince", change.ToSignedMoney(), previous.Month.ToString("MMMM"));
                 TxtChange.Foreground = change < 0m ? Down : Up;
             }
 
             TxtOwnAccounts.Text = _now.Accounts.ToMoney();
             TxtOwnSavings.Text = _now.Savings.ToMoney();
             TxtOwnLent.Text = _now.LentOut.ToMoney();
-            TxtLentNote.Text = _now.LentOutOverdue > 0m ? $"{_now.LentOutOverdue.ToMoney()} of it is overdue." : string.Empty;
+            TxtLentNote.Text = _now.LentOutOverdue > 0m ? Loc.Format("Str_NetWorth_LentOverdue", _now.LentOutOverdue.ToMoney()) : string.Empty;
             TxtLentNote.Visibility = _now.LentOutOverdue > 0m ? Visibility.Visible : Visibility.Collapsed;
             TxtOwnTotal.Text = _now.Assets.ToMoney();
             TxtOweDebts.Text = _now.Debts.ToMoney();
@@ -94,13 +94,13 @@ namespace CoinTrace.WPF.View
             {
                 Month = s.Month,
                 Label = s.Month.ToString("MMM"),
-                LongLabel = s.Month.ToString("MMMM yyyy") + $" · net worth {s.NetWorth.ToMoney()}",
+                LongLabel = Loc.Format("Str_NetWorth_MonthNetWorth", s.Month.ToString("MMMM yyyy"), s.NetWorth.ToMoney()),
                 A = Math.Max(0m, s.Assets),
                 B = Math.Max(0m, s.Liabilities)
             }).ToList());
             TxtTrendSub.Text = recent.Count <= 1
-                ? "The chart fills in as the months go by - one point is saved each month."
-                : $"{recent.First().Month:MMM yyyy} to {recent.Last().Month:MMM yyyy}: net worth {(recent.Last().NetWorth - recent.First().NetWorth).ToSignedMoney()}. Hover a month for exact amounts.";
+                ? Loc.Get("Str_NetWorth_ChartFills")
+                : Loc.Format("Str_NetWorth_TrendRange", recent.First().Month.ToString("MMM yyyy"), recent.Last().Month.ToString("MMM yyyy"), (recent.Last().NetWorth - recent.First().NetWorth).ToSignedMoney());
 
             var rows = new List<HistoryRow>();
             for (int i = snaps.Count - 1; i >= 0; i--)
@@ -119,8 +119,8 @@ namespace CoinTrace.WPF.View
             }
             DataGridHistory.ItemsSource = rows;
 
-            TxtEmptyTitle.Text = "Nothing to measure yet";
-            TxtEmptyHint.Text = "Add your accounts, savings, loans or debts - net worth is worked out from them.";
+            TxtEmptyTitle.Text = Loc.Get("Str_NetWorth_NothingYet");
+            TxtEmptyHint.Text = Loc.Get("Str_NetWorth_NothingYetHint");
             EmptyState.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
@@ -130,11 +130,11 @@ namespace CoinTrace.WPF.View
             if (NetWorthHistory.Instance.Record(_now, DateTime.Now))
             {
                 Reload(record: false);
-                TxtHeaderHint.Text = $"Saved {_now.NetWorth.ToMoney()} as {DateTime.Today:MMMM}'s net worth.";
+                TxtHeaderHint.Text = Loc.Format("Str_NetWorth_SnapshotSaved", _now.NetWorth.ToMoney(), DateTime.Today.ToString("MMMM"));
             }
             else
             {
-                TxtHeaderHint.Text = "Couldn't save the snapshot - check that the data folder can be written to (Settings page).";
+                TxtHeaderHint.Text = Loc.Get("Str_NetWorth_SnapshotFailed");
             }
         }
 
@@ -149,23 +149,23 @@ namespace CoinTrace.WPF.View
         private ExportDocument BuildExport()
         {
             var b = _now ?? Finance.Refresh();
-            var doc = new ExportDocument { Title = "Net Worth", Subtitle = $"As of {DateTime.Today.ToDateText()}" };
-            doc.AddSection("Now")
-               .AddFact("Net worth", b.NetWorth.ToMoney())
-               .AddFact("You own", b.Assets.ToMoney())
-               .AddFact("You owe", b.Liabilities.ToMoney());
+            var doc = new ExportDocument { Title = Loc.Get("Str_NetWorth_NetWorth"), Subtitle = Loc.Format("Str_NetWorth_AsOf", DateTime.Today.ToDateText()) };
+            doc.AddSection(Loc.Get("Str_NetWorth_ExpNow"))
+               .AddFact(Loc.Get("Str_NetWorth_NetWorth3"), b.NetWorth.ToMoney())
+               .AddFact(Loc.Get("Str_NetWorth_YouOwn"), b.Assets.ToMoney())
+               .AddFact(Loc.Get("Str_NetWorth_YouOwe"), b.Liabilities.ToMoney());
 
-            var own = doc.AddSection("Breakdown");
-            own.AddColumn("Item", ExportKind.Text, 2).AddColumn("Amount", ExportKind.Money, 1);
-            own.AddRow("Accounts", b.Accounts);
-            own.AddRow("Savings goals", b.Savings);
-            own.AddRow("Money lent out", b.LentOut);
-            own.AddRow("Debts (owed)", -b.Debts);
-            own.AddRow("Overdrawn accounts (owed)", -b.NegativeAccounts);
-            own.Totals = new object[] { "Net worth", b.NetWorth };
+            var own = doc.AddSection(Loc.Get("Str_NetWorth_ExpBreakdown"));
+            own.AddColumn(Loc.Get("Str_NetWorth_ExpItem"), ExportKind.Text, 2).AddColumn(Loc.Get("Str_NetWorth_ExpAmount"), ExportKind.Money, 1);
+            own.AddRow(Loc.Get("Str_NetWorth_Accounts"), b.Accounts);
+            own.AddRow(Loc.Get("Str_NetWorth_SavingsGoals"), b.Savings);
+            own.AddRow(Loc.Get("Str_NetWorth_MoneyLentOut"), b.LentOut);
+            own.AddRow(Loc.Get("Str_NetWorth_ExpDebtsOwed"), -b.Debts);
+            own.AddRow(Loc.Get("Str_NetWorth_ExpOverdrawnOwed"), -b.NegativeAccounts);
+            own.Totals = new object[] { Loc.Get("Str_NetWorth_NetWorth3"), b.NetWorth };
 
-            var h = doc.AddSection("Month by month");
-            h.AddColumn("Month", ExportKind.Text, 1.2).AddColumn("You own", ExportKind.Money, 1).AddColumn("You owe", ExportKind.Money, 1).AddColumn("Net worth", ExportKind.Money, 1);
+            var h = doc.AddSection(Loc.Get("Str_NetWorth_MonthByMonth"));
+            h.AddColumn(Loc.Get("Str_NetWorth_Month"), ExportKind.Text, 1.2).AddColumn(Loc.Get("Str_NetWorth_YouOwn"), ExportKind.Money, 1).AddColumn(Loc.Get("Str_NetWorth_YouOwe"), ExportKind.Money, 1).AddColumn(Loc.Get("Str_NetWorth_NetWorth3"), ExportKind.Money, 1);
             foreach (var s in NetWorthHistory.Instance.Snapshots.OrderByDescending(s => s.Month))
                 h.AddRow(s.Month.ToString("MMMM yyyy"), s.Assets, s.Liabilities, s.NetWorth);
             return doc;

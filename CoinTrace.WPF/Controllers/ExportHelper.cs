@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
@@ -34,9 +34,9 @@ namespace CoinTrace.WPF.View
                 PlacementTarget = anchor,
                 Placement = PlacementMode.Bottom
             };
-            menu.Items.Add(CreateItem("Spreadsheet (CSV)", "Opens in Excel, Google Sheets, Numbers...", "FileDelimitedOutline",
+            menu.Items.Add(CreateItem(Loc.Get("Str_Export_SpreadsheetCsv"), Loc.Get("Str_Export_OpensInExcelGoogle"), "FileDelimitedOutline",
                 () => Export(anchor, build, pdf: false)));
-            menu.Items.Add(CreateItem("Printable PDF", "Formatted pages ready to print or share", "FilePdfBox",
+            menu.Items.Add(CreateItem(Loc.Get("Str_Export_PrintablePdf"), Loc.Get("Str_Export_FormattedPagesReadyTo"), "FilePdfBox",
                 () => Export(anchor, build, pdf: true)));
             menu.IsOpen = true;
         }
@@ -62,17 +62,17 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(owner, $"Couldn't prepare the export:\n\n{ex.Message}", "Export",
+                MessageBox.Show(owner, Loc.Format("Str_Export_CouldnTPrepareThe", ex.Message), Loc.Get("Str_Export_Export"),
                     MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             var dialog = new SaveFileDialog
             {
-                Title = pdf ? "Save as PDF" : "Save as spreadsheet (CSV)",
+                Title = pdf ? Loc.Get("Str_Export_SaveAsPdf") : Loc.Get("Str_Export_SaveAsSpreadsheetCsv"),
                 FileName = document.FileBaseName,
                 DefaultExt = pdf ? ".pdf" : ".csv",
-                Filter = pdf ? "PDF document (*.pdf)|*.pdf" : "CSV spreadsheet (*.csv)|*.csv",
+                Filter = pdf ? Loc.Get("Str_Export_PdfDocumentPdfPdf") : Loc.Get("Str_Export_CsvSpreadsheetCsvCsv"),
                 AddExtension = true,
                 OverwritePrompt = true,
                 InitialDirectory = _lastFolder ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
@@ -90,18 +90,18 @@ namespace CoinTrace.WPF.View
             {
                 // Most often: the old copy is still open in Excel / a PDF viewer.
                 MessageBox.Show(owner,
-                    $"Couldn't write the file - if it's open in another program, close it and try again.\n\n{ex.Message}",
-                    "Export", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    Loc.Format("Str_Export_CouldnTWriteThe", ex.Message),
+                    Loc.Get("Str_Export_Export"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(owner, $"Export failed:\n\n{ex.Message}", "Export",
+                MessageBox.Show(owner, Loc.Format("Str_Export_ExportFailed0", ex.Message), Loc.Get("Str_Export_Export"),
                     MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
-            var open = MessageBox.Show(owner, $"Saved to:\n{path}\n\nOpen it now?", "Export",
+            var open = MessageBox.Show(owner, Loc.Format("Str_Export_SavedTo0Open", path), Loc.Get("Str_Export_Export"),
                 MessageBoxButton.YesNo, MessageBoxImage.Information);
             if (open == MessageBoxResult.Yes)
                 OpenWithShell(path, owner);
@@ -116,10 +116,10 @@ namespace CoinTrace.WPF.View
             var owner = Window.GetWindow(anchor);
             var dialog = new SaveFileDialog
             {
-                Title = $"Save {document.Title.ToLowerInvariant()} as PDF",
+                Title = Loc.Format("Str_Export_Save0AsPdf", document.Title.ToLowerInvariant()),
                 FileName = document.FileBaseName,
                 DefaultExt = ".pdf",
-                Filter = "PDF document (*.pdf)|*.pdf",
+                Filter = Loc.Get("Str_Export_PdfDocumentPdfPdf"),
                 AddExtension = true,
                 OverwritePrompt = true,
                 InitialDirectory = _lastFolder ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
@@ -134,18 +134,18 @@ namespace CoinTrace.WPF.View
             catch (IOException ex)
             {
                 MessageBox.Show(owner,
-                    $"Couldn't write the file - if it's open in a PDF viewer, close it and try again.\n\n{ex.Message}",
+                    Loc.Format("Str_Export_CouldnTWriteThe_9db4", ex.Message),
                     document.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return false;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(owner, $"Couldn't make the PDF:\n\n{ex.Message}", document.Title,
+                MessageBox.Show(owner, Loc.Format("Str_Export_CouldnTMakeThe", ex.Message), document.Title,
                     MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             }
 
-            if (MessageBox.Show(owner, $"Saved to:\n{dialog.FileName}\n\nOpen it now?", document.Title,
+            if (MessageBox.Show(owner, Loc.Format("Str_Export_SavedTo0Open", dialog.FileName), document.Title,
                     MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
                 OpenWithShell(dialog.FileName, owner);
             return true;
@@ -156,8 +156,8 @@ namespace CoinTrace.WPF.View
         {
             string Plural(int n) => n == 1 ? noun : noun + "s";
             return shown == total
-                ? $"All {total} {Plural(total)}"
-                : $"{shown} of {total} {Plural(total)} (filtered)";
+                ? Loc.Format("Str_Export_All01", total, Plural(total))
+                : Loc.Format("Str_Export_0Of12", shown, total, Plural(total));
         }
 
         /// <summary>Opens a file or folder with its default program (Excel, PDF viewer, Explorer).</summary>
@@ -169,7 +169,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(owner ?? Application.Current?.MainWindow, $"Couldn't open it:\n\n{ex.Message}", "Coin Trace",
+                MessageBox.Show(owner ?? Application.Current?.MainWindow, Loc.Format("Str_Export_CouldnTOpenIt", ex.Message), Loc.Get("Str_Export_CoinTrace"),
                     MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }

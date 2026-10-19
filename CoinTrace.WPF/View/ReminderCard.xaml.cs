@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -34,7 +34,7 @@ namespace CoinTrace.WPF.View
             if (loan == null || LoanSchedule.ReminderFor(loan, DateTime.Today) == null)
                 return false;
 
-            var who = loan.Borrower?.Name ?? "(unknown borrower)";
+            var who = loan.Borrower?.Name ?? Loc.Get("Str_Reminder_UnknownBorrower");
             var contact = loan.Borrower?.Contact;
             TxtReminderSubtitle.Text = $"{loan.DisplayName} · {who}"
                 + (string.IsNullOrWhiteSpace(contact) ? string.Empty : $" · {contact.Trim()}");
@@ -72,7 +72,7 @@ namespace CoinTrace.WPF.View
                 try
                 {
                     Clipboard.SetText(TxtMessage.Text ?? string.Empty);
-                    TxtCopied.Text = "Copied - paste it into SMS, Messenger or Viber.";
+                    TxtCopied.Text = Loc.Get("Str_Reminder_Copied");
                     TxtCopied.Visibility = Visibility.Visible;
                     return;
                 }
@@ -81,7 +81,7 @@ namespace CoinTrace.WPF.View
                     System.Threading.Thread.Sleep(60);
                 }
             }
-            TxtCopied.Text = "The clipboard is busy - select the text and press Ctrl+C instead.";
+            TxtCopied.Text = Loc.Get("Str_Reminder_ClipboardBusy");
             TxtCopied.Visibility = Visibility.Visible;
         }
 

@@ -62,7 +62,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                TxtHeaderHint.Text = $"Couldn't read your projects: {ex.Message}";
+                TxtHeaderHint.Text = Loc.Format("Str_Proj_ReadFailed", ex.Message);
             }
             var previous = select ?? Selected;
             var list = _projects.Projects.OrderByDescending(p => p.UpdatedAt).ThenByDescending(p => p.Id).ToList();
@@ -87,7 +87,7 @@ namespace CoinTrace.WPF.View
 
             if (!has)
             {
-                TxtProjectName.Text = "No project selected";
+                TxtProjectName.Text = Loc.Get("Str_Proj_NoneSelected");
                 TxtProjectInfo.Text = string.Empty;
                 TxtLineCount.Text = "0";
                 DataGridLines.ItemsSource = null;
@@ -96,8 +96,8 @@ namespace CoinTrace.WPF.View
                 TxtSumScope.Text = string.Empty;
                 TxtGrandTotal.Text = "-";
                 TxtGrandSub.Text = string.Empty;
-                TxtEmptyTitle.Text = "No projects yet";
-                TxtEmptyHint.Text = "Click New Project, or open Calculators (e.g. Floor Tile) and use Add to project.\nExample: tiles for 30 m² -> materials, + labor -> total project cost.";
+                TxtEmptyTitle.Text = Loc.Get("Str_Proj_NoProjectsTitle");
+                TxtEmptyHint.Text = Loc.Get("Str_Proj_NoProjectsHint");
                 EmptyState.Visibility = Visibility.Visible;
                 UpdateLineButtons();
                 return;
@@ -107,7 +107,7 @@ namespace CoinTrace.WPF.View
             var info = new List<string> { p.DisplayId };
             if (p.Client.Length > 0) info.Add(p.Client);
             if (p.Location.Length > 0) info.Add(p.Location);
-            info.Add($"updated {Fmt.Date(p.UpdatedAt)}");
+            info.Add(Loc.Format("Str_Proj_Updated", Fmt.Date(p.UpdatedAt)));
             TxtProjectInfo.Text = string.Join(" · ", info);
             TxtLineCount.Text = p.LineCount.ToString(CultureInfo.CurrentCulture);
 
@@ -128,14 +128,14 @@ namespace CoinTrace.WPF.View
             TxtSumTax.Text = p.TaxPercent > 0m ? $"{p.Tax.ToMoney()} ({p.TaxPercent:0.##}%)" : p.Tax.ToMoney();
             TxtGrandTotal.Text = p.GrandTotal.ToMoney();
             TxtGrandSub.Text = p.Lines.Count == 0
-                ? "Add lines to build up the total."
-                : $"Materials {p.Materials.ToMoney()} + labor {p.Labor.ToMoney()}" + (p.Equipment + p.Other > 0m ? $" + other {(p.Equipment + p.Other).ToMoney()}" : string.Empty)
-                  + (p.GrandTotal != p.Subtotal ? $", with extras {(p.GrandTotal - p.Subtotal).ToSignedMoney()}." : ".");
+                ? Loc.Get("Str_Proj_AddLinesHint")
+                : Loc.Format("Str_Proj_GrandSub", p.Materials.ToMoney(), p.Labor.ToMoney()) + (p.Equipment + p.Other > 0m ? Loc.Format("Str_Proj_GrandSubOther", (p.Equipment + p.Other).ToMoney()) : string.Empty)
+                  + (p.GrandTotal != p.Subtotal ? Loc.Format("Str_Proj_GrandSubExtras", (p.GrandTotal - p.Subtotal).ToSignedMoney()) : ".");
 
             if (lines.Count == 0)
             {
-                TxtEmptyTitle.Text = "No lines yet";
-                TxtEmptyHint.Text = "Click Add line to type in a cost, or open Calculators and use Add to project.";
+                TxtEmptyTitle.Text = Loc.Get("Str_Proj_NoLinesTitle");
+                TxtEmptyHint.Text = Loc.Get("Str_Proj_NoLinesHint");
                 EmptyState.Visibility = Visibility.Visible;
             }
             else EmptyState.Visibility = Visibility.Collapsed;
@@ -265,11 +265,11 @@ namespace CoinTrace.WPF.View
         {
             _editingProject = p;
             _creatingProject = p == null;
-            TxtProjTitle.Text = _creatingProject ? "New Project" : "Edit Project";
+            TxtProjTitle.Text = _creatingProject ? Loc.Get("Str_Proj_NewProject") : Loc.Get("Str_Proj_EditProject");
             TxtProjSubtitle.Text = _creatingProject
-                ? "Name it, then add lines here or from the Calculators page."
-                : $"{p.DisplayId} · {p.LineCount} lines · {p.GrandTotal.ToMoney()}";
-            BtnProjConfirm.Content = _creatingProject ? "Create" : "Save";
+                ? Loc.Get("Str_Proj_NameItHint")
+                : $"{p.DisplayId} · {p.LineCount} {Loc.Get("Str_Proj_Lines")} · {p.GrandTotal.ToMoney()}";
+            BtnProjConfirm.Content = _creatingProject ? Loc.Get("Str_Proj_Create") : Loc.Get("Str_Proj_Save");
             TxtProjName.Text = p?.Name ?? string.Empty;
             TxtProjClient.Text = p?.Client ?? string.Empty;
             TxtProjLocation.Text = p?.Location ?? string.Empty;
@@ -294,7 +294,7 @@ namespace CoinTrace.WPF.View
             if (!TryAmount(TxtProjContingency.Text, out var contingency) || !TryAmount(TxtProjTax.Text, out var tax)
                 || !TryAmount(TxtProjDelivery.Text, out var delivery) || !TryAmount(TxtProjDiscount.Text, out var discount))
             {
-                SetMessage(TxtProjValidation, "Percentages and amounts must be valid numbers (0 or more).", true);
+                SetMessage(TxtProjValidation, Loc.Get("Str_Proj_ValPercentAmounts"), true);
                 return null;
             }
             var details = new Project
@@ -319,9 +319,9 @@ namespace CoinTrace.WPF.View
                 // Preview the new total with the current lines.
                 var preview = new Project { Lines = _editingProject.Lines };
                 preview.CopyDetailsFrom(details);
-                SetMessage(TxtProjValidation, $"Total project: {preview.GrandTotal.ToMoney()} (was {_editingProject.GrandTotal.ToMoney()}).", false);
+                SetMessage(TxtProjValidation, Loc.Format("Str_Proj_TotalPreview", preview.GrandTotal.ToMoney(), _editingProject.GrandTotal.ToMoney()), false);
             }
-            else SetMessage(TxtProjValidation, "Contingency is a buffer for surprises; tax is added last.", false);
+            else SetMessage(TxtProjValidation, Loc.Get("Str_Proj_ContingencyHint"), false);
             BtnProjConfirm.IsEnabled = true;
             return details;
         }
@@ -340,13 +340,13 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                SetMessage(TxtProjValidation, $"Couldn't save: {ex.Message}", true);
+                SetMessage(TxtProjValidation, Loc.Format("Str_Proj_CouldntSave", ex.Message), true);
                 return;
             }
             bool created = _creatingProject;
             CloseOverlay();
             Reload(saved);
-            TxtHeaderHint.Text = created ? $"Created \"{saved.Name}\". Add lines, or open Calculators and use Add to project." : $"Saved \"{saved.Name}\".";
+            TxtHeaderHint.Text = created ? Loc.Format("Str_Proj_Created", saved.Name) : Loc.Format("Str_Proj_SavedName", saved.Name);
         }
 
         private void BtnDuplicateProject_Click(object sender, RoutedEventArgs e)
@@ -356,11 +356,11 @@ namespace CoinTrace.WPF.View
             {
                 var copy = _projects.Duplicate(Selected);
                 Reload(copy);
-                TxtHeaderHint.Text = $"Copied to \"{copy.Name}\" - rename it with Edit.";
+                TxtHeaderHint.Text = Loc.Format("Str_Proj_CopiedTo", copy.Name);
             }
             catch (Exception ex)
             {
-                TxtHeaderHint.Text = $"Couldn't copy: {ex.Message}";
+                TxtHeaderHint.Text = Loc.Format("Str_Proj_CouldntCopy", ex.Message);
             }
         }
 
@@ -369,8 +369,8 @@ namespace CoinTrace.WPF.View
             var p = Selected;
             if (p == null) return;
             _pendingDelete = p;
-            TxtDeleteTitle.Text = "Remove project?";
-            TxtDeleteMessage.Text = $"\"{p.Name}\" and its {p.LineCount} line{(p.LineCount == 1 ? "" : "s")} ({p.GrandTotal.ToMoney()}) will be removed. This can't be undone.";
+            TxtDeleteTitle.Text = Loc.Get("Str_Proj_RemoveProjectTitle");
+            TxtDeleteMessage.Text = Loc.Format(p.LineCount == 1 ? "Str_Proj_RemoveProjectMsgOne" : "Str_Proj_RemoveProjectMsgMany", p.Name, p.LineCount, p.GrandTotal.ToMoney());
             TxtDeleteError.Visibility = Visibility.Collapsed;
             ShowOverlay(DeleteConfirmCard);
             FocusLater(BtnCancelDelete);
@@ -390,9 +390,9 @@ namespace CoinTrace.WPF.View
             if (Selected == null) return;
             _editingLine = line;
             bool isEdit = line != null;
-            TxtLineTitle.Text = isEdit ? "Edit line" : "Add line";
-            TxtLineSubtitle.Text = isEdit && line.Source.Length > 0 ? $"From {line.Source} · {Selected.Name}" : Selected.Name;
-            BtnLineConfirm.Content = isEdit ? "Save" : "Add";
+            TxtLineTitle.Text = isEdit ? Loc.Get("Str_Proj_EditLine") : Loc.Get("Str_Proj_AddLine");
+            TxtLineSubtitle.Text = isEdit && line.Source.Length > 0 ? Loc.Format("Str_Proj_FromSource", line.Source, Selected.Name) : Selected.Name;
+            BtnLineConfirm.Content = isEdit ? Loc.Get("Str_Proj_Save") : Loc.Get("Str_Proj_Add");
             // Remember the last category used, so labor lines can be typed one after another.
             var category = line?.Category ?? (CmbLineCategory.SelectedItem as ProjectLineCategories.Info)?.Category ?? ProjectLineCategory.Material;
             CmbLineCategory.SelectedItem = ProjectLineCategories.For(category);
@@ -423,7 +423,7 @@ namespace CoinTrace.WPF.View
             BtnLineConfirm.IsEnabled = false;
             if (!TryAmount(TxtLineQuantity.Text, out var qty) || !TryAmount(TxtLineUnitCost.Text, out var cost))
             {
-                SetMessage(TxtLineValidation, "Quantity and unit cost must be valid numbers (0 or more).", true);
+                SetMessage(TxtLineValidation, Loc.Get("Str_Proj_ValQtyCost"), true);
                 return null;
             }
             var details = new ProjectLine
@@ -441,7 +441,7 @@ namespace CoinTrace.WPF.View
                 SetMessage(TxtLineValidation, error, TxtLineDescription.Text.Trim().Length > 0);
                 return null;
             }
-            SetMessage(TxtLineValidation, $"Line total: {details.Total.ToMoney()}", false);
+            SetMessage(TxtLineValidation, Loc.Format("Str_Proj_LineTotal", details.Total.ToMoney()), false);
             BtnLineConfirm.IsEnabled = true;
             return details;
         }
@@ -461,7 +461,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                SetMessage(TxtLineValidation, $"Couldn't save: {ex.Message}", true);
+                SetMessage(TxtLineValidation, Loc.Format("Str_Proj_CouldntSave", ex.Message), true);
                 return;
             }
             CloseOverlay();
@@ -476,10 +476,10 @@ namespace CoinTrace.WPF.View
             var lines = SelectedLines;
             if (Selected == null || lines.Count == 0) return;
             _pendingDelete = lines;
-            TxtDeleteTitle.Text = lines.Count == 1 ? "Remove line?" : $"Remove {lines.Count} lines?";
+            TxtDeleteTitle.Text = lines.Count == 1 ? Loc.Get("Str_Proj_RemoveLineTitle") : Loc.Format("Str_Proj_RemoveLinesTitle", lines.Count);
             TxtDeleteMessage.Text = lines.Count == 1
-                ? $"\"{lines[0].Description}\" ({lines[0].Total.ToMoney()}) will be removed from {Selected.Name}."
-                : $"{lines.Count} lines ({lines.Sum(l => l.Total).ToMoney()}) will be removed from {Selected.Name}.";
+                ? Loc.Format("Str_Proj_RemoveLineMsg", lines[0].Description, lines[0].Total.ToMoney(), Selected.Name)
+                : Loc.Format("Str_Proj_RemoveLinesMsg", lines.Count, lines.Sum(l => l.Total).ToMoney(), Selected.Name);
             TxtDeleteError.Visibility = Visibility.Collapsed;
             ShowOverlay(DeleteConfirmCard);
             FocusLater(BtnCancelDelete);
@@ -496,7 +496,7 @@ namespace CoinTrace.WPF.View
                         _projects.DeleteProject(p);
                         CloseOverlay();
                         Reload();
-                        TxtHeaderHint.Text = $"Removed \"{p.Name}\".";
+                        TxtHeaderHint.Text = Loc.Format("Str_Proj_Removed", p.Name);
                         return;
                     case List<ProjectLine> lines:
                         _projects.RemoveLines(project, lines);
@@ -507,7 +507,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                TxtDeleteError.Text = $"Couldn't remove: {ex.Message}";
+                TxtDeleteError.Text = Loc.Format("Str_Proj_CouldntRemove", ex.Message);
                 TxtDeleteError.Visibility = Visibility.Visible;
                 return;
             }
@@ -523,7 +523,7 @@ namespace CoinTrace.WPF.View
             TxtGoalName.Text = p.Name.Length > SavingsManager.MaxNameLength ? p.Name.Substring(0, SavingsManager.MaxNameLength) : p.Name;
             TxtGoalTarget.Text = p.GrandTotal.ToString("0.##", CultureInfo.CurrentCulture);
             DpGoalDate.SelectedDate = null;
-            TxtGoalSubtitle.Text = $"Save up the {p.GrandTotal.ToMoney()} for {p.Name}.";
+            TxtGoalSubtitle.Text = Loc.Format("Str_Proj_SaveUpFor", p.GrandTotal.ToMoney(), p.Name);
             ValidateGoal();
             ShowOverlay(GoalCard);
             FocusLater(TxtGoalName);
@@ -539,7 +539,7 @@ namespace CoinTrace.WPF.View
             BtnGoalConfirm.IsEnabled = false;
             if (!TryAmount(TxtGoalTarget.Text, out var target))
             {
-                SetMessage(TxtGoalValidation, "Target must be a valid amount.", true);
+                SetMessage(TxtGoalValidation, Loc.Get("Str_Proj_ValTarget"), true);
                 return null;
             }
             var details = new SavingsGoal { Name = TxtGoalName.Text, Type = SavingsGoalType.House, TargetAmount = target, TargetDate = DpGoalDate.SelectedDate?.Date };
@@ -548,9 +548,9 @@ namespace CoinTrace.WPF.View
             if (details.TargetDate.HasValue)
             {
                 int months = Math.Max(1, (details.TargetDate.Value.Year - DateTime.Today.Year) * 12 + details.TargetDate.Value.Month - DateTime.Today.Month);
-                SetMessage(TxtGoalValidation, $"About {(target / months).ToMoney()} a month for {months} month{(months == 1 ? "" : "s")}.", false);
+                SetMessage(TxtGoalValidation, Loc.Format(months == 1 ? "Str_Proj_AboutPerMonthOne" : "Str_Proj_AboutPerMonthMany", (target / months).ToMoney(), months), false);
             }
-            else SetMessage(TxtGoalValidation, "Pick a date to see how much to save each month (optional).", false);
+            else SetMessage(TxtGoalValidation, Loc.Get("Str_Proj_PickDateHint"), false);
             BtnGoalConfirm.IsEnabled = true;
             return details;
         }
@@ -568,11 +568,11 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                SetMessage(TxtGoalValidation, $"Couldn't save: {ex.Message}", true);
+                SetMessage(TxtGoalValidation, Loc.Format("Str_Proj_CouldntSave", ex.Message), true);
                 return;
             }
             CloseOverlay();
-            TxtHeaderHint.Text = $"Savings goal \"{details.Name.Trim()}\" created ({details.TargetAmount.ToMoney()}) - see the Savings page.";
+            TxtHeaderHint.Text = Loc.Format("Str_Proj_GoalCreated", details.Name.Trim(), details.TargetAmount.ToMoney());
         }
 
         // ================================================================ export
@@ -589,10 +589,10 @@ namespace CoinTrace.WPF.View
         {
             if (Selected != null) return ProjectQuote.Build(Selected);
 
-            var doc = new ExportDocument { Title = "Projects", Subtitle = Fmt.Date(DateTime.Today) };
-            var s = doc.AddSection("All projects");
-            s.AddColumn("No.", ExportKind.Text, 0.8).AddColumn("Project", ExportKind.Text, 2).AddColumn("Client", ExportKind.Text, 1.5)
-             .AddColumn("Lines", ExportKind.Number, 0.6).AddColumn("Total", ExportKind.Money, 1.2);
+            var doc = new ExportDocument { Title = Loc.Get("Str_Proj_ExpProjects"), Subtitle = Fmt.Date(DateTime.Today) };
+            var s = doc.AddSection(Loc.Get("Str_Proj_ExpAllProjects"));
+            s.AddColumn(Loc.Get("Str_Proj_ExpNo"), ExportKind.Text, 0.8).AddColumn(Loc.Get("Str_Proj_Project"), ExportKind.Text, 2).AddColumn(Loc.Get("Str_Proj_Client"), ExportKind.Text, 1.5)
+             .AddColumn(Loc.Get("Str_Proj_ExpLines"), ExportKind.Number, 0.6).AddColumn(Loc.Get("Str_Proj_ExpTotal"), ExportKind.Money, 1.2);
             foreach (var p in _projects.Projects)
                 s.AddRow(p.DisplayId, p.Name, p.Client, p.LineCount, p.GrandTotal);
             return doc;

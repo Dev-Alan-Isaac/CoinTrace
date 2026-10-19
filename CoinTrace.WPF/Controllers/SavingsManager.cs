@@ -420,12 +420,12 @@ namespace CoinTrace.WPF.Services
             switch (i.Error)
             {
                 case SavingsError.None: return null;
-                case SavingsError.NothingToSave: return "Nothing to save.";
-                case SavingsError.NameRequired: return "Give the goal a name, e.g. \"Japan trip\" or \"Emergency fund\".";
-                case SavingsError.NameTooLong: return $"Name can be at most {i.Arg1} characters.";
-                case SavingsError.TargetRequired: return "Target amount must be more than 0.";
-                case SavingsError.DatePast: return "The target date can't be in the past.";
-                case SavingsError.NotesTooLong: return $"Notes can be at most {i.Arg1} characters.";
+                case SavingsError.NothingToSave: return Loc.Get("Str_SavVal_NothingToSave");
+                case SavingsError.NameRequired: return Loc.Get("Str_SavVal_NameRequired");
+                case SavingsError.NameTooLong: return Loc.Format("Str_SavVal_NameTooLong", i.Arg1);
+                case SavingsError.TargetRequired: return Loc.Get("Str_SavVal_TargetRequired");
+                case SavingsError.DatePast: return Loc.Get("Str_SavVal_DatePast");
+                case SavingsError.NotesTooLong: return Loc.Format("Str_SavVal_NotesTooLong", i.Arg1);
                 case SavingsError.PickGoal: return "Pick a goal.";
                 case SavingsError.AmountRequired: return "Amount must be more than 0.";
                 case SavingsError.DateMissing: return "Pick the date.";

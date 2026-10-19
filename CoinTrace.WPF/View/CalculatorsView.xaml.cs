@@ -29,10 +29,20 @@ namespace CoinTrace.WPF.View
         /// <summary>The project the Projects page should select next time it's shown.</summary>
         public static int PendingProjectId { get; set; }
 
+        /// <summary>Which calculator page <see cref="Calculators"/> opens (default: Home &amp; Construction).</summary>
+        public static CalcGroup CalculatorGroup { get; private set; } = CalcGroup.HomeConstruction;
+
         public static void Go(string page, int projectId = 0)
         {
             if (projectId > 0) PendingProjectId = projectId;
+            if (page == Calculators) CalculatorGroup = CalcGroup.HomeConstruction;
             Requested?.Invoke(page);
+        }
+
+        public static void GoCalculators(CalcGroup group)
+        {
+            CalculatorGroup = group;
+            Requested?.Invoke(Calculators);
         }
     }
 
@@ -56,7 +66,10 @@ namespace CoinTrace.WPF.View
         // Per calculator: the values in metric, and whether the user changed any.
         private readonly Dictionary<string, CalcValues> _memory = new Dictionary<string, CalcValues>();
         private readonly HashSet<string> _edited = new HashSet<string>();
-        private static string _lastCalcId = "tile";
+        private static readonly Dictionary<CalcGroup, string> LastCalcIds = new Dictionary<CalcGroup, string>();
+
+        private readonly CalcGroup _group;
+        private readonly ListCollectionView _list;   // this page's calculators only (own view: pages must not share filters)
 
         // Input key -> its row (for show/hide) and its editor.
         private readonly Dictionary<string, FrameworkElement> _rows = new Dictionary<string, FrameworkElement>();
@@ -71,13 +84,16 @@ namespace CoinTrace.WPF.View
             public override string ToString() => Label;
         }
 
-        public CalculatorsView()
+        public CalculatorsView(CalcGroup group)
         {
             InitializeComponent();
+            _group = group;
 
-            var view = CollectionViewSource.GetDefaultView(CalcCatalog.All);
-            view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(Calculator.GroupLabel)));
-            ListCalcs.ItemsSource = view;
+            if (Enum.TryParse(CalcCatalog.GroupIcon(group), out MaterialDesignThemes.Wpf.PackIconKind icon))
+                IconPage.Kind = icon;
+
+            _list = new ListCollectionView(CalcCatalog.ByGroup(group).ToList());
+            ListCalcs.ItemsSource = _list;
 
             _building = true;
             (Units.Imperial ? RbImperial : RbMetric).IsChecked = true;
@@ -85,11 +101,23 @@ namespace CoinTrace.WPF.View
 
             Loaded += (s, e) =>
             {
+                ApplyGroupText();
                 if (ListCalcs.SelectedItem == null)
-                    ListCalcs.SelectedItem = CalcCatalog.Find(_lastCalcId) ?? CalcCatalog.All[0];
+                {
+                    var first = CalcCatalog.ByGroup(_group).First();
+                    ListCalcs.SelectedItem = (LastCalcIds.TryGetValue(_group, out var id) ? CalcCatalog.Find(id) : null) ?? first;
+                }
                 else
                     Recompute();   // currency / records may have changed on another page
             };
+        }
+
+        /// <summary>Page title, subtitle and list label in the current language (re-read each time the page is shown).</summary>
+        private void ApplyGroupText()
+        {
+            TxtPageTitle.Text = CalcCatalog.GroupLabel(_group);
+            TxtPageSubtitle.Text = CalcCatalog.GroupSubtitle(_group);
+            TxtListLabel.Text = CalcCatalog.GroupLabel(_group).ToUpperInvariant();
         }
 
         private static Brush Frozen(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
@@ -100,7 +128,7 @@ namespace CoinTrace.WPF.View
         {
             var q = (TxtSearch.Text ?? string.Empty).Trim();
             TxtSearchPlaceholder.Visibility = q.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-            var view = CollectionViewSource.GetDefaultView(CalcCatalog.All);
+            var view = _list;
             view.Filter = q.Length == 0 ? null : new Predicate<object>(o =>
             {
                 var c = (Calculator)o;
@@ -122,7 +150,7 @@ namespace CoinTrace.WPF.View
             if (ListCalcs.SelectedItem is Calculator calc && calc != _calc)
             {
                 _calc = calc;
-                _lastCalcId = calc.Id;
+                LastCalcIds[_group] = calc.Id;
                 BuildForm();
             }
         }
@@ -150,8 +178,8 @@ namespace CoinTrace.WPF.View
                 _memory.Remove(id);
             BuildForm();
             TxtHeaderHint.Text = Units.Imperial
-                ? "Imperial units: feet, square feet, cubic yards, pounds, US gallons, miles."
-                : "Metric units: meters, square meters, cubic meters, kilograms, liters, kilometers.";
+                ? Loc.Get("Str_CalcUi_ImperialHint")
+                : Loc.Get("Str_CalcUi_MetricHint");
         }
 
         // ================================================================ form
@@ -313,9 +341,9 @@ namespace CoinTrace.WPF.View
             foreach (var input in _calc.Inputs)
             {
                 if (!input.IsVisible(values) || !(_editors.TryGetValue(input.Key, out var editor) && editor is TextBox box)) continue;
-                if (!TryNumber(box.Text, out var shown)) return $"Enter a number for \"{input.Label}\".";
-                if (shown < input.Min) return $"\"{input.Label}\" can't be below {Units.Number(input.Min)}.";
-                if (shown > input.Max) return $"\"{input.Label}\" can be at most {Units.Number(input.Max)}{(input.Qty == Qty.Percent ? "%" : string.Empty)}.";
+                if (!TryNumber(box.Text, out var shown)) return Loc.Format("Str_CalcUi_EnterNumber", input.Label);
+                if (shown < input.Min) return Loc.Format("Str_CalcUi_BelowMin", input.Label, Units.Number(input.Min));
+                if (shown > input.Max) return Loc.Format("Str_CalcUi_AboveMax", input.Label, Units.Number(input.Max) + (input.Qty == Qty.Percent ? "%" : string.Empty));
             }
             return null;
         }
@@ -340,12 +368,12 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                TxtHeaderHint.Text = $"Couldn't read your records: {ex.Message}";
+                TxtHeaderHint.Text = Loc.Format("Str_CalcUi_ReadRecordsFailed", ex.Message);
                 return;
             }
             if (mine == null)
             {
-                TxtHeaderHint.Text = "No income, paid bills or savings in the last 3 full months yet - enter the numbers yourself.";
+                TxtHeaderHint.Text = Loc.Get("Str_CalcUi_NoRecords");
                 return;
             }
             var values = Values;
@@ -353,7 +381,7 @@ namespace CoinTrace.WPF.View
             _edited.Add(_calc.Id);
             BuildForm();
             var end = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-            TxtHeaderHint.Text = $"Monthly averages from your records, {end.AddMonths(-3):MMM} to {end.AddMonths(-1):MMM yyyy} (income + loan payments received; paid bills; savings and debt payments).";
+            TxtHeaderHint.Text = Loc.Format("Str_CalcUi_MonthlyAverages", end.AddMonths(-3).ToString("MMM"), end.AddMonths(-1).ToString("MMM yyyy"));
         }
 
         // ================================================================ results
@@ -382,7 +410,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                ShowWarning($"Couldn't work that out: {ex.Message}");
+                ShowWarning(Loc.Format("Str_CalcUi_CouldntWorkOut", ex.Message));
                 ShowActions(null);
                 return;
             }
@@ -468,7 +496,7 @@ namespace CoinTrace.WPF.View
             BtnAddToProject.Visibility = lines ? Visibility.Visible : Visibility.Collapsed;
             BtnAddDebt.Visibility = o?.Debt != null && o.Debt.Balance > 0m ? Visibility.Visible : Visibility.Collapsed;
             BtnCreateGoal.Visibility = o?.Goal != null && o.Goal.Target > 0m ? Visibility.Visible : Visibility.Collapsed;
-            LblCreateGoal.Text = o?.Goal != null ? $"Save for: {o.Goal.Name}" : "Create savings goal";
+            LblCreateGoal.Text = o?.Goal != null ? Loc.Format("Str_CalcUi_SaveFor", o.Goal.Name) : Loc.Get("Str_CalcUi_CreateSavingsGoal");
         }
 
         private void ShowDone(string text, bool openProjects)
@@ -553,9 +581,9 @@ namespace CoinTrace.WPF.View
             if (_output == null || _output.ProjectLines.Count == 0) return;
             var projects = ProjectManager.Instance;
             try { projects.EnsureLoaded(); }
-            catch (Exception ex) { ShowDone($"Couldn't open your projects: {ex.Message}", false); return; }
+            catch (Exception ex) { ShowDone(Loc.Format("Str_CalcUi_CouldntOpenProjects", ex.Message), false); return; }
 
-            var choices = new List<ProjectChoice> { new ProjectChoice { Label = "+ New project..." } };
+            var choices = new List<ProjectChoice> { new ProjectChoice { Label = Loc.Get("Str_CalcUi_NewProjectChoice") } };
             choices.AddRange(projects.Projects.OrderByDescending(p => p.UpdatedAt).ThenByDescending(p => p.Id)
                 .Select(p => new ProjectChoice { Project = p, Label = $"{p.Name} ({p.GrandTotal.ToMoney()})" }));
             CmbProject.ItemsSource = choices;
@@ -565,7 +593,7 @@ namespace CoinTrace.WPF.View
 
             ListAddLines.ItemsSource = _output.ProjectLines;
             decimal total = _output.ProjectLines.Sum(l => l.Total);
-            TxtProjectSubtitle.Text = $"{_output.ProjectLines.Count} line{(_output.ProjectLines.Count == 1 ? "" : "s")} from {_calc.Name} · {total.ToMoney()}";
+            TxtProjectSubtitle.Text = Loc.Format(_output.ProjectLines.Count == 1 ? "Str_CalcUi_LinesFromOne" : "Str_CalcUi_LinesFromMany", _output.ProjectLines.Count, _calc.Name, total.ToMoney());
             ValidateProjectChoice();
             ShowOverlay(ProjectCard);
             FocusLater(((ProjectChoice)CmbProject.SelectedItem).Project == null ? (IInputElement)TxtNewProjectName : CmbProject);
@@ -581,18 +609,18 @@ namespace CoinTrace.WPF.View
             var choice = CmbProject.SelectedItem as ProjectChoice;
             bool isNew = choice != null && choice.Project == null;
             PanelNewProject.Visibility = isNew ? Visibility.Visible : Visibility.Collapsed;
-            BtnProjectConfirm.Content = isNew ? "Create and add" : "Add";
+            BtnProjectConfirm.Content = isNew ? Loc.Get("Str_CalcUi_CreateAndAdd") : Loc.Get("Str_CalcUi_Add");
             BtnProjectConfirm.IsEnabled = false;
-            if (choice == null) { SetMessage(TxtProjectValidation, "Pick a project.", false); return false; }
+            if (choice == null) { SetMessage(TxtProjectValidation, Loc.Get("Str_CalcUi_PickProject"), false); return false; }
             if (isNew)
             {
                 var error = ProjectManager.Instance.ValidateProject(new Project { Name = TxtNewProjectName.Text });
                 if (error != null) { SetMessage(TxtProjectValidation, error, TxtNewProjectName.Text.Trim().Length > 0); return false; }
-                SetMessage(TxtProjectValidation, "A new project is created with these lines. Add contingency, tax and labor on the Projects page.", false);
+                SetMessage(TxtProjectValidation, Loc.Get("Str_CalcUi_NewProjectNote"), false);
             }
             else
             {
-                SetMessage(TxtProjectValidation, $"{choice.Project.Name} has {choice.Project.LineCount} line{(choice.Project.LineCount == 1 ? "" : "s")} so far.", false);
+                SetMessage(TxtProjectValidation, Loc.Format(choice.Project.LineCount == 1 ? "Str_CalcUi_HasLinesOne" : "Str_CalcUi_HasLinesMany", choice.Project.Name, choice.Project.LineCount), false);
             }
             BtnProjectConfirm.IsEnabled = true;
             return true;
@@ -612,11 +640,11 @@ namespace CoinTrace.WPF.View
                 var added = projects.AddLines(target, ProjectManager.FromSuggestions(_output.ProjectLines, _calc.Name));
                 _lastProjectId = target.Id;
                 CloseOverlay();
-                ShowDone($"Added {added.Count} line{(added.Count == 1 ? "" : "s")} to \"{target.Name}\" - project total now {target.GrandTotal.ToMoney()}.", true);
+                ShowDone(Loc.Format(added.Count == 1 ? "Str_CalcUi_AddedLinesOne" : "Str_CalcUi_AddedLinesMany", added.Count, target.Name, target.GrandTotal.ToMoney()), true);
             }
             catch (Exception ex)
             {
-                SetMessage(TxtProjectValidation, $"Couldn't save: {ex.Message}", true);
+                SetMessage(TxtProjectValidation, Loc.Format("Str_Proj_CouldntSave", ex.Message), true);
             }
         }
 
@@ -632,8 +660,8 @@ namespace CoinTrace.WPF.View
             TxtDebtRate.Text = d.InterestRate > 0m ? AmountText(d.InterestRate) : string.Empty;
             TxtDebtMinimum.Text = d.MinimumPayment > 0m ? AmountText(d.MinimumPayment) : string.Empty;
             TxtDebtSubtitle.Text = d.InterestRate == 0m && d.Kind == DebtKind.PersonalLoan
-                ? "The balance includes all the add-on interest, so the yearly rate is 0 here."
-                : "Once you've taken the loan, track it and its payments on the Debts page.";
+                ? Loc.Get("Str_CalcUi_DebtAddOnNote")
+                : Loc.Get("Str_CalcUi_DebtTrackNote");
             ValidateDebt();
             ShowOverlay(DebtCard);
             FocusLater(TxtDebtName);
@@ -649,7 +677,7 @@ namespace CoinTrace.WPF.View
             BtnDebtConfirm.IsEnabled = false;
             if (!TryAmount(TxtDebtBalance.Text, out var balance) || !TryAmount(TxtDebtRate.Text, out var rate) || !TryAmount(TxtDebtMinimum.Text, out var minimum))
             {
-                SetMessage(TxtDebtValidation, "Amounts must be valid numbers (0 or more).", true);
+                SetMessage(TxtDebtValidation, Loc.Get("Str_CalcUi_ValAmounts"), true);
                 return null;
             }
             var details = new Debt
@@ -665,8 +693,8 @@ namespace CoinTrace.WPF.View
             };
             var error = DebtManager.Instance.ValidateDebt(details);
             if (error != null) { SetMessage(TxtDebtValidation, error, true); return null; }
-            if (balance <= 0m) { SetMessage(TxtDebtValidation, "Enter the balance owed.", true); return null; }
-            SetMessage(TxtDebtValidation, $"Adds {balance.ToMoney()} to what you owe, with payments due around day {details.DueDay} each month.", false);
+            if (balance <= 0m) { SetMessage(TxtDebtValidation, Loc.Get("Str_CalcUi_ValBalance"), true); return null; }
+            SetMessage(TxtDebtValidation, Loc.Format("Str_CalcUi_DebtPreview", balance.ToMoney(), details.DueDay), false);
             BtnDebtConfirm.IsEnabled = true;
             return details;
         }
@@ -684,11 +712,11 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                SetMessage(TxtDebtValidation, $"Couldn't save: {ex.Message}", true);
+                SetMessage(TxtDebtValidation, Loc.Format("Str_Proj_CouldntSave", ex.Message), true);
                 return;
             }
             CloseOverlay();
-            ShowDone($"\"{details.Name.Trim()}\" added to Debts ({details.OpeningBalance.ToMoney()}).", false);
+            ShowDone(Loc.Format("Str_CalcUi_DebtAdded", details.Name.Trim(), details.OpeningBalance.ToMoney()), false);
         }
 
         // ================================================================ savings goal
@@ -700,7 +728,7 @@ namespace CoinTrace.WPF.View
             TxtGoalName.Text = g.Name;
             TxtGoalTarget.Text = AmountText(g.Target);
             DpGoalDate.SelectedDate = g.TargetDate;
-            TxtGoalSubtitle.Text = "Track what you put aside for it on the Savings page.";
+            TxtGoalSubtitle.Text = Loc.Get("Str_CalcUi_GoalTrackNote");
             ValidateGoal();
             ShowOverlay(GoalCard);
             FocusLater(TxtGoalName);
@@ -716,7 +744,7 @@ namespace CoinTrace.WPF.View
             BtnGoalConfirm.IsEnabled = false;
             if (!TryAmount(TxtGoalTarget.Text, out var target))
             {
-                SetMessage(TxtGoalValidation, "Target must be a valid amount.", true);
+                SetMessage(TxtGoalValidation, Loc.Get("Str_Proj_ValTarget"), true);
                 return null;
             }
             var details = new SavingsGoal
@@ -731,9 +759,9 @@ namespace CoinTrace.WPF.View
             if (details.TargetDate.HasValue)
             {
                 int months = Math.Max(1, (details.TargetDate.Value.Year - DateTime.Today.Year) * 12 + details.TargetDate.Value.Month - DateTime.Today.Month);
-                SetMessage(TxtGoalValidation, $"About {(target / months).ToMoney()} a month for {months} month{(months == 1 ? "" : "s")}.", false);
+                SetMessage(TxtGoalValidation, Loc.Format(months == 1 ? "Str_Proj_AboutPerMonthOne" : "Str_Proj_AboutPerMonthMany", (target / months).ToMoney(), months), false);
             }
-            else SetMessage(TxtGoalValidation, "Pick a date to see how much to save each month (optional).", false);
+            else SetMessage(TxtGoalValidation, Loc.Get("Str_Proj_PickDateHint"), false);
             BtnGoalConfirm.IsEnabled = true;
             return details;
         }
@@ -751,11 +779,11 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                SetMessage(TxtGoalValidation, $"Couldn't save: {ex.Message}", true);
+                SetMessage(TxtGoalValidation, Loc.Format("Str_Proj_CouldntSave", ex.Message), true);
                 return;
             }
             CloseOverlay();
-            ShowDone($"Savings goal \"{details.Name.Trim()}\" created ({details.TargetAmount.ToMoney()}).", false);
+            ShowDone(Loc.Format("Str_CalcUi_GoalCreated", details.Name.Trim(), details.TargetAmount.ToMoney()), false);
         }
 
         // ================================================================ export
@@ -764,36 +792,36 @@ namespace CoinTrace.WPF.View
 
         private ExportDocument BuildExport()
         {
-            var doc = new ExportDocument { Title = _calc?.Name ?? "Calculator", Subtitle = $"{Fmt.Date(DateTime.Today)} · {(Units.Imperial ? "Imperial" : "Metric")} units", Portrait = true };
+            var doc = new ExportDocument { Title = _calc?.Name ?? Loc.Get("Str_CalcUi_ExpCalculator"), Subtitle = $"{Fmt.Date(DateTime.Today)} · {Loc.Get(Units.Imperial ? "Str_CalcUi_ExpImperial" : "Str_CalcUi_ExpMetric")}", Portrait = true };
             if (_calc == null) return doc;
             var values = Values;
-            var inputs = doc.AddSection("Inputs");
+            var inputs = doc.AddSection(Loc.Get("Str_CalcUi_ExpInputs"));
             foreach (var input in _calc.Inputs.Where(i => i.IsVisible(values)))
             {
                 string text;
-                if (input.Qty == Qty.Toggle) text = values.On(input.Key) ? "Yes" : "No";
+                if (input.Qty == Qty.Toggle) text = values.On(input.Key) ? Loc.Get("Str_CalcUi_Yes") : Loc.Get("Str_CalcUi_No");
                 else if (input.Qty == Qty.Choice) text = input.Choices[Math.Max(0, Math.Min(input.Choices.Length - 1, values.Choice(input.Key)))];
                 else text = Units.Format(values[input.Key], input.Qty);
                 inputs.AddFact(input.Label, text);
             }
 
             var o = _output ?? _calc.Compute(values);
-            var results = doc.AddSection("Results");
+            var results = doc.AddSection(Loc.Get("Str_CalcUi_ExpResults"));
             foreach (var line in o.Lines)
                 results.AddFact(line.Label, string.IsNullOrEmpty(line.Note) ? line.Text : $"{line.Text} ({line.Note})");
             if (!string.IsNullOrEmpty(o.Summary) || !string.IsNullOrEmpty(o.Warning))
             {
-                var notes = doc.AddSection("Notes");
+                var notes = doc.AddSection(Loc.Get("Str_ProjQuote_Notes"));
                 if (!string.IsNullOrEmpty(o.Summary)) notes.AddText(o.Summary);
                 if (!string.IsNullOrEmpty(o.Warning)) notes.AddText(o.Warning);
             }
             if (o.ProjectLines.Count > 0)
             {
-                var items = doc.AddSection("Items");
-                items.AddColumn("Item", ExportKind.Text, 3).AddColumn("Qty", ExportKind.Number, 0.8).AddColumn("Unit", ExportKind.Text, 0.8)
-                     .AddColumn("Unit cost", ExportKind.Money, 1.2).AddColumn("Amount", ExportKind.Money, 1.3);
+                var items = doc.AddSection(Loc.Get("Str_ProjQuote_Items"));
+                items.AddColumn(Loc.Get("Str_Proj_Item"), ExportKind.Text, 3).AddColumn(Loc.Get("Str_Proj_Qty"), ExportKind.Number, 0.8).AddColumn(Loc.Get("Str_Proj_Unit"), ExportKind.Text, 0.8)
+                     .AddColumn(Loc.Get("Str_Proj_UnitCost"), ExportKind.Money, 1.2).AddColumn(Loc.Get("Str_Proj_Amount"), ExportKind.Money, 1.3);
                 foreach (var l in o.ProjectLines) items.AddRow(l.Description, (decimal)l.Quantity, l.Unit, l.UnitCost, l.Total);
-                items.Totals = new object[] { "Total", null, null, null, o.ProjectLines.Sum(l => l.Total) };
+                items.Totals = new object[] { Loc.Get("Str_Proj_ExpTotal"), null, null, null, o.ProjectLines.Sum(l => l.Total) };
             }
             return doc;
         }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using CoinTrace.WPF.Models;
@@ -104,11 +104,11 @@ namespace CoinTrace.WPF.Services
         {
             switch (frequency)
             {
-                case PaymentFrequency.TwiceAMonth: return "twice a month";
-                case PaymentFrequency.EveryTwoWeeks: return "every 2 weeks";
-                case PaymentFrequency.Weekly: return plural ? "weekly" : "weekly";
-                case PaymentFrequency.Daily: return "daily";
-                default: return "monthly";
+                case PaymentFrequency.TwiceAMonth: return Loc.Get("Str_Sched_TwiceAMonth");
+                case PaymentFrequency.EveryTwoWeeks: return Loc.Get("Str_Sched_EveryTwoWeeks");
+                case PaymentFrequency.Weekly: return Loc.Get("Str_Sched_Weekly");
+                case PaymentFrequency.Daily: return Loc.Get("Str_Sched_Daily");
+                default: return Loc.Get("Str_Sched_Monthly");
             }
         }
 
@@ -116,21 +116,21 @@ namespace CoinTrace.WPF.Services
         public static string DescribePlan(Loan loan)
         {
             if (loan == null || !loan.HasInstallments || !loan.FirstDueDate.HasValue)
-                return loan?.EndDate.HasValue == true ? $"One payment, due {Fmt.Date(loan.EndDate.Value)}" : "One payment, no due date";
+                return loan?.EndDate.HasValue == true ? Loc.Format("Str_Sched_OnePaymentDue", Fmt.Date(loan.EndDate.Value)) : Loc.Get("Str_Sched_OnePaymentNoDue");
 
             var amounts = SplitAmount(loan.TotalDue, loan.InstallmentCount);
             string each = amounts.Distinct().Count() == 1
                 ? Fmt.Money(amounts[0])
-                : $"{Fmt.Money(amounts[0])} (last {Fmt.Money(amounts[amounts.Length - 1])})";
+                : Loc.Format("Str_Sched_EachLast", Fmt.Money(amounts[0]), Fmt.Money(amounts[amounts.Length - 1]));
 
             switch (loan.Frequency)
             {
                 case PaymentFrequency.Monthly:
                 case PaymentFrequency.Weekly:
                 case PaymentFrequency.Daily:
-                    return $"{loan.InstallmentCount} {FrequencyLabel(loan.Frequency)} payments of {each}";
+                    return Loc.Format("Str_Sched_PlanRegular", loan.InstallmentCount, FrequencyLabel(loan.Frequency), each);
                 default:
-                    return $"{loan.InstallmentCount} payments of {each}, {FrequencyLabel(loan.Frequency)}";
+                    return Loc.Format("Str_Sched_PlanIrregular", loan.InstallmentCount, each, FrequencyLabel(loan.Frequency));
             }
         }
 
@@ -286,16 +286,16 @@ namespace CoinTrace.WPF.Services
             today = today.Date;
 
             string name = FirstName(loan.Borrower?.Name);
-            string hi = string.IsNullOrEmpty(name) ? "Hi" : $"Hi {name}";
-            string loanName = string.IsNullOrWhiteSpace(loan.Name) ? "your loan" : loan.Name.Trim();
+            string hi = string.IsNullOrEmpty(name) ? Loc.Get("Str_Sched_Hi") : Loc.Format("Str_Sched_HiName", name);
+            string loanName = string.IsNullOrWhiteSpace(loan.Name) ? Loc.Get("Str_Sched_YourLoan") : loan.Name.Trim();
 
             var schedule = loan.Schedule ?? Build(loan, Enumerable.Empty<Deposit>(), today).Installments;
             var late = schedule.Where(i => i.IsLate).ToList();
             var next = schedule.FirstOrDefault(i => !i.IsPaid);
             if (next == null) return null;
 
-            string which = loan.HasInstallments ? $" ({next.Number} of {loan.InstallmentCount})" : string.Empty;
-            string total = $"Your remaining balance is {Fmt.Money(loan.Remaining)}.";
+            string which = loan.HasInstallments ? Loc.Format("Str_Sched_WhichOf", next.Number, loan.InstallmentCount) : string.Empty;
+            string total = Loc.Format("Str_Sched_RemainingBalance", Fmt.Money(loan.Remaining));
 
             if (late.Count > 0)
             {
@@ -303,30 +303,30 @@ namespace CoinTrace.WPF.Services
                 decimal fees = late.Sum(i => i.Fee);
                 var oldest = late[0];
                 string what = late.Count == 1
-                    ? $"your payment of {Fmt.Money(lateAmount)} for {loanName}{which} was due on {DayText(oldest.DueDate.Value, today)}"
-                    : $"{late.Count} payments for {loanName} are overdue, {Fmt.Money(lateAmount)} in total (the first was due on {DayText(oldest.DueDate.Value, today)})";
-                string fee = fees > 0m ? $" This includes {Fmt.Money(fees)} in late fees." : string.Empty;
+                    ? Loc.Format("Str_Sched_LateOne", Fmt.Money(lateAmount), loanName, which, DayText(oldest.DueDate.Value, today))
+                    : Loc.Format("Str_Sched_LateMany", late.Count, loanName, Fmt.Money(lateAmount), DayText(oldest.DueDate.Value, today));
+                string fee = fees > 0m ? Loc.Format("Str_Sched_IncludesFees", Fmt.Money(fees)) : string.Empty;
                 string feeWarning = fees <= 0m && loan.LateFee > 0m
-                    ? $" A late fee of {Fmt.Money(loan.LateFee)} applies after {Fmt.Date(oldest.DueDate.Value.AddDays(loan.LateFeeGraceDays))}."
+                    ? Loc.Format("Str_Sched_FeeAppliesAfter", Fmt.Money(loan.LateFee), Fmt.Date(oldest.DueDate.Value.AddDays(loan.LateFeeGraceDays)))
                     : string.Empty;
 
                 return tone == ReminderTone.Firm
-                    ? $"{hi}, {what} and hasn't been paid yet.{fee}{feeWarning} Please settle it as soon as possible, or let me know when you can pay. {total}"
-                    : $"{hi}, just a reminder that {what}.{fee}{feeWarning} Could you let me know when you can pay? {total} Thank you!";
+                    ? Loc.Format("Str_Sched_LateFirm", hi, what, fee, feeWarning, total)
+                    : Loc.Format("Str_Sched_LateFriendly", hi, what, fee, feeWarning, total);
             }
 
             if (!next.DueDate.HasValue)
-                return $"{hi}, just a reminder about {loanName}: {Fmt.Money(loan.Remaining)} is still to be paid. Thank you!";
+                return Loc.Format("Str_Sched_NoDueDate", hi, loanName, Fmt.Money(loan.Remaining));
 
             int days = (int)(next.DueDate.Value - today).TotalDays;
-            string when = days == 0 ? "today" : days == 1 ? "tomorrow" : $"on {DayText(next.DueDate.Value, today)}";
+            string when = days == 0 ? Loc.Get("Str_Sched_Today") : days == 1 ? Loc.Get("Str_Sched_Tomorrow") : Loc.Format("Str_Sched_OnDate", DayText(next.DueDate.Value, today));
             string feeNote = loan.LateFee > 0m
-                ? $" Please note a late fee of {Fmt.Money(loan.LateFee)} applies if it's more than {loan.LateFeeGraceDays} day{(loan.LateFeeGraceDays == 1 ? "" : "s")} late."
+                ? Loc.Format(loan.LateFeeGraceDays == 1 ? "Str_Sched_FeeNoteOne" : "Str_Sched_FeeNoteMany", Fmt.Money(loan.LateFee), loan.LateFeeGraceDays)
                 : string.Empty;
 
             return tone == ReminderTone.Firm
-                ? $"{hi}, your payment of {Fmt.Money(next.Left)} for {loanName}{which} is due {when}.{feeNote} Please make sure it's paid on time."
-                : $"{hi}, a friendly reminder that your payment of {Fmt.Money(next.Left)} for {loanName}{which} is due {when}.{feeNote} Thank you!";
+                ? Loc.Format("Str_Sched_DueFirm", hi, Fmt.Money(next.Left), loanName, which, when, feeNote)
+                : Loc.Format("Str_Sched_DueFriendly", hi, Fmt.Money(next.Left), loanName, which, when, feeNote);
         }
 
         /// <summary>"Oct 15" this year, "Oct 15, 2027" otherwise - reads naturally in a message whatever the date format setting.</summary>

@@ -1,4 +1,4 @@
-<UserControl
+﻿<UserControl
     x:Class="CoinTrace.WPF.View.ReminderCard"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -43,7 +43,7 @@
                         Kind="MessageTextOutline" />
                 </Border>
                 <StackPanel Grid.Column="1">
-                    <TextBlock Style="{StaticResource DialogTitle}" Text="Payment reminder" />
+                    <TextBlock Style="{StaticResource DialogTitle}" Text="{DynamicResource Str_Reminder_PaymentReminder}" />
                     <TextBlock x:Name="TxtReminderSubtitle" Style="{StaticResource DialogSubtitle}" />
                 </StackPanel>
                 <Button
@@ -55,7 +55,7 @@
                     Content="✕"
                     Foreground="{DynamicResource SidebarText}"
                     Style="{StaticResource NeutralIconButtonStyle}"
-                    ToolTip="Close (Esc)" />
+                    ToolTip="{DynamicResource Str_Reminder_CloseEsc}" />
             </Grid>
 
             <!--  Tone  -->
@@ -73,7 +73,7 @@
                     Style="{StaticResource ModeToggleButtonStyle}">
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="EmoticonHappyOutline" />
-                        <TextBlock VerticalAlignment="Center" Text="Friendly" />
+                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Reminder_Friendly}" />
                     </StackPanel>
                 </RadioButton>
                 <RadioButton
@@ -84,12 +84,12 @@
                     Style="{StaticResource ModeToggleButtonStyle}">
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="AlertCircleOutline" />
-                        <TextBlock VerticalAlignment="Center" Text="Firm" />
+                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Reminder_Firm}" />
                     </StackPanel>
                 </RadioButton>
             </Grid>
 
-            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="Message (you can edit it)" />
+            <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Reminder_MessageYouCanEditIt}" />
             <TextBox
                 x:Name="TxtMessage"
                 Height="140"
@@ -101,7 +101,7 @@
                 Margin="0,8,0,0"
                 FontSize="11.5"
                 Foreground="#16A34A"
-                Text="Copied - paste it into SMS, Messenger or Viber."
+                Text="{DynamicResource Str_Reminder_CopiedPasteItIntoSms}"
                 TextWrapping="Wrap"
                 Visibility="Collapsed" />
 
@@ -113,7 +113,7 @@
                     Width="90"
                     Margin="0,0,8,0"
                     Click="BtnClose_Click"
-                    Content="Close" />
+                    Content="{DynamicResource Str_Reminder_Close}" />
                 <Button
                     x:Name="BtnCopy"
                     MinWidth="130"
@@ -121,7 +121,7 @@
                     Style="{StaticResource PrimaryButtonStyle}">
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ContentCopy" />
-                        <TextBlock VerticalAlignment="Center" Text="Copy message" />
+                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Reminder_CopyMessage}" />
                     </StackPanel>
                 </Button>
             </StackPanel>

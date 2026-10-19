@@ -64,7 +64,7 @@ The left navigation is grouped:
 |---|---|
 | **Lending** | Borrowers, Loans, Deposits, Lending Report |
 | **Personal** | Income, Expenses, Savings, Accounts, Debts, Net Worth, Reports |
-| **Tools** | Calculators, Project Estimator |
+| **Tools** | Home & Construction, Loans & Money, Vehicles and Household calculators (one page each), Project Estimator |
 | **Options** | Settings |
 
 Other shell features:

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -26,9 +26,6 @@ namespace CoinTrace.WPF.View
         {
             InitializeComponent();
 
-            ChartMonthly.SeriesAName = "Spent";
-            ChartMonthly.SeriesBName = "Saved";
-
             Loaded += (s, e) => Refresh();
         }
 
@@ -49,6 +46,9 @@ namespace CoinTrace.WPF.View
             try { _savings.EnsureLoaded(); } catch (Exception ex) { loadError = ex.Message; }
             try { _deposits.EnsureLoaded(); } catch (Exception ex) { loadError = ex.Message; }
 
+            ChartMonthly.SeriesAName = Loc.Get("Str_PerReport_Spent");
+            ChartMonthly.SeriesBName = Loc.Get("Str_PerReport_Saved");
+
             var today = DateTime.Today;
             try { IncomeManager.Instance.EnsureLoaded(); } catch (Exception ex) { loadError = ex.Message; }
             var r = ReportCalculator.BuildPersonal(_expenses.Expenses, _savings.Entries, _savings.Goals, _deposits.Deposits, SelectedPeriod, today,
@@ -56,49 +56,49 @@ namespace CoinTrace.WPF.View
             _last = r;
 
             // ---- period
-            TxtPeriodHeading.Text = SelectedPeriod == ReportPeriod.AllTime ? "ALL TIME" : $"IN {r.Range.Label.ToUpperInvariant()}";
+            TxtPeriodHeading.Text = SelectedPeriod == ReportPeriod.AllTime ? Loc.Get("Str_PerReport_HeadingAll") : Loc.Format("Str_PerReport_HeadingIn", r.Range.Label.ToUpperInvariant());
             TxtRangeInfo.Text = loadError != null
-                ? $"Couldn't load all data: {loadError}"
+                ? Loc.Format("Str_PerReport_LoadFailed", loadError)
                 : r.Range.From.HasValue
                     ? $"{r.Range.From.ToDateText()} - {((r.Range.To > today ? today : r.Range.To)).ToDateText()}"
-                    : "Everything recorded so far";
+                    : Loc.Get("Str_PerReport_RangeAll");
 
             TxtSpent.Text = r.SpentInPeriod.ToMoney();
-            TxtSpentSub.Text = r.BillsPaidInPeriod == 1 ? "1 bill paid" : $"{r.BillsPaidInPeriod} bills paid";
+            TxtSpentSub.Text = r.BillsPaidInPeriod == 1 ? Loc.Get("Str_PerReport_BillPaidOne") : Loc.Format("Str_PerReport_BillsPaidMany", r.BillsPaidInPeriod);
 
             TxtSaved.Text = r.SavedInPeriod.ToSignedMoney();
-            TxtSavedSub.Text = r.SavedInPeriod < 0m ? "More withdrawn than added" : "Put into savings goals";
+            TxtSavedSub.Text = r.SavedInPeriod < 0m ? Loc.Get("Str_PerReport_MoreWithdrawn") : Loc.Get("Str_PerReport_PutIntoGoals");
 
             TxtCollected.Text = (r.IncomeInPeriod + r.CollectedInPeriod).ToMoney();
             TxtCollectedSub.Text = r.IncomeInPeriod > 0m
-                ? $"{r.IncomeInPeriod.ToMoney()} income + {r.CollectedInPeriod.ToMoney()} loan payments"
-                : "Loan payments received - add income on the Income page";
+                ? Loc.Format("Str_PerReport_IncomePlusLoans", r.IncomeInPeriod.ToMoney(), r.CollectedInPeriod.ToMoney())
+                : Loc.Get("Str_PerReport_LoansOnly");
 
             TxtLeftOver.Text = r.LeftOver.ToSignedMoney();
-            TxtLeftOverSub.Text = "Money in - spent - saved";
+            TxtLeftOverSub.Text = Loc.Get("Str_PerReport_LeftOverFormula");
 
             // ---- right now
             TxtOverdue.Text = r.OverdueAmount.ToMoney();
-            TxtOverdueSub.Text = r.OverdueBills == 0 ? "Nothing overdue" : r.OverdueBills == 1 ? "1 bill past due" : $"{r.OverdueBills} bills past due";
+            TxtOverdueSub.Text = r.OverdueBills == 0 ? Loc.Get("Str_PerReport_NothingOverdue") : r.OverdueBills == 1 ? Loc.Get("Str_PerReport_PastDueOne") : Loc.Format("Str_PerReport_PastDueMany", r.OverdueBills);
 
             int dueSoonCount = r.UpcomingBills.Count(b => b.Status != ExpenseStatus.Overdue);
             TxtDueSoon.Text = r.DueNext30Days.ToMoney();
-            TxtDueSoonSub.Text = dueSoonCount == 0 ? "Nothing coming up" : dueSoonCount == 1 ? "1 bill coming up" : $"{dueSoonCount} bills coming up";
+            TxtDueSoonSub.Text = dueSoonCount == 0 ? Loc.Get("Str_PerReport_NothingComing") : dueSoonCount == 1 ? Loc.Get("Str_PerReport_ComingOne") : Loc.Format("Str_PerReport_ComingMany", dueSoonCount);
 
             TxtTotalSaved.Text = r.TotalSaved.ToMoney();
             TxtTotalSavedSub.Text = r.TotalTarget > 0m
-                ? $"{Math.Min(100m, r.TotalSaved / r.TotalTarget * 100m):0.#}% of {r.TotalTarget.ToMoney()} in targets"
-                : "No savings goals yet";
+                ? Loc.Format("Str_PerReport_PercentOfTargets", Math.Min(100m, r.TotalSaved / r.TotalTarget * 100m).ToString("0.#"), r.TotalTarget.ToMoney())
+                : Loc.Get("Str_PerReport_NoGoalsShort");
 
-            TxtGoalsReached.Text = $"{r.GoalsReached} of {r.GoalCount}";
-            TxtGoalsReachedSub.Text = r.GoalCount == 0 ? "Add one on the Savings page" : "Savings goals at their target";
+            TxtGoalsReached.Text = Loc.Format("Str_PerReport_XofY", r.GoalsReached, r.GoalCount);
+            TxtGoalsReachedSub.Text = r.GoalCount == 0 ? Loc.Get("Str_PerReport_AddOneOnSavings") : Loc.Get("Str_PerReport_GoalsAtTarget");
 
             // ---- chart + lists
             ChartMonthly.SetData(r.Monthly);
-            TxtChartSub.Text = $"Last 12 months: {(r.Monthly.Sum(m => m.A)).ToMoney()} spent, {(r.Monthly.Sum(m => m.B)).ToMoney()} saved. Hover a month for exact amounts.";
+            TxtChartSub.Text = Loc.Format("Str_PerReport_ChartSub", (r.Monthly.Sum(m => m.A)).ToMoney(), (r.Monthly.Sum(m => m.B)).ToMoney());
 
             ListCategories.SetData(r.ByCategory);
-            TxtCategorySub.Text = r.SpentInPeriod > 0m ? $"{r.SpentInPeriod.ToMoney()} paid in this period." : "Paid in this period.";
+            TxtCategorySub.Text = r.SpentInPeriod > 0m ? Loc.Format("Str_PerReport_PaidAmount", r.SpentInPeriod.ToMoney()) : Loc.Get("Str_PerReport_PaidInThisPeriod");
 
             ListBills.ItemsSource = r.UpcomingBills;
             TxtBillsEmpty.Visibility = r.UpcomingBills.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -119,42 +119,42 @@ namespace CoinTrace.WPF.View
             var r = _last;
             var document = new ExportDocument
             {
-                Title = "Personal Report",
+                Title = Loc.Get("Str_PerReport_PersonalReport"),
                 Subtitle = $"{r.Range.Label}  ·  {TxtRangeInfo.Text}"
             };
 
-            document.AddSection(r.Range.Label)   // "September 2026", "2026", "Last 12 months", "All time"
-                .AddFact("Spent on bills", r.SpentInPeriod.ToMoney())
-                .AddFact("Saved", r.SavedInPeriod.ToSignedMoney())
-                .AddFact("Income", r.IncomeInPeriod.ToMoney())
-                .AddFact("Loan payments in", r.CollectedInPeriod.ToMoney())
-                .AddFact("Left over", r.LeftOver.ToSignedMoney());
+            document.AddSection(r.Range.Label)
+                .AddFact(Loc.Get("Str_PerReport_ExpSpentOnBills"), r.SpentInPeriod.ToMoney())
+                .AddFact(Loc.Get("Str_PerReport_Saved"), r.SavedInPeriod.ToSignedMoney())
+                .AddFact(Loc.Get("Str_PerReport_ExpIncome"), r.IncomeInPeriod.ToMoney())
+                .AddFact(Loc.Get("Str_PerReport_ExpLoanPaymentsIn"), r.CollectedInPeriod.ToMoney())
+                .AddFact(Loc.Get("Str_PerReport_LeftOver"), r.LeftOver.ToSignedMoney());
 
-            document.AddSection("Right now")
-                .AddFact("Overdue bills", r.OverdueAmount.ToMoney())
-                .AddFact("Due in 30 days", r.DueNext30Days.ToMoney())
-                .AddFact("Total saved", r.TotalSaved.ToMoney())
-                .AddFact("Goals reached", $"{r.GoalsReached} of {r.GoalCount}");
+            document.AddSection(Loc.Get("Str_PerReport_ExpRightNow"))
+                .AddFact(Loc.Get("Str_PerReport_OverdueBills"), r.OverdueAmount.ToMoney())
+                .AddFact(Loc.Get("Str_PerReport_ExpDueIn30"), r.DueNext30Days.ToMoney())
+                .AddFact(Loc.Get("Str_PerReport_TotalSaved"), r.TotalSaved.ToMoney())
+                .AddFact(Loc.Get("Str_PerReport_GoalsReached"), Loc.Format("Str_PerReport_XofY", r.GoalsReached, r.GoalCount));
 
-            var monthly = document.AddSection("Last 12 months");
-            monthly.AddColumn("Month", ExportKind.Text, 1.4).AddColumn("Spent", ExportKind.Money).AddColumn("Saved", ExportKind.Money);
+            var monthly = document.AddSection(Loc.Get("Str_PerReport_Last12Months"));
+            monthly.AddColumn(Loc.Get("Str_PerReport_ExpMonth"), ExportKind.Text, 1.4).AddColumn(Loc.Get("Str_PerReport_Spent"), ExportKind.Money).AddColumn(Loc.Get("Str_PerReport_Saved"), ExportKind.Money);
             foreach (var m in r.Monthly) monthly.AddRow(m.LongLabel, m.A, m.B);
-            monthly.Totals = new object[] { "Total", r.Monthly.Sum(m => m.A), r.Monthly.Sum(m => m.B) };
+            monthly.Totals = new object[] { Loc.Get("Str_PerReport_ExpTotal"), r.Monthly.Sum(m => m.A), r.Monthly.Sum(m => m.B) };
 
-            var categories = document.AddSection("Spending by category");
-            categories.AddColumn("Category", ExportKind.Text, 1.6).AddColumn("Details", ExportKind.Text, 1.4).AddColumn("Spent", ExportKind.Money).AddColumn("Share", ExportKind.Percent);
+            var categories = document.AddSection(Loc.Get("Str_PerReport_SpendingByCategory"));
+            categories.AddColumn(Loc.Get("Str_PerReport_ExpCategory"), ExportKind.Text, 1.6).AddColumn(Loc.Get("Str_PerReport_ExpDetails"), ExportKind.Text, 1.4).AddColumn(Loc.Get("Str_PerReport_Spent"), ExportKind.Money).AddColumn(Loc.Get("Str_PerReport_ExpShare"), ExportKind.Percent);
             foreach (var c in r.ByCategory) categories.AddRow(c.Label, c.Sub, c.Amount, c.Percent);
-            categories.Totals = new object[] { "Total", null, r.ByCategory.Sum(c => c.Amount), null };
+            categories.Totals = new object[] { Loc.Get("Str_PerReport_ExpTotal"), null, r.ByCategory.Sum(c => c.Amount), null };
 
-            var bills = document.AddSection("Bills coming up");
-            bills.AddColumn("Bill", ExportKind.Text, 1.6).AddColumn("Category", ExportKind.Text, 1.1).AddColumn("Amount", ExportKind.Money)
-                 .AddColumn("Due", ExportKind.Date).AddColumn("Status", ExportKind.Text, 0.9);
+            var bills = document.AddSection(Loc.Get("Str_PerReport_ExpBillsComing"));
+            bills.AddColumn(Loc.Get("Str_PerReport_ExpBill"), ExportKind.Text, 1.6).AddColumn(Loc.Get("Str_PerReport_ExpCategory"), ExportKind.Text, 1.1).AddColumn(Loc.Get("Str_PerReport_ExpAmount"), ExportKind.Money)
+                 .AddColumn(Loc.Get("Str_PerReport_ExpDue"), ExportKind.Date).AddColumn(Loc.Get("Str_PerReport_ExpStatus"), ExportKind.Text, 0.9);
             foreach (var b in r.UpcomingBills) bills.AddRow(b.Name, b.CategoryLabel, b.Amount, b.DueDate, b.StatusLabel);
-            bills.Totals = new object[] { "Total", null, r.UpcomingBills.Sum(b => b.Amount), null, null };
+            bills.Totals = new object[] { Loc.Get("Str_PerReport_ExpTotal"), null, r.UpcomingBills.Sum(b => b.Amount), null, null };
 
-            var goals = document.AddSection("Savings goals");
-            goals.AddColumn("Goal", ExportKind.Text, 1.6).AddColumn("Target", ExportKind.Money).AddColumn("Saved", ExportKind.Money)
-                 .AddColumn("Progress", ExportKind.Percent, 0.8).AddColumn("Status", ExportKind.Text, 0.9);
+            var goals = document.AddSection(Loc.Get("Str_PerReport_SavingsGoals"));
+            goals.AddColumn(Loc.Get("Str_PerReport_ExpGoal"), ExportKind.Text, 1.6).AddColumn(Loc.Get("Str_PerReport_ExpTarget"), ExportKind.Money).AddColumn(Loc.Get("Str_PerReport_Saved"), ExportKind.Money)
+                 .AddColumn(Loc.Get("Str_PerReport_ExpProgress"), ExportKind.Percent, 0.8).AddColumn(Loc.Get("Str_PerReport_ExpStatus"), ExportKind.Text, 0.9);
             foreach (var g in r.Goals) goals.AddRow(g.Name, g.TargetAmount, g.Saved, g.Percent, g.StatusLabel);
 
             return document;

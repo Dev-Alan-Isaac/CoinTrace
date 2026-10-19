@@ -1,5 +1,6 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Windows;
+using CoinTrace.WPF.Services;
 using UserControl = System.Windows.Controls.UserControl;
 
 namespace Smart_Tools.WPF.Views
@@ -22,10 +23,10 @@ namespace Smart_Tools.WPF.Views
         }
 
         private void BtnContactEmail_Click(object sender, RoutedEventArgs e) =>
-            SetContactStatus(OpenUrl($"mailto:{EmailAddress}") ? null : "Couldn't open your email app - no default mail client is configured.");
+            SetContactStatus(OpenUrl($"mailto:{EmailAddress}") ? null : Loc.Get("Str_Contact_NoMailClient"));
 
         private void BtnContactGitHub_Click(object sender, RoutedEventArgs e) =>
-            SetContactStatus(OpenUrl(GitHubUrl) ? null : "Couldn't open your browser to show the GitHub link.");
+            SetContactStatus(OpenUrl(GitHubUrl) ? null : Loc.Get("Str_Contact_NoBrowser"));
 
         private void SetContactStatus(string? message)
         {

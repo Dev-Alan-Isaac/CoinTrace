@@ -27,9 +27,6 @@ namespace CoinTrace.WPF.View
         {
             InitializeComponent();
 
-            ChartMonthly.SeriesAName = T("SeriesLent");
-            ChartMonthly.SeriesBName = T("SeriesCollected");
-
             Loaded += (s, e) => Refresh();
         }
 
@@ -53,6 +50,10 @@ namespace CoinTrace.WPF.View
             {
                 TxtRangeInfo.Text = T("LoadFailed", ex.Message);
             }
+
+            // Set here (not in the constructor) so they follow the current language.
+            ChartMonthly.SeriesAName = T("SeriesLent");
+            ChartMonthly.SeriesBName = T("SeriesCollected");
 
             _deposits.RefreshIfDayChanged();
             var today = DateTime.Today;

@@ -1,4 +1,4 @@
-<!--
+﻿<!--
     Dialog styles shared by the loan details panel and the reminder card
     (the same look as the Loans page dialogs). Merged by those controls with
     Source="DialogStyles.xaml".
@@ -119,7 +119,7 @@
                                 Width="30"
                                 Cursor="Hand"
                                 Focusable="False"
-                                ToolTip="Pick a date">
+                                ToolTip="{DynamicResource Str_Dialog_PickADate}">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
                                         <Border Background="Transparent">

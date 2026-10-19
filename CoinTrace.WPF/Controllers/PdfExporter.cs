@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -44,7 +44,7 @@ namespace CoinTrace.WPF.Services
             var fonts = new Fonts();
             var pdf = new PdfDocument();
             pdf.Info.Title = document.Title;
-            pdf.Info.Creator = "Coin Trace";
+            pdf.Info.Creator = Loc.Get("Str_Pdf_CoinTrace");
 
             var state = new PageState(pdf, fonts, document.Portrait);
             state.NewPage();
@@ -54,8 +54,8 @@ namespace CoinTrace.WPF.Services
             state.Gfx.DrawString(document.Title, fonts.Title, new XSolidBrush(Ink), Margin + 12, state.Y, XStringFormats.TopLeft);
             state.Y += 21;
             string subtitle = string.IsNullOrEmpty(document.Subtitle)
-                ? $"Generated {Fmt.Date(DateTime.Now)} {DateTime.Now:HH:mm}"
-                : $"{document.Subtitle}  ·  Generated {Fmt.Date(DateTime.Now)} {DateTime.Now:HH:mm}";
+                ? Loc.Format("Str_Pdf_Generated01Hh", Fmt.Date(DateTime.Now), DateTime.Now)
+                : Loc.Format("Str_Pdf_0Generated12", document.Subtitle, Fmt.Date(DateTime.Now), DateTime.Now);
             state.Gfx.DrawString(subtitle, fonts.Small, new XSolidBrush(Muted), Margin + 12, state.Y, XStringFormats.TopLeft);
             state.Y += 26;
 
@@ -167,7 +167,7 @@ namespace CoinTrace.WPF.Services
 
             if (section.Rows.Count == 0)
             {
-                state.Gfx.DrawString("Nothing to show.", state.Fonts.Body, new XSolidBrush(Muted), Margin + CellPadding, state.Y + 4, XStringFormats.TopLeft);
+                state.Gfx.DrawString(Loc.Get("Str_Pdf_NothingToShow"), state.Fonts.Body, new XSolidBrush(Muted), Margin + CellPadding, state.Y + 4, XStringFormats.TopLeft);
                 state.Y += RowHeight;
                 return;
             }
@@ -259,7 +259,7 @@ namespace CoinTrace.WPF.Services
                     double y = page.Height.Point - Margin + 6;
                     gfx.DrawLine(new XPen(Line, 0.6), Margin, y - 6, width - Margin, y - 6);
                     gfx.DrawString($"Coin Trace  ·  {title}", fonts.Small, new XSolidBrush(Muted), Margin, y, XStringFormats.TopLeft);
-                    var pageText = $"Page {i + 1} of {count}";
+                    var pageText = Loc.Format("Str_Pdf_Page0Of1", i + 1, count);
                     gfx.DrawString(pageText, fonts.Small, new XSolidBrush(Muted), width - Margin - gfx.MeasureString(pageText, fonts.Small).Width, y, XStringFormats.TopLeft);
                 }
             }
@@ -359,7 +359,7 @@ namespace CoinTrace.WPF.Services
                     var path = Path.Combine(FontsFolder, file);
                     if (File.Exists(path)) return File.ReadAllBytes(path);
                 }
-                throw new FileNotFoundException("No usable font found in " + FontsFolder + " (looked for Segoe UI and Arial).");
+                throw new FileNotFoundException(Loc.Get("Str_Pdf_NoUsableFontFound") + FontsFolder + Loc.Get("Str_Pdf_LookedForSegoeUi"));
             }
         }
     }
