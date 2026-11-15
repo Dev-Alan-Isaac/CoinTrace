@@ -43,6 +43,10 @@ namespace CoinTrace.WPF.View
         private string _autoName = string.Empty;
         private bool _settingName;
 
+        // Receipt chosen in the editor but not saved yet (a file path), or "remove the saved one".
+        private string _receiptSource;
+        private bool _removeReceipt;
+
         /// <summary>Default order: still-to-pay bills first (soonest due on top), then paid ones (latest first).</summary>
         private sealed class DueOrder : IComparer
         {
@@ -60,13 +64,7 @@ namespace CoinTrace.WPF.View
         {
             InitializeComponent();
 
-            GridMenu.Attach(DataGridExpenses, _ => new Control[]
-            {
-                GridMenu.FromButton(Loc.Get("Str_Common_Edit"), "PencilOutline", BtnEditExpense),
-                GridMenu.FromButton(TxtTogglePaid.Text, IconTogglePaid.Kind == PackIconKind.Undo ? "Undo" : "CheckCircleOutline", BtnTogglePaid),
-                GridMenu.Divider(),
-                GridMenu.FromButton(T("Remove"), "DeleteOutline", BtnDeleteExpense, "Del")
-            });
+            GridMenu.Attach(DataGridExpenses, BuildExpenseMenu);
 
             _view = new ListCollectionView(_expenses.Expenses) { Filter = item => ExpenseManager.Matches(item as Expense, CurrentFilter()), CustomSort = new DueOrder() };
             DataGridExpenses.ItemsSource = _view;
@@ -138,7 +136,15 @@ namespace CoinTrace.WPF.View
             ExpenseCategory? category = (CmbCategoryFilter.SelectedItem as ComboBoxItem)?.Tag is ExpenseCategory c ? c : null;
             Enum.TryParse(TagOf(CmbStatusFilter), out ExpenseStatusFilter status);
             Enum.TryParse(TagOf(CmbPeriodFilter), out ExpensePeriod period);
-            return new ExpenseFilter(TxtSearch.Text, category, status, period);
+            return new ExpenseFilter(TxtSearch.Text, category, status, period, DpFilterFrom.SelectedDate, DpFilterTo.SelectedDate);
+        }
+
+        /// <summary>Shows the From / To pickers only for the "Custom range" choice, then re-filters.</summary>
+        private void PeriodFilter_Changed(object sender, EventArgs e)
+        {
+            if (!_viewConstructed) return;
+            PanelCustomRange.Visibility = ((CmbPeriodFilter.SelectedItem as ComboBoxItem)?.Tag as string) == "Custom" ? Visibility.Visible : Visibility.Collapsed;
+            Filter_Changed(sender, e);
         }
 
         private void Filter_Changed(object sender, EventArgs e)
@@ -153,6 +159,8 @@ namespace CoinTrace.WPF.View
             CmbCategoryFilter.SelectedIndex = 0;
             CmbStatusFilter.SelectedIndex = 0;
             CmbPeriodFilter.SelectedIndex = 0;
+            DpFilterFrom.SelectedDate = null;
+            DpFilterTo.SelectedDate = null;
             TxtSearch.Focus();
         }
 
@@ -232,13 +240,114 @@ namespace CoinTrace.WPF.View
             }
         }
 
+        // ---------------------------------------------------------------- row menu and bulk actions
+
+        private IEnumerable<Control> BuildExpenseMenu(object row)
+        {
+            var selected = DataGridExpenses.SelectedItems.OfType<Expense>().ToList();
+
+            if (selected.Count > 1)
+            {
+                // Several rows: only what makes sense for all of them.
+                int unpaid = selected.Count(x => !x.IsPaid);
+                int paid = selected.Count - unpaid;
+                yield return GridMenu.Item(T("BulkMarkPaid", unpaid), "CheckCircleOutline", () => BulkMarkPaid(selected), enabled: unpaid > 0);
+                yield return GridMenu.Item(T("BulkMarkUnpaid", paid), "Undo", () => BulkMarkUnpaid(selected), enabled: paid > 0);
+                yield return GridMenu.Divider();
+                yield return GridMenu.Item(T("BulkDelete", selected.Count), "DeleteOutline", () => BulkDelete(selected), "Del");
+                yield break;
+            }
+
+            var expense = (Expense)row;
+            yield return GridMenu.FromButton(Loc.Get("Str_Common_Edit"), "PencilOutline", BtnEditExpense);
+            yield return GridMenu.Item(Loc.Get("Str_Common_Duplicate"), "ContentCopy", () => OpenEditor(null, expense));
+            yield return GridMenu.Item(T("ViewReceipt"), "ReceiptTextOutline", () => OpenReceipt(expense), enabled: expense.HasReceipt);
+            yield return GridMenu.FromButton(TxtTogglePaid.Text, IconTogglePaid.Kind == PackIconKind.Undo ? "Undo" : "CheckCircleOutline", BtnTogglePaid);
+            yield return GridMenu.Divider();
+            yield return GridMenu.FromButton(T("Remove"), "DeleteOutline", BtnDeleteExpense, "Del");
+        }
+
+        /// <summary>Marks every unpaid selected bill as paid today (a repeating bill creates its next one, as when paid one by one).</summary>
+        private void BulkMarkPaid(List<Expense> selected)
+        {
+            var done = new List<Expense>();
+            try
+            {
+                foreach (var x in selected.Where(x => !x.IsPaid))
+                {
+                    _expenses.MarkPaid(x, DateTime.Today);
+                    done.Add(x);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(T("CouldntUpdate", ex.Message), Loc.Get("Str_Nav_Expenses"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+
+            RefreshAll();
+            if (done.Count == 0) return;
+            TxtHeaderHint.Text = Loc.Format("Str_Undo_MarkedPaid", done.Count);
+            UndoService.Offer(Loc.Format("Str_Undo_MarkedPaid", done.Count), () =>
+            {
+                foreach (var x in done) _expenses.MarkUnpaid(x);   // (a next bill made by a repeating one is kept, as with the single undo)
+                RefreshAll();
+            });
+        }
+
+        private void BulkMarkUnpaid(List<Expense> selected)
+        {
+            try
+            {
+                foreach (var x in selected.Where(x => x.IsPaid)) _expenses.MarkUnpaid(x);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(T("CouldntUpdate", ex.Message), Loc.Get("Str_Nav_Expenses"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            RefreshAll();
+        }
+
+        /// <summary>Deletes the selected bills after one confirmation; the undo bar can bring them all back.</summary>
+        private void BulkDelete(List<Expense> selected)
+        {
+            if (MessageBox.Show(T("BulkDeleteMsg", selected.Count), Loc.Get("Str_Nav_Expenses"),
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+
+            var removed = new List<Expense>();
+            try
+            {
+                foreach (var x in selected)
+                {
+                    _expenses.Delete(x);
+                    removed.Add(x);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(T("CouldntRemove", ex.Message), Loc.Get("Str_Nav_Expenses"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+
+            RefreshAll();
+            if (removed.Count == 0) return;
+            UndoService.Offer(Loc.Format("Str_Undo_DeletedMany", removed.Count), () =>
+            {
+                foreach (var x in removed) _expenses.Add(x.Clone());
+                RefreshAll();
+            }, () =>
+            {
+                foreach (var x in removed) _expenses.DeleteReceiptFile(x.PhotoFile);
+            });
+        }
+
         private void UpdateSelectionState()
         {
-            var expense = DataGridExpenses.SelectedItem as Expense;
+            int selectedCount = DataGridExpenses.SelectedItems.Count;
+            var expense = selectedCount == 1 ? DataGridExpenses.SelectedItem as Expense : null;
             bool hasSelection = expense != null;
 
+            // Several rows: only Delete (and the right-click bulk menu) apply.
             BtnEditExpense.IsEnabled = hasSelection;
-            BtnDeleteExpense.IsEnabled = hasSelection;
+            BtnDeleteExpense.IsEnabled = selectedCount >= 1;
             BtnTogglePaid.IsEnabled = hasSelection;
 
             bool isPaid = expense?.IsPaid == true;
@@ -246,7 +355,9 @@ namespace CoinTrace.WPF.View
             IconTogglePaid.Kind = isPaid ? PackIconKind.Undo : PackIconKind.CheckCircleOutline;
             BtnTogglePaid.ToolTip = isPaid ? T("MarkUnpaidTip") : T("MarkPaidTip");
 
-            if (!hasSelection)
+            if (selectedCount > 1)
+                TxtHeaderHint.Text = T("HintMany", selectedCount, DataGridExpenses.SelectedItems.OfType<Expense>().Sum(x => x.Amount).ToMoney());
+            else if (!hasSelection)
                 TxtHeaderHint.Text = T("HeaderHintDefault");
             else
                 TxtHeaderHint.Text = T("HintSelected", expense.Name, expense.Amount.ToMoney(), expense.DueDate.ToDateText(), expense.DueText.ToLowerInvariant())
@@ -271,7 +382,9 @@ namespace CoinTrace.WPF.View
 
         private void BtnDeleteExpense_Click(object sender, RoutedEventArgs e)
         {
-            if (DataGridExpenses.SelectedItem is Expense expense) OpenDeleteConfirm(expense);
+            var selected = DataGridExpenses.SelectedItems.OfType<Expense>().ToList();
+            if (selected.Count > 1) BulkDelete(selected);
+            else if (selected.Count == 1) OpenDeleteConfirm(selected[0]);
         }
 
         private void BtnTogglePaid_Click(object sender, RoutedEventArgs e)
@@ -344,9 +457,9 @@ namespace CoinTrace.WPF.View
             {
                 if (e.Key == Key.Delete
                     && DataGridExpenses.IsKeyboardFocusWithin
-                    && DataGridExpenses.SelectedItem is Expense selected)
+                    && DataGridExpenses.SelectedItem is Expense)
                 {
-                    OpenDeleteConfirm(selected);
+                    BtnDeleteExpense_Click(this, e);   // one row: the confirm dialog; several: the bulk delete
                     e.Handled = true;
                 }
                 return;
@@ -408,10 +521,12 @@ namespace CoinTrace.WPF.View
 
         // ================================================================ new / edit expense
 
-        private void OpenEditor(Expense expense)
+        /// <param name="template">Duplicate: a new expense that starts with this one's category, repeat, name, amount and notes (due date: today, not paid).</param>
+        private void OpenEditor(Expense expense, Expense template = null)
         {
             _editing = expense;
             bool isEdit = expense != null;
+            var src = expense ?? template;
 
             TxtEditorTitle.Text = isEdit ? T("EditorEditTitle") : T("EditorNewTitle");
             TxtEditorSubtitle.Text = isEdit
@@ -419,22 +534,34 @@ namespace CoinTrace.WPF.View
                 : T("EditorNewSubtitle");
             BtnConfirmExpense.Content = isEdit ? Loc.Get("Str_Common_Save") : T("Add");
 
-            var category = expense?.Category ?? ExpenseCategory.CreditCard;
+            var category = src?.Category ?? ExpenseCategory.CreditCard;
             CmbExpenseCategory.SelectedItem = ExpenseCategories.For(category);
-            CmbExpenseRepeat.SelectedIndex = (int)(expense?.Repeat ?? ExpenseRepeat.Monthly);
+            CmbExpenseRepeat.SelectedIndex = (int)(src?.Repeat ?? ExpenseRepeat.Monthly);
 
             // New: name starts as the category's name and follows it until the user types.
-            _autoName = isEdit ? string.Empty : ExpenseCategories.For(category).Label;
-            SetNameText(isEdit ? expense.Name : _autoName);
+            // (An edit or a duplicate keeps the name it has.)
+            _autoName = src != null ? string.Empty : ExpenseCategories.For(category).Label;
+            SetNameText(src != null ? src.Name : _autoName);
 
-            TxtExpenseAmount.Text = isEdit ? FormatInput(expense.Amount) : string.Empty;
+            TxtExpenseAmount.Text = src != null ? FormatInput(src.Amount) : string.Empty;
             DpExpenseDue.SelectedDate = expense?.DueDate ?? DateTime.Today;
 
             ChkExpensePaid.IsChecked = expense?.IsPaid == true;
             DpExpensePaid.SelectedDate = expense?.PaidDate ?? DateTime.Today;
             DpExpensePaid.IsEnabled = ChkExpensePaid.IsChecked == true;
 
-            TxtExpenseNotes.Text = expense?.Notes ?? string.Empty;
+            TxtExpenseNotes.Text = src?.Notes ?? string.Empty;
+            TxtExpenseTags.Text = src?.Tags ?? string.Empty;
+
+            TxtCustomCategory.Text = src?.CustomCategory ?? string.Empty;
+            var used = _expenses.CustomCategories();
+            TxtCustomSuggest.Text = used.Count == 0 ? string.Empty : T("CustomUsedBefore", string.Join(" · ", used));
+            TxtCustomSuggest.Visibility = used.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+            PanelCustomCategory.Visibility = category == ExpenseCategory.Other ? Visibility.Visible : Visibility.Collapsed;
+
+            _receiptSource = null;
+            _removeReceipt = false;
+            UpdateReceiptUi();
 
             ValidateEditor();
             ShowOverlay(ExpenseEditorCard);
@@ -461,7 +588,52 @@ namespace CoinTrace.WPF.View
                 SetNameText(info.Label);
             }
 
+            PanelCustomCategory.Visibility = (CmbExpenseCategory.SelectedItem as ExpenseCategories.Info)?.Category == ExpenseCategory.Other
+                ? Visibility.Visible : Visibility.Collapsed;
+
             ValidateEditor();
+        }
+
+        // ---------------------------------------------------------------- receipt
+
+        private void BtnAttachReceipt_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog { Filter = PhotoHelper.OpenFilter, Title = T("ReceiptAttach") };
+            if (dialog.ShowDialog() != true) return;
+
+            _receiptSource = dialog.FileName;
+            _removeReceipt = false;
+            UpdateReceiptUi();
+        }
+
+        private void BtnRemoveReceipt_Click(object sender, RoutedEventArgs e)
+        {
+            _receiptSource = null;
+            _removeReceipt = true;
+            UpdateReceiptUi();
+        }
+
+        /// <summary>Shows the picture that will be saved: the one just chosen, else the saved one (unless it is to be removed).</summary>
+        private void UpdateReceiptUi()
+        {
+            string shown = _receiptSource ?? (_removeReceipt ? null : _editing?.ReceiptPath);
+            var image = PhotoHelper.Load(shown, 160);
+
+            ImgReceipt.Source = image;
+            IconReceiptEmpty.Visibility = image == null ? Visibility.Visible : Visibility.Collapsed;
+            TxtReceiptName.Text = _receiptSource != null ? System.IO.Path.GetFileName(_receiptSource)
+                : image != null ? T("ReceiptSaved") : T("ReceiptNone");
+            BtnRemoveReceipt.IsEnabled = _receiptSource != null || (!_removeReceipt && _editing?.HasReceipt == true);
+        }
+
+        private void OpenReceipt(Expense expense)
+        {
+            try
+            {
+                if (expense?.ReceiptPath == null || !System.IO.File.Exists(expense.ReceiptPath)) { TxtHeaderHint.Text = T("ReceiptMissing"); return; }
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(expense.ReceiptPath) { UseShellExecute = true });
+            }
+            catch (Exception ex) { TxtHeaderHint.Text = T("ReceiptOpenFailed", ex.Message); }
         }
 
         private void TxtExpenseName_TextChanged(object sender, TextChangedEventArgs e)
@@ -530,7 +702,10 @@ namespace CoinTrace.WPF.View
                 PaidDate = isPaid ? DpExpensePaid.SelectedDate : null,
                 Repeat = repeat,
                 Notes = TxtExpenseNotes.Text,
-                AccountId = _editing?.AccountId   // chosen when paying (Pay dialog); kept on edit
+                AccountId = _editing?.AccountId,   // chosen when paying (Pay dialog); kept on edit
+                CustomCategory = TxtCustomCategory.Text,
+                Tags = TxtExpenseTags.Text,
+                PhotoFile = _editing?.PhotoFile
             };
 
             var issue = _expenses.Check(details);
@@ -565,6 +740,29 @@ namespace CoinTrace.WPF.View
             var details = ValidateEditor();
             if (details == null) return;
 
+            // Receipt: a newly chosen picture is shrunk and copied into the data folder first; nothing is deleted until the save worked.
+            string oldReceipt = _editing?.PhotoFile;
+            string newReceipt = null;
+            try
+            {
+                if (_receiptSource != null)
+                {
+                    string prepared = PhotoHelper.PrepareForImport(_receiptSource);
+                    try { newReceipt = _expenses.ImportReceipt(prepared); }
+                    finally { PhotoHelper.CleanUp(prepared, _receiptSource); }
+                    details.PhotoFile = newReceipt;
+                }
+                else
+                {
+                    details.PhotoFile = _removeReceipt ? string.Empty : (oldReceipt ?? string.Empty);
+                }
+            }
+            catch (Exception ex)
+            {
+                SetMessage(TxtExpenseValidation, T("CouldntSave", ex.Message), "SidebarErrorFg");
+                return;
+            }
+
             Expense saved;
             string budgetWarning = null;
             try
@@ -591,9 +789,13 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
+                if (newReceipt != null) _expenses.DeleteReceiptFile(newReceipt);   // not saved: do not leave the copy behind
                 SetMessage(TxtExpenseValidation, T("CouldntSave", ex.Message), "SidebarErrorFg");
                 return;
             }
+
+            if (!string.IsNullOrEmpty(oldReceipt) && !string.Equals(oldReceipt, saved.PhotoFile, StringComparison.OrdinalIgnoreCase))
+                _expenses.DeleteReceiptFile(oldReceipt);   // replaced or removed
 
             CloseOverlay();
             RefreshAll();
@@ -718,12 +920,15 @@ namespace CoinTrace.WPF.View
             RefreshAll();
             UndoService.Offer(Loc.Format("Str_Undo_Deleted", removed.Name), () =>
             {
-                _expenses.Add(removed.Clone());
+                _expenses.Add(removed.Clone());   // keeps its receipt (the file is only deleted when the offer is not used)
                 RefreshAll();
-            });
+            }, () => _expenses.DeleteReceiptFile(removed.PhotoFile));
         }
 
         // ================================================================ export
+
+        private void BtnImport_Click(object sender, RoutedEventArgs e)
+            => CsvImports.Expenses(Window.GetWindow(this), RefreshAll);
 
         private void BtnExport_Click(object sender, RoutedEventArgs e)
             => ExportHelper.ShowMenu((Button)sender, BuildExport);

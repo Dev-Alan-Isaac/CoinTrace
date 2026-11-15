@@ -331,9 +331,38 @@ namespace CoinTrace.WPF.View
 
             yield return GridMenu.Item(T("MenuPay"), "CashPlus", () => OpenPayment(loan), "P", loan.Remaining > 0m);
             yield return GridMenu.Item(T("MenuDetails"), "TextBoxSearchOutline", () => OpenDetails(loan));
+
+            // One-click reminder: only when something is due on this loan. The app never sends it; it opens the draft.
+            string reminder = ReminderSender.MessageFor(loan);
+            string contact = loan.Borrower?.Contact;
+            yield return GridMenu.Item(T("MenuCopyReminder"), "ContentCopy", () => CopyReminder(reminder), enabled: reminder != null);
+            if (reminder != null && ReminderSender.PhoneDigits(contact) != null)
+                yield return GridMenu.Item(T("MenuWhatsApp"), "Send", () => OpenLink(ReminderSender.WhatsAppUrl(contact, reminder)));
+            if (reminder != null && ReminderSender.EmailAddress(contact) != null)
+                yield return GridMenu.Item(T("MenuEmail"), "EmailOutline", () => OpenLink(ReminderSender.MailtoUrl(contact, T("ReminderSubject", loan.DisplayName), reminder)));
             yield return GridMenu.Divider();
             yield return GridMenu.Item(T("MenuEdit"), "PencilOutline", () => OpenEditor(loan));
+            yield return GridMenu.Item(Loc.Get("Str_Common_Duplicate"), "ContentCopy", () => OpenEditor(null, loan));
             yield return GridMenu.Item(T("MenuRemove"), "DeleteOutline", () => OpenDeleteConfirm(loan), "Del");
+        }
+
+        private void CopyReminder(string text)
+        {
+            try
+            {
+                Clipboard.SetText(text);
+                TxtHeaderHint.Text = T("ReminderCopied");
+            }
+            catch (Exception)
+            {
+                TxtHeaderHint.Text = Loc.Get("Str_Reminder_ClipboardBusy");
+            }
+        }
+
+        private void OpenLink(string url)
+        {
+            try { ReminderSender.Open(url); }
+            catch (Exception ex) { TxtHeaderHint.Text = T("ReminderOpenFailed", ex.Message); }
         }
 
         // ================================================================ overlay plumbing
@@ -626,7 +655,8 @@ namespace CoinTrace.WPF.View
 
         // ================================================================ new / edit loan
 
-        private void OpenEditor(Loan loan)
+        /// <param name="template">Duplicate: a new loan that starts with this one's borrower, amount, rate, plan, late fee and notes (nothing paid, dates from today).</param>
+        private void OpenEditor(Loan loan, Loan template = null)
         {
             _editing = loan;
             bool isEdit = loan != null;
@@ -693,12 +723,45 @@ namespace CoinTrace.WPF.View
             _settingDates = false;
             UpdatePlanPanels();
 
+            if (!isEdit && template != null) ApplyLoanTemplate(template);
+
             ValidateEditor();
             ShowOverlay(LoanEditorCard);
 
             FocusLater(isEdit ? (IInputElement)TxtLoanName
                 : CmbLoanBorrower.SelectedItem == null ? CmbLoanBorrower
                 : (IInputElement)TxtLoanName);
+        }
+
+        /// <summary>Fills the (new loan) editor from another loan. Money paid and dates are not copied: it starts today, same term.</summary>
+        private void ApplyLoanTemplate(Loan t)
+        {
+            TxtLoanName.Text = t.Name;
+            CmbLoanPriority.SelectedItem = t.Priority;
+            CmbLoanBorrower.SelectedItem = t.Borrower;
+            TxtLoanPrincipal.Text = FormatInput(t.Principal);
+            TxtLoanRate.Text = FormatInput(t.InterestRate);
+            TxtLoanNotes.Text = t.Notes;
+
+            _settingDates = true;
+            if (t.EndDate.HasValue)
+            {
+                // Same length of loan, counted from today.
+                DpEndDate.SelectedDate = DateTime.Today.AddDays(Math.Max(0, (t.EndDate.Value - t.StartDate).TotalDays));
+                _endIsSuggested = false;
+            }
+            bool plan = t.HasInstallments;
+            RbPlanInstallments.IsChecked = plan;
+            RbPlanSingle.IsChecked = !plan;
+            TxtInstallmentCount.Text = plan ? t.InstallmentCount.ToString(CultureInfo.CurrentCulture) : "6";
+            CmbFrequency.SelectedItem = Frequencies.First(f => f.Value == t.Frequency);
+            _firstDueSuggested = true;
+            DpFirstDue.SelectedDate = SuggestFirstDue(DateTime.Today, SelectedFrequency);
+            TxtLateFee.Text = t.LateFee > 0m ? FormatInput(t.LateFee) : string.Empty;
+            TxtGraceDays.Text = t.LateFeeGraceDays.ToString(CultureInfo.CurrentCulture);
+            AccountPicker.Fill(CmbLoanAccount, t.AccountId);
+            _settingDates = false;
+            UpdatePlanPanels();
         }
 
         // ---------------------------------------------------------------- dates

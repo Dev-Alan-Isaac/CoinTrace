@@ -64,11 +64,39 @@ namespace CoinTrace.WPF.Models
         private decimal _amount;
         private int? _accountId;
         private string _notes = string.Empty;
+        private ExpenseRepeat _repeat;
+        private DateTime? _nextDate;
 
         public int Id
         {
             get => _id;
             set { if (Set(ref _id, value)) OnPropertyChanged(nameof(DisplayId)); }
+        }
+
+        /// <summary>
+        /// A repeating income (a salary): this record is the "master". When <see cref="NextDate"/> arrives the app
+        /// adds a normal one-off income with the same details (IncomeManager.GenerateDue). None = a one-off.
+        /// </summary>
+        public ExpenseRepeat Repeat
+        {
+            get => _repeat;
+            set
+            {
+                if (Set(ref _repeat, value))
+                {
+                    OnPropertyChanged(nameof(IsRecurring));
+                    OnPropertyChanged(nameof(RepeatLabel));
+                    OnPropertyChanged(nameof(CategoryLine));
+                }
+            }
+        }
+
+        /// <summary>The date the next copy is added (only for a repeating income).</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public DateTime? NextDate
+        {
+            get => _nextDate;
+            set => Set(ref _nextDate, value?.Date);
         }
 
         public DateTime Date
@@ -118,6 +146,12 @@ namespace CoinTrace.WPF.Models
             set => Set(ref _notes, value ?? string.Empty);
         }
 
+        [JsonIgnore] public bool IsRecurring => Repeat != ExpenseRepeat.None;
+        [JsonIgnore] public string RepeatLabel => Loc.Get("Str_Expense_Repeat_" + Repeat);
+
+        /// <summary>Second line of the Source cell: the category, plus how often it repeats when it does.</summary>
+        [JsonIgnore] public string CategoryLine => IsRecurring ? $"{CategoryLabel}  ·  {RepeatLabel}" : CategoryLabel;
+
         [JsonIgnore] public string DisplayId => $"I-{Id:D4}";
         [JsonIgnore] public string CategoryLabel => IncomeCategories.For(Category).Label;
         [JsonIgnore] public string CategoryIcon => IncomeCategories.For(Category).Icon;
@@ -134,6 +168,8 @@ namespace CoinTrace.WPF.Models
             Amount = other.Amount;
             AccountId = other.AccountId;
             Notes = other.Notes;
+            Repeat = other.Repeat;
+            NextDate = other.NextDate;
         }
     }
 
@@ -148,11 +184,12 @@ namespace CoinTrace.WPF.Models
         Last7Days,
         ThisMonth,
         LastMonth,
-        ThisYear
+        ThisYear,
+        Custom       // From / To of the filter (either may be empty = no limit on that side)
     }
 
     /// <summary>The Find sidebar choices. A null Category means "all categories".</summary>
-    public sealed record IncomeFilter(string Text = "", IncomePeriod Period = IncomePeriod.AnyTime, IncomeCategory? Category = null)
+    public sealed record IncomeFilter(string Text = "", IncomePeriod Period = IncomePeriod.AnyTime, IncomeCategory? Category = null, DateTime? From = null, DateTime? To = null)
     {
         public static IncomeFilter None { get; } = new IncomeFilter();
     }

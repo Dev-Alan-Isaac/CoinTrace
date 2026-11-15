@@ -2,6 +2,7 @@
 using MaterialDesignThemes.Wpf;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using UserControl = System.Windows.Controls.UserControl;
 
 namespace CoinTrace.WPF.View
@@ -25,7 +26,56 @@ namespace CoinTrace.WPF.View
         {
             InitializeComponent();
             BuildSections();
-            Loaded += (_, _) => RefreshOverview();
+            Loaded += (_, _) =>
+            {
+                RefreshOverview();
+                RefreshBackupNudge();
+            };
+        }
+
+        // "Not now" hides the nudge until the app is opened again.
+        private static bool _nudgeSnoozed;
+
+        private void RefreshBackupNudge()
+        {
+            var (needs, days) = BackupService.Instance.BackupStatus(DateTime.Today);
+            if (!needs || _nudgeSnoozed)
+            {
+                BackupNudge.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            TxtNudgeTitle.Text = days == null ? Loc.Get("Str_Home_NudgeNone") : Loc.Format("Str_Home_NudgeOld", days.Value);
+            TxtNudgeSub.Text = AppSettingsStore.AutoBackup ? Loc.Get("Str_Home_NudgeSubAuto") : Loc.Get("Str_Home_NudgeSubOff");
+            BackupNudge.Visibility = Visibility.Visible;
+        }
+
+        private void BtnNudgeBackup_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Mouse.OverrideCursor = Cursors.Wait;
+                BackupService.Instance.CreateBackup(BackupService.BackupKind.Manual);
+                TxtNudgeTitle.Text = Loc.Get("Str_Home_NudgeDone");
+                TxtNudgeSub.Text = string.Empty;
+                BtnNudgeBackup.IsEnabled = false;
+            }
+            catch (Exception ex)
+            {
+                TxtNudgeTitle.Text = Loc.Format("Str_Settings_BackupFailed", ex.Message);
+            }
+            finally
+            {
+                Mouse.OverrideCursor = null;
+            }
+        }
+
+        private void BtnNudgeSettings_Click(object sender, RoutedEventArgs e) => PageRequested?.Invoke(PageCatalog.SettingsId);
+
+        private void BtnNudgeLater_Click(object sender, RoutedEventArgs e)
+        {
+            _nudgeSnoozed = true;
+            BackupNudge.Visibility = Visibility.Collapsed;
         }
 
         /// <summary>Fills the overview tiles (the numbers change while other pages are used, so on every visit).</summary>

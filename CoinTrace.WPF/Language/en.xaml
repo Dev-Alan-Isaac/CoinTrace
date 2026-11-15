@@ -2705,4 +2705,83 @@
     <system:String x:Key="Str_Settings_TestToastTip" xml:space="preserve">Shows a sample reminder now, to check how it looks</system:String>
     <system:String x:Key="Str_Settings_TestToastBody" xml:space="preserve">This is how a Coin Trace reminder looks.</system:String>
     <system:String x:Key="Str_Settings_TestToastFailed" xml:space="preserve">Couldn&apos;t show the notification: {0}</system:String>
+    <system:String x:Key="Str_Common_Duplicate" xml:space="preserve">Duplicate</system:String>
+    <system:String x:Key="Str_Loan_MenuCopyReminder" xml:space="preserve">Copy reminder message</system:String>
+    <system:String x:Key="Str_Loan_MenuWhatsApp" xml:space="preserve">Send reminder on WhatsApp</system:String>
+    <system:String x:Key="Str_Loan_MenuEmail" xml:space="preserve">Email the reminder</system:String>
+    <system:String x:Key="Str_Loan_ReminderSubject" xml:space="preserve">Payment reminder - {0}</system:String>
+    <system:String x:Key="Str_Loan_ReminderCopied" xml:space="preserve">Reminder copied. Paste it into a message.</system:String>
+    <system:String x:Key="Str_Loan_ReminderOpenFailed" xml:space="preserve">Couldn&apos;t open the link: {0}</system:String>
+    <system:String x:Key="Str_Income_FieldRepeat" xml:space="preserve">Repeats</system:String>
+    <system:String x:Key="Str_Income_FieldRepeatTip" xml:space="preserve">A repeating income (like a salary) adds itself on each due date when the app opens. Edit or delete the first record to change or stop it.</system:String>
+    <system:String x:Key="Str_Expense_FieldCustomCategory" xml:space="preserve">Your category name</system:String>
+    <system:String x:Key="Str_Expense_FieldCustomCategoryTip" xml:space="preserve">Give &quot;Other&quot; a name of your own, like Pets or Gifts. It shows everywhere instead of &quot;Other&quot;.</system:String>
+    <system:String x:Key="Str_Expense_CustomUsedBefore" xml:space="preserve">Used before: {0}</system:String>
+    <system:String x:Key="Str_Expense_FieldTags" xml:space="preserve">Tags</system:String>
+    <system:String x:Key="Str_Expense_FieldTagsTip" xml:space="preserve">Words separated by commas, like car, work. You can search for them.</system:String>
+    <system:String x:Key="Str_Expense_FieldReceipt" xml:space="preserve">Receipt photo</system:String>
+    <system:String x:Key="Str_Expense_ReceiptAttach" xml:space="preserve">Attach...</system:String>
+    <system:String x:Key="Str_Expense_ReceiptRemove" xml:space="preserve">Remove</system:String>
+    <system:String x:Key="Str_Expense_ReceiptNone" xml:space="preserve">No receipt attached</system:String>
+    <system:String x:Key="Str_Expense_ReceiptSaved" xml:space="preserve">Receipt attached</system:String>
+    <system:String x:Key="Str_Expense_HasReceiptTip" xml:space="preserve">Has a receipt picture</system:String>
+    <system:String x:Key="Str_Expense_ViewReceipt" xml:space="preserve">View receipt</system:String>
+    <system:String x:Key="Str_Expense_ReceiptMissing" xml:space="preserve">The receipt file is missing.</system:String>
+    <system:String x:Key="Str_Expense_ReceiptOpenFailed" xml:space="preserve">Couldn&apos;t open the receipt: {0}</system:String>
+    <system:String x:Key="Str_Common_PeriodCustom" xml:space="preserve">Custom range...</system:String>
+    <system:String x:Key="Str_Common_RangeFrom" xml:space="preserve">From</system:String>
+    <system:String x:Key="Str_Common_RangeTo" xml:space="preserve">To</system:String>
+    <system:String x:Key="Str_Home_NudgeNone" xml:space="preserve">You have no backup of your data yet.</system:String>
+    <system:String x:Key="Str_Home_NudgeOld" xml:space="preserve">Your last backup was {0} days ago.</system:String>
+    <system:String x:Key="Str_Home_NudgeSubAuto" xml:space="preserve">Automatic backups are on, but none has been made lately. Back up now to be safe.</system:String>
+    <system:String x:Key="Str_Home_NudgeSubOff" xml:space="preserve">Automatic backups are off. Turn them on in Settings &gt; Backup, or back up now.</system:String>
+    <system:String x:Key="Str_Home_NudgeBackupNow" xml:space="preserve">Back up now</system:String>
+    <system:String x:Key="Str_Home_NudgeSettings" xml:space="preserve">Settings</system:String>
+    <system:String x:Key="Str_Home_NudgeLater" xml:space="preserve">Not now</system:String>
+    <system:String x:Key="Str_Home_NudgeDone" xml:space="preserve">Backup made. Your data is safe.</system:String>
+    <system:String x:Key="Str_Common_Import" xml:space="preserve">Import</system:String>
+    <system:String x:Key="Str_Import_Tip" xml:space="preserve">Add records from a spreadsheet (CSV file)</system:String>
+    <system:String x:Key="Str_Import_Choose" xml:space="preserve">Choose a CSV file...</system:String>
+    <system:String x:Key="Str_Import_FileFilter" xml:space="preserve">CSV or text files</system:String>
+    <system:String x:Key="Str_Import_ReadFailed" xml:space="preserve">Couldn&apos;t read that file: {0}</system:String>
+    <system:String x:Key="Str_Import_Match" xml:space="preserve">Which column fills which field? (* = needed)</system:String>
+    <system:String x:Key="Str_Import_NoColumn" xml:space="preserve">(not in the file)</system:String>
+    <system:String x:Key="Str_Import_ColumnN" xml:space="preserve">Column {0}</system:String>
+    <system:String x:Key="Str_Import_Empty" xml:space="preserve">That file has no rows to import (it needs a first row with column names).</system:String>
+    <system:String x:Key="Str_Import_NeedRequired" xml:space="preserve">Pick a column for every field marked *.</system:String>
+    <system:String x:Key="Str_Import_Ready" xml:space="preserve">{0} rows found. Rows already in the app are skipped; nothing is overwritten.</system:String>
+    <system:String x:Key="Str_Import_Run" xml:space="preserve">Import</system:String>
+    <system:String x:Key="Str_Import_Result" xml:space="preserve">Imported {0}, skipped {1}.</system:String>
+    <system:String x:Key="Str_Import_RowProblem" xml:space="preserve">Row {0}: {1}</system:String>
+    <system:String x:Key="Str_Import_NameEmpty" xml:space="preserve">the name is empty</system:String>
+    <system:String x:Key="Str_Import_AlreadyThere" xml:space="preserve">already in the list</system:String>
+    <system:String x:Key="Str_Import_BadAmount" xml:space="preserve">&quot;{0}&quot; is not a valid amount</system:String>
+    <system:String x:Key="Str_Import_BadDate" xml:space="preserve">&quot;{0}&quot; is not a valid date</system:String>
+    <system:String x:Key="Str_Import_FName" xml:space="preserve">Name</system:String>
+    <system:String x:Key="Str_Import_FContact" xml:space="preserve">Contact</system:String>
+    <system:String x:Key="Str_Import_FAddress" xml:space="preserve">Address</system:String>
+    <system:String x:Key="Str_Import_FNotes" xml:space="preserve">Notes</system:String>
+    <system:String x:Key="Str_Import_FAmount" xml:space="preserve">Amount</system:String>
+    <system:String x:Key="Str_Import_FDue" xml:space="preserve">Due date</system:String>
+    <system:String x:Key="Str_Import_FCategory" xml:space="preserve">Category</system:String>
+    <system:String x:Key="Str_Import_FPaid" xml:space="preserve">Paid (date or yes)</system:String>
+    <system:String x:Key="Str_Import_FTags" xml:space="preserve">Tags</system:String>
+    <system:String x:Key="Str_Import_BorrowersTitle" xml:space="preserve">Import borrowers</system:String>
+    <system:String x:Key="Str_Import_BorrowersIntro" xml:space="preserve">Add borrowers from a CSV file (for example saved from Excel or Google Sheets). The first row must have the column names.</system:String>
+    <system:String x:Key="Str_Import_ExpensesTitle" xml:space="preserve">Import expenses</system:String>
+    <system:String x:Key="Str_Import_ExpensesIntro" xml:space="preserve">Add bills and expenses from a CSV file. A category that is not one of the standard ones becomes your own category. Paid can be a date or yes.</system:String>
+    <system:String x:Key="Str_Common_Close" xml:space="preserve">Close</system:String>
+    <system:String x:Key="Str_Settings_TextSize" xml:space="preserve">Text size</system:String>
+    <system:String x:Key="Str_Settings_TextSizeTip" xml:space="preserve">Makes the whole window bigger or smaller</system:String>
+    <system:String x:Key="Str_Settings_TextSizeHint" xml:space="preserve">Shortcut: Ctrl and + or - anywhere in the app, Ctrl+0 for normal size.</system:String>
+    <system:String x:Key="Str_Undo_DeletedMany" xml:space="preserve">Deleted {0} records.</system:String>
+    <system:String x:Key="Str_Undo_MarkedPaid" xml:space="preserve">Marked {0} as paid.</system:String>
+    <system:String x:Key="Str_Expense_BulkMarkPaid" xml:space="preserve">Mark {0} as paid</system:String>
+    <system:String x:Key="Str_Expense_BulkMarkUnpaid" xml:space="preserve">Mark {0} as not paid</system:String>
+    <system:String x:Key="Str_Expense_BulkDelete" xml:space="preserve">Delete {0} selected</system:String>
+    <system:String x:Key="Str_Expense_BulkDeleteMsg" xml:space="preserve">Delete the {0} selected bills? You can undo for a few seconds.</system:String>
+    <system:String x:Key="Str_Expense_HintMany" xml:space="preserve">{0} bills selected - total {1}</system:String>
+    <system:String x:Key="Str_Income_BulkDelete" xml:space="preserve">Delete {0} selected</system:String>
+    <system:String x:Key="Str_Income_BulkDeleteMsg" xml:space="preserve">Delete the {0} selected records? You can undo for a few seconds.</system:String>
+    <system:String x:Key="Str_Income_HintMany" xml:space="preserve">{0} records selected - total {1}</system:String>
 </ResourceDictionary>

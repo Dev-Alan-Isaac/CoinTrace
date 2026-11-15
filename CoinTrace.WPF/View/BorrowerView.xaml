@@ -194,6 +194,22 @@
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
                     <Button
+                        x:Name="BtnImport"
+                        Height="40"
+                        Margin="0,0,8,0"
+                        Click="BtnImport_Click"
+                        ToolTip="{DynamicResource Str_Import_Tip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="17"
+                                Height="17"
+                                Margin="0,0,6,0"
+                                VerticalAlignment="Center"
+                                Kind="FileImportOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Common_Import}" />
+                        </StackPanel>
+                    </Button>
+                    <Button
                         x:Name="BtnExport"
                         Height="40"
                         Click="BtnExport_Click"

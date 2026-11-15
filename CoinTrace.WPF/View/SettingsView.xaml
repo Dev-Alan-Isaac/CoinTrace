@@ -541,6 +541,29 @@
                             </Border>
                         </Grid>
 
+                        <!--  Text size  -->
+                        <Grid Margin="0,16,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Str_Settings_TextSize}" />
+                            <StackPanel Grid.Column="1">
+                                <ComboBox
+                                    x:Name="CmbUiScale"
+                                    Width="220"
+                                    HorizontalAlignment="Left"
+                                    SelectionChanged="CmbUiScale_SelectionChanged"
+                                    ToolTip="{DynamicResource Str_Settings_TextSizeTip}" />
+                                <TextBlock
+                                    Margin="0,4,0,0"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource TextSecondary}"
+                                    Text="{DynamicResource Str_Settings_TextSizeHint}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+
                         <!--  Daily reminder  -->
                         <Grid Margin="0,16,0,0">
                             <Grid.ColumnDefinitions>

@@ -85,8 +85,10 @@ namespace CoinTrace.WPF.Services
     /// </summary>
     public static class UndoService
     {
-        public static event Action<string, Action> Offered;
+        public static event Action<string, Action, Action> Offered;
 
-        public static void Offer(string message, Action undo) => Offered?.Invoke(message, undo);
+        /// <param name="undo">Puts the record back.</param>
+        /// <param name="discard">Optional: runs when the offer ends WITHOUT an undo (timeout, closed, replaced by a newer one) - e.g. to delete a receipt file kept for the undo.</param>
+        public static void Offer(string message, Action undo, Action discard = null) => Offered?.Invoke(message, undo, discard);
     }
 }

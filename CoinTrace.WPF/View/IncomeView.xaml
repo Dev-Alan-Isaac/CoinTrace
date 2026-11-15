@@ -174,7 +174,7 @@
                         MouseDoubleClick="DataGridIncome_MouseDoubleClick"
                         RowHeight="42"
                         SelectionChanged="DataGridIncome_SelectionChanged"
-                        SelectionMode="Single"
+                        SelectionMode="Extended"
                         ToolTip="{DynamicResource Str_Income_GridTip}"
                         VerticalScrollBarVisibility="Auto"
                         VirtualizingPanel.IsVirtualizing="True"
@@ -203,7 +203,7 @@
                                             </Border>
                                             <StackPanel VerticalAlignment="Center">
                                                 <TextBlock FontWeight="SemiBold" Text="{Binding Source}" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Text="{Binding CategoryLabel}" />
+                                                <TextBlock FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Text="{Binding CategoryLine}" />
                                             </StackPanel>
                                         </StackPanel>
                                     </DataTemplate>
@@ -330,14 +330,21 @@
                                 <TextBox x:Name="TxtSearch" TextChanged="Filter_Changed" ToolTip="{DynamicResource Str_Income_SearchTip}" />
 
                                 <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Income_FilterReceived}" />
-                                <ComboBox x:Name="CmbPeriodFilter" SelectedIndex="3" SelectionChanged="Filter_Changed">
+                                <ComboBox x:Name="CmbPeriodFilter" SelectedIndex="3" SelectionChanged="PeriodFilter_Changed">
                                     <ComboBoxItem Content="{DynamicResource Str_Income_PeriodAny}" Tag="AnyTime" />
                                     <ComboBoxItem Content="{DynamicResource Str_Income_PeriodToday}" Tag="Today" />
                                     <ComboBoxItem Content="{DynamicResource Str_Income_PeriodLast7}" Tag="Last7Days" />
                                     <ComboBoxItem Content="{DynamicResource Str_Income_PeriodThisMonth}" Tag="ThisMonth" />
                                     <ComboBoxItem Content="{DynamicResource Str_Income_PeriodLastMonth}" Tag="LastMonth" />
                                     <ComboBoxItem Content="{DynamicResource Str_Income_PeriodThisYear}" Tag="ThisYear" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Common_PeriodCustom}" Tag="Custom" />
                                 </ComboBox>
+                                <StackPanel x:Name="PanelCustomRange" Visibility="Collapsed">
+                                    <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Common_RangeFrom}" />
+                                    <DatePicker x:Name="DpFilterFrom" SelectedDateChanged="Filter_Changed" Style="{StaticResource DialogDatePickerStyle}" />
+                                    <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Common_RangeTo}" />
+                                    <DatePicker x:Name="DpFilterTo" SelectedDateChanged="Filter_Changed" Style="{StaticResource DialogDatePickerStyle}" />
+                                </StackPanel>
 
                                 <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Income_FilterCategory}" />
                                 <ComboBox x:Name="CmbCategoryFilter" SelectionChanged="Filter_Changed" />
@@ -454,6 +461,18 @@
                             <ComboBox x:Name="CmbAccount" ItemTemplate="{StaticResource AccountChoiceItem}" SelectionChanged="Editor_Changed" ToolTip="{DynamicResource Str_Income_FieldAccountTip}" />
                         </StackPanel>
                     </Grid>
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Income_FieldRepeat}" />
+                    <ComboBox
+                        x:Name="CmbIncomeRepeat"
+                        SelectedIndex="0"
+                        SelectionChanged="Editor_Changed"
+                        ToolTip="{DynamicResource Str_Income_FieldRepeatTip}">
+                        <ComboBoxItem Content="{DynamicResource Str_Expense_Repeat_None}" />
+                        <ComboBoxItem Content="{DynamicResource Str_Expense_Repeat_Weekly}" />
+                        <ComboBoxItem Content="{DynamicResource Str_Expense_Repeat_Monthly}" />
+                        <ComboBoxItem Content="{DynamicResource Str_Expense_Repeat_Quarterly}" />
+                        <ComboBoxItem Content="{DynamicResource Str_Expense_Repeat_Yearly}" />
+                    </ComboBox>
                     <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Income_FieldNotes}" />
                     <TextBox x:Name="TxtNotes" MaxLength="500" Style="{StaticResource MultilineTextBoxStyle}" />
                     <TextBlock

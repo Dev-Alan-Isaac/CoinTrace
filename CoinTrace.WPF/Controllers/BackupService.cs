@@ -196,6 +196,27 @@ namespace CoinTrace.WPF.Services
             }
         }
 
+        /// <summary>
+        /// For the Home nudge: is the newest backup (of any kind) older than <paramref name="staleDays"/> days, or are there none,
+        /// while there is data to protect? <c>DaysAgo</c> is null when there is no backup at all. Never throws.
+        /// </summary>
+        public (bool NeedsBackup, int? DaysAgo) BackupStatus(DateTime today, int staleDays = 7)
+        {
+            try
+            {
+                if (!DataFiles.Any(f => File.Exists(Path.Combine(DataFolder, f)))) return (false, null);
+
+                var newest = ListBackups().OrderByDescending(b => b.Created).FirstOrDefault();
+                int? days = newest == null ? (int?)null : Math.Max(0, (int)(today.Date - newest.Created.Date).TotalDays);
+                return (days == null || days.Value >= staleDays, days);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[BackupService] BackupStatus: {ex.Message}");
+                return (false, null);
+            }
+        }
+
         /// <summary>Deletes automatic backups beyond the newest <paramref name="keep"/>. Manual ones are never touched.</summary>
         public int PruneAutoBackups(int keep)
         {

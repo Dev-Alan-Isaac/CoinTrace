@@ -184,6 +184,25 @@ namespace CoinTrace.WPF.Services
             else if (!collapsed) _data.CollapsedSections.Remove(section);
         }
 
+        /// <summary>The sizes offered for the whole window (percent). 100 = normal.</summary>
+        public static readonly int[] UiScaleSteps = { 85, 100, 115, 130, 150 };
+
+        /// <summary>Raised after <see cref="UiScalePercent"/> changes, so the window can resize at once.</summary>
+        public static event EventHandler UiScaleChanged;
+
+        /// <summary>Text and controls size of the whole window, in percent (one of <see cref="UiScaleSteps"/>).</summary>
+        public static int UiScalePercent
+        {
+            get => _data.UiScalePercent;
+            set
+            {
+                int v = UiScaleSteps.OrderBy(s => Math.Abs(s - value)).First();   // nearest allowed step
+                if (v == _data.UiScalePercent) return;
+                _data.UiScalePercent = v;
+                UiScaleChanged?.Invoke(null, EventArgs.Empty);
+            }
+        }
+
         /// <summary>The tab the Loans page was left on: "Active" or "Completed".</summary>
         public static string LoansTab
         {
@@ -281,6 +300,7 @@ namespace CoinTrace.WPF.Services
                 data.HiddenFindSidebars ??= new List<string>();
                 data.CollapsedSections ??= new List<string>();
                 data.LoansTab = data.LoansTab == "Completed" ? "Completed" : "Active";
+                data.UiScalePercent = UiScaleSteps.OrderBy(s2 => Math.Abs(s2 - data.UiScalePercent)).First();
                 data.AutoLockMinutes = Math.Max(0, Math.Min(240, data.AutoLockMinutes));
                 return data;
             }
@@ -333,6 +353,7 @@ namespace CoinTrace.WPF.Services
             public List<string> HiddenFindSidebars { get; set; } = new List<string>();
             public List<string> CollapsedSections { get; set; } = new List<string>();
             public string LoansTab { get; set; } = "Active";
+            public int UiScalePercent { get; set; } = 100;
 
             public string UnitSystem { get; set; } = UnitsMetric;
 

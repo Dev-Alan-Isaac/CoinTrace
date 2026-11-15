@@ -203,6 +203,9 @@ namespace CoinTrace.WPF.View
                 : T("HeaderHintDefault");
         }
 
+        private void BtnImport_Click(object sender, RoutedEventArgs e)
+            => CsvImports.Borrowers(Window.GetWindow(this), RefreshSummary);
+
         private void RefreshSummary()
         {
             _view.Refresh();   // statuses, balances and the Find sidebar may have changed

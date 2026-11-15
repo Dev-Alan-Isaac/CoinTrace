@@ -46,13 +46,16 @@ namespace CoinTrace.WPF.Services
             Category = RecordParse.Enum(JsonDataFile.Find(r, "Category", "Type"), IncomeCategory.Other),
             Amount = JsonDataFile.Dec(r, "Amount", "Value"),
             AccountId = RecordParse.PositiveInt(r, "AccountId"),
-            Notes = JsonDataFile.Str(r, "Notes", "Note")
+            Notes = JsonDataFile.Str(r, "Notes", "Note"),
+            Repeat = RecordParse.Enum(JsonDataFile.Find(r, "Repeat"), ExpenseRepeat.None),
+            NextDate = JsonDataFile.Date(r, "NextDate")
         };
 
         public Income Add(Income details)
         {
             ThrowIfInvalid(details);
             var income = Normalize(details);
+            income.NextDate = income.Repeat == ExpenseRepeat.None ? (DateTime?)null : Occurrence(income.Date, income.Repeat, 1);
             return _store.Add(income);
         }
 
@@ -62,7 +65,65 @@ namespace CoinTrace.WPF.Services
             ThrowIfInvalid(details);
             var backup = target.Clone();
             var normalized = Normalize(details);
+
+            // The next copy keeps its place unless the schedule itself (repeat or first date) was changed.
+            bool sameSchedule = target.Repeat == normalized.Repeat && target.Date == normalized.Date && target.NextDate.HasValue;
+            normalized.NextDate = normalized.Repeat == ExpenseRepeat.None ? (DateTime?)null
+                : sameSchedule ? target.NextDate : Occurrence(normalized.Date, normalized.Repeat, 1);
+
             _store.Commit(() => target.CopyDetailsFrom(normalized), () => target.CopyDetailsFrom(backup));
+        }
+
+        /// <summary>The date of the n-th repetition after <paramref name="start"/> (counted from the start, so a 31st does not drift to the 28th).</summary>
+        public static DateTime Occurrence(DateTime start, ExpenseRepeat repeat, int n)
+        {
+            switch (repeat)
+            {
+                case ExpenseRepeat.Weekly: return start.AddDays(7 * n);
+                case ExpenseRepeat.Monthly: return start.AddMonths(n);
+                case ExpenseRepeat.Quarterly: return start.AddMonths(3 * n);
+                case ExpenseRepeat.Yearly: return start.AddYears(n);
+                default: return start;
+            }
+        }
+
+        /// <summary>
+        /// Adds a one-off income for every repetition of a repeating income that has come due (up to <paramref name="today"/>),
+        /// then moves the master's NextDate on. Returns how many were added. Runs at start-up and when the page opens.
+        /// </summary>
+        public int GenerateDue(DateTime today)
+        {
+            today = today.Date;
+            int added = 0;
+
+            foreach (var master in Incomes.Where(i => i.Repeat != ExpenseRepeat.None && i.NextDate.HasValue && i.NextDate.Value <= today).ToList())
+            {
+                // Which repetition is NextDate? (Counted from the master's own date.)
+                int n = 1;
+                while (n < 1000 && Occurrence(master.Date, master.Repeat, n) < master.NextDate.Value) n++;
+
+                var previousNext = master.NextDate;
+                int guard = 0;   // an old master date would otherwise add years of entries in one go
+                while (guard++ < 60 && Occurrence(master.Date, master.Repeat, n) <= today)
+                {
+                    _store.Add(new Income
+                    {
+                        Date = Occurrence(master.Date, master.Repeat, n),
+                        Source = master.Source,
+                        Category = master.Category,
+                        Amount = master.Amount,
+                        AccountId = master.AccountId,
+                        Notes = master.Notes,
+                        Repeat = ExpenseRepeat.None
+                    });
+                    added++;
+                    n++;
+                }
+
+                var next = Occurrence(master.Date, master.Repeat, n);
+                _store.Commit(() => master.NextDate = next, () => master.NextDate = previousNext);
+            }
+            return added;
         }
 
         public void Delete(Income income) => _store.Remove(income);
@@ -119,7 +180,9 @@ namespace CoinTrace.WPF.Services
             if (income == null) return false;
             filter ??= IncomeFilter.None;
 
-            var (from, to) = RangeFor(filter.Period, now ?? DateTime.Today);
+            var (from, to) = filter.Period == IncomePeriod.Custom
+                ? (filter.From?.Date, filter.To?.Date)
+                : RangeFor(filter.Period, now ?? DateTime.Today);
             if (from.HasValue && income.Date < from.Value) return false;
             if (to.HasValue && income.Date > to.Value) return false;
             if (filter.Category.HasValue && income.Category != filter.Category.Value) return false;
@@ -179,7 +242,8 @@ namespace CoinTrace.WPF.Services
             Category = d.Category,
             Amount = Math.Round(d.Amount, 2),
             AccountId = d.AccountId,
-            Notes = (d.Notes ?? string.Empty).Trim()
+            Notes = (d.Notes ?? string.Empty).Trim(),
+            Repeat = d.Repeat
         };
 
         public IEnumerable<Income> Between(DateTime? from, DateTime? to)

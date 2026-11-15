@@ -37,12 +37,7 @@ namespace CoinTrace.WPF.View
         {
             InitializeComponent();
 
-            GridMenu.Attach(DataGridIncome, _ => new Control[]
-            {
-                GridMenu.FromButton(Loc.Get("Str_Common_Edit"), "PencilOutline", BtnEditIncome),
-                GridMenu.Divider(),
-                GridMenu.FromButton(T("Remove"), "DeleteOutline", BtnDeleteIncome, "Del")
-            });
+            GridMenu.Attach(DataGridIncome, BuildIncomeMenu);
 
             _view = new ListCollectionView(_incomes.Incomes) { Filter = item => IncomeManager.Matches(item as Income, CurrentFilter()) };
             _view.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(Income.Date), System.ComponentModel.ListSortDirection.Descending));
@@ -90,7 +85,7 @@ namespace CoinTrace.WPF.View
 
             Enum.TryParse((CmbPeriodFilter.SelectedItem as ComboBoxItem)?.Tag as string, out IncomePeriod period);
             IncomeCategory? category = (CmbCategoryFilter.SelectedItem as IncomeCategories.Info)?.Category;
-            return new IncomeFilter(TxtSearch.Text, period, category);
+            return new IncomeFilter(TxtSearch.Text, period, category, DpFilterFrom.SelectedDate, DpFilterTo.SelectedDate);
         }
 
         private void Filter_Changed(object sender, EventArgs e)
@@ -99,11 +94,21 @@ namespace CoinTrace.WPF.View
             RefreshAll();
         }
 
+        /// <summary>Shows the From / To pickers only for the "Custom range" choice, then re-filters.</summary>
+        private void PeriodFilter_Changed(object sender, EventArgs e)
+        {
+            if (!_viewConstructed) return;
+            PanelCustomRange.Visibility = ((CmbPeriodFilter.SelectedItem as ComboBoxItem)?.Tag as string) == "Custom" ? Visibility.Visible : Visibility.Collapsed;
+            Filter_Changed(sender, e);
+        }
+
         private void BtnClearFilters_Click(object sender, RoutedEventArgs e)
         {
             TxtSearch.Text = string.Empty;
             CmbPeriodFilter.SelectedIndex = 0;
             CmbCategoryFilter.SelectedIndex = 0;
+            DpFilterFrom.SelectedDate = null;
+            DpFilterTo.SelectedDate = null;
             TxtSearch.Focus();
         }
 
@@ -157,12 +162,62 @@ namespace CoinTrace.WPF.View
 
         private void DataGridIncome_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateSelectionState();
 
+        private IEnumerable<Control> BuildIncomeMenu(object row)
+        {
+            var selected = DataGridIncome.SelectedItems.OfType<Income>().ToList();
+            if (selected.Count > 1)
+            {
+                yield return GridMenu.Item(T("BulkDelete", selected.Count), "DeleteOutline", () => BulkDelete(selected), "Del");
+                yield break;
+            }
+
+            var income = (Income)row;
+            yield return GridMenu.FromButton(Loc.Get("Str_Common_Edit"), "PencilOutline", BtnEditIncome);
+            yield return GridMenu.Item(Loc.Get("Str_Common_Duplicate"), "ContentCopy", () => OpenEditor(null, income));
+            yield return GridMenu.Divider();
+            yield return GridMenu.FromButton(T("Remove"), "DeleteOutline", BtnDeleteIncome, "Del");
+        }
+
+        /// <summary>Deletes the selected records after one confirmation; the undo bar can bring them all back.</summary>
+        private void BulkDelete(List<Income> selected)
+        {
+            if (MessageBox.Show(T("BulkDeleteMsg", selected.Count), Loc.Get("Str_Nav_Income"),
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+
+            var removed = new List<Income>();
+            try
+            {
+                foreach (var x in selected)
+                {
+                    _incomes.Delete(x);
+                    removed.Add(x);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(T("CouldntRemove", ex.Message), Loc.Get("Str_Nav_Income"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+
+            Finance.Refresh();
+            RefreshAll();
+            if (removed.Count == 0) return;
+            UndoService.Offer(Loc.Format("Str_Undo_DeletedMany", removed.Count), () =>
+            {
+                foreach (var x in removed) _incomes.Add(x.Clone());
+                Finance.Refresh();
+                RefreshAll();
+            });
+        }
+
         private void UpdateSelectionState()
         {
-            var income = DataGridIncome.SelectedItem as Income;
+            int selectedCount = DataGridIncome.SelectedItems.Count;
+            var income = selectedCount == 1 ? DataGridIncome.SelectedItem as Income : null;
             BtnEditIncome.IsEnabled = income != null;
-            BtnDeleteIncome.IsEnabled = income != null;
-            TxtHeaderHint.Text = income == null
+            BtnDeleteIncome.IsEnabled = selectedCount >= 1;
+            TxtHeaderHint.Text = selectedCount > 1
+                ? T("HintMany", selectedCount, DataGridIncome.SelectedItems.OfType<Income>().Sum(x => x.Amount).ToMoney())
+                : income == null
                 ? T("HeaderHintDefault")
                 : T("HintSelected", income.Source, income.Amount.ToMoney(), income.Date.ToDateText())
                   + (income.AccountId.HasValue ? T("HintInto", AccountManager.Instance.Find(income.AccountId)?.Name) : T("HintNoAccount"));
@@ -187,7 +242,9 @@ namespace CoinTrace.WPF.View
 
         private void BtnDeleteIncome_Click(object sender, RoutedEventArgs e)
         {
-            if (DataGridIncome.SelectedItem is Income income) OpenDelete(income);
+            var selected = DataGridIncome.SelectedItems.OfType<Income>().ToList();
+            if (selected.Count > 1) BulkDelete(selected);
+            else if (selected.Count == 1) OpenDelete(selected[0]);
         }
 
         // ================================================================ overlays
@@ -222,9 +279,9 @@ namespace CoinTrace.WPF.View
         {
             if (!IsOverlayOpen)
             {
-                if (e.Key == Key.Delete && DataGridIncome.IsKeyboardFocusWithin && DataGridIncome.SelectedItem is Income selected)
+                if (e.Key == Key.Delete && DataGridIncome.IsKeyboardFocusWithin && DataGridIncome.SelectedItem is Income)
                 {
-                    OpenDelete(selected);
+                    BtnDeleteIncome_Click(this, e);   // one row: the confirm dialog; several: the bulk delete
                     e.Handled = true;
                 }
                 return;
@@ -241,22 +298,25 @@ namespace CoinTrace.WPF.View
 
         // ================================================================ editor
 
-        private void OpenEditor(Income income)
+        /// <param name="template">Duplicate: a new record that starts with this one's source, category, amount, account and notes (date: today).</param>
+        private void OpenEditor(Income income, Income template = null)
         {
             _editing = income;
             bool isEdit = income != null;
+            var src = income ?? template;
             TxtEditorTitle.Text = isEdit ? T("EditorEditTitle") : T("EditorAddTitle");
             TxtEditorSubtitle.Text = isEdit ? income.DisplayId : T("EditorAddSubtitle");
             BtnConfirm.Content = isEdit ? Loc.Get("Str_Common_Save") : T("Add");
 
             // A new record starts like the last one (same category and account) - handy for salaries.
             var last = _incomes.Incomes.OrderByDescending(i => i.Date).ThenByDescending(i => i.Id).FirstOrDefault();
-            TxtSource.Text = income?.Source ?? string.Empty;
-            CmbCategory.SelectedItem = IncomeCategories.For(income?.Category ?? last?.Category ?? IncomeCategory.Salary);
-            TxtAmount.Text = isEdit ? income.Amount.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty;
+            TxtSource.Text = src?.Source ?? string.Empty;
+            CmbCategory.SelectedItem = IncomeCategories.For(src?.Category ?? last?.Category ?? IncomeCategory.Salary);
+            TxtAmount.Text = src != null ? src.Amount.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty;
             DpDate.SelectedDate = income?.Date ?? DateTime.Today;
-            AccountPicker.Fill(CmbAccount, isEdit ? income.AccountId : last?.AccountId);
-            TxtNotes.Text = income?.Notes ?? string.Empty;
+            AccountPicker.Fill(CmbAccount, src != null ? src.AccountId : last?.AccountId);
+            TxtNotes.Text = src?.Notes ?? string.Empty;
+            CmbIncomeRepeat.SelectedIndex = (int)(income?.Repeat ?? ExpenseRepeat.None);   // a duplicate does not start a second schedule
 
             Validate();
             ShowOverlay(EditorCard);
@@ -289,7 +349,8 @@ namespace CoinTrace.WPF.View
                 Amount = amount,
                 Date = DpDate.SelectedDate.Value,
                 AccountId = AccountPicker.SelectedId(CmbAccount),
-                Notes = TxtNotes.Text
+                Notes = TxtNotes.Text,
+                Repeat = (ExpenseRepeat)Math.Max(0, CmbIncomeRepeat.SelectedIndex)
             };
             if (string.IsNullOrWhiteSpace(details.Source))
                 details.Source = IncomeCategories.For(details.Category).Label;

@@ -107,8 +107,15 @@ namespace CoinTrace.WPF.Services
             PaidDate = JsonDataFile.Date(record, "PaidDate", "DatePaid", "PaidOn")?.Date,
             Repeat = ParseEnum(JsonDataFile.Find(record, "Repeat", "Recurrence", "Frequency"), ExpenseRepeat.None),
             Notes = JsonDataFile.Str(record, "Notes", "Note", "Remarks", "Comment"),
-            AccountId = JsonDataFile.Int(record, "AccountId", "PaidFromAccountId")
+            AccountId = JsonDataFile.Int(record, "AccountId", "PaidFromAccountId"),
+            CustomCategory = JsonDataFile.Str(record, "CustomCategory"),
+            Tags = JsonDataFile.Str(record, "Tags", "Tag"),
+            PhotoFile = ReceiptName(JsonDataFile.Str(record, "PhotoFile", "Receipt"))
         };
+
+        /// <summary>A receipt file name is accepted only in the form the app creates (no paths), so a hand-edited file can't point elsewhere.</summary>
+        private static string ReceiptName(string name)
+            => !string.IsNullOrEmpty(name) && CollateralManager.PhotoNamePattern.IsMatch(name) ? name : string.Empty;
 
         /// <summary>Enum by name ("CreditCard", "credit card", "credit_card") or number; fallback if unknown.</summary>
         private static T ParseEnum<T>(JToken token, T fallback) where T : struct, Enum
@@ -138,6 +145,30 @@ namespace CoinTrace.WPF.Services
             }
 
             return changed;
+        }
+
+        // ================================================================ receipts and custom categories
+
+        /// <summary>Custom category names used so far (for the editor's suggestions), A to Z.</summary>
+        public IReadOnlyList<string> CustomCategories()
+            => Expenses.Where(x => x.Category == ExpenseCategory.Other && !string.IsNullOrWhiteSpace(x.CustomCategory))
+                .Select(x => x.CustomCategory.Trim())
+                .Distinct(StringComparer.CurrentCultureIgnoreCase)
+                .OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+
+        /// <summary>Copies a receipt picture into the Photos folder (random name, same place as collateral photos, so backups include it) and returns the name.</summary>
+        public string ImportReceipt(string sourcePath) => CollateralManager.Instance.ImportPhoto(sourcePath);
+
+        /// <summary>Deletes a receipt file unless another expense (or a collateral item) still uses it.</summary>
+        public void DeleteReceiptFile(string photoFile)
+        {
+            if (string.IsNullOrEmpty(photoFile) || !CollateralManager.PhotoNamePattern.IsMatch(photoFile)) return;
+            if (Expenses.Any(x => string.Equals(x.PhotoFile, photoFile, StringComparison.OrdinalIgnoreCase))) return;
+            if (CollateralManager.Instance.Items.Any(c => string.Equals(c.PhotoFile, photoFile, StringComparison.OrdinalIgnoreCase))) return;
+            try { System.IO.File.Delete(System.IO.Path.Combine(DataPaths.Folder, CollateralManager.PhotosFolderName, photoFile)); }
+            catch (System.IO.IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
 
         // ================================================================ CRUD
@@ -244,6 +275,8 @@ namespace CoinTrace.WPF.Services
                     DueDate = nextDue.Value,
                     Repeat = expense.Repeat,
                     Notes = expense.Notes,
+                    CustomCategory = expense.CustomCategory,
+                    Tags = expense.Tags,   // (the receipt is not copied: it belongs to this month's bill)
                     AccountId = accountId   // next time, suggest the same account
                 };
                 Expenses.Add(next);
@@ -375,12 +408,14 @@ namespace CoinTrace.WPF.Services
                 case ExpensePeriod.LastMonth when !SameMonth(due, today.AddMonths(-1)): return false;
                 case ExpensePeriod.Next30Days when due < today || due > today.AddDays(30): return false;
                 case ExpensePeriod.ThisYear when due.Year != today.Year: return false;
+                case ExpensePeriod.Custom when (filter.From.HasValue && due < filter.From.Value.Date) || (filter.To.HasValue && due > filter.To.Value.Date): return false;
             }
 
             var search = filter.Text?.Trim();
             if (string.IsNullOrEmpty(search)) return true;
             static bool Has(string text, string find) => text != null && text.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0;
-            return Has(expense.Name, search) || Has(expense.Notes, search) || Has(expense.DisplayId, search) || Has(expense.CategoryLabel, search);
+            return Has(expense.Name, search) || Has(expense.Notes, search) || Has(expense.DisplayId, search) || Has(expense.CategoryLabel, search)
+                || Has(expense.Tags, search.TrimStart('#'));
         }
 
         /// <summary>Footer numbers and the per-category breakdown over the rows shown.</summary>
@@ -388,12 +423,13 @@ namespace CoinTrace.WPF.Services
         {
             decimal sum = visible.Sum(x => x.Amount);
             decimal paid = visible.Where(x => x.IsPaid).Sum(x => x.Amount);
-            var byCategory = visible.GroupBy(x => x.Category)
+            // Grouped by the label shown, so a custom category ("Pets") is its own line instead of vanishing into "Other".
+            var byCategory = visible.GroupBy(x => x.CategoryLabel)
                 .Select(g =>
                 {
-                    var info = ExpenseCategories.For(g.Key);
+                    var info = ExpenseCategories.For(g.First().Category);
                     decimal amount = g.Sum(x => x.Amount);
-                    return new ExpenseCategoryTotal(info.Label, info.Icon, info.Color, amount, sum == 0m ? 0 : (double)(amount / sum * 100m));
+                    return new ExpenseCategoryTotal(g.Key, info.Icon, info.Color, amount, sum == 0m ? 0 : (double)(amount / sum * 100m));
                 })
                 .OrderByDescending(c => c.Amount)
                 .ToList();
@@ -439,7 +475,10 @@ namespace CoinTrace.WPF.Services
             PaidDate = details.PaidDate?.Date,
             Repeat = details.Repeat,
             Notes = (details.Notes ?? string.Empty).Trim(),
-            AccountId = details.AccountId
+            AccountId = details.AccountId,
+            CustomCategory = details.Category == ExpenseCategory.Other ? (details.CustomCategory ?? string.Empty).Trim() : string.Empty,
+            Tags = (details.Tags ?? string.Empty).Trim(),
+            PhotoFile = ReceiptName(details.PhotoFile)
         };
 
         /// <summary>On-disk shape of expenses.json.</summary>

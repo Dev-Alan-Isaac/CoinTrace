@@ -47,6 +47,65 @@
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="16,4,16,16">
 
+            <!--  Backup nudge: shown only when the newest backup is old (or there is none)  -->
+            <Border
+                x:Name="BackupNudge"
+                Margin="0,0,0,12"
+                Padding="16,12"
+                Background="{DynamicResource StatusWarningBg}"
+                BorderBrush="{DynamicResource StatusWarningFg}"
+                BorderThickness="1"
+                CornerRadius="10"
+                Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <materialDesign:PackIcon
+                        Width="22"
+                        Height="22"
+                        Margin="0,0,12,0"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource StatusWarningFg}"
+                        Kind="ShieldAlertOutline" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock
+                            x:Name="TxtNudgeTitle"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource StatusWarningFg}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            x:Name="TxtNudgeSub"
+                            Margin="0,2,0,0"
+                            FontSize="11.5"
+                            Foreground="{DynamicResource StatusWarningFg}"
+                            Opacity="0.85"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Column="2"
+                        Margin="12,0,0,0"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+                        <Button
+                            x:Name="BtnNudgeBackup"
+                            Click="BtnNudgeBackup_Click"
+                            Content="{DynamicResource Str_Home_NudgeBackupNow}" />
+                        <Button
+                            Margin="6,0,0,0"
+                            Click="BtnNudgeSettings_Click"
+                            Content="{DynamicResource Str_Home_NudgeSettings}" />
+                        <Button
+                            Margin="6,0,0,0"
+                            Click="BtnNudgeLater_Click"
+                            Content="{DynamicResource Str_Home_NudgeLater}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
             <!--  Search: filters the tiles below by name and description  -->
             <Border
                 Margin="0,0,0,12"

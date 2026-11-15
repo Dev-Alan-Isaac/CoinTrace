@@ -476,6 +476,8 @@ namespace CoinTrace.WPF.View
             _loading = true;
             ChkAutoBackup.IsChecked = AppSettingsStore.AutoBackup;
             ChkReminders.IsChecked = AppSettingsStore.RemindersEnabled;
+            CmbUiScale.ItemsSource = AppSettingsStore.UiScaleSteps.Select(p => p + "%").ToList();
+            CmbUiScale.SelectedIndex = Array.IndexOf(AppSettingsStore.UiScaleSteps, AppSettingsStore.UiScalePercent);
             PanelKeep.IsEnabled = AppSettingsStore.AutoBackup;
 
             var keepItems = (List<Choice>)CmbKeep.ItemsSource;
@@ -684,6 +686,13 @@ namespace CoinTrace.WPF.View
                 TxtTestToast.Text = Loc.Format("Str_Settings_TestToastFailed", ex.Message);
                 TxtTestToast.Visibility = Visibility.Visible;
             }
+        }
+
+        private void CmbUiScale_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_loading || CmbUiScale.SelectedIndex < 0) return;
+            AppSettingsStore.UiScalePercent = AppSettingsStore.UiScaleSteps[CmbUiScale.SelectedIndex];
+            SaveSettings(this);
         }
 
         private void ChkReminders_Changed(object sender, RoutedEventArgs e)

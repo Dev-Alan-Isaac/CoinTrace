@@ -117,6 +117,7 @@ namespace CoinTrace.WPF
 
         // ---------------- Undo bar ----------------
         private Action _undoAction;
+        private Action _undoDiscard;
         private readonly DispatcherTimer _undoTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
 
         // Pages whose Find sidebar state was already restored this run (it is applied once, then the user is in charge).
@@ -159,6 +160,8 @@ namespace CoinTrace.WPF
             InitializeComponent();
             UpdateThemeToggleIcon();
             Window_StateChanged(null, EventArgs.Empty);   // the window starts maximized
+            ApplyUiScale();
+            AppSettingsStore.UiScaleChanged += AppSettingsStore_UiScaleChanged;
 
             Closing += MainWindow_Closing;
             Closed += MainWindow_Closed;
@@ -187,6 +190,22 @@ namespace CoinTrace.WPF
                     // Ctrl+K: Home with the search box ready.
                     OpenPage(PageCatalog.HomeId);
                     _homeView.FocusSearch();
+                    e.Handled = true;
+                }
+                else if (Keyboard.Modifiers == ModifierKeys.Control && (e.Key == Key.OemPlus || e.Key == Key.Add))
+                {
+                    StepUiScale(+1);   // Ctrl+ +: bigger
+                    e.Handled = true;
+                }
+                else if (Keyboard.Modifiers == ModifierKeys.Control && (e.Key == Key.OemMinus || e.Key == Key.Subtract))
+                {
+                    StepUiScale(-1);   // Ctrl+ -: smaller
+                    e.Handled = true;
+                }
+                else if (Keyboard.Modifiers == ModifierKeys.Control && (e.Key == Key.D0 || e.Key == Key.NumPad0))
+                {
+                    AppSettingsStore.UiScalePercent = 100;   // Ctrl+0: normal size
+                    AppSettingsStore.Save();
                     e.Handled = true;
                 }
                 else if (e.Key == Key.N && Keyboard.Modifiers == ModifierKeys.Control && !_isLocked)
@@ -236,6 +255,18 @@ namespace CoinTrace.WPF
             Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,
                 new Action(Finance.RecordMonthlySnapshot));
 
+            // Repeating income (salary): add the copies that came due since the app was last open. Never throws.
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() =>
+            {
+                try
+                {
+                    var incomes = IncomeManager.Instance;
+                    incomes.EnsureLoaded();
+                    if (incomes.GenerateDue(DateTime.Today) > 0) Finance.Refresh();
+                }
+                catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[Income repeat] {ex.Message}"); }
+            }));
+
             // Once a day: one notification when payments are due or overdue (counts only; never throws).
             Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,
                 new Action(ReminderService.NotifyIfDue));
@@ -252,6 +283,7 @@ namespace CoinTrace.WPF
             ToolsNavigation.Requested -= ToolsNavigation_Requested;
             PinService.Instance.LockRequested -= Pin_LockRequested;
             UndoService.Offered -= UndoService_Offered;
+            AppSettingsStore.UiScaleChanged -= AppSettingsStore_UiScaleChanged;
             InputManager.Current.PreProcessInput -= InputManager_PreProcessInput;
             _idleTimer.Stop();
             _retryTimer.Stop();
@@ -262,6 +294,7 @@ namespace CoinTrace.WPF
             // Borrowers and loans are already saved on every change; this only
             // remembers which page to reopen next time.
             RememberFindSidebar(MainContentArea.Content as FrameworkElement);
+            if (_undoAction != null) HideUndoBar();   // an offer still open at exit counts as not undone
 
             var openPage = _navButtonById.Values.FirstOrDefault(b => b.IsChecked == true);
             if (openPage != null)
@@ -593,6 +626,26 @@ namespace CoinTrace.WPF
                 navButton.IsChecked = false;
         }
 
+        // ================================================================ text size (zoom)
+
+        private void AppSettingsStore_UiScaleChanged(object sender, EventArgs e) => ApplyUiScale();
+
+        /// <summary>Scales the sidebar and the pages (not the title bar). The layout adapts to the new size, so nothing is cut off.</summary>
+        private void ApplyUiScale()
+        {
+            double scale = AppSettingsStore.UiScalePercent / 100.0;
+            ShellGrid.LayoutTransform = Math.Abs(scale - 1.0) < 0.001 ? Transform.Identity : new ScaleTransform(scale, scale);
+        }
+
+        private static void StepUiScale(int direction)
+        {
+            var steps = AppSettingsStore.UiScaleSteps;
+            int index = Array.IndexOf(steps, AppSettingsStore.UiScalePercent);
+            index = Math.Clamp(index + direction, 0, steps.Length - 1);
+            AppSettingsStore.UiScalePercent = steps[index];
+            AppSettingsStore.Save();
+        }
+
         // ================================================================ keyboard: Ctrl+N / Ctrl+F on any page
 
         // The "new record" button of each page, by name. Listed (not guessed) so a page's other Add buttons are never pressed.
@@ -645,9 +698,11 @@ namespace CoinTrace.WPF
 
         // ================================================================ undo bar
 
-        private void UndoService_Offered(string message, Action undo)
+        private void UndoService_Offered(string message, Action undo, Action discard)
         {
-            if (_isLocked) return;
+            if (_isLocked) { SafeRun(discard); return; }
+            SafeRun(_undoDiscard);   // the previous offer was not used
+            _undoDiscard = discard;
             _undoAction = undo;
             TxtUndoMessage.Text = message;
             BtnUndo.Visibility = Visibility.Visible;
@@ -657,10 +712,17 @@ namespace CoinTrace.WPF
             _undoTimer.Start();
         }
 
+        private static void SafeRun(Action action)
+        {
+            try { action?.Invoke(); }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[Undo discard] {ex.Message}"); }
+        }
+
         private void BtnUndo_Click(object sender, RoutedEventArgs e)
         {
             var action = _undoAction;
             _undoAction = null;
+            _undoDiscard = null;   // used: nothing to discard
             _undoTimer.Stop();
             BtnUndo.Visibility = Visibility.Collapsed;
 
@@ -684,6 +746,8 @@ namespace CoinTrace.WPF
         {
             _undoTimer.Stop();
             _undoAction = null;
+            SafeRun(_undoDiscard);   // not undone
+            _undoDiscard = null;
             UiMotion.FadeVisibility(UndoBar, false);
         }
 

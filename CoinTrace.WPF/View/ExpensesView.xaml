@@ -327,6 +327,21 @@
                     TextTrimming="CharacterEllipsis" />
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button
+                        x:Name="BtnImport"
+                        Margin="0,0,8,0"
+                        Click="BtnImport_Click"
+                        ToolTip="{DynamicResource Str_Import_Tip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="17"
+                                Height="17"
+                                Margin="0,0,6,0"
+                                VerticalAlignment="Center"
+                                Kind="FileImportOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Common_Import}" />
+                        </StackPanel>
+                    </Button>
                     <Button x:Name="BtnExport" Click="BtnExport_Click" ToolTip="{DynamicResource Str_Expense_ExportTip}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FileExportOutline" />
@@ -421,7 +436,7 @@
                         RowHeight="42"
                         ScrollViewer.CanContentScroll="True"
                         SelectionChanged="DataGridExpenses_SelectionChanged"
-                        SelectionMode="Single"
+                        SelectionMode="Extended"
                         ToolTip="{DynamicResource Str_Expense_GridTip}"
                         VerticalScrollBarVisibility="Auto"
                         VirtualizingPanel.IsVirtualizing="True"
@@ -456,15 +471,37 @@
                                                     Kind="{Binding CategoryIcon}" />
                                             </Grid>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                <TextBlock
-                                                    FontWeight="SemiBold"
-                                                    Text="{Binding Name}"
-                                                    TextTrimming="CharacterEllipsis" />
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock
+                                                        FontWeight="SemiBold"
+                                                        Text="{Binding Name}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                    <materialDesign:PackIcon
+                                                        Width="13"
+                                                        Height="13"
+                                                        Margin="6,2,0,0"
+                                                        VerticalAlignment="Center"
+                                                        Foreground="{DynamicResource TextSecondary}"
+                                                        Kind="Paperclip"
+                                                        ToolTip="{DynamicResource Str_Expense_HasReceiptTip}">
+                                                        <materialDesign:PackIcon.Style>
+                                                            <Style TargetType="materialDesign:PackIcon">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasReceipt}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </materialDesign:PackIcon.Style>
+                                                    </materialDesign:PackIcon>
+                                                </StackPanel>
                                                 <TextBlock
                                                     FontFamily="Consolas"
                                                     FontSize="10.5"
                                                     Foreground="{DynamicResource TextSecondary}"
-                                                    Text="{Binding DisplayId}" />
+                                                    Text="{Binding IdLine}"
+                                                    TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
                                         </Grid>
                                     </DataTemplate>
@@ -751,14 +788,21 @@
                                     </ComboBox>
 
                                     <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Expense_FilterDue}" />
-                                    <ComboBox x:Name="CmbPeriodFilter" SelectedIndex="0" SelectionChanged="Filter_Changed">
+                                    <ComboBox x:Name="CmbPeriodFilter" SelectedIndex="0" SelectionChanged="PeriodFilter_Changed">
                                         <ComboBoxItem Content="{DynamicResource Str_Expense_PeriodAny}" Tag="AnyTime" />
                                         <ComboBoxItem Content="{DynamicResource Str_Expense_PeriodThisMonth}" Tag="ThisMonth" />
                                         <ComboBoxItem Content="{DynamicResource Str_Expense_PeriodNextMonth}" Tag="NextMonth" />
                                         <ComboBoxItem Content="{DynamicResource Str_Expense_PeriodLastMonth}" Tag="LastMonth" />
                                         <ComboBoxItem Content="{DynamicResource Str_Expense_PeriodNext30}" Tag="Next30Days" />
                                         <ComboBoxItem Content="{DynamicResource Str_Expense_PeriodThisYear}" Tag="ThisYear" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Common_PeriodCustom}" Tag="Custom" />
                                     </ComboBox>
+                                    <StackPanel x:Name="PanelCustomRange" Visibility="Collapsed">
+                                        <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Common_RangeFrom}" />
+                                        <DatePicker x:Name="DpFilterFrom" SelectedDateChanged="Filter_Changed" Style="{StaticResource DialogDatePickerStyle}" />
+                                        <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Common_RangeTo}" />
+                                        <DatePicker x:Name="DpFilterTo" SelectedDateChanged="Filter_Changed" Style="{StaticResource DialogDatePickerStyle}" />
+                                    </StackPanel>
 
                                     <Button
                                         x:Name="BtnClearFilters"
@@ -1040,6 +1084,23 @@
                         </StackPanel>
                     </Grid>
 
+                    <!--  Your own category name (only when the category is Other)  -->
+                    <StackPanel x:Name="PanelCustomCategory" Visibility="Collapsed">
+                        <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Expense_FieldCustomCategory}" />
+                        <TextBox
+                            x:Name="TxtCustomCategory"
+                            MaxLength="40"
+                            TextChanged="ExpenseEditor_Changed"
+                            ToolTip="{DynamicResource Str_Expense_FieldCustomCategoryTip}" />
+                        <TextBlock
+                            x:Name="TxtCustomSuggest"
+                            Margin="0,4,0,0"
+                            FontSize="11"
+                            Foreground="{DynamicResource SidebarTextMuted}"
+                            TextTrimming="CharacterEllipsis"
+                            Visibility="Collapsed" />
+                    </StackPanel>
+
                     <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Expense_FieldName}" />
                     <TextBox
                         x:Name="TxtExpenseName"
@@ -1105,6 +1166,61 @@
                         MaxLength="1000"
                         Style="{StaticResource MultilineTextBoxStyle}"
                         ToolTip="{DynamicResource Str_Expense_FieldNotesTip}" />
+
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Expense_FieldTags}" />
+                    <TextBox
+                        x:Name="TxtExpenseTags"
+                        MaxLength="100"
+                        TextChanged="ExpenseEditor_Changed"
+                        ToolTip="{DynamicResource Str_Expense_FieldTagsTip}" />
+
+                    <!--  Receipt picture (stored with the data, so backups include it)  -->
+                    <TextBlock Style="{StaticResource DialogFieldLabel}" Text="{DynamicResource Str_Expense_FieldReceipt}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border
+                            Width="56"
+                            Height="56"
+                            Background="{DynamicResource SidebarInputBg}"
+                            ClipToBounds="True"
+                            CornerRadius="8">
+                            <Grid>
+                                <materialDesign:PackIcon
+                                    x:Name="IconReceiptEmpty"
+                                    Width="26"
+                                    Height="26"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    Kind="ReceiptTextOutline" />
+                                <Image x:Name="ImgReceipt" Stretch="UniformToFill" />
+                            </Grid>
+                        </Border>
+                        <TextBlock
+                            x:Name="TxtReceiptName"
+                            Grid.Column="1"
+                            Margin="10,0"
+                            VerticalAlignment="Center"
+                            FontSize="11.5"
+                            Foreground="{DynamicResource SidebarTextMuted}"
+                            TextTrimming="CharacterEllipsis"
+                            TextWrapping="NoWrap" />
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal">
+                            <Button
+                                x:Name="BtnAttachReceipt"
+                                Click="BtnAttachReceipt_Click"
+                                Content="{DynamicResource Str_Expense_ReceiptAttach}" />
+                            <Button
+                                x:Name="BtnRemoveReceipt"
+                                Margin="6,0,0,0"
+                                Click="BtnRemoveReceipt_Click"
+                                Content="{DynamicResource Str_Expense_ReceiptRemove}" />
+                        </StackPanel>
+                    </Grid>
 
                     <TextBlock
                         x:Name="TxtExpenseValidation"

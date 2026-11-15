@@ -120,6 +120,9 @@ namespace CoinTrace.WPF.Models
         private ExpenseRepeat _repeat = ExpenseRepeat.None;
         private string _notes = string.Empty;
         private int? _accountId;
+        private string _customCategory = string.Empty;
+        private string _tags = string.Empty;
+        private string _photoFile = string.Empty;
 
         public int Id
         {
@@ -128,6 +131,51 @@ namespace CoinTrace.WPF.Models
             {
                 if (Set(ref _id, value))
                     OnPropertyChanged(nameof(DisplayId));
+            }
+        }
+
+        /// <summary>
+        /// Your own category name, used when <see cref="Category"/> is Other ("Pets", "Gifts"...). Empty = plain "Other".
+        /// It becomes the label everywhere (grid, summary, reports) and is remembered for the next bill.
+        /// </summary>
+        public string CustomCategory
+        {
+            get => _customCategory;
+            set
+            {
+                if (Set(ref _customCategory, (value ?? string.Empty).Trim()))
+                {
+                    OnPropertyChanged(nameof(CategoryLabel));
+                }
+            }
+        }
+
+        /// <summary>Free tags separated by commas ("car, work"). Searchable; shown as #car #work.</summary>
+        public string Tags
+        {
+            get => _tags;
+            set
+            {
+                if (Set(ref _tags, value ?? string.Empty))
+                {
+                    OnPropertyChanged(nameof(TagList));
+                    OnPropertyChanged(nameof(TagsLine));
+                    OnPropertyChanged(nameof(IdLine));
+                }
+            }
+        }
+
+        /// <summary>File name of the receipt picture inside the Photos folder (same folder and naming as collateral photos). Empty = none.</summary>
+        public string PhotoFile
+        {
+            get => _photoFile;
+            set
+            {
+                if (Set(ref _photoFile, value ?? string.Empty))
+                {
+                    OnPropertyChanged(nameof(HasReceipt));
+                    OnPropertyChanged(nameof(ReceiptPath));
+                }
             }
         }
 
@@ -212,7 +260,28 @@ namespace CoinTrace.WPF.Models
         [JsonIgnore] public string DisplayId => $"E-{Id:D4}";
         [JsonIgnore] public bool IsPaid => PaidDate.HasValue;
 
-        [JsonIgnore] public string CategoryLabel => ExpenseCategories.For(Category).Label;
+        [JsonIgnore]
+        public string CategoryLabel => Category == ExpenseCategory.Other && !string.IsNullOrWhiteSpace(CustomCategory)
+            ? CustomCategory.Trim()
+            : ExpenseCategories.For(Category).Label;
+
+        [JsonIgnore]
+        public IReadOnlyList<string> TagList => (Tags ?? string.Empty)
+            .Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(t => t.Trim().TrimStart('#'))
+            .Where(t => t.Length > 0)
+            .Distinct(StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+        [JsonIgnore] public string TagsLine => string.Join(" ", TagList.Select(t => "#" + t));
+
+        /// <summary>The line under a bill's name in the grid: its id, then its tags.</summary>
+        [JsonIgnore] public string IdLine => TagList.Count == 0 ? DisplayId : $"{DisplayId}  ·  {TagsLine}";
+
+        [JsonIgnore] public bool HasReceipt => !string.IsNullOrEmpty(PhotoFile);
+
+        [JsonIgnore]
+        public string ReceiptPath => HasReceipt ? System.IO.Path.Combine(DataPaths.Folder, CollateralManager.PhotosFolderName, PhotoFile) : null;
         [JsonIgnore] public string CategoryIcon => ExpenseCategories.For(Category).Icon;
         [JsonIgnore] public string CategoryColor => ExpenseCategories.For(Category).Color;
         [JsonIgnore] public string RepeatLabel => ExpenseCategories.LabelFor(Repeat);
@@ -291,6 +360,9 @@ namespace CoinTrace.WPF.Models
             Repeat = other.Repeat;
             Notes = other.Notes;
             AccountId = other.AccountId;
+            CustomCategory = other.CustomCategory;
+            Tags = other.Tags;
+            PhotoFile = other.PhotoFile;
         }
     }
 
@@ -315,7 +387,8 @@ namespace CoinTrace.WPF.Models
         NextMonth,
         LastMonth,
         Next30Days,
-        ThisYear
+        ThisYear,
+        Custom       // From / To of the filter (either may be empty = no limit on that side)
     }
 
     /// <summary>The Find sidebar choices. A null Category means "all categories".</summary>
@@ -323,7 +396,9 @@ namespace CoinTrace.WPF.Models
         string Text = "",
         ExpenseCategory? Category = null,
         ExpenseStatusFilter Status = ExpenseStatusFilter.Any,
-        ExpensePeriod Period = ExpensePeriod.AnyTime)
+        ExpensePeriod Period = ExpensePeriod.AnyTime,
+        DateTime? From = null,
+        DateTime? To = null)
     {
         public static ExpenseFilter None { get; } = new ExpenseFilter();
     }
