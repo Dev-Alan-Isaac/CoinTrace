@@ -99,6 +99,9 @@ namespace CoinTrace.WPF.View
             Unloaded += LoansView_Unloaded;
 
             _viewConstructed = true;
+
+            // Reopen on the tab the page was left on (Active unless the user chose Completed).
+            if (AppSettingsStore.LoansTab == "Completed") TabCompleted.IsChecked = true;
         }
 
         /// <summary>Dropdown items showing the translated name of an enum value.</summary>
@@ -159,7 +162,33 @@ namespace CoinTrace.WPF.View
             LoanStatus? status = Enum.TryParse(statusTag, out LoanStatus parsedStatus) ? parsedStatus : null;
             LoanPriority? priority = Enum.TryParse(TagOf(CmbPriorityFilter), out LoanPriority parsedPriority) ? parsedPriority : null;
 
-            return new LoanFilter(TxtSearch.Text, status, statusTag == "NotFullyPaid", priority);
+            return new LoanFilter(TxtSearch.Text, status, statusTag == "NotFullyPaid", priority, CurrentSection());
+        }
+
+        /// <summary>The Active / Completed tab (Active until the view is built).</summary>
+        private LoanSection CurrentSection()
+            => !_viewConstructed ? LoanSection.Active : TabCompleted.IsChecked == true ? LoanSection.Completed : LoanSection.Active;
+
+        private void SectionTab_Checked(object sender, RoutedEventArgs e)
+        {
+            if (!_viewConstructed) return;
+
+            bool done = CurrentSection() == LoanSection.Completed;
+            AppSettingsStore.LoansTab = done ? "Completed" : "Active";
+
+            // Completed: show when it finished and whether it was on time instead of the balance columns, newest first.
+            ColFinished.Visibility = done ? Visibility.Visible : Visibility.Collapsed;
+            ColLeft.Visibility = ColStatus.Visibility = ColEnd.Visibility = done ? Visibility.Collapsed : Visibility.Visible;
+            PanelDoneStats.Visibility = done ? Visibility.Visible : Visibility.Collapsed;
+
+            using (_view.DeferRefresh())
+            {
+                _view.SortDescriptions.Clear();
+                if (done)
+                    _view.SortDescriptions.Add(new SortDescription(nameof(Loan.CompletedOn), ListSortDirection.Descending));
+            }
+            RefreshAll();
+            if (IsLoaded) UiMotion.FadeIn(DataGridLoans, risePx: 6);
         }
 
         private void Filter_Changed(object sender, EventArgs e)
@@ -183,9 +212,22 @@ namespace CoinTrace.WPF.View
             var summary = _loans.Summarize(visible);
             int total = summary.Total;
 
-            SetText(TxtLoanCount, summary.Shown == total ? total.ToString() : T("CountOf", summary.Shown, total));
+            // The tabs say how many loans each holds (all loans, whatever else is filtered).
+            int doneCount = _loans.Loans.Count(l => l.IsCompleted);
+            int activeCount = total - doneCount;
+            TabActive.Content = T("TabActive", activeCount);
+            TabCompleted.Content = T("TabDone", doneCount);
 
-            TxtSummaryScope.Text = summary.Shown == total ? T("SummaryAll") : T("SummaryFiltered", summary.Shown, total);
+            bool done = CurrentSection() == LoanSection.Completed;
+            int sectionTotal = done ? doneCount : activeCount;
+            bool otherFilters = CurrentFilter().IsActive;
+
+            SetText(TxtLoanCount, summary.Shown == sectionTotal ? sectionTotal.ToString() : T("CountOf", summary.Shown, sectionTotal));
+
+            TxtSummaryScope.Text = summary.Shown != sectionTotal ? T("SummaryFiltered", summary.Shown, sectionTotal)
+                : done ? T("SummaryDone") : T("SummaryActive");
+            SetText(TxtSumOnTime, summary.FinishedOnTime.ToString());
+            SetText(TxtSumFinishedLate, summary.FinishedLate.ToString());
             SetText(TxtSumCount, summary.Shown.ToString());
             SetText(TxtSumLent, summary.Lent.ToMoney());
             SetText(TxtSumExpected, summary.Expected.ToMoney());
@@ -198,6 +240,12 @@ namespace CoinTrace.WPF.View
             {
                 TxtEmptyTitle.Text = T("EmptyNoneTitle");
                 TxtEmptyHint.Text = _borrowers.Borrowers.Count == 0 ? T("EmptyNoneNoBorrowers") : T("EmptyNoneHint");
+            }
+            else if (visible.Count == 0 && !otherFilters)
+            {
+                // Nothing filtered out by Find: this tab is simply empty.
+                TxtEmptyTitle.Text = T(done ? "EmptyDoneTitle" : "EmptyActiveTitle");
+                TxtEmptyHint.Text = T(done ? "EmptyDoneHint" : "EmptyActiveHint");
             }
             else if (visible.Count == 0)
             {
@@ -243,7 +291,8 @@ namespace CoinTrace.WPF.View
             if (!hasSelection)
                 TxtHeaderHint.Text = T("HeaderHintDefault");
             else if (loan.Status == LoanStatus.Paid)
-                TxtHeaderHint.Text = T("HeaderHintPaid", loan.DisplayName, loan.Borrower?.Name);
+                TxtHeaderHint.Text = T("HeaderHintPaid", loan.DisplayName, loan.Borrower?.Name)
+                    + (string.IsNullOrEmpty(loan.CompletionText) ? string.Empty : " " + loan.CompletionText + ".");
             else
                 TxtHeaderHint.Text = T("HeaderHintLeft", loan.DisplayName, loan.Borrower?.Name, loan.Remaining.ToMoney(), loan.TotalOwed.ToMoney())
                     + (loan.NextDueDate.HasValue
@@ -254,6 +303,11 @@ namespace CoinTrace.WPF.View
 
         private void SelectAndReveal(Loan loan)
         {
+            // On the other tab (e.g. a loan just paid off, or a new loan while Completed is open): switch to the tab it is on.
+            if (loan.IsCompleted != (CurrentSection() == LoanSection.Completed))
+            {
+                (loan.IsCompleted ? TabCompleted : TabActive).IsChecked = true;
+            }
             if (!_view.Cast<object>().Contains(loan)) return;   // hidden by the current filter
             DataGridLoans.SelectedItem = loan;
             DataGridLoans.ScrollIntoView(loan);

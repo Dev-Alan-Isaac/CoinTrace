@@ -2636,4 +2636,73 @@
     <system:String x:Key="Str_Chart_NothingToShowYet" xml:space="preserve">Aún no hay nada que mostrar.</system:String>
     <system:String x:Key="Str_Chart_010" xml:space="preserve">{0}&#10;{1:0.#} %</system:String>
     <system:String x:Key="Str_Chart_0120" xml:space="preserve">{0}: {1} ({2:0.#} % del total)</system:String>
+    <system:String x:Key="Str_Main_Home" xml:space="preserve">Inicio</system:String>
+    <system:String x:Key="Str_Main_HomeTip" xml:space="preserve">Todas las páginas en un solo lugar, con búsqueda (Ctrl+K)</system:String>
+    <system:String x:Key="Str_Home_Title" xml:space="preserve">¿A dónde vamos?</system:String>
+    <system:String x:Key="Str_Home_Subtitle" xml:space="preserve">Elige una página o escribe para encontrarla.</system:String>
+    <system:String x:Key="Str_Home_SearchTip" xml:space="preserve">Busca páginas por nombre o descripción</system:String>
+    <system:String x:Key="Str_Home_NoMatch" xml:space="preserve">Ninguna página coincide con tu búsqueda.</system:String>
+    <system:String x:Key="Str_Shell_Back" xml:space="preserve">Atrás</system:String>
+    <system:String x:Key="Str_Shell_SecLending" xml:space="preserve">Préstamos</system:String>
+    <system:String x:Key="Str_Shell_SecPersonal" xml:space="preserve">Personal</system:String>
+    <system:String x:Key="Str_Shell_SecTools" xml:space="preserve">Herramientas</system:String>
+    <system:String x:Key="Str_Shell_SecGeneral" xml:space="preserve">General</system:String>
+    <system:String x:Key="Str_Loan_TabActive" xml:space="preserve">Activos ({0})</system:String>
+    <system:String x:Key="Str_Loan_TabDone" xml:space="preserve">Completados ({0})</system:String>
+    <system:String x:Key="Str_Loan_TabActiveTip" xml:space="preserve">Préstamos que aún tienen saldo pendiente</system:String>
+    <system:String x:Key="Str_Loan_TabDoneTip" xml:space="preserve">Préstamos pagados por completo, y si cada uno se pagó a tiempo</system:String>
+    <system:String x:Key="Str_Loan_ColFinished" xml:space="preserve">Terminado</system:String>
+    <system:String x:Key="Str_Loan_Done_OnTime" xml:space="preserve">Pagado a tiempo</system:String>
+    <system:String x:Key="Str_Loan_Done_LateOne" xml:space="preserve">Pagado con 1 día de retraso</system:String>
+    <system:String x:Key="Str_Loan_Done_LateDays" xml:space="preserve">Pagado con {0} días de retraso</system:String>
+    <system:String x:Key="Str_Loan_Done_SomeLate" xml:space="preserve">{0} de {1} pagos con retraso (el peor, {2} días)</system:String>
+    <system:String x:Key="Str_Loan_SummaryActive" xml:space="preserve">Préstamos activos</system:String>
+    <system:String x:Key="Str_Loan_SummaryDone" xml:space="preserve">Préstamos completados</system:String>
+    <system:String x:Key="Str_Loan_SumOnTime" xml:space="preserve">A tiempo</system:String>
+    <system:String x:Key="Str_Loan_SumFinishedLate" xml:space="preserve">Pagados tarde</system:String>
+    <system:String x:Key="Str_Loan_EmptyActiveTitle" xml:space="preserve">No hay préstamos activos</system:String>
+    <system:String x:Key="Str_Loan_EmptyActiveHint" xml:space="preserve">Todos los préstamos están pagados por completo. Mira la pestaña Completados, o haz clic en Nuevo préstamo.</system:String>
+    <system:String x:Key="Str_Loan_EmptyDoneTitle" xml:space="preserve">Aún no hay préstamos completados</system:String>
+    <system:String x:Key="Str_Loan_EmptyDoneHint" xml:space="preserve">Un préstamo aparece aquí cuando se paga por completo.</system:String>
+    <system:String x:Key="Str_Deposit_HistTitle" xml:space="preserve">Historial de pagos</system:String>
+    <system:String x:Key="Str_Deposit_HistLast" xml:space="preserve">Último pago</system:String>
+    <system:String x:Key="Str_Deposit_HistCount" xml:space="preserve">Pagos</system:String>
+    <system:String x:Key="Str_Deposit_HistTotal" xml:space="preserve">Pagado hasta ahora</system:String>
+    <system:String x:Key="Str_Deposit_HistLeft" xml:space="preserve">Pendiente</system:String>
+    <system:String x:Key="Str_Deposit_HistColNo" xml:space="preserve">#</system:String>
+    <system:String x:Key="Str_Deposit_HistColMethod" xml:space="preserve">Método</system:String>
+    <system:String x:Key="Str_Deposit_HistColSoFar" xml:space="preserve">Pagado hasta ahora</system:String>
+    <system:String x:Key="Str_Deposit_HistColLeft" xml:space="preserve">Pendiente después</system:String>
+    <system:String x:Key="Str_Deposit_HistToday" xml:space="preserve">hoy</system:String>
+    <system:String x:Key="Str_Deposit_HistYesterday" xml:space="preserve">ayer</system:String>
+    <system:String x:Key="Str_Deposit_HistDaysAgo" xml:space="preserve">hace {0} días</system:String>
+    <system:String x:Key="Str_Deposit_HistBefore" xml:space="preserve">más {0} registrados antes de llevar el control de pagos</system:String>
+    <system:String x:Key="Str_Undo_Button" xml:space="preserve">Deshacer</system:String>
+    <system:String x:Key="Str_Undo_Deleted" xml:space="preserve">Se eliminó {0}.</system:String>
+    <system:String x:Key="Str_Undo_Restored" xml:space="preserve">Restaurado.</system:String>
+    <system:String x:Key="Str_Undo_Failed" xml:space="preserve">No se pudo restaurar: {0}</system:String>
+    <system:String x:Key="Str_Remind_Title" xml:space="preserve">Recordatorio de Coin Trace</system:String>
+    <system:String x:Key="Str_Remind_OverdueLoans" xml:space="preserve">Préstamos vencidos: {0}</system:String>
+    <system:String x:Key="Str_Remind_DueSoonLoans" xml:space="preserve">Vencen esta semana: {0}</system:String>
+    <system:String x:Key="Str_Remind_OverdueBills" xml:space="preserve">Gastos vencidos: {0}</system:String>
+    <system:String x:Key="Str_Settings_Reminders" xml:space="preserve">Recordatorios</system:String>
+    <system:String x:Key="Str_Settings_RemindersCheck" xml:space="preserve">Avísame una vez al día de los pagos por vencer y vencidos</system:String>
+    <system:String x:Key="Str_Settings_RemindersTip" xml:space="preserve">Solo muestra cantidades, nunca nombres ni montos.</system:String>
+    <system:String x:Key="Str_Home_Overview" xml:space="preserve">Resumen</system:String>
+    <system:String x:Key="Str_Home_OvOverdue" xml:space="preserve">Vencido</system:String>
+    <system:String x:Key="Str_Home_OvOverdueTip" xml:space="preserve">Dinero sin pagar de préstamos vencidos. Clic para abrir Préstamos.</system:String>
+    <system:String x:Key="Str_Home_OvDueSoon" xml:space="preserve">Vence esta semana</system:String>
+    <system:String x:Key="Str_Home_OvDueSoonTip" xml:space="preserve">Pagos que vencen en los próximos 7 días. Clic para abrir Préstamos.</system:String>
+    <system:String x:Key="Str_Home_OvOutstanding" xml:space="preserve">Te deben</system:String>
+    <system:String x:Key="Str_Home_OvOutstandingTip" xml:space="preserve">Lo que falta por cobrar de los préstamos activos. Clic para abrir Préstamos.</system:String>
+    <system:String x:Key="Str_Home_OvSpent" xml:space="preserve">Gastos del mes</system:String>
+    <system:String x:Key="Str_Home_OvSpentTip" xml:space="preserve">Todo lo que vence este mes en la página de Gastos. Clic para abrir Gastos.</system:String>
+    <system:String x:Key="Str_Home_OvLoans" xml:space="preserve">Préstamos: {0}</system:String>
+    <system:String x:Key="Str_Home_OvActive" xml:space="preserve">Préstamos activos: {0}</system:String>
+    <system:String x:Key="Str_Home_OvBillsOverdue" xml:space="preserve">Gastos vencidos: {0}</system:String>
+    <system:String x:Key="Str_Home_OvBillsOk" xml:space="preserve">Sin gastos vencidos</system:String>
+    <system:String x:Key="Str_Settings_TestToast" xml:space="preserve">Enviar una notificación de prueba</system:String>
+    <system:String x:Key="Str_Settings_TestToastTip" xml:space="preserve">Muestra un recordatorio de ejemplo ahora, para ver cómo se ve</system:String>
+    <system:String x:Key="Str_Settings_TestToastBody" xml:space="preserve">Así se ve un recordatorio de Coin Trace.</system:String>
+    <system:String x:Key="Str_Settings_TestToastFailed" xml:space="preserve">No se pudo mostrar la notificación: {0}</system:String>
 </ResourceDictionary>

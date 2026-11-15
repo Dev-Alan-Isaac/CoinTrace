@@ -326,6 +326,33 @@ namespace CoinTrace.WPF.Services
 
         public int CountForLoan(Loan loan) => loan == null ? 0 : Deposits.Count(d => d.LoanId == loan.Id);
 
+        /// <summary>
+        /// The payment history of one loan, newest first: each payment with how much had been paid after
+        /// it and how much was left. The last payment is the newest by date (then by id).
+        /// </summary>
+        public DepositHistory HistoryFor(Loan loan)
+        {
+            if (loan == null) return null;
+
+            var payments = Deposits
+                .Where(d => d.LoanId == loan.Id && d.Amount > 0m)
+                .OrderBy(d => d.Date).ThenBy(d => d.Id)
+                .ToList();
+
+            decimal before = Math.Max(0m, loan.AmountPaid - payments.Sum(d => d.Amount));
+            decimal running = before;
+            var rows = new List<DepositHistoryRow>(payments.Count);
+            for (int i = 0; i < payments.Count; i++)
+            {
+                running += payments[i].Amount;
+                rows.Add(new DepositHistoryRow(i + 1, payments[i], running, Math.Max(0m, loan.TotalOwed - running), i == payments.Count - 1));
+            }
+            rows.Reverse();   // newest first
+
+            return new DepositHistory(loan, rows, payments.Count == 0 ? null : payments[payments.Count - 1],
+                loan.AmountPaid, loan.Remaining, before);
+        }
+
         public IEnumerable<Deposit> ForLoan(Loan loan)
             => loan == null ? Enumerable.Empty<Deposit>() : Deposits.Where(d => d.LoanId == loan.Id);
 

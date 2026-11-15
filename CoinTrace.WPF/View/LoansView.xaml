@@ -376,6 +376,29 @@
                             </Border>
                         </StackPanel>
 
+                        <!--  Active (still owing) / Completed (paid in full, with on-time result)  -->
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+                            <RadioButton
+                                x:Name="TabActive"
+                                Checked="SectionTab_Checked"
+                                GroupName="LoanSection"
+                                IsChecked="True"
+                                Style="{StaticResource SectionTabStyle}"
+                                Tag="Active"
+                                ToolTip="{DynamicResource Str_Loan_TabActiveTip}" />
+                            <RadioButton
+                                x:Name="TabCompleted"
+                                Margin="4,0,0,0"
+                                Checked="SectionTab_Checked"
+                                GroupName="LoanSection"
+                                Style="{StaticResource SectionTabStyle}"
+                                Tag="Completed"
+                                ToolTip="{DynamicResource Str_Loan_TabDoneTip}" />
+                        </StackPanel>
+
                     </Grid>
 
                     <DataGrid
@@ -536,6 +559,7 @@
                             </DataGridTextColumn>
 
                             <DataGridTextColumn
+                                x:Name="ColLeft"
                                 Width="105"
                                 Binding="{Binding Remaining, Converter={StaticResource Money}}"
                                 SortMemberPath="Remaining">
@@ -557,7 +581,7 @@
                             </DataGridTextColumn>
 
                             <!--  Status badge + thin progress bar underneath  -->
-                            <DataGridTemplateColumn Width="110" SortMemberPath="Status">
+                            <DataGridTemplateColumn x:Name="ColStatus" Width="110" SortMemberPath="Status">
                                 <DataGridTemplateColumn.Header>
                                     <TextBlock Text="{DynamicResource Str_Loan_FilterStatus}" />
                                 </DataGridTemplateColumn.Header>
@@ -646,7 +670,7 @@
                             </DataGridTextColumn>
 
                             <!--  End date + how long until / since it: red when late, amber within a week  -->
-                            <DataGridTemplateColumn Width="105" SortMemberPath="EndDate">
+                            <DataGridTemplateColumn x:Name="ColEnd" Width="105" SortMemberPath="EndDate">
                                 <DataGridTemplateColumn.Header>
                                     <TextBlock Text="{DynamicResource Str_Loan_ColEnd}" />
                                 </DataGridTemplateColumn.Header>
@@ -672,6 +696,67 @@
                                                 <Setter TargetName="EndText" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
                                                 <Setter TargetName="DueText" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
                                                 <Setter TargetName="DueText" Property="FontWeight" Value="SemiBold" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!--  Completed tab only: when it was paid off, and whether every payment was on time  -->
+                            <DataGridTemplateColumn
+                                x:Name="ColFinished"
+                                Width="1.3*"
+                                MinWidth="170"
+                                SortMemberPath="CompletedOn"
+                                Visibility="Collapsed">
+                                <DataGridTemplateColumn.Header>
+                                    <TextBlock Text="{DynamicResource Str_Loan_ColFinished}" />
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <Border
+                                                x:Name="DoneBadge"
+                                                Padding="8,2"
+                                                HorizontalAlignment="Left"
+                                                Background="{DynamicResource RowBg}"
+                                                CornerRadius="10">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <materialDesign:PackIcon
+                                                        x:Name="DoneIcon"
+                                                        Width="12"
+                                                        Height="12"
+                                                        Margin="0,0,5,0"
+                                                        VerticalAlignment="Center"
+                                                        Foreground="{DynamicResource TextSecondary}"
+                                                        Kind="HelpCircleOutline" />
+                                                    <TextBlock
+                                                        x:Name="DoneText"
+                                                        FontSize="10.5"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="{DynamicResource TextSecondary}"
+                                                        Text="{Binding CompletionText}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </Border>
+                                            <TextBlock
+                                                Margin="2,3,0,0"
+                                                FontSize="10.5"
+                                                Foreground="{DynamicResource TextSecondary}"
+                                                Text="{Binding CompletedOn, Converter={StaticResource Date}, TargetNullValue='-'}" />
+                                        </StackPanel>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding FinishedOnTime}" Value="True">
+                                                <Setter TargetName="DoneBadge" Property="Background" Value="{DynamicResource StatusSuccessBg}" />
+                                                <Setter TargetName="DoneIcon" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
+                                                <Setter TargetName="DoneIcon" Property="Kind" Value="CheckCircleOutline" />
+                                                <Setter TargetName="DoneText" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding FinishedOnTime}" Value="False">
+                                                <Setter TargetName="DoneBadge" Property="Background" Value="{DynamicResource StatusWarningBg}" />
+                                                <Setter TargetName="DoneIcon" Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
+                                                <Setter TargetName="DoneIcon" Property="Kind" Value="ClockAlertOutline" />
+                                                <Setter TargetName="DoneText" Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
                                             </DataTrigger>
                                         </DataTemplate.Triggers>
                                     </DataTemplate>
@@ -747,6 +832,17 @@
                                 <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
                                     <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Loan_SumOverdue}" />
                                     <TextBlock x:Name="TxtSumOverdue" Style="{StaticResource SummaryStatValue}" Foreground="{DynamicResource StatusErrorFg}" Text="0" />
+                                </StackPanel>
+                                <!--  Completed tab only: how many were paid on time and how many late  -->
+                                <StackPanel x:Name="PanelDoneStats" Orientation="Horizontal" Visibility="Collapsed">
+                                    <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Loan_SumOnTime}" />
+                                        <TextBlock x:Name="TxtSumOnTime" Style="{StaticResource SummaryStatValue}" Foreground="{DynamicResource StatusSuccessFg}" Text="0" />
+                                    </StackPanel>
+                                    <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Loan_SumFinishedLate}" />
+                                        <TextBlock x:Name="TxtSumFinishedLate" Style="{StaticResource SummaryStatValue}" Foreground="{DynamicResource StatusWarningFg}" Text="0" />
+                                    </StackPanel>
                                 </StackPanel>
                             </WrapPanel>
                         </Grid>

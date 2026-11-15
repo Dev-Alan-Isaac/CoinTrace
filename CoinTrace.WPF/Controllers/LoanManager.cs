@@ -507,6 +507,8 @@ namespace CoinTrace.WPF.Services
             if (loan == null) return false;
             filter ??= LoanFilter.None;
 
+            if (filter.Section == LoanSection.Active && loan.IsCompleted) return false;
+            if (filter.Section == LoanSection.Completed && !loan.IsCompleted) return false;
             if (filter.Status.HasValue && loan.Status != filter.Status.Value) return false;
             if (filter.NotFullyPaid && loan.Status == LoanStatus.Paid) return false;
             if (filter.Priority.HasValue && loan.Priority != filter.Priority.Value) return false;
@@ -529,7 +531,9 @@ namespace CoinTrace.WPF.Services
             Expected: visible.Sum(l => l.TotalOwed),   // includes late fees charged
             Collected: visible.Sum(l => Math.Min(l.AmountPaid, l.TotalOwed)),
             Outstanding: visible.Sum(l => l.Remaining),
-            Overdue: visible.Count(l => l.Status == LoanStatus.Overdue));
+            Overdue: visible.Count(l => l.Status == LoanStatus.Overdue),
+            FinishedOnTime: visible.Count(l => l.FinishedOnTime == true),
+            FinishedLate: visible.Count(l => l.FinishedOnTime == false));
 
         /// <summary>
         /// The grid as an export document. <paramref name="text"/> translates a

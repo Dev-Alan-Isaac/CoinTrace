@@ -364,6 +364,47 @@ namespace CoinTrace.WPF.Models
         [JsonIgnore]
         public bool IsDueSoon => DaysLeft.HasValue && DaysLeft.Value >= 0 && DaysLeft.Value <= 7;
 
+        // ---------------------------------------------------------------- completed loans (not saved)
+
+        /// <summary>Paid in full. Such a loan moves from the Active tab to the Completed tab of the Loans page.</summary>
+        [JsonIgnore]
+        public bool IsCompleted => Status == LoanStatus.Paid;
+
+        /// <summary>The day the last payment that finished the loan was made (null while it is not completed).</summary>
+        [JsonIgnore]
+        public DateTime? CompletedOn => IsCompleted ? (_schedule?.Max(i => i.PaidOn) ?? LastPaymentDate) : null;
+
+        /// <summary>
+        /// Instalments that were paid more than <see cref="LoanSchedule.OnTimeToleranceDays"/> day(s) after their due
+        /// date - the same rule that decides a borrower's reliability.
+        /// </summary>
+        [JsonIgnore]
+        public int LatePaymentCount => _schedule?.Count(i => i.IsPaid && i.DaysLate > LoanSchedule.OnTimeToleranceDays) ?? 0;
+
+        /// <summary>The longest delay of any paid instalment, in days (0 = never late).</summary>
+        [JsonIgnore]
+        public int WorstDaysLate => _schedule == null ? 0 : _schedule.Where(i => i.IsPaid).Select(i => i.DaysLate).DefaultIfEmpty(0).Max();
+
+        /// <summary>True = completed with every payment on time, false = completed with late payments, null = not completed (or no schedule yet).</summary>
+        [JsonIgnore]
+        public bool? FinishedOnTime => IsCompleted && _schedule != null ? LatePaymentCount == 0 : (bool?)null;
+
+        /// <summary>"On time", "3 days late" or "2 of 6 payments late (worst 5 days)"; empty while the loan is not completed.</summary>
+        [JsonIgnore]
+        public string CompletionText
+        {
+            get
+            {
+                if (!IsCompleted || _schedule == null) return string.Empty;
+                int late = LatePaymentCount;
+                if (late == 0) return Loc.Get("Str_Loan_Done_OnTime");
+                int worst = WorstDaysLate;
+                if (_schedule.Count == 1)
+                    return worst == 1 ? Loc.Get("Str_Loan_Done_LateOne") : Loc.Format("Str_Loan_Done_LateDays", worst);
+                return Loc.Format("Str_Loan_Done_SomeLate", late, _schedule.Count, worst);
+            }
+        }
+
         /// <summary>Short relative text for the grid: "Due today", "In 12 days", "3 days late".</summary>
         [JsonIgnore]
         public string DueText
@@ -411,6 +452,12 @@ namespace CoinTrace.WPF.Models
             OnPropertyChanged(nameof(IsDueSoon));
             OnPropertyChanged(nameof(DueText));
             OnPropertyChanged(nameof(NextDueDate));
+            OnPropertyChanged(nameof(IsCompleted));
+            OnPropertyChanged(nameof(CompletedOn));
+            OnPropertyChanged(nameof(LatePaymentCount));
+            OnPropertyChanged(nameof(WorstDaysLate));
+            OnPropertyChanged(nameof(FinishedOnTime));
+            OnPropertyChanged(nameof(CompletionText));
         }
 
         /// <summary>Shallow copy - used by LoanManager to roll back a failed save.</summary>
@@ -444,12 +491,21 @@ namespace CoinTrace.WPF.Models
     //  Find / summary / validation (plain data - the logic lives in LoanManager)
     // =====================================================================
 
-    /// <summary>The Find sidebar choices. Null means "any".</summary>
+    /// <summary>The tabs of the Loans page: loans still owing money, loans paid in full, or both.</summary>
+    public enum LoanSection
+    {
+        All,
+        Active,
+        Completed
+    }
+
+    /// <summary>The Find sidebar choices. Null means "any". <see cref="Section"/> is the Active/Completed tab, not a Find choice, so it does not count in <see cref="IsActive"/>.</summary>
     public sealed record LoanFilter(
         string Text = "",
         LoanStatus? Status = null,
         bool NotFullyPaid = false,
-        LoanPriority? Priority = null)
+        LoanPriority? Priority = null,
+        LoanSection Section = LoanSection.All)
     {
         public static LoanFilter None { get; } = new LoanFilter();
 
@@ -458,7 +514,8 @@ namespace CoinTrace.WPF.Models
 
     /// <summary>Totals over the loans currently shown (the summary under the list).</summary>
     public sealed record LoanSummary(
-        int Total, int Shown, decimal Lent, decimal Expected, decimal Collected, decimal Outstanding, int Overdue);
+        int Total, int Shown, decimal Lent, decimal Expected, decimal Collected, decimal Outstanding, int Overdue,
+        int FinishedOnTime = 0, int FinishedLate = 0);
 
     /// <summary>What is wrong with a loan form (the view turns this into a translated message).</summary>
     public enum LoanError

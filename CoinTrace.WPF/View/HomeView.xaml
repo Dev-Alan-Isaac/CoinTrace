@@ -1,0 +1,214 @@
+﻿<UserControl
+    x:Class="CoinTrace.WPF.View.HomeView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+
+    <UserControl.Resources>
+
+        <!--  One page tile: icon badge, name, one-line description. Hover lifts the border to the accent.  -->
+        <Style x:Key="HomeTileStyle" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="0,0,12,12" />
+            <Setter Property="Padding" Value="14,12" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="Bd"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{DynamicResource RowBg}"
+                            BorderBrush="{DynamicResource CardBorder}"
+                            BorderThickness="1"
+                            CornerRadius="{StaticResource RadiusLg}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </UserControl.Resources>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16,4,16,16">
+
+            <!--  Search: filters the tiles below by name and description  -->
+            <Border
+                Margin="0,0,0,12"
+                Padding="16,14"
+                Style="{StaticResource CardStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <materialDesign:PackIcon
+                        Grid.Column="0"
+                        Width="20"
+                        Height="20"
+                        Margin="0,0,12,0"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource TextSecondary}"
+                        Kind="Magnify" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock
+                            FontSize="17"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextPrimary}"
+                            Text="{DynamicResource Str_Home_Title}" />
+                        <TextBlock
+                            Margin="0,2,0,8"
+                            FontSize="12"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Text="{DynamicResource Str_Home_Subtitle}" />
+                        <TextBox
+                            x:Name="TxtSearch"
+                            TextChanged="TxtSearch_TextChanged"
+                            ToolTip="{DynamicResource Str_Home_SearchTip}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!--  Overview: what needs attention today. Each tile opens the page it comes from.  -->
+            <Border
+                Margin="0,0,0,12"
+                Padding="16,14,4,4"
+                Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <ContentControl
+                        Margin="0,0,0,12"
+                        Content="{DynamicResource Str_Home_Overview}"
+                        Style="{StaticResource CardHeader}"
+                        Tag="{x:Static materialDesign:PackIconKind.ViewDashboardOutline}" />
+                    <WrapPanel>
+                    <Button
+                        x:Name="TileOverdue"
+                        Width="228"
+                        Height="84"
+                        Click="OverviewTile_Click"
+                        Style="{StaticResource HomeTileStyle}"
+                        Tag="BtnLoans"
+                        ToolTip="{DynamicResource Str_Home_OvOverdueTip}">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Home_OvOverdue}" />
+                            <TextBlock
+                                x:Name="TxtOvOverdue"
+                                Margin="0,2,0,0"
+                                FontFamily="Consolas"
+                                FontSize="19"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource TextPrimary}"
+                                Text="-" />
+                            <TextBlock
+                                x:Name="TxtOvOverdueSub"
+                                FontSize="11"
+                                Foreground="{DynamicResource TextSecondary}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="TileDueSoon"
+                        Width="228"
+                        Height="84"
+                        Click="OverviewTile_Click"
+                        Style="{StaticResource HomeTileStyle}"
+                        Tag="BtnLoans"
+                        ToolTip="{DynamicResource Str_Home_OvDueSoonTip}">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Home_OvDueSoon}" />
+                            <TextBlock
+                                x:Name="TxtOvDueSoon"
+                                Margin="0,2,0,0"
+                                FontFamily="Consolas"
+                                FontSize="19"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource TextPrimary}"
+                                Text="-" />
+                            <TextBlock
+                                x:Name="TxtOvDueSoonSub"
+                                FontSize="11"
+                                Foreground="{DynamicResource TextSecondary}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="TileOutstanding"
+                        Width="228"
+                        Height="84"
+                        Click="OverviewTile_Click"
+                        Style="{StaticResource HomeTileStyle}"
+                        Tag="BtnLoans"
+                        ToolTip="{DynamicResource Str_Home_OvOutstandingTip}">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Home_OvOutstanding}" />
+                            <TextBlock
+                                x:Name="TxtOvOutstanding"
+                                Margin="0,2,0,0"
+                                FontFamily="Consolas"
+                                FontSize="19"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource TextPrimary}"
+                                Text="-" />
+                            <TextBlock
+                                x:Name="TxtOvOutstandingSub"
+                                FontSize="11"
+                                Foreground="{DynamicResource TextSecondary}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="TileSpent"
+                        Width="228"
+                        Height="84"
+                        Click="OverviewTile_Click"
+                        Style="{StaticResource HomeTileStyle}"
+                        Tag="BtnExpenses"
+                        ToolTip="{DynamicResource Str_Home_OvSpentTip}">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Home_OvSpent}" />
+                            <TextBlock
+                                x:Name="TxtOvSpent"
+                                Margin="0,2,0,0"
+                                FontFamily="Consolas"
+                                FontSize="19"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource TextPrimary}"
+                                Text="-" />
+                            <TextBlock
+                                x:Name="TxtOvSpentSub"
+                                FontSize="11"
+                                Foreground="{DynamicResource TextSecondary}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Button>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+            <!--  One card per section, built in code from PageCatalog  -->
+            <StackPanel x:Name="SectionsPanel" />
+
+            <TextBlock
+                x:Name="TxtNoMatch"
+                Margin="4,12,0,0"
+                FontSize="13"
+                Foreground="{DynamicResource TextSecondary}"
+                Text="{DynamicResource Str_Home_NoMatch}"
+                Visibility="Collapsed" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

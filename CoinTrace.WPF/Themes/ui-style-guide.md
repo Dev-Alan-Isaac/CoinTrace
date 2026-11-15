@@ -1,4 +1,4 @@
-﻿# CoinTrace â€“ UI & structure guide
+# CoinTrace â€“ UI & structure guide
 
 Adapted from Smart Tools (`Smart-Finder/Smart Tools.WPF/Themes/ui-style-guide.md`). The Borrower page is the reference implementation; bring other pages up to this standard as they are touched.
 
@@ -66,3 +66,13 @@ Adapted from Smart Tools (`Smart-Finder/Smart Tools.WPF/Themes/ui-style-guide.md
 ## List pages: row menu and summary footer
 - Every DataGrid gets a right-click menu through `GridMenu.Attach(grid, build)` (`Themes/GridMenu.cs`). The row under the pointer is selected first. Use `GridMenu.FromButton(...)` so a menu entry presses the matching header button and inherits its enabled rules; use `GridMenu.Item(...)` when there is no button.
 - The summary of the rows shown lives in a **footer under the DataGrid** (list card row 2, `Style="{StaticResource SummaryFooterCard}"` with `SummaryStatLabel` / `SummaryStatValue`), not in the options sidebar, so it stays visible when the sidebar is collapsed.
+## Loans: Active / Completed tabs, Deposits: payment history
+- The Loans list has two tabs (SectionTabStyle, `LoanSection` in the filter, not a Find choice): *Active* = still owing, *Completed* = paid in full. Completed swaps the balance/status/end columns for **Finished** (paid-off date + an on-time chip) and sorts newest first; the footer adds on-time / paid-late counts. A loan that changes tab (paid off, or saved as paid) is followed by `SelectAndReveal`.
+- "On time" comes from the schedule, the same rule as borrower reliability: every paid instalment within `LoanSchedule.OnTimeToleranceDays` of its due date (`Loan.FinishedOnTime` / `CompletionText` / `CompletedOn`; null until a schedule exists).
+- Deposits shows a **Payment history** card (inside the list card, above the footer) for the loan of the selected deposit: last payment, count, paid so far, left, and every payment newest first with the running totals (`DepositManager.HistoryFor`).
+## Quality of life (shell level)
+- **Home overview** (`HomeOverview.Build`): overdue, due this week, still owed, this month's bills; each tile opens its page. Numbers are recomputed every time Home is shown.
+- **Daily reminder** (`ReminderService.NotifyIfDue`, called from `MainWindow_Loaded`): one toast a day, counts only (no names or amounts), switch in Settings > Appearance. A day with nothing due does not use up the day.
+- **Undo after delete**: a page calls `UndoService.Offer(message, restoreAction)` after a successful delete; `MainWindow` shows the bar for 8 s. Restoring re-adds through the manager, so the record gets a new id. Done for Expenses, Income and Deposits; Borrowers/Loans/Savings/Debts/Accounts delete with side effects and are not covered yet.
+- **Ctrl+N / Ctrl+F** work on every page through `FindName` (the "new" buttons are listed in `MainWindow.NewButtonNames`; search is the control named `TxtSearch`, opening the Find sidebar first if hidden). Esc and Enter in dialogs were already handled per page.
+- **Remembered layout**: Find sidebar open/closed per page, folded sidebar sections, and the Loans tab (`AppSettingsStore`). Filters are deliberately not remembered, so a forgotten filter can't hide records.

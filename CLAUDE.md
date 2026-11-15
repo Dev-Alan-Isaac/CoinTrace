@@ -23,7 +23,7 @@ Build the `.csproj` directly rather than the `.slnx` (the installer project can'
 
 ## Architecture (CoinTrace.WPF)
 
-No MVVM framework or DI container. Views are code-behind UserControls in `View/`; `MainWindow` owns one instance of each view and swaps them via `NavigateTo`/`NavigateFromSidebar` (sidebar `Btn*_Click` handlers). Adding a screen means a new view, a field + sidebar button + click handler in `MainWindow`, and strings in both language files.
+No MVVM framework or DI container. Views are code-behind UserControls in `View/`; `MainWindow` owns one instance of each view and swaps them with `NavigateTo(view)`. The shell is the Smart Tools one (custom `WindowChrome` title bar, floating sidebar, header card with Back button + icon badge + breadcrumb, `HomeView` with search, icon-only sidebar under 760 px). The sidebar sections and Home tiles are built from `Controllers/PageCatalog.cs` (id = old button name, which is also the saved `LastPage`). Adding a screen means a new view, a `PageInfo` line in `PageCatalog`, an entry in `MainWindow.RegisterPages`, and name/description strings in both language files.
 
 **`Controllers/` is a misnomer-prone folder: namespaces do not match the folder.** Files there declare `CoinTrace.WPF.Services` (managers, calculators, stores), `CoinTrace.WPF.Models` (model classes), or `CoinTrace.WPF.View` (value converters and chart controls, so XAML can reach them via `local:`). `ControllersNamespace.cs` exists only to keep `using CoinTrace.WPF.Controllers;` valid. Find types by name, not by namespace.
 

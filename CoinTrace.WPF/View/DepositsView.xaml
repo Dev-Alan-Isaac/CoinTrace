@@ -379,6 +379,7 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
                     <StackPanel
@@ -586,8 +587,173 @@
                             Text="{DynamicResource Str_Deposit_EmptyNoneHint}" />
                     </StackPanel>
 
+                    <!--
+                        Payment history of the loan of the selected deposit: the last payment, the totals,
+                        and every payment newest first with what had been paid / was left after it.
+                    -->
+                    <Border
+                        x:Name="HistoryCard"
+                        Grid.Row="2"
+                        Margin="0,10,0,0"
+                        Padding="12,10"
+                        Background="{DynamicResource RowBg}"
+                        BorderBrush="{DynamicResource CardBorder}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Visibility="Collapsed">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Orientation="Horizontal">
+                                <materialDesign:PackIcon
+                                    Width="18"
+                                    Height="18"
+                                    Margin="0,0,8,0"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource AccentColor}"
+                                    Kind="History" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    FontWeight="Bold"
+                                    Foreground="{DynamicResource TextPrimary}"
+                                    Text="{DynamicResource Str_Deposit_HistTitle}" />
+                                <TextBlock
+                                    x:Name="TxtHistoryLoan"
+                                    Margin="10,0,0,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="12"
+                                    Foreground="{DynamicResource TextSecondary}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+
+                            <!--  Last payment (highlighted), count, total paid, left  -->
+                            <WrapPanel Grid.Row="1" Margin="0,8,0,8">
+                                <Border
+                                    Margin="0,0,10,0"
+                                    Padding="12,6"
+                                    Background="{DynamicResource AccentColorSubtle}"
+                                    CornerRadius="8">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Deposit_HistLast}" />
+                                        <TextBlock
+                                            x:Name="TxtHistoryLastAmount"
+                                            FontFamily="Consolas"
+                                            FontSize="17"
+                                            FontWeight="Bold"
+                                            Foreground="{DynamicResource AccentColor}"
+                                            Text="-" />
+                                        <TextBlock
+                                            x:Name="TxtHistoryLastDate"
+                                            FontSize="10.5"
+                                            Foreground="{DynamicResource TextSecondary}" />
+                                    </StackPanel>
+                                </Border>
+                                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Deposit_HistCount}" />
+                                    <TextBlock x:Name="TxtHistoryCount" Style="{StaticResource SummaryStatValue}" Text="0" />
+                                </StackPanel>
+                                <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Deposit_HistTotal}" />
+                                    <TextBlock x:Name="TxtHistoryTotal" Style="{StaticResource SummaryStatValue}" Foreground="{DynamicResource StatusSuccessFg}" Text="0.00" />
+                                </StackPanel>
+                                <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource SummaryStatLabel}" Text="{DynamicResource Str_Deposit_HistLeft}" />
+                                    <TextBlock x:Name="TxtHistoryLeft" Style="{StaticResource SummaryStatValue}" Foreground="{DynamicResource StatusWarningFg}" Text="0.00" />
+                                </StackPanel>
+                            </WrapPanel>
+
+                            <DataGrid
+                                x:Name="GridHistory"
+                                Grid.Row="2"
+                                MaxHeight="170"
+                                AutoGenerateColumns="False"
+                                CanUserAddRows="False"
+                                CanUserDeleteRows="False"
+                                FontSize="12"
+                                HorizontalScrollBarVisibility="Auto"
+                                IsHitTestVisible="True"
+                                IsReadOnly="True"
+                                RowHeight="30"
+                                SelectionMode="Single"
+                                VerticalScrollBarVisibility="Auto">
+                                <DataGrid.RowStyle>
+                                    <Style BasedOn="{StaticResource {x:Type DataGridRow}}" TargetType="DataGridRow">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsLast}" Value="True">
+                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGrid.RowStyle>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Width="40" Binding="{Binding Number}">
+                                        <DataGridTextColumn.Header>
+                                            <TextBlock Text="{DynamicResource Str_Deposit_HistColNo}" />
+                                        </DataGridTextColumn.Header>
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="VerticalAlignment" Value="Center" />
+                                                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Width="100" Binding="{Binding Deposit.Date, Converter={StaticResource Date}}">
+                                        <DataGridTextColumn.Header>
+                                            <TextBlock Text="{DynamicResource Str_Deposit_ColDate}" />
+                                        </DataGridTextColumn.Header>
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="VerticalAlignment" Value="Center" />
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Width="*" MinWidth="100" Binding="{Binding Deposit.Amount, Converter={StaticResource Money}}" ElementStyle="{StaticResource AmountCell}">
+                                        <DataGridTextColumn.Header>
+                                            <TextBlock Style="{StaticResource AmountHeader}" Text="{DynamicResource Str_Deposit_ColAmount}" />
+                                        </DataGridTextColumn.Header>
+                                    </DataGridTextColumn>
+                                    <DataGridTemplateColumn Width="125">
+                                        <DataGridTemplateColumn.Header>
+                                            <TextBlock Text="{DynamicResource Str_Deposit_HistColMethod}" />
+                                        </DataGridTemplateColumn.Header>
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Deposit_PayPhysical}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Deposit.IsTransfer}" Value="True">
+                                                                    <Setter Property="Text" Value="{DynamicResource Str_Deposit_PayTransfer}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Width="*" MinWidth="100" Binding="{Binding PaidSoFar, Converter={StaticResource Money}}" ElementStyle="{StaticResource AmountCell}">
+                                        <DataGridTextColumn.Header>
+                                            <TextBlock Style="{StaticResource AmountHeader}" Text="{DynamicResource Str_Deposit_HistColSoFar}" />
+                                        </DataGridTextColumn.Header>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Width="*" MinWidth="100" Binding="{Binding LeftAfter, Converter={StaticResource Money}}" ElementStyle="{StaticResource AmountCell}">
+                                        <DataGridTextColumn.Header>
+                                            <TextBlock Style="{StaticResource AmountHeader}" Text="{DynamicResource Str_Deposit_HistColLeft}" />
+                                        </DataGridTextColumn.Header>
+                                    </DataGridTextColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+
                     <!--  Footer: summary of the rows currently shown  -->
-                    <Border Grid.Row="2" Style="{StaticResource SummaryFooterCard}">
+                    <Border Grid.Row="3" Style="{StaticResource SummaryFooterCard}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />

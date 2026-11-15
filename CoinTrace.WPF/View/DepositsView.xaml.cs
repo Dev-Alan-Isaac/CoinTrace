@@ -188,6 +188,8 @@ namespace CoinTrace.WPF.View
             BtnDeleteDeposit.IsEnabled = hasSelection;
             BtnReceipt.IsEnabled = hasSelection;
 
+            ShowHistory(deposit?.Loan);
+
             if (!hasSelection)
             {
                 TxtHeaderHint.Text = T("HeaderHintDefault");
@@ -200,6 +202,43 @@ namespace CoinTrace.WPF.View
                     : T("HeaderHintLoan", deposit.DisplayId, deposit.Amount.ToMoney(), loan.Borrower?.Name, loan.DisplayName)
                       + (loan.Remaining > 0m ? T("HeaderHintLeft", loan.Remaining.ToMoney()) : T("HeaderHintPaid"));
             }
+        }
+
+        /// <summary>Fills the payment-history card for a loan (every payment, the last one, the totals); hides it without a loan.</summary>
+        private void ShowHistory(Loan loan)
+        {
+            var history = _deposits.HistoryFor(loan);
+            if (history == null)
+            {
+                HistoryCard.Visibility = Visibility.Collapsed;
+                GridHistory.ItemsSource = null;
+                return;
+            }
+
+            bool wasHidden = HistoryCard.Visibility != Visibility.Visible;
+            HistoryCard.Visibility = Visibility.Visible;
+
+            TxtHistoryLoan.Text = $"{loan.DisplayId} · {loan.DisplayName} · {loan.Borrower?.Name}";
+            SetText(TxtHistoryCount, history.Rows.Count.ToString());
+            SetText(TxtHistoryTotal, history.TotalPaid.ToMoney());
+            SetText(TxtHistoryLeft, history.Left.ToMoney());
+
+            if (history.Last == null)
+            {
+                SetText(TxtHistoryLastAmount, "-");
+                TxtHistoryLastDate.Text = string.Empty;
+            }
+            else
+            {
+                SetText(TxtHistoryLastAmount, history.Last.Amount.ToMoney());
+                int days = (int)(DateTime.Today - history.Last.Date.Date).TotalDays;
+                string ago = days <= 0 ? T("HistToday") : days == 1 ? T("HistYesterday") : T("HistDaysAgo", days);
+                TxtHistoryLastDate.Text = $"{history.Last.Date.ToDateText()} · {ago}"
+                    + (history.PaidBeforeTracking > 0m ? "  ·  " + T("HistBefore", history.PaidBeforeTracking.ToMoney()) : string.Empty);
+            }
+
+            GridHistory.ItemsSource = history.Rows;
+            if (wasHidden && IsLoaded) UiMotion.FadeIn(HistoryCard, risePx: 6);
         }
 
         private void SelectAndReveal(Deposit deposit)
@@ -558,9 +597,10 @@ namespace CoinTrace.WPF.View
                 return;
             }
 
+            var removed = _pendingDelete;
             try
             {
-                _deposits.Delete(_pendingDelete);
+                _deposits.Delete(removed);
             }
             catch (Exception ex)
             {
@@ -571,6 +611,11 @@ namespace CoinTrace.WPF.View
 
             CloseOverlay();
             RefreshAll();
+            UndoService.Offer(Loc.Format("Str_Undo_Deleted", $"{removed.DisplayId} ({removed.Amount.ToMoney()})"), () =>
+            {
+                _deposits.Add(removed.Clone());   // adds the amount back onto the loan
+                RefreshAll();
+            });
         }
 
         // ================================================================ sidebar

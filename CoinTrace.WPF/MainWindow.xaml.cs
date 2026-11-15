@@ -10,6 +10,8 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -20,27 +22,28 @@ namespace CoinTrace.WPF
     /// Interaction logic for MainWindow.xaml
     ///
     /// Navigation model:
-    ///   - Every sidebar RadioButton (GroupName="MainNav") maps to one view.
-    ///     Checking it swaps that view into MainContentArea and updates the
-    ///     breadcrumb. Views are created once and reused, so each page keeps
-    ///     its state (selection, filters, scroll position) when you come back.
-    ///   - Contact Developer and the Memorial easter egg are NOT in the nav
-    ///     group. Opening them clears the nav selection, so clicking the page
-    ///     you came from works again (a RadioButton that's already checked
-    ///     doesn't raise Checked a second time).
-    ///   - Memorial's back button returns to whatever was on screen before,
-    ///     and re-highlights that page's sidebar entry.
-    ///   - The last sidebar page and the theme are remembered in
-    ///     AppSettingsStore, so the app reopens the way it was left.
+    ///   - The pages and sections come from <see cref="PageCatalog"/>. The sidebar entries are built
+    ///     from it (<see cref="BuildNav"/>), together with Home (pinned at the top) and Settings (pinned
+    ///     at the bottom), which are in the XAML. Every entry is a RadioButton (GroupName="MainNav")
+    ///     whose Tag is the page id; checking it shows that page in MainContentArea and fills the header
+    ///     card (icon, section, name). Views are created once and reused, so each page keeps its state.
+    ///   - Contact Developer and the Memorial easter egg are NOT in the nav group. Opening them clears
+    ///     the nav selection, so clicking the page you came from works again (a RadioButton that is
+    ///     already checked doesn't raise Checked a second time).
+    ///   - The Back button in the header card (and Memorial's back button) returns through a short
+    ///     history of the pages visited (<see cref="_history"/>), re-highlighting the sidebar entry.
+    ///   - The last sidebar page and the theme are remembered in AppSettingsStore.
     ///
     /// Privacy and safety:
-    ///   - With a PIN set (Settings > PIN lock), the window opens locked, can be
-    ///     locked with the sidebar button or Ctrl+L, and locks itself after the
-    ///     chosen idle time. While locked the pages are hidden, not just covered.
+    ///   - With a PIN set (Settings > PIN lock), the window opens locked, can be locked with the header
+    ///     button or Ctrl+L, and locks itself after the chosen idle time. While locked the pages are
+    ///     hidden, not just covered.
     ///   - Once a day, on start, BackupService makes an automatic backup.
     /// </summary>
     public partial class MainWindow : Window
     {
+        /// <summary>What the header card shows for a page: its name, section (null = general) and icon.</summary>
+        private sealed record PageMeta(string Id, string NameKey, string? Section, PackIconKind Icon);
 
         // ---------------- Memorial easter egg ----------------
         // Not linked from any visible button - clicking the app title
@@ -53,14 +56,9 @@ namespace CoinTrace.WPF
         private int _titleClickCount;
         private DateTime _lastTitleClickTime;
 
-        // Remembers whatever was on screen right before Memorial was opened,
-        // so its back button can return there instead of always landing on
-        // a fixed default page.
-        private UIElement? _previousView;
-        private string? _previousLabel;
-
         // ---------------- Views ----------------
         // Created once, reused on every visit.
+        private readonly HomeView _homeView = new HomeView();
         private readonly MemorialView _memorialView = new MemorialView();
         private readonly ContactDeveloperView _contactDeveloperView = new ContactDeveloperView();
         private readonly BorrowerView _borrowerView = new BorrowerView();
@@ -85,6 +83,44 @@ namespace CoinTrace.WPF
         private readonly LendReport _lendReportView = new LendReport();
 
         private readonly SettingsView _settingsView = new SettingsView();
+
+        // ---------------- Pages ----------------
+        private const string ContactId = "Contact";
+        private const string MemorialId = "Memorial";
+
+        private readonly Dictionary<string, UIElement> _viewById = new Dictionary<string, UIElement>();
+        private readonly Dictionary<UIElement, PageMeta> _meta = new Dictionary<UIElement, PageMeta>();
+
+        // Sidebar entries by page id (Home and Settings included; Contact and Memorial are off-nav).
+        private readonly Dictionary<string, RadioButton> _navButtonById = new Dictionary<string, RadioButton>();
+
+        // Pages visited before the current one, newest last (the Back button).
+        private readonly List<UIElement> _history = new List<UIElement>();
+        private const int MaxHistory = 30;
+        private bool _goingBack;
+
+        // ---------------- Sidebar ----------------
+        private sealed class SectionUi
+        {
+            public string Section = "";
+            public Button Header = null!;
+            public StackPanel Items = null!;
+            public PackIcon Chevron = null!;
+            public bool Collapsed;
+        }
+
+        private readonly List<SectionUi> _sectionUis = new List<SectionUi>();
+        private readonly List<RadioButton> _allNavButtons = new List<RadioButton>();
+        private readonly List<FrameworkElement> _navLabels = new List<FrameworkElement>();
+        private bool _isCompact;
+        private const double CompactThreshold = 760;
+
+        // ---------------- Undo bar ----------------
+        private Action _undoAction;
+        private readonly DispatcherTimer _undoTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
+
+        // Pages whose Find sidebar state was already restored this run (it is applied once, then the user is in charge).
+        private readonly HashSet<string> _sidebarRestored = new HashSet<string>();
 
         // ---------------- Lock ----------------
         private bool _isLocked;
@@ -114,10 +150,6 @@ namespace CoinTrace.WPF
             }
         }
 
-        // Which sidebar entry owns which view - used to re-highlight the right
-        // entry when Memorial's back button returns to a page.
-        private readonly Dictionary<UIElement, RadioButton> _navButtonForView = new Dictionary<UIElement, RadioButton>();
-
         public MainWindow()
         {
             // Apply the saved theme before the window builds its visuals, so it
@@ -126,6 +158,7 @@ namespace CoinTrace.WPF
 
             InitializeComponent();
             UpdateThemeToggleIcon();
+            Window_StateChanged(null, EventArgs.Empty);   // the window starts maximized
 
             Closing += MainWindow_Closing;
             Closed += MainWindow_Closed;
@@ -134,9 +167,12 @@ namespace CoinTrace.WPF
             ThemeManager.ThemeChanged += ThemeManager_ThemeChanged;
             Fmt.FormatChanged += Fmt_FormatChanged;
             LanguageManager.LanguageChanged += Fmt_FormatChanged;   // pages rebuild code-set text when shown again
+            LanguageManager.LanguageChanged += Language_Changed;    // the header card text follows at once
             PinService.Instance.PinChanged += Pin_PinChanged;
             ToolsNavigation.Requested += ToolsNavigation_Requested;
             PinService.Instance.LockRequested += Pin_LockRequested;
+            UndoService.Offered += UndoService_Offered;
+            _undoTimer.Tick += (_, _) => HideUndoBar();
 
             // Ctrl+L locks right away (when a PIN is set).
             PreviewKeyDown += (s, e) =>
@@ -145,6 +181,21 @@ namespace CoinTrace.WPF
                 {
                     Lock();
                     e.Handled = true;
+                }
+                else if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control && !_isLocked)
+                {
+                    // Ctrl+K: Home with the search box ready.
+                    OpenPage(PageCatalog.HomeId);
+                    _homeView.FocusSearch();
+                    e.Handled = true;
+                }
+                else if (e.Key == Key.N && Keyboard.Modifiers == ModifierKeys.Control && !_isLocked)
+                {
+                    e.Handled = NewOnThisPage();
+                }
+                else if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control && !_isLocked)
+                {
+                    e.Handled = FocusSearchOnThisPage();
                 }
             };
 
@@ -159,29 +210,15 @@ namespace CoinTrace.WPF
                 Lock();
 
             _memorialView.BackRequested += MemorialView_BackRequested;
+            _homeView.PageRequested += OpenPage;
 
-            _navButtonForView[_borrowerView] = BtnBorrower;
-            _navButtonForView[_loansView] = BtnLoans;
-            _navButtonForView[_depositsView] = BtnDeposits;
-            _navButtonForView[_lendReportView] = BtnLendReport;
-            _navButtonForView[_expensesView] = BtnExpenses;
-            _navButtonForView[_savingsView] = BtnSavings;
-            _navButtonForView[_incomeView] = BtnIncome;
-            _navButtonForView[_accountsView] = BtnAccounts;
-            _navButtonForView[_debtsView] = BtnDebts;
-            _navButtonForView[_netWorthView] = BtnNetWorth;
-            _navButtonForView[_calcHomeView] = BtnCalcHome;
-            _navButtonForView[_calcLoansView] = BtnCalcLoans;
-            _navButtonForView[_calcVehiclesView] = BtnCalcVehicles;
-            _navButtonForView[_calcHouseholdView] = BtnCalcHousehold;
-            _navButtonForView[_projectsView] = BtnProjects;
-            _navButtonForView[_reportsView] = BtnReports;
-            _navButtonForView[_settingsView] = BtnSettings;
+            RegisterPages();
+            BuildNav();
 
-            // Reopen the page that was open last time (Borrowers on first run).
+            // Reopen the page that was open last time (Home on first run).
             // Setting IsChecked raises Checked, which does the actual navigation.
-            var startPage = _navButtonForView.Values.FirstOrDefault(b => b.Name == AppSettingsStore.LastPage)
-                            ?? BtnBorrower;
+            string last = AppSettingsStore.LastPage;
+            var startPage = _navButtonById.TryGetValue(last, out var saved) ? saved : BtnHome;
             startPage.IsChecked = true;
         }
 
@@ -198,6 +235,10 @@ namespace CoinTrace.WPF
             // so the Net Worth chart grows even if that page is never opened. Never throws.
             Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,
                 new Action(Finance.RecordMonthlySnapshot));
+
+            // Once a day: one notification when payments are due or overdue (counts only; never throws).
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,
+                new Action(ReminderService.NotifyIfDue));
         }
 
         private void MainWindow_Closed(object? sender, EventArgs e)
@@ -206,9 +247,11 @@ namespace CoinTrace.WPF
             ThemeManager.ThemeChanged -= ThemeManager_ThemeChanged;
             Fmt.FormatChanged -= Fmt_FormatChanged;
             LanguageManager.LanguageChanged -= Fmt_FormatChanged;
+            LanguageManager.LanguageChanged -= Language_Changed;
             PinService.Instance.PinChanged -= Pin_PinChanged;
             ToolsNavigation.Requested -= ToolsNavigation_Requested;
             PinService.Instance.LockRequested -= Pin_LockRequested;
+            UndoService.Offered -= UndoService_Offered;
             InputManager.Current.PreProcessInput -= InputManager_PreProcessInput;
             _idleTimer.Stop();
             _retryTimer.Stop();
@@ -218,22 +261,73 @@ namespace CoinTrace.WPF
         {
             // Borrowers and loans are already saved on every change; this only
             // remembers which page to reopen next time.
-            var openPage = _navButtonForView.Values.FirstOrDefault(b => b.IsChecked == true);
+            RememberFindSidebar(MainContentArea.Content as FrameworkElement);
+
+            var openPage = _navButtonById.Values.FirstOrDefault(b => b.IsChecked == true);
             if (openPage != null)
-                AppSettingsStore.LastPage = openPage.Name;
+                AppSettingsStore.LastPage = (string)openPage.Tag;
 
             AppSettingsStore.Save();
         }
 
-        private void Window_Closing(object sender, ContextMenuEventArgs e)
+        // ================================================================ custom title bar (WindowChrome)
+
+        private void BtnWinMinimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+        private void BtnWinMaximize_Click(object sender, RoutedEventArgs e) =>
+            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+        private void BtnWinClose_Click(object sender, RoutedEventArgs e) => Close();
+
+        /// <summary>
+        /// A maximized WindowChrome window overflows the screen by its resize frame, so pull the
+        /// content back in by the same amount, and swap the maximize/restore glyph.
+        /// </summary>
+        private void Window_StateChanged(object? sender, EventArgs e)
         {
-            // No custom context-menu-closing behavior yet. (Saving on exit
-            // lives in MainWindow_Closing, hooked up in the constructor.)
+            bool maximized = WindowState == WindowState.Maximized;
+            RootGrid.Margin = maximized ? SystemParameters.WindowResizeBorderThickness : new Thickness(0);
+            BtnWinMaximize.Content = maximized ? "" : "";
         }
+
+        // ================================================================ narrow windows: icon-only sidebar
 
         private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
         {
-            // No responsive layout logic needed yet.
+            bool shouldBeCompact = ActualWidth < CompactThreshold;
+            if (shouldBeCompact == _isCompact) return;
+            _isCompact = shouldBeCompact;
+            ApplySidebarLayout(_isCompact);
+        }
+
+        /// <summary>Icon-only sidebar: labels, section headers and the brand text hidden, icons centred.</summary>
+        private void ApplySidebarLayout(bool compact)
+        {
+            SidebarColumn.Width = new GridLength(compact ? 76 : 252);
+
+            var vis = compact ? Visibility.Collapsed : Visibility.Visible;
+            BrandTexts.Visibility = vis;
+            BrandButtons.Visibility = vis;
+            foreach (var label in _navLabels) label.Visibility = vis;
+            foreach (var s in _sectionUis)
+            {
+                s.Header.Visibility = vis;
+                s.Items.Visibility = compact || !s.Collapsed ? Visibility.Visible : Visibility.Collapsed;
+            }
+
+            BrandArea.Padding = compact ? new Thickness(0, 20, 0, 16) : new Thickness(18, 20, 18, 16);
+            BrandStack.Margin = compact ? new Thickness(0) : new Thickness(-10, 0, 0, 0);
+            BrandStack.HorizontalAlignment = compact ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+            BrandBadge.Margin = compact ? new Thickness(0) : new Thickness(0, 0, 10, 0);
+
+            foreach (var button in _allNavButtons)
+            {
+                button.Padding = compact ? new Thickness(0, 10, 0, 10) : new Thickness(18, 9, 18, 9);
+                button.HorizontalContentAlignment = compact ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+                if (button.Content is StackPanel content)
+                    foreach (var icon in content.Children.OfType<PackIcon>())
+                        icon.Margin = compact ? new Thickness(0) : new Thickness(0, 0, 10, 0);
+            }
         }
 
         // ================================================================ theme
@@ -274,82 +368,169 @@ namespace CoinTrace.WPF
             if (changed && IsLoaded) UiMotion.Pop(IconThemeToggle, fromScale: 0.5);
         }
 
-        // ================================================================ sidebar navigation
-        //
-        // These are wired to each RadioButton's Checked event (the "_Click"
-        // names come from the XAML). Checked only fires when a button goes
-        // from unchecked to checked, so re-clicking the current page is a no-op.
+        // ================================================================ pages and sidebar
 
-        private void BtnBorrower_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_borrowerView, Loc.Get("Str_Nav_Borrowers"));
+        /// <summary>Tells the window which view belongs to which page id, and what its header shows.</summary>
+        private void RegisterPages()
+        {
+            void Register(string id, UIElement view, string nameKey, string? section, PackIconKind icon)
+            {
+                _viewById[id] = view;
+                _meta[view] = new PageMeta(id, nameKey, section, icon);
+            }
 
-        private void BtnLoans_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_loansView, Loc.Get("Str_Nav_Loans"));
+            Register(PageCatalog.HomeId, _homeView, "Str_Main_Home", null, PackIconKind.HomeOutline);
+            Register(PageCatalog.SettingsId, _settingsView, "Str_Nav_Settings", null, PackIconKind.Cog);
 
-        private void BtnDeposits_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_depositsView, Loc.Get("Str_Nav_Deposits"));
+            var byId = new Dictionary<string, UIElement>
+            {
+                ["BtnBorrower"] = _borrowerView,
+                ["BtnLoans"] = _loansView,
+                ["BtnDeposits"] = _depositsView,
+                ["BtnLendReport"] = _lendReportView,
+                ["BtnIncome"] = _incomeView,
+                ["BtnExpenses"] = _expensesView,
+                ["BtnSavings"] = _savingsView,
+                ["BtnAccounts"] = _accountsView,
+                ["BtnDebts"] = _debtsView,
+                ["BtnNetWorth"] = _netWorthView,
+                ["BtnReports"] = _reportsView,
+                ["BtnCalcHome"] = _calcHomeView,
+                ["BtnCalcLoans"] = _calcLoansView,
+                ["BtnCalcVehicles"] = _calcVehiclesView,
+                ["BtnCalcHousehold"] = _calcHouseholdView,
+                ["BtnProjects"] = _projectsView,
+            };
+            foreach (var page in PageCatalog.All)
+                Register(page.Id, byId[page.Id], page.NameKey, page.Section, page.Icon);
 
-        private void BtnLendReport_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_lendReportView, Loc.Get("Str_Nav_LendingReport"));
+            // Off-nav pages: they are in _meta (for the header) but have no sidebar entry.
+            _meta[_contactDeveloperView] = new PageMeta(ContactId, "Str_Nav_ContactDeveloper", null, PackIconKind.EmailOutline);
+            _meta[_memorialView] = new PageMeta(MemorialId, "Str_Nav_Memorial", null, PackIconKind.Flower);
+        }
 
-        private void BtnExpenses_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_expensesView, Loc.Get("Str_Nav_Expenses"));
+        /// <summary>Builds the collapsible sections and their pages from <see cref="PageCatalog"/>.</summary>
+        private void BuildNav()
+        {
+            _navButtonById[PageCatalog.HomeId] = BtnHome;
+            _navButtonById[PageCatalog.SettingsId] = BtnSettings;
+            _allNavButtons.Add(BtnHome);
+            _allNavButtons.Add(BtnSettings);
+            _navLabels.Add(LblHome);
+            _navLabels.Add(LblSettings);
 
-        private void BtnSavings_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_savingsView, Loc.Get("Str_Nav_Savings"));
+            foreach (string section in PageCatalog.Sections)
+            {
+                var pages = PageCatalog.All.Where(p => p.Section == section).ToList();
+                var ui = new SectionUi { Section = section, Items = new StackPanel() };
 
-        private void BtnIncome_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_incomeView, Loc.Get("Str_Nav_Income"));
+                // Section header: chevron, title, count. Click folds the section.
+                ui.Chevron = new PackIcon { Kind = PackIconKind.ChevronDown, Width = 14, Height = 14, VerticalAlignment = VerticalAlignment.Center };
 
-        private void BtnAccounts_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_accountsView, Loc.Get("Str_Nav_Accounts"));
+                var title = new TextBlock { FontSize = 10.5, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+                title.SetResourceReference(TextBlock.TextProperty, PageCatalog.SectionTitleKey(section));
 
-        private void BtnDebts_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_debtsView, Loc.Get("Str_Nav_Debts"));
+                var count = new TextBlock { FontSize = 10.5, Text = pages.Count.ToString(CultureInfo.InvariantCulture), VerticalAlignment = VerticalAlignment.Center, Opacity = 0.7 };
+                Grid.SetColumn(count, 2);
 
-        private void BtnNetWorth_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_netWorthView, Loc.Get("Str_Nav_NetWorth"));
+                var headerGrid = new Grid();
+                headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                Grid.SetColumn(title, 1);
+                headerGrid.Children.Add(ui.Chevron);
+                headerGrid.Children.Add(title);
+                headerGrid.Children.Add(count);
 
-        private void BtnCalcHome_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_calcHomeView, Loc.Get("Str_Nav_HomeConstruction"));
+                ui.Header = new Button { Style = (Style)FindResource("SidebarSectionButtonStyle"), Content = headerGrid };
+                ui.Header.Click += (_, _) => SetSectionCollapsed(ui, !ui.Collapsed);
 
-        private void BtnCalcLoans_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_calcLoansView, Loc.Get("Str_Nav_LoansMoney"));
+                foreach (var page in pages)
+                {
+                    var icon = new PackIcon { Kind = page.Icon, Width = 18, Height = 18, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
+                    var label = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+                    label.SetResourceReference(TextBlock.TextProperty, page.NameKey);
 
-        private void BtnCalcVehicles_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_calcVehiclesView, Loc.Get("Str_Nav_Vehicles"));
+                    var content = new StackPanel { Orientation = Orientation.Horizontal };
+                    content.Children.Add(icon);
+                    content.Children.Add(label);
 
-        private void BtnCalcHousehold_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_calcHouseholdView, Loc.Get("Str_Nav_Household"));
+                    var button = new RadioButton
+                    {
+                        Name = page.Id,
+                        Tag = page.Id,
+                        GroupName = "MainNav",
+                        Style = (Style)FindResource("SidebarNavButtonStyle"),
+                        Content = content,
+                    };
+                    button.SetResourceReference(ToolTipProperty, page.DescKey);
+                    button.Checked += NavButton_Checked;
 
-        private void BtnProjects_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_projectsView, Loc.Get("Str_Nav_ProjectEstimator"));
+                    ui.Items.Children.Add(button);
+                    _navButtonById[page.Id] = button;
+                    _allNavButtons.Add(button);
+                    _navLabels.Add(label);
+                }
+
+                NavPanel.Children.Add(ui.Header);
+                NavPanel.Children.Add(ui.Items);
+                _sectionUis.Add(ui);
+
+                if (AppSettingsStore.IsSectionCollapsed(section)) SetSectionCollapsed(ui, true);   // folded last time
+            }
+        }
+
+        private void SetSectionCollapsed(SectionUi ui, bool collapsed)
+        {
+            ui.Collapsed = collapsed;
+            AppSettingsStore.SetSectionCollapsed(ui.Section, collapsed);
+            ui.Items.Visibility = collapsed && !_isCompact ? Visibility.Collapsed : Visibility.Visible;
+            ui.Chevron.Kind = collapsed ? PackIconKind.ChevronRight : PackIconKind.ChevronDown;
+        }
+
+        /// <summary>Every sidebar entry raises this when it becomes checked; its Tag is the page id.</summary>
+        private void NavButton_Checked(object sender, RoutedEventArgs e)
+        {
+            if (sender is not RadioButton { Tag: string id } || !_viewById.TryGetValue(id, out var view)) return;
+            ResetEasterEgg();
+            NavigateTo(view);
+        }
+
+        /// <summary>Opens a page by id from anywhere (Home tiles, Ctrl+K, links between pages).</summary>
+        private void OpenPage(string id)
+        {
+            if (!_navButtonById.TryGetValue(id, out var button) || !_viewById.TryGetValue(id, out var view)) return;
+
+            if (button.IsChecked == true)
+            {
+                // Already highlighted (e.g. Home was left through an off-nav page) - Checked won't fire again.
+                NavigateTo(view);
+                return;
+            }
+            button.IsChecked = true;
+        }
 
         /// <summary>The calculator pages and Projects link to each other.</summary>
         private void ToolsNavigation_Requested(string page)
         {
-            UIElement view;
-            RadioButton target;
-            string label;
+            string id;
             if (page == ToolsNavigation.Projects)
             {
-                view = _projectsView; target = BtnProjects; label = Loc.Get("Str_Nav_ProjectEstimator");
+                id = "BtnProjects";
             }
             else if (page == ToolsNavigation.Calculators)
             {
-                switch (ToolsNavigation.CalculatorGroup)
+                id = ToolsNavigation.CalculatorGroup switch
                 {
-                    case CalcGroup.LoansMoney: view = _calcLoansView; target = BtnCalcLoans; label = Loc.Get("Str_Nav_LoansMoney"); break;
-                    case CalcGroup.Vehicles: view = _calcVehiclesView; target = BtnCalcVehicles; label = Loc.Get("Str_Nav_Vehicles"); break;
-                    case CalcGroup.Household: view = _calcHouseholdView; target = BtnCalcHousehold; label = Loc.Get("Str_Nav_Household"); break;
-                    default: view = _calcHomeView; target = BtnCalcHome; label = Loc.Get("Str_Nav_HomeConstruction"); break;
-                }
+                    CalcGroup.LoansMoney => "BtnCalcLoans",
+                    CalcGroup.Vehicles => "BtnCalcVehicles",
+                    CalcGroup.Household => "BtnCalcHousehold",
+                    _ => "BtnCalcHome",
+                };
             }
             else return;
 
-            if (target.IsChecked == true)
-            {
-                // Already there - Checked won't fire again.
-                NavigateFromSidebar(view, label);
-                return;
-            }
-            target.IsChecked = true;
-        }
-
-        private void BtnReports_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_reportsView, Loc.Get("Str_Nav_PersonalReport"));
-
-        private void BtnSettings_Click(object sender, RoutedEventArgs e) => NavigateFromSidebar(_settingsView, Loc.Get("Str_Nav_Settings"));
-
-        /// <summary>Any real navigation click also breaks an in-progress easter-egg streak.</summary>
-        private void NavigateFromSidebar(UIElement view, string label)
-        {
-            ResetEasterEgg();
-            NavigateTo(view, label);
+            OpenPage(id);
         }
 
         // ================================================================ off-nav pages
@@ -358,7 +539,7 @@ namespace CoinTrace.WPF
         {
             ResetEasterEgg();
             ClearNavSelection();
-            NavigateTo(_contactDeveloperView, Loc.Get("Str_Nav_ContactDeveloper"));
+            NavigateTo(_contactDeveloperView);
         }
 
         private void TxtAppTitle_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -381,31 +562,18 @@ namespace CoinTrace.WPF
                 return;   // already there
 
             ClearNavSelection();
-            NavigateTo(_memorialView, Loc.Get("Str_Nav_Memorial"));
+            NavigateTo(_memorialView);
         }
 
         private void MemorialView_BackRequested(object? sender, EventArgs e)
         {
-            // Nothing recorded (Memorial was somehow the first page) - fall back to Borrowers.
-            if (_previousView == null || ReferenceEquals(_previousView, _memorialView))
+            // Nothing in the history (Memorial was somehow the first page) - fall back to Home.
+            if (_history.Count == 0)
             {
-                BtnBorrower.IsChecked = true;
-                if (!ReferenceEquals(MainContentArea.Content, _borrowerView))
-                    NavigateTo(_borrowerView, Loc.Get("Str_Nav_Borrowers"));
+                OpenPage(PageCatalog.HomeId);
                 return;
             }
-
-            if (_navButtonForView.TryGetValue(_previousView, out var navButton))
-            {
-                // A sidebar page: re-check its entry. That raises Checked,
-                // which navigates and restores the highlight in one go.
-                navButton.IsChecked = true;
-            }
-            else
-            {
-                // An off-nav page (e.g. Contact Developer): just put it back.
-                NavigateTo(_previousView, _previousLabel ?? string.Empty);
-            }
+            GoBack();
         }
 
         private void ResetEasterEgg()
@@ -421,39 +589,221 @@ namespace CoinTrace.WPF
         /// </summary>
         private void ClearNavSelection()
         {
-            foreach (var navButton in _navButtonForView.Values)
+            foreach (var navButton in _navButtonById.Values)
                 navButton.IsChecked = false;
+        }
+
+        // ================================================================ keyboard: Ctrl+N / Ctrl+F on any page
+
+        // The "new record" button of each page, by name. Listed (not guessed) so a page's other Add buttons are never pressed.
+        private static readonly string[] NewButtonNames =
+        {
+            "BtnAddLoan", "BtnAddDeposit", "BtnAddExpense", "BtnAddIncome", "BtnAddDebt",
+            "BtnAddGoal", "BtnAddAccount", "BtnAddBorrower", "BtnNewProject"
+        };
+
+        private static void Press(Button button)
+            => (new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke) as IInvokeProvider)?.Invoke();
+
+        private static bool DialogOpen(FrameworkElement page)
+            => page.FindName("OverlayScrim") is UIElement { IsVisible: true };
+
+        /// <summary>Ctrl+N: presses the page's "new" button (not while a dialog is open). False = nothing to press.</summary>
+        private bool NewOnThisPage()
+        {
+            if (MainContentArea.Content is not FrameworkElement page || DialogOpen(page)) return false;
+
+            foreach (string name in NewButtonNames)
+            {
+                if (page.FindName(name) is Button { IsVisible: true, IsEnabled: true } button)
+                {
+                    Press(button);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Ctrl+F: puts the cursor in the page's search box, opening the Find sidebar first if it is hidden.</summary>
+        private bool FocusSearchOnThisPage()
+        {
+            if (MainContentArea.Content is not FrameworkElement page || DialogOpen(page)) return false;
+            if (page.FindName("TxtSearch") is not TextBox box) return false;
+
+            if (!box.IsVisible)
+            {
+                if (page.FindName("BtnToggleFind") is not Button { IsEnabled: true } toggle) return false;
+                Press(toggle);
+                Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => { box.Focus(); box.SelectAll(); }));
+                return true;
+            }
+
+            box.Focus();
+            box.SelectAll();
+            return true;
+        }
+
+        // ================================================================ undo bar
+
+        private void UndoService_Offered(string message, Action undo)
+        {
+            if (_isLocked) return;
+            _undoAction = undo;
+            TxtUndoMessage.Text = message;
+            BtnUndo.Visibility = Visibility.Visible;
+            UiMotion.FadeVisibility(UndoBar, true);
+            _undoTimer.Interval = TimeSpan.FromSeconds(8);
+            _undoTimer.Stop();
+            _undoTimer.Start();
+        }
+
+        private void BtnUndo_Click(object sender, RoutedEventArgs e)
+        {
+            var action = _undoAction;
+            _undoAction = null;
+            _undoTimer.Stop();
+            BtnUndo.Visibility = Visibility.Collapsed;
+
+            try
+            {
+                action?.Invoke();
+                TxtUndoMessage.Text = Loc.Get("Str_Undo_Restored");
+            }
+            catch (Exception ex)
+            {
+                TxtUndoMessage.Text = Loc.Format("Str_Undo_Failed", ex.Message);
+            }
+
+            _undoTimer.Interval = TimeSpan.FromSeconds(3);   // leave the result readable for a moment
+            _undoTimer.Start();
+        }
+
+        private void BtnUndoClose_Click(object sender, RoutedEventArgs e) => HideUndoBar();
+
+        private void HideUndoBar()
+        {
+            _undoTimer.Stop();
+            _undoAction = null;
+            UiMotion.FadeVisibility(UndoBar, false);
+        }
+
+        // ================================================================ remembered Find sidebar
+
+        /// <summary>Saves whether the page's Find sidebar is hidden (pages that have one). Called when leaving a page and on exit.</summary>
+        private void RememberFindSidebar(FrameworkElement page)
+        {
+            if (page == null || !_meta.TryGetValue(page, out var meta)) return;
+            if (page.FindName("FindSidebar") is UIElement sidebar)
+                AppSettingsStore.SetFindSidebarHidden(meta.Id, sidebar.Visibility != Visibility.Visible);
+        }
+
+        /// <summary>The first time a page is shown in a run, hides its Find sidebar if it was hidden last time.</summary>
+        private void RestoreFindSidebar(UIElement view)
+        {
+            if (view is not FrameworkElement page || !_meta.TryGetValue(view, out var meta) || !_sidebarRestored.Add(meta.Id)) return;
+            if (page.FindName("FindSidebar") is UIElement sidebar && AppSettingsStore.IsFindSidebarHidden(meta.Id))
+                sidebar.Visibility = Visibility.Collapsed;
         }
 
         // ================================================================ core
 
-        private void NavigateTo(UIElement view, string label)
+        private void NavigateTo(UIElement view)
         {
-            // Capture whatever's currently showing before we replace it, so
-            // Memorial's back button has somewhere real to return to.
-            if (MainContentArea.Content is UIElement current && !ReferenceEquals(current, view))
+            bool changed = !ReferenceEquals(MainContentArea.Content, view);
+            if (changed) RememberFindSidebar(MainContentArea.Content as FrameworkElement);
+
+            // Remember the page being left, for the Back button (not while going back).
+            if (changed && !_goingBack && MainContentArea.Content is UIElement current)
             {
-                _previousView = current;
-                _previousLabel = TxtBreadcrumbActive.Text;
+                if (_history.Count == 0 || !ReferenceEquals(_history[^1], current)) _history.Add(current);
+                if (_history.Count > MaxHistory) _history.RemoveAt(0);
             }
 
             if (_formatVersionShown.TryGetValue(view, out var shownAt) && shownAt != _formatVersion)
                 RedrawLists(view);
             _formatVersionShown[view] = _formatVersion;
 
-            bool changed = !ReferenceEquals(MainContentArea.Content, view);
-
             MainContentArea.Content = view;
-            TxtBreadcrumbActive.Text = label;
+            RestoreFindSidebar(view);
+            ApplyHeader(view);
+            EnsureSectionOpen(view);
+            UpdateBackButton();
 
-            // Page change: the page fades and rises into place, the breadcrumb
-            // text follows it, and the dot pops. (No-ops under reduced motion.)
+            // Page change: the page fades and rises into place and the header badge pops.
+            // (No-ops under reduced motion.)
             if (changed && IsLoaded)
             {
                 UiMotion.FadeIn(MainContentArea, risePx: 10, durationMs: 240);
-                UiMotion.FadeIn(TxtBreadcrumbActive, risePx: 4);
-                UiMotion.Pop(BreadcrumbDot);
+                UiMotion.Pop(ActiveToolBadge);
             }
+        }
+
+        /// <summary>Fills the header card: icon, "Coin Trace › section" and the page name, in the current language.</summary>
+        private void ApplyHeader(UIElement? view)
+        {
+            if (view == null || !_meta.TryGetValue(view, out var meta)) return;
+
+            TxtBreadcrumbActive.Text = Loc.Get(meta.NameKey);
+            TxtBreadcrumbSection.Text = Loc.Get(meta.Section == null ? "Str_Shell_SecGeneral" : PageCatalog.SectionNameKey(meta.Section));
+            IconActiveTool.Kind = meta.Icon;
+        }
+
+        private void Language_Changed(object? sender, EventArgs e) => ApplyHeader(MainContentArea.Content as UIElement);
+
+        /// <summary>A page opened from Home, Back or a link must not stay hidden inside a folded section.</summary>
+        private void EnsureSectionOpen(UIElement view)
+        {
+            if (!_meta.TryGetValue(view, out var meta) || meta.Section == null) return;
+            var ui = _sectionUis.FirstOrDefault(s => s.Section == meta.Section);
+            if (ui is { Collapsed: true }) SetSectionCollapsed(ui, false);
+        }
+
+        // ================================================================ back
+
+        private void BtnBack_Click(object sender, RoutedEventArgs e) => GoBack();
+
+        private void UpdateBackButton()
+            => BtnBack.Visibility = _history.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        /// <summary>Returns to the page open before this one, re-highlighting its sidebar entry.</summary>
+        private void GoBack()
+        {
+            UIElement? target = null;
+            while (_history.Count > 0 && target == null)
+            {
+                var candidate = _history[^1];
+                _history.RemoveAt(_history.Count - 1);
+                if (!ReferenceEquals(candidate, MainContentArea.Content)) target = candidate;
+            }
+
+            if (target == null)
+            {
+                UpdateBackButton();
+                return;
+            }
+
+            _goingBack = true;
+            try
+            {
+                if (_meta.TryGetValue(target, out var meta) && _navButtonById.TryGetValue(meta.Id, out var button))
+                {
+                    // A sidebar page: checking its entry raises Checked, which navigates and
+                    // restores the highlight in one go.
+                    if (button.IsChecked == true) NavigateTo(target);
+                    else button.IsChecked = true;
+                }
+                else
+                {
+                    // An off-nav page (Contact Developer, Memorial): just put it back.
+                    ClearNavSelection();
+                    NavigateTo(target);
+                }
+            }
+            finally
+            {
+                _goingBack = false;
+            }
+            UpdateBackButton();
         }
 
         // ================================================================ formats
@@ -534,6 +884,7 @@ namespace CoinTrace.WPF
         {
             if (!PinService.Instance.HasPin || _isLocked) return;
             _isLocked = true;
+            HideUndoBar();
 
             SidebarRoot.Visibility = Visibility.Hidden;
             SidebarShadow.Visibility = Visibility.Hidden;

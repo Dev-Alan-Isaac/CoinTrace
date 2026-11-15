@@ -15,6 +15,12 @@
         Amplitude="0.4"
         EasingMode="EaseOut" />
 
+    <!--  Shape + type tokens shared with Smart Tools: Sm = chips, Md = buttons/inputs, Lg = cards.  -->
+    <CornerRadius x:Key="RadiusSm">6</CornerRadius>
+    <CornerRadius x:Key="RadiusMd">8</CornerRadius>
+    <CornerRadius x:Key="RadiusLg">12</CornerRadius>
+    <FontFamily x:Key="AppFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+
     <!--
         Rounded accent focus ring shown ONLY for keyboard focus (Tab) -
         replaces WPF's default dotted rectangle, which looked broken on
@@ -3926,4 +3932,243 @@
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
     </Style>
 
+    <!--  ===== Shared with Smart Tools: list tool buttons, stat tiles, slider labels, hints =====  -->
+    <!--
+        Label text inside a button: wraps onto more lines instead of being
+        clipped when the button is narrower than its text (long Spanish
+        labels, narrow sidebar columns). Each button template applies it
+        through ContentPresenter.Resources; the matching styles use
+        MinHeight (not Height) so the button grows to fit the extra line.
+    -->
+    <Style x:Key="ButtonLabelTextStyle" TargetType="TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+
+    <!--
+        Base template for text buttons. Rebuilt so that:
+        - hover/press are colour WASHES (tinted from the button's own
+        Foreground) instead of fading the whole button's opacity - reads
+        as "lighting up" rather than "going grey/flat"
+        - the glow shadow sits on its own layer BEHIND the label, so the
+        text keeps crisp ClearType (an Effect on the element that holds
+        the text forces it to render through an offscreen bitmap)
+        - disabled opacity is set on the Button itself. Previously it was a
+        Setter on "Bd" while the hover storyboard also animated Bd.Opacity;
+        an animation's held value beats a Setter, so any button that had
+        been hovered and was then disabled (e.g. a Start button disabled
+        while running) kept looking fully enabled.
+        - hover lifts 1px, press squeezes to 97% and springs back
+    -->
+    <!--
+        The standard list / result-bar button: icon only, 32x32, 16px icon.
+        Used for Remove selected, Open folder, Show in folder and Open file.
+        Put the ToolTip on it (there is no label).
+    -->
+    <Style
+        x:Key="ListToolButtonStyle"
+        BasedOn="{StaticResource NeutralIconButtonStyle}"
+        TargetType="Button">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding RelativeSource={RelativeSource Self}, Path=ToolTip}" />
+    </Style>
+
+    <!--
+        The labeled primary actions (Save, Save as, Add, Add to favorite, Export)
+        keep their text but share the 32px height of the icon buttons beside them.
+        PrimaryButtonStyle itself stays 34 so the Files card stays aligned.
+    -->
+    <!--
+        The labeled primary actions (Save, Save as, Add, Add to favorite, Export)
+        keep their text but share the 32px height of the icon buttons beside them.
+        PrimaryButtonStyle itself stays 34 so the Files card stays aligned.
+    -->
+    <Style
+        x:Key="ListToolPrimaryButtonStyle"
+        BasedOn="{StaticResource PrimaryButtonStyle}"
+        TargetType="Button">
+        <Setter Property="MinHeight" Value="32" />
+    </Style>
+
+    <!--  Round-cornered color chip (Recent, Favorites, shades) with a lift on hover. Global: code that builds chips for another view's panel looks it up by key.  -->
+    <!--
+        Same button for Clear all: red icon at rest, red wash on hover. The
+        neutral template reads AccentColor / AccentColorSubtle through
+        DynamicResource, which finds these Style.Resources before the theme
+        dictionary (the same trick DangerButtonStyle uses for its glow).
+    -->
+    <Style
+        x:Key="ListToolDangerButtonStyle"
+        BasedOn="{StaticResource ListToolButtonStyle}"
+        TargetType="Button">
+        <Style.Resources>
+            <SolidColorBrush x:Key="AccentColor" Color="#DC2626" />
+            <SolidColorBrush x:Key="AccentColorSubtle" Color="#26DC2626" />
+        </Style.Resources>
+        <Setter Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
+    </Style>
+
+    <!--
+        Warning twin of ListToolDangerButtonStyle: amber icon at rest (StatusWarningFg
+        follows the theme), amber wash on hover. For actions that need care but
+        aren't destructive (reset, overwrite, retry).
+    -->
+    <!--
+        Warning twin of ListToolDangerButtonStyle: amber icon at rest (StatusWarningFg
+        follows the theme), amber wash on hover. For actions that need care but
+        aren't destructive (reset, overwrite, retry).
+    -->
+    <Style
+        x:Key="ListToolWarningButtonStyle"
+        BasedOn="{StaticResource ListToolButtonStyle}"
+        TargetType="Button">
+        <Style.Resources>
+            <SolidColorBrush x:Key="AccentColor" Color="#D97706" />
+            <SolidColorBrush x:Key="AccentColorSubtle" Color="#26D97706" />
+        </Style.Resources>
+        <Setter Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
+    </Style>
+
+    <!--
+        Now BasedOn BaseButtonStyle (same wash/lift/spring behaviour as every
+        other button) instead of its own hard-coded #EF4444 template. The
+        Style.Resources entry re-colours the hover glow red: DynamicResource
+        lookups from inside the template reach the Button's own Style
+        resources before the theme dictionary.
+    -->
+    <!--
+        ElementStyle for a DataGridTextColumn holding names, paths, vendors or
+        other single-line text: one line, an ellipsis when the column is too
+        narrow, and the full text in a tooltip. Use WrappingCellTextStyle
+        instead where the whole value must stay visible (hashes, summaries).
+    -->
+    <Style x:Key="EllipsisCellTextStyle" TargetType="TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+    </Style>
+
+    <!--
+        Resize handle between column headers. The old header template had
+        no PART_LeftHeaderGripper/PART_RightHeaderGripper, so columns could
+        NOT be resized by dragging, even with CanUserResizeColumns=True.
+        Invisible at rest; an accent line fades in on hover.
+    -->
+    <!--  Small helper text under a control on the dark options sidebar  -->
+    <Style x:Key="SidebarHint" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,6,0,0" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{DynamicResource SidebarTextMuted}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!--  Label left of a slider on the sidebar, and the value pill right of it  -->
+    <!--  Label left of a slider on the sidebar, and the value pill right of it  -->
+    <Style x:Key="SliderLabel" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource SidebarTextMuted}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!--  AccentFill + white keeps 4.6-4.75:1 in both themes  -->
+    <!--  AccentFill + white keeps 4.6-4.75:1 in both themes  -->
+    <Style x:Key="SliderValuePill" TargetType="Border">
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="Background" Value="{DynamicResource AccentFill}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMd}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!--  Stat tile: small number-over-caption card used by the network and system tools  -->
+    <!--  Stat tile: small number-over-caption card used by the network and system tools  -->
+    <Style x:Key="StatTileStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource RowBg}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMd}" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="Margin" Value="0,0,8,8" />
+        <Setter Property="MinWidth" Value="96" />
+    </Style>
+    <Style x:Key="StatValueStyle" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,2,0,0" />
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    </Style>
+    <Style x:Key="StatLabelStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+    </Style>
+
+    <!--  Thin progress meter (disk speed, internet speed, password strength)  -->
+    <!--  Thin progress meter (disk speed, internet speed, password strength)  -->
+    <Style x:Key="MeterBarStyle" TargetType="ProgressBar">
+        <Setter Property="Height" Value="6" />
+        <Setter Property="Maximum" Value="100" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
+        <Setter Property="Background" Value="{DynamicResource RowBg}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid>
+                        <Border Background="{TemplateBinding Background}" CornerRadius="3" />
+                        <Border x:Name="PART_Track" CornerRadius="3" />
+                        <Border
+                            x:Name="PART_Indicator"
+                            HorizontalAlignment="Left"
+                            Background="{TemplateBinding Foreground}"
+                            CornerRadius="3" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Unit text after a number box (px, ms, ...)  -->
+    <!--  Unit text after a number box (px, ms, ...)  -->
+    <Style x:Key="UnitSuffix" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,0,10,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+    </Style>
+
+    <!--  Round colour swatch button with an accent ring on hover  -->
+
+    <!--
+        Page-section tab (Active / Completed on the Loans page): a pill in a row of RadioButtons that share a
+        GroupName. Checked = accent wash + accent text. Only theme tokens, so it follows Light/Dark.
+    -->
+    <Style x:Key="SectionTabStyle" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Padding" Value="14,6" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border
+                        x:Name="Bd"
+                        Padding="{TemplateBinding Padding}"
+                        Background="Transparent"
+                        CornerRadius="{StaticResource RadiusMd}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowBg}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
+                            <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

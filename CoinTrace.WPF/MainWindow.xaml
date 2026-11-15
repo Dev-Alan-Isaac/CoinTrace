@@ -9,31 +9,52 @@
     Height="600"
     MinWidth="360"
     MinHeight="450"
-    ContextMenuClosing="Window_Closing"
+    Background="{DynamicResource ContentBg}"
+    FontFamily="{DynamicResource AppFont}"
     Icon="/Images/Graphicloads-Flat-Finance-Dollar.ico"
     SizeChanged="Window_SizeChanged"
+    StateChanged="Window_StateChanged"
     WindowStartupLocation="CenterScreen"
     WindowState="Maximized">
 
+    <!--  Custom title bar: Windows draws only the resize frame, the caption is the TitleBar row below  -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome
+            CaptionHeight="40"
+            CornerRadius="0"
+            GlassFrameThickness="0"
+            ResizeBorderThickness="6"
+            UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
     <Window.Resources>
+
+        <!--  Shared easing so every motion in the shell feels like one family  -->
+        <CubicEase x:Key="EaseOut" EasingMode="EaseOut" />
+        <BackEase
+            x:Key="EasePop"
+            Amplitude="0.35"
+            EasingMode="EaseOut" />
 
         <!--
             ============================================================
-            NAV PILL — layered surface with a soft fade-in hover wash,
-            a persistent tinted "active" wash independent of hover, and
-            a gradient accent indicator that eases in/out instead of
-            snapping. Column/margin/padding metrics are unchanged from
-            the original so every one of the 30+ RadioButtons below still
-            lines up pixel-for-pixel; only the decoration is new.
+            NAV PILL
+            - Hover: soft wash fades in and the content nudges 3px right
+            - Active: tinted wash + gradient indicator bar that GROWS in
+            (ScaleY 0 -> 1) instead of just appearing
+            - Press: whole pill squeezes to 97% for tactile feedback
+            Outer margin/padding metrics are unchanged so the compact
+            sidebar layout in code-behind still lines up.
         -->
         <Style x:Key="SidebarNavButtonStyle" TargetType="RadioButton">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{DynamicResource SidebarText}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
-            <Setter Property="Padding" Value="18,10" />
-            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="Padding" Value="18,9" />
+            <Setter Property="FontSize" Value="13" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
@@ -41,18 +62,29 @@
                             x:Name="Bd"
                             Margin="8,2"
                             Background="{TemplateBinding Background}"
-                            CornerRadius="8">
+                            CornerRadius="8"
+                            RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="BdScale" ScaleX="1" ScaleY="1" />
+                            </Border.RenderTransform>
                             <Grid>
-                                <!--  Fade-in hover wash — sits under everything else  -->
+                                <!--  Hover wash  -->
                                 <Border
                                     x:Name="HoverOverlay"
                                     Background="{DynamicResource SidebarItemHoverBg}"
                                     CornerRadius="8"
                                     Opacity="0" />
-                                <!--  Persistent tinted wash for the checked/active page, independent of hover  -->
+                                <!--  Active wash (independent of hover)  -->
                                 <Border
                                     x:Name="ActiveWash"
                                     Background="{DynamicResource AccentColorSubtle}"
+                                    CornerRadius="8"
+                                    Opacity="0" />
+                                <!--  Keyboard focus ring (only visible when tabbing)  -->
+                                <Border
+                                    x:Name="FocusRing"
+                                    BorderBrush="{DynamicResource AccentColor}"
+                                    BorderThickness="1.5"
                                     CornerRadius="8"
                                     Opacity="0" />
 
@@ -65,21 +97,31 @@
                                         x:Name="Indicator"
                                         Grid.Column="0"
                                         Width="3"
-                                        Height="18"
+                                        Height="20"
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Center"
                                         Background="{DynamicResource AccentGradient}"
                                         CornerRadius="2"
-                                        Opacity="0" />
+                                        Opacity="0"
+                                        RenderTransformOrigin="0.5,0.5">
+                                        <Border.RenderTransform>
+                                            <ScaleTransform x:Name="IndicatorScale" ScaleX="1" ScaleY="0" />
+                                        </Border.RenderTransform>
+                                    </Border>
                                     <ContentPresenter
                                         Grid.Column="1"
                                         Margin="{TemplateBinding Padding}"
                                         HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                        VerticalAlignment="Center" />
+                                        VerticalAlignment="Center">
+                                        <ContentPresenter.RenderTransform>
+                                            <TranslateTransform x:Name="ContentShift" X="0" />
+                                        </ContentPresenter.RenderTransform>
+                                    </ContentPresenter>
                                 </Grid>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
+                            <!--  HOVER  -->
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Trigger.EnterActions>
                                     <BeginStoryboard>
@@ -88,7 +130,13 @@
                                                 Storyboard.TargetName="HoverOverlay"
                                                 Storyboard.TargetProperty="Opacity"
                                                 To="1"
-                                                Duration="0:0:0.12" />
+                                                Duration="0:0:0.14" />
+                                            <DoubleAnimation
+                                                EasingFunction="{StaticResource EaseOut}"
+                                                Storyboard.TargetName="ContentShift"
+                                                Storyboard.TargetProperty="X"
+                                                To="2"
+                                                Duration="0:0:0.18" />
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.EnterActions>
@@ -99,16 +147,57 @@
                                                 Storyboard.TargetName="HoverOverlay"
                                                 Storyboard.TargetProperty="Opacity"
                                                 To="0"
-                                                Duration="0:0:0.18" />
+                                                Duration="0:0:0.22" />
+                                            <DoubleAnimation
+                                                EasingFunction="{StaticResource EaseOut}"
+                                                Storyboard.TargetName="ContentShift"
+                                                Storyboard.TargetProperty="X"
+                                                To="0"
+                                                Duration="0:0:0.22" />
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.ExitActions>
                             </Trigger>
-                            <!--
-                                Persistent active-page state: subtle accent-tinted wash +
-                                gradient accent bar + accent-colored label, independent of
-                                hover, both easing in on select and out on deselect.
-                            -->
+
+                            <!--  PRESS  -->
+                            <Trigger Property="IsPressed" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation
+                                                Storyboard.TargetName="BdScale"
+                                                Storyboard.TargetProperty="ScaleX"
+                                                To="0.97"
+                                                Duration="0:0:0.08" />
+                                            <DoubleAnimation
+                                                Storyboard.TargetName="BdScale"
+                                                Storyboard.TargetProperty="ScaleY"
+                                                To="0.97"
+                                                Duration="0:0:0.08" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation
+                                                EasingFunction="{StaticResource EasePop}"
+                                                Storyboard.TargetName="BdScale"
+                                                Storyboard.TargetProperty="ScaleX"
+                                                To="1"
+                                                Duration="0:0:0.25" />
+                                            <DoubleAnimation
+                                                EasingFunction="{StaticResource EasePop}"
+                                                Storyboard.TargetName="BdScale"
+                                                Storyboard.TargetProperty="ScaleY"
+                                                To="1"
+                                                Duration="0:0:0.25" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+
+                            <!--  ACTIVE PAGE  -->
                             <Trigger Property="IsChecked" Value="True">
                                 <Trigger.EnterActions>
                                     <BeginStoryboard>
@@ -117,12 +206,18 @@
                                                 Storyboard.TargetName="ActiveWash"
                                                 Storyboard.TargetProperty="Opacity"
                                                 To="1"
-                                                Duration="0:0:0.15" />
+                                                Duration="0:0:0.2" />
                                             <DoubleAnimation
                                                 Storyboard.TargetName="Indicator"
                                                 Storyboard.TargetProperty="Opacity"
                                                 To="1"
-                                                Duration="0:0:0.15" />
+                                                Duration="0:0:0.12" />
+                                            <DoubleAnimation
+                                                EasingFunction="{StaticResource EasePop}"
+                                                Storyboard.TargetName="IndicatorScale"
+                                                Storyboard.TargetProperty="ScaleY"
+                                                To="1"
+                                                Duration="0:0:0.3" />
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.EnterActions>
@@ -133,17 +228,27 @@
                                                 Storyboard.TargetName="ActiveWash"
                                                 Storyboard.TargetProperty="Opacity"
                                                 To="0"
-                                                Duration="0:0:0.15" />
+                                                Duration="0:0:0.2" />
                                             <DoubleAnimation
                                                 Storyboard.TargetName="Indicator"
                                                 Storyboard.TargetProperty="Opacity"
                                                 To="0"
-                                                Duration="0:0:0.15" />
+                                                Duration="0:0:0.2" />
+                                            <DoubleAnimation
+                                                EasingFunction="{StaticResource EaseOut}"
+                                                Storyboard.TargetName="IndicatorScale"
+                                                Storyboard.TargetProperty="ScaleY"
+                                                To="0"
+                                                Duration="0:0:0.2" />
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.ExitActions>
                                 <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
                                 <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Opacity" Value="0.6" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -151,49 +256,52 @@
             </Setter>
         </Style>
 
-        <!--  Style for the small section headers (DATA QUALITY, FILE MANAGEMENT, ...)  -->
+        <!--  Section headers (DATA QUALITY, FILE MANAGEMENT, ...)  -->
         <Style x:Key="SidebarHeaderStyle" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource SidebarTextMuted}" />
             <Setter Property="FontSize" Value="10.5" />
             <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Margin" Value="18,20,0,6" />
-            <Setter Property="Opacity" Value="0.85" />
+            <Setter Property="Margin" Value="20,22,0,6" />
+            <Setter Property="Opacity" Value="0.75" />
         </Style>
 
         <!--
-            Small standalone icon buttons that sit outside the scrollable
-            nav list (theme toggle, contact, memorial) - plain Buttons, not
-            part of the MainNav RadioButton group, so they never compete
-            with or interrupt which tool is currently selected. Same
-            fade-in-wash treatment as the nav pills, plus a gentle press
-            (scale) response for tactile feedback.
+            Small standalone icon buttons (theme toggle, contact) - plain
+            Buttons, not part of the MainNav group. Hover wash + a smooth
+            squeeze-and-spring press instead of a hard snap.
         -->
         <Style x:Key="SidebarIconButtonStyle" TargetType="Button">
-            <Setter Property="Width" Value="30" />
-            <Setter Property="Height" Value="30" />
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
-            <Setter Property="RenderTransform">
-                <Setter.Value>
-                    <ScaleTransform ScaleX="1" ScaleY="1" />
-                </Setter.Value>
-            </Setter>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border
                             x:Name="Bd"
                             Background="{TemplateBinding Background}"
-                            CornerRadius="8">
+                            CornerRadius="10"
+                            RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="BdScale" ScaleX="1" ScaleY="1" />
+                            </Border.RenderTransform>
                             <Grid>
                                 <Border
                                     x:Name="HoverOverlay"
                                     Background="{DynamicResource SidebarItemHoverBg}"
-                                    CornerRadius="8"
+                                    CornerRadius="10"
                                     Opacity="0" />
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <ContentPresenter
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    RenderTransformOrigin="0.5,0.5">
+                                    <ContentPresenter.RenderTransform>
+                                        <RotateTransform x:Name="IconSpin" Angle="0" />
+                                    </ContentPresenter.RenderTransform>
+                                </ContentPresenter>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -205,7 +313,13 @@
                                                 Storyboard.TargetName="HoverOverlay"
                                                 Storyboard.TargetProperty="Opacity"
                                                 To="1"
-                                                Duration="0:0:0.12" />
+                                                Duration="0:0:0.14" />
+                                            <DoubleAnimation
+                                                EasingFunction="{StaticResource EasePop}"
+                                                Storyboard.TargetName="IconSpin"
+                                                Storyboard.TargetProperty="Angle"
+                                                To="12"
+                                                Duration="0:0:0.25" />
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.EnterActions>
@@ -216,18 +330,129 @@
                                                 Storyboard.TargetName="HoverOverlay"
                                                 Storyboard.TargetProperty="Opacity"
                                                 To="0"
-                                                Duration="0:0:0.18" />
+                                                Duration="0:0:0.22" />
+                                            <DoubleAnimation
+                                                EasingFunction="{StaticResource EaseOut}"
+                                                Storyboard.TargetName="IconSpin"
+                                                Storyboard.TargetProperty="Angle"
+                                                To="0"
+                                                Duration="0:0:0.22" />
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.ExitActions>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter Property="RenderTransform">
-                                    <Setter.Value>
-                                        <ScaleTransform ScaleX="0.9" ScaleY="0.9" />
-                                    </Setter.Value>
-                                </Setter>
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation
+                                                Storyboard.TargetName="BdScale"
+                                                Storyboard.TargetProperty="ScaleX"
+                                                To="0.88"
+                                                Duration="0:0:0.08" />
+                                            <DoubleAnimation
+                                                Storyboard.TargetName="BdScale"
+                                                Storyboard.TargetProperty="ScaleY"
+                                                To="0.88"
+                                                Duration="0:0:0.08" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation
+                                                EasingFunction="{StaticResource EasePop}"
+                                                Storyboard.TargetName="BdScale"
+                                                Storyboard.TargetProperty="ScaleX"
+                                                To="1"
+                                                Duration="0:0:0.3" />
+                                            <DoubleAnimation
+                                                EasingFunction="{StaticResource EasePop}"
+                                                Storyboard.TargetName="BdScale"
+                                                Storyboard.TargetProperty="ScaleY"
+                                                To="1"
+                                                Duration="0:0:0.3" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
                             </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--
+            Collapsible section header in the sidebar (chevron, colour dot,
+            name, count). Built in code from ToolCatalogManager; Click folds
+            the section open/closed.
+        -->
+        <Style x:Key="SidebarSectionButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource SidebarTextMuted}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="Bd"
+                            Margin="8,6,8,1"
+                            Padding="12,7,12,7"
+                            Background="Transparent"
+                            BorderBrush="Transparent"
+                            BorderThickness="1"
+                            CornerRadius="9">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SidebarItemHoverBg}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--
+            Caption button (minimize / maximize / close) for the custom title bar.
+            Glyph is a Segoe Fluent Icons / MDL2 character set as Content.
+            Tag="Close" turns the hover red like a native Windows close button.
+        -->
+        <Style x:Key="TitleBarButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="46" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowBg}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardBorder}" />
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True" />
+                                    <Condition Property="Tag" Value="Close" />
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource DangerFill}" />
+                                <Setter Property="Foreground" Value="White" />
+                            </MultiTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -236,654 +461,483 @@
 
     </Window.Resources>
 
-    <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition x:Name="SidebarColumn" Width="240" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-        <!--
-            ================= SIDEBAR =================
-            The Effect renders outside the Border's own layout bounds and
-            the parent Grid doesn't clip by default, so this soft shadow
-            bleeds a few pixels into the content column - reads as a
-            panel gently floating above the content instead of a flat
-            block of color butted up against it.
-        -->
-        <!--
-            Shadow caster for the sidebar. Kept as an EMPTY sibling rather than an
-            Effect on the sidebar itself: an Effect on the panel would render every
-            nav item (and each hover animation) through an offscreen bitmap and
-            drop their text to greyscale anti-aliasing.
-        -->
-        <Border
-            x:Name="SidebarShadow"
-            Grid.Column="0"
-            Panel.ZIndex="1"
-            Background="{DynamicResource SidebarBg}"
-            IsHitTestVisible="False">
-            <Border.Effect>
-                <DropShadowEffect
-                    BlurRadius="18"
-                    Direction="0"
-                    Opacity="0.18"
-                    ShadowDepth="3"
-                    Color="Black" />
-            </Border.Effect>
-        </Border>
-
-        <Border
-            x:Name="SidebarRoot"
-            Grid.Column="0"
-            Panel.ZIndex="2"
-            Background="{DynamicResource SidebarBg}">
-            <Grid>
-
-                <!--  Soft accent glow behind the brand area, fading out downward  -->
+        <!--  ================= TITLE BAR =================  -->
+        <Grid
+            x:Name="TitleBar"
+            Grid.Row="0"
+            Background="{DynamicResource ContentBg}">
+            <StackPanel
+                Margin="14,0,0,0"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                IsHitTestVisible="False"
+                Orientation="Horizontal">
                 <Border
-                    Height="170"
-                    VerticalAlignment="Top"
+                    Width="20"
+                    Height="20"
+                    Margin="0,0,10,0"
                     Background="{DynamicResource AccentGradient}"
-                    IsHitTestVisible="False"
-                    Opacity="0.10">
-                    <Border.OpacityMask>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Offset="0" Color="Black" />
-                            <GradientStop Offset="1" Color="Transparent" />
-                        </LinearGradientBrush>
-                    </Border.OpacityMask>
+                    CornerRadius="6">
+                    <materialDesign:PackIcon
+                        Width="13"
+                        Height="13"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Foreground="White"
+                        Kind="Cash" />
                 </Border>
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextSecondary}"
+                    Text="Coin Trace" />
+            </StackPanel>
 
-            <DockPanel>
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button
+                    x:Name="BtnWinMinimize"
+                    Click="BtnWinMinimize_Click"
+                    Content="&#xE921;"
+                    Style="{StaticResource TitleBarButtonStyle}" />
+                <Button
+                    x:Name="BtnWinMaximize"
+                    Click="BtnWinMaximize_Click"
+                    Content="&#xE922;"
+                    Style="{StaticResource TitleBarButtonStyle}" />
+                <Button
+                    x:Name="BtnWinClose"
+                    Click="BtnWinClose_Click"
+                    Content="&#xE8BB;"
+                    Style="{StaticResource TitleBarButtonStyle}"
+                    Tag="Close" />
+            </StackPanel>
+        </Grid>
 
-                <!--  App title / logo area  -->
-                <Border
-                    Padding="18,20,18,16"
-                    BorderBrush="{DynamicResource SidebarBorder}"
-                    BorderThickness="0,0,0,1"
-                    DockPanel.Dock="Top">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="SidebarColumn" Width="252" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
-                        <StackPanel
-                            Grid.Column="0"
-                            Margin="-10,0,0,0"
-                            Orientation="Horizontal">
+            <!--
+                ================= SIDEBAR =================
+                Shadow caster is an EMPTY sibling rather than an Effect on the panel: an Effect would
+                render every nav item (and each hover animation) through an offscreen bitmap and drop
+                their text to greyscale anti-aliasing.
+            -->
+            <Border
+                x:Name="SidebarShadow"
+                Grid.Column="0"
+                Margin="12,0,0,12"
+                Panel.ZIndex="1"
+                Background="{DynamicResource SidebarBg}"
+                CornerRadius="16"
+                IsHitTestVisible="False">
+                <Border.Effect>
+                    <DropShadowEffect
+                        BlurRadius="24"
+                        Direction="270"
+                        Opacity="0.16"
+                        ShadowDepth="4"
+                        Color="Black" />
+                </Border.Effect>
+            </Border>
 
-                            <!--  Gradient brand badge - purely decorative, no code-behind reference  -->
-                            <Border
-                                Width="34"
-                                Height="34"
+            <Border
+                x:Name="SidebarRoot"
+                Grid.Column="0"
+                Margin="12,0,0,12"
+                Panel.ZIndex="2"
+                Background="{DynamicResource SidebarBg}"
+                CornerRadius="16">
+                <Grid>
+
+                    <!--  Soft accent glow behind the brand area, fading out downward  -->
+                    <Border
+                        Height="170"
+                        VerticalAlignment="Top"
+                        Background="{DynamicResource AccentGradient}"
+                        CornerRadius="16,16,0,0"
+                        IsHitTestVisible="False"
+                        Opacity="0.07">
+                        <Border.OpacityMask>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Offset="0" Color="Black" />
+                                <GradientStop Offset="1" Color="Transparent" />
+                            </LinearGradientBrush>
+                        </Border.OpacityMask>
+                    </Border>
+
+                    <DockPanel>
+
+                        <!--  App title / logo area  -->
+                        <Border
+                            x:Name="BrandArea"
+                            Padding="18,20,18,16"
+                            BorderBrush="{DynamicResource SidebarBorder}"
+                            BorderThickness="0,0,0,1"
+                            DockPanel.Dock="Top">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel
+                                    x:Name="BrandStack"
+                                    Grid.Column="0"
+                                    Margin="-10,0,0,0"
+                                    Orientation="Horizontal">
+
+                                    <Border
+                                        x:Name="BrandBadge"
+                                        Width="34"
+                                        Height="34"
+                                        Margin="0,0,10,0"
+                                        VerticalAlignment="Top"
+                                        Background="{DynamicResource AccentGradient}"
+                                        CornerRadius="10">
+                                        <Border.Effect>
+                                            <DropShadowEffect
+                                                BlurRadius="12"
+                                                Direction="270"
+                                                Opacity="0.18"
+                                                ShadowDepth="3"
+                                                Color="Black" />
+                                        </Border.Effect>
+                                        <materialDesign:PackIcon
+                                            Width="19"
+                                            Height="19"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Foreground="White"
+                                            Kind="Cash" />
+                                    </Border>
+
+                                    <StackPanel x:Name="BrandTexts">
+                                        <TextBlock
+                                            x:Name="TxtAppTitle"
+                                            FontSize="18"
+                                            FontWeight="Bold"
+                                            Foreground="{DynamicResource SidebarText}"
+                                            MouseLeftButtonDown="TxtAppTitle_MouseLeftButtonDown"
+                                            Text="Coin Trace" />
+                                        <TextBlock
+                                            x:Name="TxtAppSubtitle"
+                                            Margin="0,2,0,0"
+                                            FontSize="11"
+                                            Foreground="{DynamicResource SidebarTextMuted}"
+                                            Text="{DynamicResource Str_Nav_LendingTracker}" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <StackPanel
+                                    x:Name="BrandButtons"
+                                    Grid.Column="1"
+                                    VerticalAlignment="Top"
+                                    Orientation="Horizontal">
+
+                                    <Button
+                                        x:Name="BtnContactDeveloper"
+                                        Click="BtnContactDeveloper_Click"
+                                        Style="{StaticResource SidebarIconButtonStyle}"
+                                        ToolTip="{DynamicResource Str_Main_ContactTip}">
+                                        <materialDesign:PackIcon
+                                            Width="17"
+                                            Height="17"
+                                            Foreground="{DynamicResource SidebarText}"
+                                            Kind="EmailOutline" />
+                                    </Button>
+
+                                    <Button
+                                        x:Name="BtnThemeToggle"
+                                        Margin="2,0,0,0"
+                                        Click="BtnThemeToggle_Click"
+                                        Style="{StaticResource SidebarIconButtonStyle}"
+                                        ToolTip="{DynamicResource Str_Main_ThemeTip}">
+                                        <materialDesign:PackIcon
+                                            x:Name="IconThemeToggle"
+                                            Width="18"
+                                            Height="18"
+                                            Foreground="{DynamicResource SidebarText}"
+                                            Kind="WeatherNight" />
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!--  Home (every page as a tile + search), pinned above the sections  -->
+                        <StackPanel Margin="0,8,0,0" DockPanel.Dock="Top">
+                            <RadioButton
+                                x:Name="BtnHome"
+                                Checked="NavButton_Checked"
+                                GroupName="MainNav"
+                                Style="{StaticResource SidebarNavButtonStyle}"
+                                Tag="BtnHome"
+                                ToolTip="{DynamicResource Str_Main_HomeTip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon
+                                        Width="18"
+                                        Height="18"
+                                        Margin="0,0,10,0"
+                                        VerticalAlignment="Center"
+                                        Kind="HomeOutline" />
+                                    <TextBlock
+                                        x:Name="LblHome"
+                                        VerticalAlignment="Center"
+                                        Text="{DynamicResource Str_Main_Home}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </RadioButton>
+                        </StackPanel>
+
+                        <!--  Settings pinned at the bottom  -->
+                        <Border
+                            Padding="0,6,0,10"
+                            BorderBrush="{DynamicResource SidebarBorder}"
+                            BorderThickness="0,1,0,0"
+                            DockPanel.Dock="Bottom">
+                            <RadioButton
+                                x:Name="BtnSettings"
+                                Checked="NavButton_Checked"
+                                GroupName="MainNav"
+                                Style="{StaticResource SidebarNavButtonStyle}"
+                                Tag="BtnSettings"
+                                ToolTip="{DynamicResource Str_Nav_Settings}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon
+                                        Width="18"
+                                        Height="18"
+                                        Margin="0,0,10,0"
+                                        VerticalAlignment="Center"
+                                        Kind="Cog" />
+                                    <TextBlock
+                                        x:Name="LblSettings"
+                                        VerticalAlignment="Center"
+                                        Text="{DynamicResource Str_Nav_Settings}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </RadioButton>
+                        </Border>
+
+                        <!--  The sections and their pages are built in code from Controllers/PageCatalog.cs  -->
+                        <ScrollViewer
+                            x:Name="NavScroll"
+                            HorizontalScrollBarVisibility="Disabled"
+                            VerticalScrollBarVisibility="Auto">
+                            <StackPanel
+                                x:Name="NavPanel"
+                                Margin="0,0,0,12"
+                                KeyboardNavigation.DirectionalNavigation="Cycle" />
+                        </ScrollViewer>
+
+                    </DockPanel>
+                </Grid>
+            </Border>
+
+            <!--  ================= CONTENT AREA =================  -->
+            <Border
+                x:Name="ContentRoot"
+                Grid.Column="1"
+                Background="{DynamicResource ContentBg}">
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!--  ================= PAGE HEADER CARD (shadow layer, then the card, so the text stays crisp) =================  -->
+                    <Border
+                        Grid.Row="0"
+                        Margin="16,4,16,8"
+                        Background="{DynamicResource CardBg}"
+                        CornerRadius="12"
+                        Effect="{DynamicResource CardElevation}"
+                        IsHitTestVisible="False" />
+                    <Border
+                        Grid.Row="0"
+                        Margin="16,4,16,8"
+                        Padding="14,10,18,10"
+                        Background="{DynamicResource CardBg}"
+                        BorderBrush="{DynamicResource CardBorder}"
+                        BorderThickness="1"
+                        CornerRadius="12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <!--  Back to the page that was open before this one (hidden until there is one)  -->
+                            <Button
+                                x:Name="BtnBack"
+                                Grid.Column="0"
+                                Width="36"
+                                Height="36"
                                 Margin="0,0,10,0"
-                                VerticalAlignment="Top"
-                                Background="{DynamicResource AccentGradient}"
-                                CornerRadius="9">
+                                Padding="0"
+                                VerticalAlignment="Center"
+                                Click="BtnBack_Click"
+                                Style="{StaticResource NeutralIconButtonStyle}"
+                                ToolTip="{DynamicResource Str_Shell_Back}"
+                                Visibility="Collapsed">
                                 <materialDesign:PackIcon
-                                    Width="19"
-                                    Height="19"
+                                    Width="20"
+                                    Height="20"
+                                    Kind="ArrowLeft" />
+                            </Button>
+
+                            <Border
+                                x:Name="ActiveToolBadge"
+                                Grid.Column="1"
+                                Width="36"
+                                Height="36"
+                                Margin="0,0,12,0"
+                                VerticalAlignment="Center"
+                                Background="{DynamicResource AccentGradient}"
+                                CornerRadius="9"
+                                RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform>
+                                    <ScaleTransform x:Name="ActiveToolBadgeScale" ScaleX="1" ScaleY="1" />
+                                </Border.RenderTransform>
+                                <materialDesign:PackIcon
+                                    x:Name="IconActiveTool"
+                                    Width="20"
+                                    Height="20"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
                                     Foreground="White"
-                                    Kind="cash" />
+                                    Kind="HomeOutline" />
                             </Border>
 
-                            <StackPanel>
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock
+                                        FontSize="11.5"
+                                        Foreground="{DynamicResource TextSecondary}"
+                                        Text="Coin Trace" />
+                                    <TextBlock
+                                        Margin="6,0"
+                                        FontSize="11.5"
+                                        Foreground="{DynamicResource TextSecondary}"
+                                        Text="›" />
+                                    <TextBlock
+                                        x:Name="TxtBreadcrumbSection"
+                                        FontSize="11.5"
+                                        Foreground="{DynamicResource TextSecondary}" />
+                                </StackPanel>
                                 <TextBlock
-                                    x:Name="TxtAppTitle"
-                                    FontSize="18"
-                                    FontWeight="Bold"
-                                    Foreground="{DynamicResource SidebarText}"
-                                    MouseLeftButtonDown="TxtAppTitle_MouseLeftButtonDown"
-                                    Text="Coin Trace" />
-                                <TextBlock
-                                    x:Name="TxtAppSubtitle"
-                                    Margin="0,2,0,0"
-                                    FontSize="11"
-                                    Foreground="{DynamicResource SidebarTextMuted}"
-                                    Text="{DynamicResource Str_Nav_LendingTracker}" />
-                            </StackPanel>
-                        </StackPanel>
-
-                        <!--  Quick actions: contact the developer, light/dark theme  -->
-                        <StackPanel
-                            Grid.Column="1"
-                            VerticalAlignment="Top"
-                            Orientation="Horizontal">
-                                <Button
-                                    x:Name="BtnContactDeveloper"
-                                    Click="BtnContactDeveloper_Click"
-                                    Style="{StaticResource SidebarIconButtonStyle}"
-                                    ToolTip="{DynamicResource Str_Main_ContactTip}">
-                                    <materialDesign:PackIcon
-                                        Width="17"
-                                        Height="17"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        Kind="EmailOutline" />
-                                </Button>
-
-                                <Button
-                                    x:Name="BtnThemeToggle"
-                                    Margin="2,0,0,0"
-                                    Click="BtnThemeToggle_Click"
-                                    Style="{StaticResource SidebarIconButtonStyle}"
-                                    ToolTip="{DynamicResource Str_Main_ThemeTip}">
-                                    <materialDesign:PackIcon
-                                        x:Name="IconThemeToggle"
-                                        Width="18"
-                                        Height="18"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        Kind="WeatherNight" />
-                                </Button>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-
-                <!--  Settings pinned at the bottom  -->
-                <Border
-                    Padding="0,6,0,10"
-                    BorderBrush="{DynamicResource SidebarBorder}"
-                    BorderThickness="0,1,0,0"
-                    DockPanel.Dock="Bottom">
-                    <RadioButton
-                        x:Name="BtnSettings"
-                        Checked="BtnSettings_Click"
-                        GroupName="MainNav"
-                        Style="{StaticResource SidebarNavButtonStyle}"
-                        ToolTip="{DynamicResource Str_Nav_Settings}">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon
-                                Width="18"
-                                Height="18"
-                                Margin="0,0,10,0"
-                                VerticalAlignment="Center"
-                                Kind="Cog" />
-                            <TextBlock
-                                x:Name="LblSettings"
-                                VerticalAlignment="Center"
-                                Text="{DynamicResource Str_Nav_Settings}"
-                                TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
-                    </RadioButton>
-                </Border>
-
-                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,4,0,0" KeyboardNavigation.DirectionalNavigation="Cycle">
-
-                        <!--  LENDING SECTION  -->
-                        <TextBlock
-                            x:Name="HeaderLending"
-                            Style="{StaticResource SidebarHeaderStyle}"
-                            Text="{DynamicResource Str_Nav_Lending}" />
-
-                        <RadioButton
-                            x:Name="BtnBorrower"
-                            Checked="BtnBorrower_Click"
-                            GroupName="MainNav"
-                            Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="{DynamicResource Str_Nav_ManageYourBorrowers}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center"
-                                    Kind="AccountGroup" />
-                                <TextBlock
-                                    x:Name="LblBorrowers"
-                                    VerticalAlignment="Center"
-                                    Text="{DynamicResource Str_Nav_Borrowers}"
+                                    x:Name="TxtBreadcrumbActive"
+                                    Margin="0,1,0,0"
+                                    FontSize="17"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource TextPrimary}"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
-                        </RadioButton>
 
-                        <RadioButton
-                            x:Name="BtnLoans"
-                            Checked="BtnLoans_Click"
-                            GroupName="MainNav"
-                            Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="{DynamicResource Str_Nav_LoansPaymentsAndBalances}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center"
-                                    Kind="CashMultiple" />
-                                <TextBlock
-                                    x:Name="LblLoans"
-                                    VerticalAlignment="Center"
-                                    Text="{DynamicResource Str_Nav_Loans}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </RadioButton>
-
-                        <RadioButton
-                            x:Name="BtnDeposits"
-                            Checked="BtnDeposits_Click"
-                            GroupName="MainNav"
-                            Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="{DynamicResource Str_Nav_Deposits}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center"
-                                    Kind="BankTransferIn" />
-                                <TextBlock
-                                    x:Name="LblDeposits"
-                                    VerticalAlignment="Center"
-                                    Text="{DynamicResource Str_Nav_Deposits}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </RadioButton>
-
-                        <RadioButton
-                            x:Name="BtnLendReport"
-                            Checked="BtnLendReport_Click"
-                            GroupName="MainNav"
-                            Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="{DynamicResource Str_Nav_LentCollectedInterestAndWhat}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center"
-                                    Kind="ChartBar" />
-                                <TextBlock
-                                    x:Name="LblLendReport"
-                                    VerticalAlignment="Center"
-                                    Text="{DynamicResource Str_Nav_LendingReport}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </RadioButton>
-
-                        <!--  PERSONAL FINANCE SECTION  -->
-                        <TextBlock
-                            x:Name="HeaderPersonal"
-                            Style="{StaticResource SidebarHeaderStyle}"
-                            Text="{DynamicResource Str_Nav_Personal}" />
-
-                        <RadioButton
-                            x:Name="BtnIncome"
-                            Checked="BtnIncome_Click"
-                            GroupName="MainNav"
-                            Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="{DynamicResource Str_Nav_SalarySideJobsSales}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center"
-                                    Kind="CashPlus" />
-                                <TextBlock
-                                    x:Name="LblIncome"
-                                    VerticalAlignment="Center"
-                                    Text="{DynamicResource Str_Nav_Income}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </RadioButton>
-
-                        <RadioButton
-                            x:Name="BtnExpenses"
-                            Checked="BtnExpenses_Click"
-                            GroupName="MainNav"
-                            Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="{DynamicResource Str_Nav_YourPersonalSpending}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center"
-                                    Kind="CartOutline" />
-                                <TextBlock
-                                    x:Name="LblExpenses"
-                                    VerticalAlignment="Center"
-                                    Text="{DynamicResource Str_Nav_Expenses}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </RadioButton>
-
-                        <RadioButton
-                            x:Name="BtnSavings"
-                            Checked="BtnSavings_Click"
-                            GroupName="MainNav"
-                            Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="{DynamicResource Str_Nav_SavingsAndGoals}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center"
-                                    Kind="PiggyBankOutline" />
-                                <TextBlock
-                                    x:Name="LblSavings"
-                                    VerticalAlignment="Center"
-                                    Text="{DynamicResource Str_Nav_Savings}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </RadioButton>
-
-                        <RadioButton
-                            x:Name="BtnAccounts"
-                            Checked="BtnAccounts_Click"
-                            GroupName="MainNav"
-                            Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="{DynamicResource Str_Nav_CashBankAndEWallet}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center"
-                                    Kind="WalletOutline" />
-                                <TextBlock
-                                    x:Name="LblAccounts"
-                                    VerticalAlignment="Center"
-                                    Text="{DynamicResource Str_Nav_Accounts}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </RadioButton>
-
-                        <RadioButton
-                            x:Name="BtnDebts"
-                            Checked="BtnDebts_Click"
-                            GroupName="MainNav"
-                            Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="{DynamicResource Str_Nav_CreditCardsAndLoansYou}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center"
-                                    Kind="CreditCardClockOutline" />
-                                <TextBlock
-                                    x:Name="LblDebts"
-                                    VerticalAlignment="Center"
-                                    Text="{DynamicResource Str_Nav_Debts}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </RadioButton>
-
-                        <RadioButton
-                            x:Name="BtnNetWorth"
-                            Checked="BtnNetWorth_Click"
-                            GroupName="MainNav"
-                            Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="{DynamicResource Str_Nav_EverythingYouOwnMinusEverything}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center"
-                                    Kind="ChartLine" />
-                                <TextBlock
-                                    x:Name="LblNetWorth"
-                                    VerticalAlignment="Center"
-                                    Text="{DynamicResource Str_Nav_NetWorth}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </RadioButton>
-
-                        <RadioButton
-                            x:Name="BtnReports"
-                            Checked="BtnReports_Click"
-                            GroupName="MainNav"
-                            Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="{DynamicResource Str_Nav_SpendingBillsAndSavings}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center"
-                                    Kind="ChartDonut" />
-                                <TextBlock
-                                    x:Name="LblReports"
-                                    VerticalAlignment="Center"
-                                    Text="{DynamicResource Str_Nav_PersonalReport}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </RadioButton>
-
-                        <!--  TOOLS SECTION  -->
-                        <TextBlock
-                            x:Name="HeaderTools"
-                            Style="{StaticResource SidebarHeaderStyle}"
-                            Text="{DynamicResource Str_Nav_Tools}" />
-
-
-                        <RadioButton
-                            x:Name="BtnCalcHome"
-                            Checked="BtnCalcHome_Click"
-                            GroupName="MainNav"
-                            Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="{DynamicResource Str_Nav_AreasTilesConcreteBlocksPlaster}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center"
-                                    Kind="Hammer" />
-                                <TextBlock
-                                    x:Name="LblCalcHome"
-                                    VerticalAlignment="Center"
-                                    Text="{DynamicResource Str_Nav_HomeConstruction}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </RadioButton>
-
-                        <RadioButton
-                            x:Name="BtnCalcLoans"
-                            Checked="BtnCalcLoans_Click"
-                            GroupName="MainNav"
-                            Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="{DynamicResource Str_Nav_MortgageLoansSavingsPlansBudgets}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center"
-                                    Kind="CashMultiple" />
-                                <TextBlock
-                                    x:Name="LblCalcLoans"
-                                    VerticalAlignment="Center"
-                                    Text="{DynamicResource Str_Nav_LoansMoney}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </RadioButton>
-
-                        <RadioButton
-                            x:Name="BtnCalcVehicles"
-                            Checked="BtnCalcVehicles_Click"
-                            GroupName="MainNav"
-                            Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="{DynamicResource Str_Nav_VehicleAffordabilityFuelTripAnd}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center"
-                                    Kind="Car" />
-                                <TextBlock
-                                    x:Name="LblCalcVehicles"
-                                    VerticalAlignment="Center"
-                                    Text="{DynamicResource Str_Nav_Vehicles}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </RadioButton>
-
-                        <RadioButton
-                            x:Name="BtnCalcHousehold"
-                            Checked="BtnCalcHousehold_Click"
-                            GroupName="MainNav"
-                            Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="{DynamicResource Str_Nav_ElectricityAndWaterBills}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center"
-                                    Kind="HomeLightningBolt" />
-                                <TextBlock
-                                    x:Name="LblCalcHousehold"
-                                    VerticalAlignment="Center"
-                                    Text="{DynamicResource Str_Nav_Household}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </RadioButton>
-
-
-                        <RadioButton
-                            x:Name="BtnProjects"
-                            Checked="BtnProjects_Click"
-                            GroupName="MainNav"
-                            Style="{StaticResource SidebarNavButtonStyle}"
-                            ToolTip="{DynamicResource Str_Nav_ProjectEstimatesMaterialsLaborTotal}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center"
-                                    Kind="ClipboardTextOutline" />
-                                <TextBlock
-                                    x:Name="LblProjects"
-                                    VerticalAlignment="Center"
-                                    Text="{DynamicResource Str_Nav_ProjectEstimator}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </RadioButton>
-
-                    </StackPanel>
-                </ScrollViewer>
-
-            </DockPanel>
-            </Grid>
-        </Border>
-
-        <!--  ================= CONTENT AREA =================  -->
-        <Border
-            x:Name="ContentRoot"
-            Grid.Column="1"
-            Background="{DynamicResource ContentBg}">
-
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-
-                <!--  ================= BREADCRUMB =================  -->
-                <Border
-                    Grid.Row="0"
-                    Padding="20,14"
-                    Background="{DynamicResource CardBg}"
-                    BorderBrush="{DynamicResource CardBorder}"
-                    BorderThickness="0,0,0,1">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0" Orientation="Horizontal">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="12.5"
-                                Foreground="{DynamicResource TextSecondary}"
-                                Text="Coin Trace" />
-                            <TextBlock
-                                Margin="8,0"
-                                VerticalAlignment="Center"
-                                FontSize="12.5"
-                                Foreground="{DynamicResource TextSecondary}"
-                                Text="›" />
-                            <Border
-                                x:Name="BreadcrumbDot"
-                                Width="6"
-                                Height="6"
-                                Margin="0,0,8,0"
-                                VerticalAlignment="Center"
-                                Background="{DynamicResource AccentGradient}"
-                                CornerRadius="3" />
-                            <TextBlock
-                                x:Name="TxtBreadcrumbActive"
-                                VerticalAlignment="Center"
-                                FontSize="12.5"
-                                FontWeight="SemiBold"
-                                Foreground="{DynamicResource TextPrimary}"
-                                Text="{DynamicResource Str_Nav_Borrowers}" />
-                        </StackPanel>
-
-                        <StackPanel
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
-                            Orientation="Horizontal">
-
+                            <!--  Lock (only when a PIN is set)  -->
                             <Button
                                 x:Name="BtnLock"
-                                Margin="2,0,0,0"
+                                Grid.Column="3"
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
                                 Click="BtnLock_Click"
-                                Style="{StaticResource SidebarIconButtonStyle}"
+                                Style="{StaticResource NeutralIconButtonStyle}"
                                 ToolTip="{DynamicResource Str_Main_LockTip}"
                                 Visibility="Collapsed">
                                 <materialDesign:PackIcon
-                                    Width="17"
-                                    Height="17"
-                                    Foreground="{DynamicResource SidebarText}"
+                                    Width="18"
+                                    Height="18"
                                     Kind="LockOutline" />
                             </Button>
+                        </Grid>
+                    </Border>
 
-                        </StackPanel>
-                    </Grid>
-                </Border>
+                    <!--
+                        No ScrollViewer here on purpose: this row gives the active view a bounded height.
+                        Each view manages its own scrolling; wrapping it would hand every child an
+                        infinite height and let a big DataGrid balloon the page instead of scrolling.
+                    -->
+                    <ContentControl
+                        x:Name="MainContentArea"
+                        Grid.Row="1"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch">
+                        <!--  Animated by NavigateTo: each page fades + slides up into place  -->
+                        <ContentControl.RenderTransform>
+                            <TranslateTransform x:Name="ContentSlide" Y="0" />
+                        </ContentControl.RenderTransform>
+                    </ContentControl>
 
-                <!--
-                    No ScrollViewer here on purpose: this Grid row now gives the
-                    active view a bounded height equal to the window's content
-                    area. Each view manages its own internal scrolling (its
-                    options sidebar has its own ScrollViewer, and any DataGrid
-                    scrolls internally via VerticalScrollBarVisibility="Auto").
-                    Wrapping this in a ScrollViewer would hand every child an
-                    effectively infinite available height, which is what let a
-                    large DataGrid (e.g. 10,000+ rows) balloon the whole page
-                    instead of scrolling within its own bounds.
-                -->
-                <ContentControl
-                    x:Name="MainContentArea"
-                    Grid.Row="1"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Stretch" />
+                </Grid>
+            </Border>
 
-            </Grid>
+            <!--  "Deleted X - Undo": shown for a few seconds after a delete (see UndoService)  -->
+            <Border
+                x:Name="UndoBar"
+                Grid.Column="1"
+                Margin="0,0,0,28"
+                Padding="18,8,8,8"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Panel.ZIndex="5"
+                Background="{DynamicResource SidebarBg}"
+                CornerRadius="12"
+                Effect="{DynamicResource CardElevation}"
+                Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock
+                        x:Name="TxtUndoMessage"
+                        MaxWidth="440"
+                        VerticalAlignment="Center"
+                        FontSize="13"
+                        Foreground="{DynamicResource SidebarText}"
+                        TextTrimming="CharacterEllipsis" />
+                    <Button
+                        x:Name="BtnUndo"
+                        Height="32"
+                        Margin="16,0,0,0"
+                        Padding="14,0"
+                        Click="BtnUndo_Click"
+                        Content="{DynamicResource Str_Undo_Button}"
+                        Style="{StaticResource AccentPrimaryButtonStyle}" />
+                    <Button
+                        Width="32"
+                        Height="32"
+                        Margin="4,0,0,0"
+                        Padding="0"
+                        Click="BtnUndoClose_Click"
+                        Style="{StaticResource SidebarIconButtonStyle}">
+                        <materialDesign:PackIcon
+                            Width="16"
+                            Height="16"
+                            Foreground="{DynamicResource SidebarText}"
+                            Kind="Close" />
+                    </Button>
+                </StackPanel>
+            </Border>
 
-        </Border>
-
-        <!--
-            ================= LOCK SCREEN =================
-            Covers the whole window while locked. The sidebar and pages behind
-            it are also hidden (in code), so nothing shows through and Tab
-            can't reach them.
-        -->
-        <Grid
-            x:Name="LockOverlay"
-            Grid.ColumnSpan="2"
-            Background="{DynamicResource ContentBg}"
-            Visibility="Collapsed">
+            <!--
+                ================= LOCK SCREEN =================
+                Covers the sidebar and the content (the title bar stays, so the window can still be moved
+                or closed). The pages behind it are also hidden in code, so nothing shows through and Tab
+                can't reach them.
+            -->
+            <Grid
+                x:Name="LockOverlay"
+                Grid.ColumnSpan="2"
+                Panel.ZIndex="10"
+                Background="{DynamicResource ContentBg}"
+                Visibility="Collapsed">
             <Border
                 Width="340"
                 Padding="28,26"
@@ -965,7 +1019,8 @@
                         Visibility="Collapsed" />
                 </StackPanel>
             </Border>
-        </Grid>
+            </Grid>
 
+        </Grid>
     </Grid>
 </Window>

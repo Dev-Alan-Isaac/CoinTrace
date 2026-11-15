@@ -363,7 +363,8 @@ namespace CoinTrace.WPF.View
         private void BtnConfirmDelete_Click(object sender, RoutedEventArgs e)
         {
             if (_pendingDelete == null) { CloseOverlay(); return; }
-            try { _incomes.Delete(_pendingDelete); }
+            var removed = _pendingDelete;
+            try { _incomes.Delete(removed); }
             catch (Exception ex)
             {
                 TxtDeleteError.Text = T("CouldntRemove", ex.Message);
@@ -373,6 +374,12 @@ namespace CoinTrace.WPF.View
             CloseOverlay();
             Finance.Refresh();
             RefreshAll();
+            UndoService.Offer(Loc.Format("Str_Undo_Deleted", removed.Source), () =>
+            {
+                _incomes.Add(removed.Clone());
+                Finance.Refresh();
+                RefreshAll();
+            });
         }
 
         // ================================================================ export

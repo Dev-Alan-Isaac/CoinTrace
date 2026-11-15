@@ -2636,4 +2636,73 @@
     <system:String x:Key="Str_Chart_NothingToShowYet" xml:space="preserve">Nothing to show yet.</system:String>
     <system:String x:Key="Str_Chart_010" xml:space="preserve">{0}&#10;{1:0.#}%</system:String>
     <system:String x:Key="Str_Chart_0120" xml:space="preserve">{0}: {1} ({2:0.#}% of the total)</system:String>
+    <system:String x:Key="Str_Main_Home" xml:space="preserve">Home</system:String>
+    <system:String x:Key="Str_Main_HomeTip" xml:space="preserve">Every page in one place, with search (Ctrl+K)</system:String>
+    <system:String x:Key="Str_Home_Title" xml:space="preserve">Where to?</system:String>
+    <system:String x:Key="Str_Home_Subtitle" xml:space="preserve">Pick a page, or type to find it.</system:String>
+    <system:String x:Key="Str_Home_SearchTip" xml:space="preserve">Search pages by name or description</system:String>
+    <system:String x:Key="Str_Home_NoMatch" xml:space="preserve">No page matches your search.</system:String>
+    <system:String x:Key="Str_Shell_Back" xml:space="preserve">Back</system:String>
+    <system:String x:Key="Str_Shell_SecLending" xml:space="preserve">Lending</system:String>
+    <system:String x:Key="Str_Shell_SecPersonal" xml:space="preserve">Personal</system:String>
+    <system:String x:Key="Str_Shell_SecTools" xml:space="preserve">Tools</system:String>
+    <system:String x:Key="Str_Shell_SecGeneral" xml:space="preserve">General</system:String>
+    <system:String x:Key="Str_Loan_TabActive" xml:space="preserve">Active ({0})</system:String>
+    <system:String x:Key="Str_Loan_TabDone" xml:space="preserve">Completed ({0})</system:String>
+    <system:String x:Key="Str_Loan_TabActiveTip" xml:space="preserve">Loans that still have money owed</system:String>
+    <system:String x:Key="Str_Loan_TabDoneTip" xml:space="preserve">Loans paid in full, and whether each was paid on time</system:String>
+    <system:String x:Key="Str_Loan_ColFinished" xml:space="preserve">Finished</system:String>
+    <system:String x:Key="Str_Loan_Done_OnTime" xml:space="preserve">Paid on time</system:String>
+    <system:String x:Key="Str_Loan_Done_LateOne" xml:space="preserve">Paid 1 day late</system:String>
+    <system:String x:Key="Str_Loan_Done_LateDays" xml:space="preserve">Paid {0} days late</system:String>
+    <system:String x:Key="Str_Loan_Done_SomeLate" xml:space="preserve">{0} of {1} payments late (worst {2} days)</system:String>
+    <system:String x:Key="Str_Loan_SummaryActive" xml:space="preserve">Active loans</system:String>
+    <system:String x:Key="Str_Loan_SummaryDone" xml:space="preserve">Completed loans</system:String>
+    <system:String x:Key="Str_Loan_SumOnTime" xml:space="preserve">On time</system:String>
+    <system:String x:Key="Str_Loan_SumFinishedLate" xml:space="preserve">Paid late</system:String>
+    <system:String x:Key="Str_Loan_EmptyActiveTitle" xml:space="preserve">No active loans</system:String>
+    <system:String x:Key="Str_Loan_EmptyActiveHint" xml:space="preserve">Every loan is paid in full. See the Completed tab, or click New Loan.</system:String>
+    <system:String x:Key="Str_Loan_EmptyDoneTitle" xml:space="preserve">No completed loans yet</system:String>
+    <system:String x:Key="Str_Loan_EmptyDoneHint" xml:space="preserve">A loan appears here once it is paid in full.</system:String>
+    <system:String x:Key="Str_Deposit_HistTitle" xml:space="preserve">Payment history</system:String>
+    <system:String x:Key="Str_Deposit_HistLast" xml:space="preserve">Last payment</system:String>
+    <system:String x:Key="Str_Deposit_HistCount" xml:space="preserve">Payments</system:String>
+    <system:String x:Key="Str_Deposit_HistTotal" xml:space="preserve">Paid so far</system:String>
+    <system:String x:Key="Str_Deposit_HistLeft" xml:space="preserve">Left</system:String>
+    <system:String x:Key="Str_Deposit_HistColNo" xml:space="preserve">#</system:String>
+    <system:String x:Key="Str_Deposit_HistColMethod" xml:space="preserve">Method</system:String>
+    <system:String x:Key="Str_Deposit_HistColSoFar" xml:space="preserve">Paid so far</system:String>
+    <system:String x:Key="Str_Deposit_HistColLeft" xml:space="preserve">Left after</system:String>
+    <system:String x:Key="Str_Deposit_HistToday" xml:space="preserve">today</system:String>
+    <system:String x:Key="Str_Deposit_HistYesterday" xml:space="preserve">yesterday</system:String>
+    <system:String x:Key="Str_Deposit_HistDaysAgo" xml:space="preserve">{0} days ago</system:String>
+    <system:String x:Key="Str_Deposit_HistBefore" xml:space="preserve">plus {0} recorded before payments were tracked</system:String>
+    <system:String x:Key="Str_Undo_Button" xml:space="preserve">Undo</system:String>
+    <system:String x:Key="Str_Undo_Deleted" xml:space="preserve">Deleted {0}.</system:String>
+    <system:String x:Key="Str_Undo_Restored" xml:space="preserve">Restored.</system:String>
+    <system:String x:Key="Str_Undo_Failed" xml:space="preserve">Couldn&apos;t restore it: {0}</system:String>
+    <system:String x:Key="Str_Remind_Title" xml:space="preserve">Coin Trace reminder</system:String>
+    <system:String x:Key="Str_Remind_OverdueLoans" xml:space="preserve">Overdue loans: {0}</system:String>
+    <system:String x:Key="Str_Remind_DueSoonLoans" xml:space="preserve">Due this week: {0}</system:String>
+    <system:String x:Key="Str_Remind_OverdueBills" xml:space="preserve">Overdue bills: {0}</system:String>
+    <system:String x:Key="Str_Settings_Reminders" xml:space="preserve">Reminders</system:String>
+    <system:String x:Key="Str_Settings_RemindersCheck" xml:space="preserve">Notify me once a day about due and overdue payments</system:String>
+    <system:String x:Key="Str_Settings_RemindersTip" xml:space="preserve">Shows only counts, never names or amounts.</system:String>
+    <system:String x:Key="Str_Home_Overview" xml:space="preserve">Overview</system:String>
+    <system:String x:Key="Str_Home_OvOverdue" xml:space="preserve">Overdue</system:String>
+    <system:String x:Key="Str_Home_OvOverdueTip" xml:space="preserve">Unpaid money on loans that are past due. Click to open Loans.</system:String>
+    <system:String x:Key="Str_Home_OvDueSoon" xml:space="preserve">Due this week</system:String>
+    <system:String x:Key="Str_Home_OvDueSoonTip" xml:space="preserve">Payments due in the next 7 days. Click to open Loans.</system:String>
+    <system:String x:Key="Str_Home_OvOutstanding" xml:space="preserve">Still owed to you</system:String>
+    <system:String x:Key="Str_Home_OvOutstandingTip" xml:space="preserve">Left to collect on all active loans. Click to open Loans.</system:String>
+    <system:String x:Key="Str_Home_OvSpent" xml:space="preserve">This month&apos;s bills</system:String>
+    <system:String x:Key="Str_Home_OvSpentTip" xml:space="preserve">Everything due this month on the Expenses page. Click to open Expenses.</system:String>
+    <system:String x:Key="Str_Home_OvLoans" xml:space="preserve">Loans: {0}</system:String>
+    <system:String x:Key="Str_Home_OvActive" xml:space="preserve">Active loans: {0}</system:String>
+    <system:String x:Key="Str_Home_OvBillsOverdue" xml:space="preserve">Overdue bills: {0}</system:String>
+    <system:String x:Key="Str_Home_OvBillsOk" xml:space="preserve">No overdue bills</system:String>
+    <system:String x:Key="Str_Settings_TestToast" xml:space="preserve">Send a test notification</system:String>
+    <system:String x:Key="Str_Settings_TestToastTip" xml:space="preserve">Shows a sample reminder now, to check how it looks</system:String>
+    <system:String x:Key="Str_Settings_TestToastBody" xml:space="preserve">This is how a Coin Trace reminder looks.</system:String>
+    <system:String x:Key="Str_Settings_TestToastFailed" xml:space="preserve">Couldn&apos;t show the notification: {0}</system:String>
 </ResourceDictionary>

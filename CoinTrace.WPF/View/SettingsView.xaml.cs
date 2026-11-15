@@ -475,6 +475,7 @@ namespace CoinTrace.WPF.View
         {
             _loading = true;
             ChkAutoBackup.IsChecked = AppSettingsStore.AutoBackup;
+            ChkReminders.IsChecked = AppSettingsStore.RemindersEnabled;
             PanelKeep.IsEnabled = AppSettingsStore.AutoBackup;
 
             var keepItems = (List<Choice>)CmbKeep.ItemsSource;
@@ -667,6 +668,29 @@ namespace CoinTrace.WPF.View
                     Loc.Get("Str_Settings_RestoreTitleShort"), MessageBoxButton.OK, MessageBoxImage.Information);
             }
             Application.Current.Shutdown();
+        }
+
+        /// <summary>Shows a sample notification right now (same look as the daily reminder) so the icon and text can be checked.</summary>
+        private void BtnTestToast_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Smart_Tools.WPF.Controllers.ToastNotificationManager.ShowToast(
+                    Loc.Get("Str_Remind_Title"), Loc.Get("Str_Settings_TestToastBody"));
+                TxtTestToast.Visibility = Visibility.Collapsed;
+            }
+            catch (Exception ex)
+            {
+                TxtTestToast.Text = Loc.Format("Str_Settings_TestToastFailed", ex.Message);
+                TxtTestToast.Visibility = Visibility.Visible;
+            }
+        }
+
+        private void ChkReminders_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_loading) return;
+            AppSettingsStore.RemindersEnabled = ChkReminders.IsChecked == true;
+            SaveSettings(this);
         }
 
         private void ChkAutoBackup_Changed(object sender, RoutedEventArgs e)

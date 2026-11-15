@@ -702,9 +702,10 @@ namespace CoinTrace.WPF.View
                 return;
             }
 
+            var removed = _pendingDelete;
             try
             {
-                _expenses.Delete(_pendingDelete);
+                _expenses.Delete(removed);
             }
             catch (Exception ex)
             {
@@ -715,6 +716,11 @@ namespace CoinTrace.WPF.View
 
             CloseOverlay();
             RefreshAll();
+            UndoService.Offer(Loc.Format("Str_Undo_Deleted", removed.Name), () =>
+            {
+                _expenses.Add(removed.Clone());
+                RefreshAll();
+            });
         }
 
         // ================================================================ export

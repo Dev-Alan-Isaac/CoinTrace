@@ -150,6 +150,47 @@ namespace CoinTrace.WPF.Services
             set => _data.LastAutoBackup = value?.Date;
         }
 
+        // ---------------------------------------------------------------- reminders and remembered layout
+
+        /// <summary>Show one desktop notification a day when payments are due or overdue (counts only, no names or amounts).</summary>
+        public static bool RemindersEnabled
+        {
+            get => _data.RemindersEnabled;
+            set => _data.RemindersEnabled = value;
+        }
+
+        /// <summary>Day the last reminder was shown (so there is at most one a day).</summary>
+        public static DateTime? LastReminderDate
+        {
+            get => _data.LastReminderDate;
+            set => _data.LastReminderDate = value?.Date;
+        }
+
+        /// <summary>Is the Find sidebar of this page (its sidebar id, e.g. "BtnLoans") hidden? Remembered between runs.</summary>
+        public static bool IsFindSidebarHidden(string pageId) => _data.HiddenFindSidebars.Contains(pageId);
+
+        public static void SetFindSidebarHidden(string pageId, bool hidden)
+        {
+            if (hidden && !_data.HiddenFindSidebars.Contains(pageId)) _data.HiddenFindSidebars.Add(pageId);
+            else if (!hidden) _data.HiddenFindSidebars.Remove(pageId);
+        }
+
+        /// <summary>Is this sidebar section (PageCatalog id, e.g. "Tools") folded? Remembered between runs.</summary>
+        public static bool IsSectionCollapsed(string section) => _data.CollapsedSections.Contains(section);
+
+        public static void SetSectionCollapsed(string section, bool collapsed)
+        {
+            if (collapsed && !_data.CollapsedSections.Contains(section)) _data.CollapsedSections.Add(section);
+            else if (!collapsed) _data.CollapsedSections.Remove(section);
+        }
+
+        /// <summary>The tab the Loans page was left on: "Active" or "Completed".</summary>
+        public static string LoansTab
+        {
+            get => _data.LoansTab;
+            set => _data.LoansTab = value == "Completed" ? "Completed" : "Active";
+        }
+
         // ---------------------------------------------------------------- PIN lock
 
         /// <summary>PBKDF2 hash of the PIN (Base64). Empty = no PIN. Never the PIN itself.</summary>
@@ -237,6 +278,9 @@ namespace CoinTrace.WPF.Services
                 data.BackupFolder = (data.BackupFolder ?? string.Empty).Trim();
                 data.PinHash ??= string.Empty;
                 data.PinSalt ??= string.Empty;
+                data.HiddenFindSidebars ??= new List<string>();
+                data.CollapsedSections ??= new List<string>();
+                data.LoansTab = data.LoansTab == "Completed" ? "Completed" : "Active";
                 data.AutoLockMinutes = Math.Max(0, Math.Min(240, data.AutoLockMinutes));
                 return data;
             }
@@ -283,6 +327,12 @@ namespace CoinTrace.WPF.Services
             public int BackupKeepCount { get; set; } = 14;
             public string BackupFolder { get; set; } = string.Empty;
             public DateTime? LastAutoBackup { get; set; }
+
+            public bool RemindersEnabled { get; set; } = true;
+            public DateTime? LastReminderDate { get; set; }
+            public List<string> HiddenFindSidebars { get; set; } = new List<string>();
+            public List<string> CollapsedSections { get; set; } = new List<string>();
+            public string LoansTab { get; set; } = "Active";
 
             public string UnitSystem { get; set; } = UnitsMetric;
 

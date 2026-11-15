@@ -540,6 +540,50 @@
                                 </StackPanel>
                             </Border>
                         </Grid>
+
+                        <!--  Daily reminder  -->
+                        <Grid Margin="0,16,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Str_Settings_Reminders}" />
+                            <StackPanel Grid.Column="1">
+                                <CheckBox
+                                    x:Name="ChkReminders"
+                                    VerticalAlignment="Center"
+                                    Checked="ChkReminders_Changed"
+                                    Content="{DynamicResource Str_Settings_RemindersCheck}"
+                                    ToolTip="{DynamicResource Str_Settings_RemindersTip}"
+                                    Unchecked="ChkReminders_Changed" />
+                                <StackPanel Margin="0,10,0,0" Orientation="Horizontal">
+                                    <Button
+                                        x:Name="BtnTestToast"
+                                        Height="34"
+                                        Padding="14,0"
+                                        Click="BtnTestToast_Click"
+                                        ToolTip="{DynamicResource Str_Settings_TestToastTip}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon
+                                                Width="16"
+                                                Height="16"
+                                                Margin="0,0,6,0"
+                                                VerticalAlignment="Center"
+                                                Kind="BellRingOutline" />
+                                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Settings_TestToast}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <TextBlock
+                                        x:Name="TxtTestToast"
+                                        Margin="12,0,0,0"
+                                        VerticalAlignment="Center"
+                                        FontSize="11.5"
+                                        Foreground="{DynamicResource StatusErrorFg}"
+                                        TextWrapping="Wrap"
+                                        Visibility="Collapsed" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
                     </StackPanel>
                 </Border>
 

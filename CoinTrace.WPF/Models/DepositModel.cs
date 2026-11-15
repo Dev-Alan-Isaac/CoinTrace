@@ -129,6 +129,22 @@ namespace CoinTrace.WPF.Models
         public bool IsActive => !string.IsNullOrWhiteSpace(Text) || Period != DepositPeriod.AnyTime;
     }
 
+    /// <summary>One line of a loan's payment history: the deposit plus the running totals after it.</summary>
+    public sealed record DepositHistoryRow(int Number, Deposit Deposit, decimal PaidSoFar, decimal LeftAfter, bool IsLast);
+
+    /// <summary>
+    /// Every payment on one loan, newest first, with what was paid in total and the last payment.
+    /// <see cref="PaidBeforeTracking"/> is money counted as paid on the loan that has no deposit
+    /// (the loan was entered with an amount already paid).
+    /// </summary>
+    public sealed record DepositHistory(
+        Loan Loan,
+        IReadOnlyList<DepositHistoryRow> Rows,
+        Deposit Last,
+        decimal TotalPaid,
+        decimal Left,
+        decimal PaidBeforeTracking);
+
     /// <summary>Numbers shown in the sidebar summary.</summary>
     public sealed record DepositSummary(int Total, int Shown, decimal Sum, decimal Average, decimal StillOwed);
 
