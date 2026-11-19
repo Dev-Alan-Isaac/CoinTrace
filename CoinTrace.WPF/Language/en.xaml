@@ -640,8 +640,9 @@
 
     <!--  Main window cards (contact, memorial)  -->
     <system:String x:Key="Str_Common_Back">Back</system:String>
-    <system:String x:Key="Str_Memorial_Name">In Loving Memory of TOXY</system:String>
-    <system:String x:Key="Str_Memorial_Dates">[July 5, 2019] – [June 23, 2026]</system:String>
+    <system:String x:Key="Str_Memorial_Heading">IN LOVING MEMORY</system:String>
+    <system:String x:Key="Str_Memorial_Name">TOXY</system:String>
+    <system:String x:Key="Str_Memorial_Dates">July 5, 2019 – June 23, 2026</system:String>
     <system:String x:Key="Str_Memorial_Message">One day I will grow wings, and I will be reunited.</system:String>
     <system:String x:Key="Str_Contact_Title">Contact the Developer</system:String>
     <system:String x:Key="Str_Contact_Subtitle">Questions, bug reports, or feature ideas - reach out through any of these.</system:String>

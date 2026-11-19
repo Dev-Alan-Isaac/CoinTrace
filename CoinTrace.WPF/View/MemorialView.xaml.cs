@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -10,9 +10,9 @@ namespace Smart_Tools.WPF.Views
     /// <summary>
     /// Interaction logic for MemorialView.xaml
     ///
-    /// PLACEHOLDER CONTENT: TxtMemorialName / TxtMemorialDates /
-    /// TxtMemorialMessage in MemorialView.xaml all show placeholder text -
-    /// replace with the actual name, dates, and dedication message.
+    /// The heading, name, dates and message come from the Str_Memorial_* language
+    /// strings (en + es). There is no back button here: the window's header
+    /// card has one.
     ///
     /// PhotoPath / BackgroundImagePath below are both empty by default, so
     /// the view falls back to the plain flower icon and solid background
@@ -27,13 +27,6 @@ namespace Smart_Tools.WPF.Views
         private const string BackgroundImagePath = @"Images\Memento-bg.png";
 
         private static readonly TimeSpan FadeInDuration = TimeSpan.FromMilliseconds(450);
-
-        /// <summary>
-        /// Raised when the back button is clicked. The parent window owns
-        /// navigation history, so this view just asks to go back rather
-        /// than deciding where "back" actually leads.
-        /// </summary>
-        public event EventHandler? BackRequested;
 
         public MemorialView()
         {
@@ -59,11 +52,6 @@ namespace Smart_Tools.WPF.Views
                 };
                 RootGrid.BeginAnimation(OpacityProperty, fadeIn);
             };
-        }
-
-        private void BtnBack_Click(object sender, RoutedEventArgs e)
-        {
-            BackRequested?.Invoke(this, EventArgs.Empty);
         }
 
         /// <summary>Loads an image from a relative or absolute path and hands

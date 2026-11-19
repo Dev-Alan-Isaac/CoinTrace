@@ -30,7 +30,7 @@ namespace CoinTrace.WPF
     ///   - Contact Developer and the Memorial easter egg are NOT in the nav group. Opening them clears
     ///     the nav selection, so clicking the page you came from works again (a RadioButton that is
     ///     already checked doesn't raise Checked a second time).
-    ///   - The Back button in the header card (and Memorial's back button) returns through a short
+    ///   - The Back button in the header card returns through a short
     ///     history of the pages visited (<see cref="_history"/>), re-highlighting the sidebar entry.
     ///   - The last sidebar page and the theme are remembered in AppSettingsStore.
     ///
@@ -228,7 +228,6 @@ namespace CoinTrace.WPF
             if (PinService.Instance.HasPin)
                 Lock();
 
-            _memorialView.BackRequested += MemorialView_BackRequested;
             _homeView.PageRequested += OpenPage;
 
             RegisterPages();
@@ -596,17 +595,6 @@ namespace CoinTrace.WPF
 
             ClearNavSelection();
             NavigateTo(_memorialView);
-        }
-
-        private void MemorialView_BackRequested(object? sender, EventArgs e)
-        {
-            // Nothing in the history (Memorial was somehow the first page) - fall back to Home.
-            if (_history.Count == 0)
-            {
-                OpenPage(PageCatalog.HomeId);
-                return;
-            }
-            GoBack();
         }
 
         private void ResetEasterEgg()
