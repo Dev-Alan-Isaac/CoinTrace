@@ -21,6 +21,9 @@ dotnet run --project CoinTrace.WPF/CoinTrace.WPF.csproj
 
 Build the `.csproj` directly rather than the `.slnx` (the installer project can't be built by the CLI).
 
+## Pending: public release review
+`PUBLIC_RELEASE_TODO.md` (repo root, written 2026-11-19 from the Smart Tools notes, this project NOT audited yet) lists signing, licenses/privacy, install tests, data-safety and shared-code items to fix in a later session. Read it first when Alan asks about releasing or hardening the app.
+
 ## Architecture (CoinTrace.WPF)
 
 No MVVM framework or DI container. Views are code-behind UserControls in `View/`; `MainWindow` owns one instance of each view and swaps them with `NavigateTo(view)`. The shell is the Smart Tools one (custom `WindowChrome` title bar, floating sidebar, header card with Back button + icon badge + breadcrumb, `HomeView` with search, icon-only sidebar under 760 px). The sidebar sections and Home tiles are built from `Controllers/PageCatalog.cs` (id = old button name, which is also the saved `LastPage`). Adding a screen means a new view, a `PageInfo` line in `PageCatalog`, an entry in `MainWindow.RegisterPages`, and name/description strings in both language files.
