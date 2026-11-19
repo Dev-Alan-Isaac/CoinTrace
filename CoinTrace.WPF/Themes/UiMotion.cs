@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 
 namespace CoinTrace.WPF.View
 {
@@ -37,12 +38,23 @@ namespace CoinTrace.WPF.View
         {
             if (!Enabled) return;
 
-            element.BeginAnimation(UIElement.OpacityProperty,
-                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(durationMs)) { EasingFunction = EaseOut });
+            // Hold the element invisible and start the clock only after the pending layout/render
+            // pass (a heavy page swap would otherwise eat the first frames and make the fade jump).
+            element.Opacity = 0;
+            element.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+            {
+                // Rasterise once so each frame is a cheap bitmap blend, not a re-render of the whole subtree.
+                var hadCache = element.CacheMode != null;
+                if (!hadCache) element.CacheMode = new BitmapCache();
 
-            var shift = EnsureTranslate(element);
-            shift.BeginAnimation(TranslateTransform.YProperty,
-                new DoubleAnimation(risePx, 0, TimeSpan.FromMilliseconds(durationMs + 60)) { EasingFunction = EaseOut });
+                var fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(durationMs)) { EasingFunction = EaseOut };
+                fade.Completed += (_, _) => { if (!hadCache) element.CacheMode = null; };
+                element.BeginAnimation(UIElement.OpacityProperty, fade);
+
+                var shift = EnsureTranslate(element);
+                shift.BeginAnimation(TranslateTransform.YProperty,
+                    new DoubleAnimation(risePx, 0, TimeSpan.FromMilliseconds(durationMs + 60)) { EasingFunction = EaseOut });
+            });
         }
 
         /// <summary>Show/hide with a short fade (Visibility is set at the right moment).</summary>

@@ -21,11 +21,9 @@ namespace CoinTrace.WPF.View
             foreach (var layer in PageLayers(scrim))
             {
                 if (layer.Effect is BlurEffect) continue;   // already frosted (dialog handing off to another)
-                var blur = new BlurEffect { Radius = UiMotion.Enabled ? 0 : BlurRadius, KernelType = KernelType.Gaussian };
-                layer.Effect = blur;
-                if (UiMotion.Enabled)
-                    blur.BeginAnimation(BlurEffect.RadiusProperty,
-                        new DoubleAnimation(0, BlurRadius, System.TimeSpan.FromMilliseconds(180)));
+                // Fixed radius: animating it re-renders the blur over the whole page every frame (choppy).
+                // The scrim's own fade-in (FadeVisibility) covers the transition.
+                layer.Effect = new BlurEffect { Radius = BlurRadius, KernelType = KernelType.Gaussian };
             }
         }
 
