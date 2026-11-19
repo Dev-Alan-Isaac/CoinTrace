@@ -71,7 +71,7 @@
         <!--  ================= HEADER =================  -->
         <Border
             Grid.Row="0"
-            Margin="16,16,16,12"
+            Margin="{StaticResource PageActionsMargin}"
             Padding="20,16"
             Style="{StaticResource ElevatedCardStyle}">
 

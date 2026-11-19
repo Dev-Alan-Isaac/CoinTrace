@@ -253,7 +253,7 @@
         <!--  No page header: MainWindow's header shows the page name.  -->
 
         <!--  ================= SETTINGS =================  -->
-        <Grid Grid.Row="1" Margin="16,8,16,16">
+        <Grid Grid.Row="1" Margin="{StaticResource PageContentMargin}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="OptionsColumn" Width="280" />
                 <ColumnDefinition Width="14" />
@@ -1061,7 +1061,7 @@
         <Border
             x:Name="PinCard"
             Grid.RowSpan="2"
-            Width="400"
+            Width="{StaticResource DialogWidthConfirm}"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
             Background="{DynamicResource SidebarBg}"
@@ -1166,7 +1166,7 @@
         <Border
             x:Name="ConfirmCard"
             Grid.RowSpan="2"
-            Width="440"
+            Width="{StaticResource DialogWidthConfirm}"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
             Background="{DynamicResource SidebarBg}"

@@ -8,7 +8,9 @@ Adapted from Smart Tools (`Smart-Finder/Smart Tools.WPF/Themes/ui-style-guide.md
 - `View/<X>View.xaml(.cs)` â€“ UI only: read controls, call the manager, render. Keep `x:Name` and handler names stable.
 
 ## Layout
-- Content margin `16,8,16,16`. Actions card on top, list card below, options sidebar (280 px, `SidebarPanelStyle` > `SidebarGroupCardStyle` > `SidebarGroupHeader`) on the right, toggled by the `TuneVariant` button.
+- Sizes come from tokens in `Controls.xaml`, never literals: `PageActionsMargin` (16,8,16,12), `PageContentMargin` (16,0,16,16), `SidebarWidth` (300), dialog cards `DialogWidthConfirm` (420, yes/no), `DialogWidthForm` (520, editors), `DialogWidthWide` (600).
+- The find-sidebar toggle (`BtnToggleFind`, icon `TuneVariant`) uses `SidebarToggleButtonStyle`: fixed 40x40, no local Width/Height.
+- Actions card on top, list card below, options sidebar (`SidebarWidth`, `SidebarPanelStyle` > `SidebarGroupCardStyle` > `SidebarGroupHeader`) on the right, toggled by the `TuneVariant` button.
 - Content cards = `CardStyle` + `CardHeader`. Empty state = `EmptyStateBadge` + bold line + muted hint + action (different text for "no data" and "no match").
 
 ## Strings

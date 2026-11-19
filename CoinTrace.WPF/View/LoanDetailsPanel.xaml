@@ -665,7 +665,7 @@
         <!--  Add / edit collateral  -->
         <Border
             x:Name="CollateralEditorCard"
-            Width="500"
+            Width="{StaticResource DialogWidthForm}"
             Margin="0,20"
             Style="{StaticResource DialogCard}"
             Visibility="Collapsed">
@@ -831,7 +831,7 @@
         <!--  Remove collateral  -->
         <Border
             x:Name="RemoveCollateralCard"
-            Width="420"
+            Width="{StaticResource DialogWidthConfirm}"
             Style="{StaticResource DialogCard}"
             Visibility="Collapsed">
             <StackPanel Margin="20">

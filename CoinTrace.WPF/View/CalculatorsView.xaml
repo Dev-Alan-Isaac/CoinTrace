@@ -24,7 +24,7 @@
         <!--  ================= HEADER =================  -->
         <Border
             Grid.Row="0"
-            Margin="16,16,16,12"
+            Margin="{StaticResource PageActionsMargin}"
             Padding="20,16"
             Style="{StaticResource ElevatedCardStyle}">
             <Grid>
@@ -122,7 +122,7 @@
         </Border>
 
         <!--  ================= CONTENT =================  -->
-        <Grid Grid.Row="1" Margin="16,0,16,16">
+        <Grid Grid.Row="1" Margin="{StaticResource PageContentMargin}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="270" />
                 <ColumnDefinition Width="14" />
@@ -330,7 +330,7 @@
         <Border
             x:Name="ProjectCard"
             Grid.RowSpan="2"
-            Width="480"
+            Width="{StaticResource DialogWidthForm}"
             Margin="0,20"
             Style="{StaticResource DialogCard}"
             Visibility="Collapsed">
@@ -410,7 +410,7 @@
         <Border
             x:Name="DebtCard"
             Grid.RowSpan="2"
-            Width="460"
+            Width="{StaticResource DialogWidthForm}"
             Margin="0,20"
             Style="{StaticResource DialogCard}"
             Visibility="Collapsed">
@@ -485,7 +485,7 @@
         <Border
             x:Name="GoalCard"
             Grid.RowSpan="2"
-            Width="460"
+            Width="{StaticResource DialogWidthForm}"
             Margin="0,20"
             Style="{StaticResource DialogCard}"
             Visibility="Collapsed">

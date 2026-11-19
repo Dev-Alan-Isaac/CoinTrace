@@ -283,7 +283,7 @@
         <!--  ================= ACTIONS =================  -->
         <Border
             Grid.Row="0"
-            Margin="16,8,16,12"
+            Margin="{StaticResource PageActionsMargin}"
             Padding="14,10"
             Style="{StaticResource CardStyle}">
             <Grid>
@@ -378,7 +378,7 @@
                         x:Name="BtnToggleFind"
                         Margin="8,0,0,0"
                         Click="BtnToggleFind_Click"
-                        Style="{StaticResource NeutralIconButtonStyle}"
+                        Style="{StaticResource SidebarToggleButtonStyle}"
                         ToolTip="{DynamicResource Str_Savings_ToggleTip}">
                         <materialDesign:PackIcon Width="17" Height="17" Kind="TuneVariant" />
                     </Button>
@@ -387,7 +387,7 @@
         </Border>
 
         <!--  ================= CONTENT =================  -->
-        <Grid Grid.Row="1" Margin="16,0,16,16">
+        <Grid Grid.Row="1" Margin="{StaticResource PageContentMargin}">
 
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -915,7 +915,7 @@
             <Border
                 x:Name="FindSidebar"
                 Grid.Column="1"
-                Width="280"
+                Width="{StaticResource SidebarWidth}"
                 Margin="12,0,0,0"
                 Padding="12"
                 Style="{StaticResource SidebarPanelStyle}">
@@ -971,7 +971,7 @@
         <Border
             x:Name="GoalEditorCard"
             Grid.RowSpan="2"
-            Width="500"
+            Width="{StaticResource DialogWidthForm}"
             Margin="0,20"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
@@ -1140,7 +1140,7 @@
         <Border
             x:Name="MoneyCard"
             Grid.RowSpan="2"
-            Width="480"
+            Width="{StaticResource DialogWidthForm}"
             Margin="0,20"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
@@ -1345,7 +1345,7 @@
         <Border
             x:Name="DeleteConfirmCard"
             Grid.RowSpan="2"
-            Width="420"
+            Width="{StaticResource DialogWidthConfirm}"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
             Background="{DynamicResource SidebarBg}"

@@ -80,7 +80,7 @@
         <!--  ================= ACTIONS =================  -->
         <Border
             Grid.Row="0"
-            Margin="16,8,16,12"
+            Margin="{StaticResource PageActionsMargin}"
             Padding="14,10"
             Style="{StaticResource CardStyle}">
             <Grid>
@@ -226,10 +226,9 @@
                     </Button>
                     <Button
                         x:Name="BtnToggleFind"
-                        Width="40"
                         Margin="8,0,0,0"
                         Click="BtnToggleFind_Click"
-                        Style="{StaticResource NeutralIconButtonStyle}"
+                        Style="{StaticResource SidebarToggleButtonStyle}"
                         ToolTip="{DynamicResource Str_Borrower_ToggleSidebarTip}">
                         <materialDesign:PackIcon
                             Width="17"
@@ -241,7 +240,7 @@
         </Border>
 
         <!--  ================= CONTENT =================  -->
-        <Grid Grid.Row="1" Margin="16,0,16,16">
+        <Grid Grid.Row="1" Margin="{StaticResource PageContentMargin}">
 
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -642,7 +641,7 @@
                 x:Name="FindSidebar"
                 Grid.RowSpan="2"
                 Grid.Column="1"
-                Width="280"
+                Width="{StaticResource SidebarWidth}"
                 Margin="12,0,0,0"
                 Padding="12"
                 Style="{StaticResource SidebarPanelStyle}">
@@ -736,7 +735,7 @@
         <Border
             x:Name="BorrowerEditorCard"
             Grid.RowSpan="2"
-            Width="480"
+            Width="{StaticResource DialogWidthForm}"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
             Background="{DynamicResource SidebarBg}"
@@ -855,7 +854,7 @@
         <Border
             x:Name="DeleteConfirmCard"
             Grid.RowSpan="2"
-            Width="400"
+            Width="{StaticResource DialogWidthConfirm}"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
             Background="{DynamicResource SidebarBg}"

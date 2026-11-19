@@ -1,7 +1,22 @@
 ﻿<ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!--
+        ================= PAGE LAYOUT TOKENS =================
+        One size set for every view. Use these instead of literal numbers.
+        Actions card: PageActionsMargin. Content row: PageContentMargin.
+        Find/options sidebar: SidebarWidth. Dialog cards: Confirm (yes/no),
+        Form (editors), Wide (rich editors).
+    -->
+    <Thickness x:Key="PageActionsMargin">16,8,16,12</Thickness>
+    <Thickness x:Key="PageContentMargin">16,0,16,16</Thickness>
+    <sys:Double x:Key="SidebarWidth">300</sys:Double>
+    <sys:Double x:Key="DialogWidthConfirm">420</sys:Double>
+    <sys:Double x:Key="DialogWidthForm">520</sys:Double>
+    <sys:Double x:Key="DialogWidthWide">600</sys:Double>
 
     <!--
         ================= SHARED MOTION + FOCUS =================
@@ -669,6 +684,13 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!--  Square 40x40 icon button that opens/closes the find sidebar. Same size on every list page.  -->
+    <Style x:Key="SidebarToggleButtonStyle" BasedOn="{StaticResource NeutralIconButtonStyle}" TargetType="Button">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Padding" Value="0" />
     </Style>
 
     <!--

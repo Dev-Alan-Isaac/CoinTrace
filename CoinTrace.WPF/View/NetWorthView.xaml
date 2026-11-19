@@ -24,7 +24,7 @@
         <!--  ================= HEADER =================  -->
         <Border
             Grid.Row="0"
-            Margin="16,16,16,12"
+            Margin="{StaticResource PageActionsMargin}"
             Padding="20,16"
             Style="{StaticResource ElevatedCardStyle}">
             <Grid>
@@ -123,7 +123,7 @@
         </Border>
 
         <!--  ================= CONTENT =================  -->
-        <Grid Grid.Row="1" Margin="16,0,16,16">
+        <Grid Grid.Row="1" Margin="{StaticResource PageContentMargin}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="340" />
                 <ColumnDefinition Width="14" />
