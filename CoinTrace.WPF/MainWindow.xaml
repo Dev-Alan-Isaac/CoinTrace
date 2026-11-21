@@ -62,7 +62,7 @@
                             x:Name="Bd"
                             Margin="8,2"
                             Background="{TemplateBinding Background}"
-                            CornerRadius="8"
+                            CornerRadius="12"
                             RenderTransformOrigin="0.5,0.5">
                             <Border.RenderTransform>
                                 <ScaleTransform x:Name="BdScale" ScaleX="1" ScaleY="1" />
@@ -72,20 +72,20 @@
                                 <Border
                                     x:Name="HoverOverlay"
                                     Background="{DynamicResource SidebarItemHoverBg}"
-                                    CornerRadius="8"
+                                    CornerRadius="12"
                                     Opacity="0" />
                                 <!--  Active wash (independent of hover)  -->
                                 <Border
                                     x:Name="ActiveWash"
-                                    Background="{DynamicResource AccentColorSubtle}"
-                                    CornerRadius="8"
+                                    Background="{DynamicResource AccentGradient}"
+                                    CornerRadius="12"
                                     Opacity="0" />
                                 <!--  Keyboard focus ring (only visible when tabbing)  -->
                                 <Border
                                     x:Name="FocusRing"
                                     BorderBrush="{DynamicResource AccentColor}"
                                     BorderThickness="1.5"
-                                    CornerRadius="8"
+                                    CornerRadius="12"
                                     Opacity="0" />
 
                                 <Grid>
@@ -243,7 +243,7 @@
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.ExitActions>
-                                <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
+                                <Setter Property="Foreground" Value="White" />
                                 <Setter Property="FontWeight" Value="SemiBold" />
                             </Trigger>
 
@@ -461,17 +461,38 @@
 
     </Window.Resources>
 
-    <Grid x:Name="RootGrid">
+    <Grid x:Name="RootGrid" Background="{DynamicResource WindowBackdrop}">
         <Grid.RowDefinitions>
             <RowDefinition Height="40" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
+        <!--  Two soft accent glows behind everything: they give the translucent glass cards something to sit on  -->
+        <Grid
+            Grid.RowSpan="2"
+            ClipToBounds="True"
+            IsHitTestVisible="False">
+            <Ellipse
+                Width="720"
+                Height="720"
+                Margin="-160,-220,0,0"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Fill="{DynamicResource BackdropGlowA}" />
+            <Ellipse
+                Width="820"
+                Height="820"
+                Margin="0,0,-220,-260"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Fill="{DynamicResource BackdropGlowB}" />
+        </Grid>
+
         <!--  ================= TITLE BAR =================  -->
         <Grid
             x:Name="TitleBar"
             Grid.Row="0"
-            Background="{DynamicResource ContentBg}">
+            Background="Transparent">
             <StackPanel
                 Margin="14,0,0,0"
                 HorizontalAlignment="Left"
@@ -537,17 +558,9 @@
                 Margin="12,0,0,12"
                 Panel.ZIndex="1"
                 Background="{DynamicResource SidebarBg}"
-                CornerRadius="16"
-                IsHitTestVisible="False">
-                <Border.Effect>
-                    <DropShadowEffect
-                        BlurRadius="24"
-                        Direction="270"
-                        Opacity="0.16"
-                        ShadowDepth="4"
-                        Color="Black" />
-                </Border.Effect>
-            </Border>
+                CornerRadius="20"
+                Effect="{DynamicResource DepthShadowLg}"
+                IsHitTestVisible="False" />
 
             <Border
                 x:Name="SidebarRoot"
@@ -555,7 +568,9 @@
                 Margin="12,0,0,12"
                 Panel.ZIndex="2"
                 Background="{DynamicResource SidebarBg}"
-                CornerRadius="16">
+                BorderBrush="{DynamicResource GlassEdgeBrush}"
+                BorderThickness="1"
+                CornerRadius="20">
                 <Grid>
 
                     <!--  Soft accent glow behind the brand area, fading out downward  -->
@@ -563,9 +578,9 @@
                         Height="170"
                         VerticalAlignment="Top"
                         Background="{DynamicResource AccentGradient}"
-                        CornerRadius="16,16,0,0"
+                        CornerRadius="20,20,0,0"
                         IsHitTestVisible="False"
-                        Opacity="0.07">
+                        Opacity="0.16">
                         <Border.OpacityMask>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                 <GradientStop Offset="0" Color="Black" />
@@ -745,7 +760,7 @@
             <Border
                 x:Name="ContentRoot"
                 Grid.Column="1"
-                Background="{DynamicResource ContentBg}">
+                Background="Transparent">
 
                 <Grid>
                     <Grid.RowDefinitions>
@@ -757,18 +772,18 @@
                     <Border
                         Grid.Row="0"
                         Margin="16,4,16,8"
-                        Background="{DynamicResource CardBg}"
-                        CornerRadius="12"
-                        Effect="{DynamicResource CardElevation}"
+                        Background="{DynamicResource GlassHostBase}"
+                        CornerRadius="18"
+                        Effect="{DynamicResource DepthShadowMd}"
                         IsHitTestVisible="False" />
                     <Border
                         Grid.Row="0"
                         Margin="16,4,16,8"
                         Padding="14,10,18,10"
-                        Background="{DynamicResource CardBg}"
-                        BorderBrush="{DynamicResource CardBorder}"
-                        BorderThickness="1"
-                        CornerRadius="12">
+                        Background="{DynamicResource Glass2Bg}"
+                        BorderBrush="{DynamicResource GlassEdgeBrush}"
+                        BorderThickness="{StaticResource GlassBorderThickness}"
+                        CornerRadius="18">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -1007,7 +1022,7 @@
                         HorizontalAlignment="Center"
                         FontSize="11.5">
                         <Hyperlink Click="LinkForgotPin_Click" Foreground="{DynamicResource TextSecondary}">
-                            Forgot your PIN?
+                            <Run Text="{DynamicResource Str_Lock_ForgotPin}" />
                         </Hyperlink>
                     </TextBlock>
                     <TextBlock
@@ -1022,5 +1037,20 @@
             </Grid>
 
         </Grid>
+
+        <!--
+            ================= IN-APP MODALS (AppModal / AppDialog) =================
+            Last in the root grid so they sit above everything. The scrim comes first and the card host after it:
+            GlassBackdrop blurs everything declared before the scrim and leaves the cards sharp.
+        -->
+        <Border
+            x:Name="ModalScrim"
+            Grid.RowSpan="2"
+            Background="{DynamicResource GlassScrim}"
+            Visibility="Collapsed" />
+        <Grid
+            x:Name="ModalHost"
+            Grid.RowSpan="2"
+            Visibility="Collapsed" />
     </Grid>
 </Window>

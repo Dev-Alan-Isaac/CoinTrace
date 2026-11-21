@@ -9,26 +9,41 @@
         <!--  One page tile: icon badge, name, one-line description. Hover lifts the border to the accent.  -->
         <Style x:Key="HomeTileStyle" TargetType="Button">
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Margin" Value="0,0,12,12" />
+            <Setter Property="Margin" Value="0,0,14,14" />
             <Setter Property="Padding" Value="14,12" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+            <Setter Property="RenderTransform">
+                <Setter.Value>
+                    <TranslateTransform Y="0" />
+                </Setter.Value>
+            </Setter>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border
-                            x:Name="Bd"
-                            Padding="{TemplateBinding Padding}"
-                            Background="{DynamicResource RowBg}"
-                            BorderBrush="{DynamicResource CardBorder}"
-                            BorderThickness="1"
-                            CornerRadius="{StaticResource RadiusLg}">
-                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                        </Border>
+                        <Grid>
+                            <!--  Raised glass tile: the shadow is cast by an empty layer so the text stays crisp  -->
+                            <Border
+                                x:Name="Caster"
+                                Background="{DynamicResource GlassHostBase}"
+                                CornerRadius="{StaticResource RadiusLg}"
+                                Effect="{DynamicResource DepthShadowSm}" />
+                            <Border
+                                x:Name="Bd"
+                                Padding="{TemplateBinding Padding}"
+                                Background="{DynamicResource Glass2Bg}"
+                                BorderBrush="{DynamicResource GlassEdgeBrush}"
+                                BorderThickness="{StaticResource GlassBorderThickness}"
+                                CornerRadius="{StaticResource RadiusLg}">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource GlassHoverBg}" />
+                                <Setter TargetName="Caster" Property="Effect" Value="{DynamicResource DepthShadowMd}" />
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
@@ -50,12 +65,12 @@
             <!--  Backup nudge: shown only when the newest backup is old (or there is none)  -->
             <Border
                 x:Name="BackupNudge"
-                Margin="0,0,0,12"
-                Padding="16,12"
+                Margin="0,0,0,14"
+                Padding="18,14"
                 Background="{DynamicResource StatusWarningBg}"
                 BorderBrush="{DynamicResource StatusWarningFg}"
                 BorderThickness="1"
-                CornerRadius="10"
+                CornerRadius="16"
                 Visibility="Collapsed">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -106,24 +121,74 @@
                 </Grid>
             </Border>
 
+            <!--  Hero: greeting + date on an accent glass banner (shadow cast by a sibling layer)  -->
+            <Grid Margin="0,0,0,14">
+                <Border
+                    Background="{DynamicResource AccentFill}"
+                    CornerRadius="24"
+                    Effect="{DynamicResource DepthShadowMd}"
+                    IsHitTestVisible="False" />
+                <Border Background="{DynamicResource AccentGradient}" CornerRadius="24" />
+                <Border
+                    Background="{DynamicResource GlassSheenBrush}"
+                    CornerRadius="24"
+                    IsHitTestVisible="False" />
+                <materialDesign:PackIcon
+                    Width="150"
+                    Height="150"
+                    Margin="0,-30,24,-30"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Foreground="White"
+                    IsHitTestVisible="False"
+                    Kind="HandCoinOutline"
+                    Opacity="0.14" />
+                <StackPanel Margin="28,22,28,22">
+                    <TextBlock
+                        x:Name="TxtGreeting"
+                        FontSize="26"
+                        FontWeight="SemiBold"
+                        Foreground="White" />
+                    <TextBlock
+                        x:Name="TxtToday"
+                        Margin="0,3,0,0"
+                        FontSize="13"
+                        Foreground="White"
+                        Opacity="0.85" />
+                    <TextBlock
+                        Margin="0,10,0,0"
+                        FontSize="12.5"
+                        Foreground="White"
+                        Opacity="0.78"
+                        Text="{DynamicResource Str_Home_HeroTag}" />
+                </StackPanel>
+            </Grid>
+
             <!--  Search: filters the tiles below by name and description  -->
             <Border
-                Margin="0,0,0,12"
-                Padding="16,14"
+                Margin="0,0,0,14"
+                Padding="18,14"
                 Style="{StaticResource CardStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <materialDesign:PackIcon
-                        Grid.Column="0"
-                        Width="20"
-                        Height="20"
-                        Margin="0,0,12,0"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource TextSecondary}"
-                        Kind="Magnify" />
+                    <Border
+                        Width="40"
+                        Height="40"
+                        Margin="0,0,14,0"
+                        VerticalAlignment="Top"
+                        Background="{DynamicResource AccentGradient}"
+                        CornerRadius="12">
+                        <materialDesign:PackIcon
+                            Width="22"
+                            Height="22"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Foreground="White"
+                            Kind="Magnify" />
+                    </Border>
                     <StackPanel Grid.Column="1">
                         <TextBlock
                             FontSize="17"
@@ -137,6 +202,7 @@
                             Text="{DynamicResource Str_Home_Subtitle}" />
                         <TextBox
                             x:Name="TxtSearch"
+                            Height="34"
                             TextChanged="TxtSearch_TextChanged"
                             ToolTip="{DynamicResource Str_Home_SearchTip}" />
                     </StackPanel>
@@ -157,8 +223,8 @@
                     <WrapPanel>
                     <Button
                         x:Name="TileOverdue"
-                        Width="228"
-                        Height="84"
+                        Width="{StaticResource KpiTileWidth}"
+                        Height="92"
                         Click="OverviewTile_Click"
                         Style="{StaticResource HomeTileStyle}"
                         Tag="BtnLoans"
@@ -182,8 +248,8 @@
                     </Button>
                     <Button
                         x:Name="TileDueSoon"
-                        Width="228"
-                        Height="84"
+                        Width="{StaticResource KpiTileWidth}"
+                        Height="92"
                         Click="OverviewTile_Click"
                         Style="{StaticResource HomeTileStyle}"
                         Tag="BtnLoans"
@@ -207,8 +273,8 @@
                     </Button>
                     <Button
                         x:Name="TileOutstanding"
-                        Width="228"
-                        Height="84"
+                        Width="{StaticResource KpiTileWidth}"
+                        Height="92"
                         Click="OverviewTile_Click"
                         Style="{StaticResource HomeTileStyle}"
                         Tag="BtnLoans"
@@ -232,8 +298,8 @@
                     </Button>
                     <Button
                         x:Name="TileSpent"
-                        Width="228"
-                        Height="84"
+                        Width="{StaticResource KpiTileWidth}"
+                        Height="92"
                         Click="OverviewTile_Click"
                         Style="{StaticResource HomeTileStyle}"
                         Tag="BtnExpenses"

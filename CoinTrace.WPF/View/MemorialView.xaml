@@ -15,7 +15,7 @@
 
     <Grid
         x:Name="RootGrid"
-        Background="{DynamicResource ContentBg}"
+        Background="Transparent"
         Opacity="0">
 
         <!--
@@ -31,7 +31,7 @@
 
         <Border
             x:Name="BackgroundOverlay"
-            Background="#B3000000"
+            Background="{DynamicResource DeepScrim}"
             Visibility="Collapsed" />
 
         <Viewbox

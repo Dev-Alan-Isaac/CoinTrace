@@ -105,6 +105,7 @@ namespace CoinTrace.WPF.View
             ListStatus.ItemsSource = r.ByStatus;
             TxtStatusSub.Text = _loans.Loans.Count == 1 ? T("StatusSubOne") : T("StatusSubMany", _loans.Loans.Count);
 
+            ListTopBorrowers.EmptyText = Loc.Get("Str_LendReport_NobodyOwes");
             ListTopBorrowers.SetData(r.TopBorrowers);
 
             ListAttention.ItemsSource = r.NeedsAttention;

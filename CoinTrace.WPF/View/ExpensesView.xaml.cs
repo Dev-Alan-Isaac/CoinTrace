@@ -100,7 +100,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                AppDialog.Show(
                     T("LoadFailed", _expenses.FilePath, ex.Message),
                     T("Title"),
                     MessageBoxButton.OK,
@@ -281,7 +281,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(T("CouldntUpdate", ex.Message), Loc.Get("Str_Nav_Expenses"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppDialog.Show(T("CouldntUpdate", ex.Message), Loc.Get("Str_Nav_Expenses"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
 
             RefreshAll();
@@ -302,7 +302,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(T("CouldntUpdate", ex.Message), Loc.Get("Str_Nav_Expenses"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppDialog.Show(T("CouldntUpdate", ex.Message), Loc.Get("Str_Nav_Expenses"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             RefreshAll();
         }
@@ -310,7 +310,7 @@ namespace CoinTrace.WPF.View
         /// <summary>Deletes the selected bills after one confirmation; the undo bar can bring them all back.</summary>
         private void BulkDelete(List<Expense> selected)
         {
-            if (MessageBox.Show(T("BulkDeleteMsg", selected.Count), Loc.Get("Str_Nav_Expenses"),
+            if (AppDialog.Show(T("BulkDeleteMsg", selected.Count), Loc.Get("Str_Nav_Expenses"),
                     MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
 
             var removed = new List<Expense>();
@@ -324,7 +324,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(T("CouldntRemove", ex.Message), Loc.Get("Str_Nav_Expenses"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppDialog.Show(T("CouldntRemove", ex.Message), Loc.Get("Str_Nav_Expenses"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
 
             RefreshAll();
@@ -404,7 +404,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(T("CouldntUpdate", ex.Message), T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppDialog.Show(T("CouldntUpdate", ex.Message), T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -978,7 +978,7 @@ namespace CoinTrace.WPF.View
         private void ShowBudgetWarning(string warning)
         {
             if (string.IsNullOrEmpty(warning)) return;
-            MessageBox.Show(Window.GetWindow(this), warning, T("BudgetTitle"), MessageBoxButton.OK,
+            AppDialog.Show(Window.GetWindow(this), warning, T("BudgetTitle"), MessageBoxButton.OK,
                 warning.Contains(" over ") ? MessageBoxImage.Warning : MessageBoxImage.Information);
         }
 

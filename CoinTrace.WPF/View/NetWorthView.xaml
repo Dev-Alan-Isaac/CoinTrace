@@ -15,7 +15,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Grid Background="{DynamicResource ContentBg}">
+    <Grid Background="Transparent">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -125,7 +125,7 @@
         <!--  ================= CONTENT =================  -->
         <Grid Grid.Row="1" Margin="{StaticResource PageContentMargin}">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="340" />
+                <ColumnDefinition Width="{StaticResource SidebarColumnWidthWide}" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
@@ -177,7 +177,7 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <TextBlock FontWeight="SemiBold" Style="{StaticResource SummaryLabel}" Text="{DynamicResource Str_NetWorth_TotalYouOwn}" />
-                                        <TextBlock x:Name="TxtOwnTotal" Grid.Column="1" FontSize="13.5" Foreground="#22C55E" Style="{StaticResource SummaryValue}" Text="-" />
+                                        <TextBlock x:Name="TxtOwnTotal" Grid.Column="1" FontSize="13.5" Foreground="{DynamicResource StatusSuccessFg}" Style="{StaticResource SummaryValue}" Text="-" />
                                     </Grid>
                                 </Border>
                             </StackPanel>
@@ -208,7 +208,7 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <TextBlock FontWeight="SemiBold" Style="{StaticResource SummaryLabel}" Text="{DynamicResource Str_NetWorth_TotalYouOwe}" />
-                                        <TextBlock x:Name="TxtOweTotal" Grid.Column="1" FontSize="13.5" Foreground="#EF4444" Style="{StaticResource SummaryValue}" Text="-" />
+                                        <TextBlock x:Name="TxtOweTotal" Grid.Column="1" FontSize="13.5" Foreground="{DynamicResource StatusErrorFg}" Style="{StaticResource SummaryValue}" Text="-" />
                                     </Grid>
                                 </Border>
                             </StackPanel>
@@ -287,10 +287,10 @@
                             </DataGridTextColumn.Header>
                             <DataGridTextColumn.ElementStyle>
                                 <Style BasedOn="{StaticResource AmountCell}" TargetType="TextBlock">
-                                    <Setter Property="Foreground" Value="#22C55E" />
+                                    <Setter Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsDown}" Value="True">
-                                            <Setter Property="Foreground" Value="#EF4444" />
+                                            <Setter Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -335,7 +335,7 @@
         <Border
             x:Name="OverlayScrim"
             Grid.RowSpan="2"
-            Background="#B3000000"
+            Background="{DynamicResource GlassScrim}"
             MouseDown="OverlayScrim_MouseDown"
             Visibility="Collapsed" />
 

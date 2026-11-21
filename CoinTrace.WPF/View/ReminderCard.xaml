@@ -100,7 +100,7 @@
                 x:Name="TxtCopied"
                 Margin="0,8,0,0"
                 FontSize="11.5"
-                Foreground="#16A34A"
+                Foreground="{DynamicResource SidebarSuccessFg}"
                 Text="{DynamicResource Str_Reminder_CopiedPasteItIntoSms}"
                 TextWrapping="Wrap"
                 Visibility="Collapsed" />

@@ -7,6 +7,17 @@ Adapted from Smart Tools (`Smart-Finder/Smart Tools.WPF/Themes/ui-style-guide.md
 - `Controllers/<X>Manager.cs` â€“ all logic: load/save, rules, filtering (`Matches`), summaries (`Summarize`), export documents. No WPF controls. Namespace `CoinTrace.WPF.Services`.
 - `View/<X>View.xaml(.cs)` â€“ UI only: read controls, call the manager, render. Keep `x:Name` and handler names stable.
 
+## Look: soft glass / depth (2026-11-20 restyle)
+- **Backdrop:** `RootGrid` in `MainWindow` paints `WindowBackdrop` (gradient) plus two faint `BackdropGlowA/B` ellipses; page roots and `ContentRoot` are `Transparent` (never paint `ContentBg` on a page root, it hides the glass). `ContentBg` remains only for wells inside cards and the lock overlay.
+- **Surfaces:** `Glass1Bg` (page cards, `CardStyle`), `Glass2Bg` (raised: header card, tiles, footer, active tab), `InsetBg` (inputs, grid header, bar tracks), `StripeBg` (alternate grid rows), `GlassHoverBg` (hover bands). Edge = `GlassEdgeBrush` with `GlassBorderThickness` (1,1,1,2: the thicker bottom edge is the "lip"). `GlassSheenBrush` is the highlight on buttons. Dialogs/sidebar stay on the dark `SidebarBg` surface and use `Sidebar*` status tokens.
+- **Shadows:** `DepthShadowSm/Md/Lg`. **Never put an Effect on a card that holds a DataGrid or a TextBox** (offscreen render, greyscale text, slow). Shadow-casting cards use a sibling caster layer filled with `GlassHostBase` (see `ElevatedCardHost`, the Home tiles, the header card, the sidebar) or are small static panels.
+- **Radii:** `RadiusSm` 8, `RadiusMd` 10, `RadiusLg` 16, `RadiusXl` 22; cards 16, dialogs and sidebar 20.
+- **Charts and report styles:** series colours are `ChartSeries1..6` / `ChartOther` (theme tokens, set with `SetResourceReference`); `KpiTile/KpiLabel/KpiValue/KpiSub/ReportSectionLabel/CardTitle/CardSubtitle` live in `Controls.xaml` (do not copy them into a view). Solid button colours (`ButtonSecondaryBg`...) and `DangerColor/WarningColor` (raw Colors for Style.Resources overrides) are in `Light.xaml`/`Dark.xaml`. Veils: `GlassScrim` (page) and `DeepScrim` (nested dialogs, photo overlays).
+- Column widths need a `GridLength` token (`SidebarColumnWidth`, `SidebarColumnWidthWide`); a `Double` token (`SidebarWidth`) in `ColumnDefinition.Width` compiles but crashes the page at load.
+- Text boxes / combo boxes use `InputInsetBg` (opaque, readable on cards and on the dark sidebar), not `InsetBg`.
+- **Questions to the user are in-app modals, not Windows windows.** `AppDialog.Show(...)` is a drop-in for `MessageBox.Show` (same overloads and results); `AppModal.Card/Open` + `Session.Wait()` show any custom card (the CSV import) over a blurred scrim in `MainWindow` (`ModalScrim`, `ModalHost`). Never call `MessageBox.Show` or `ShowDialog` on a custom Window for a question. The OS file pickers (Open/Save/Folder) stay Windows dialogs. `AppModal.IsOpen` turns the page shortcuts off.
+- No hex colours in views; no English literals in XAML (`Str_` keys in both language files).
+
 ## Layout
 - Sizes come from tokens in `Controls.xaml`, never literals: `PageActionsMargin` (16,8,16,12), `PageContentMargin` (16,0,16,16), `SidebarWidth` (300), dialog cards `DialogWidthConfirm` (420, yes/no), `DialogWidthForm` (520, editors), `DialogWidthWide` (600).
 - The find-sidebar toggle (`BtnToggleFind`, icon `TuneVariant`) uses `SidebarToggleButtonStyle`: fixed 40x40, no local Width/Height.

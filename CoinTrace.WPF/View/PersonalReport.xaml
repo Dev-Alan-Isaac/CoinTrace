@@ -11,57 +11,10 @@
         <local:MoneyConverter x:Key="Money" />
         <local:DateConverter x:Key="Date" />
 
-        <!--  Headline number tile  -->
-        <Style
-            x:Key="KpiTile"
-            BasedOn="{StaticResource CardStyle}"
-            TargetType="Border">
-            <Setter Property="Padding" Value="16,14" />
-            <Setter Property="Margin" Value="0,0,12,12" />
-        </Style>
-        <Style x:Key="KpiLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11.5" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-        </Style>
-        <Style x:Key="KpiValue" TargetType="TextBlock">
-            <Setter Property="Margin" Value="0,6,0,2" />
-            <Setter Property="FontFamily" Value="Consolas" />
-            <Setter Property="FontSize" Value="21" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-        </Style>
-        <Style x:Key="KpiSub" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-        </Style>
-
-        <!--  "IN SEPTEMBER 2026" / "RIGHT NOW" headings between tile rows  -->
-        <Style x:Key="ReportSectionLabel" TargetType="TextBlock">
-            <Setter Property="Margin" Value="2,4,0,8" />
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-        </Style>
-
-        <!--  Title inside a report card  -->
-        <Style x:Key="CardTitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-        </Style>
-        <Style x:Key="CardSubtitle" TargetType="TextBlock">
-            <Setter Property="Margin" Value="0,2,0,12" />
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-            <Setter Property="TextWrapping" Value="Wrap" />
-        </Style>
 
     </UserControl.Resources>
 
-    <Grid Background="{DynamicResource ContentBg}">
+    <Grid Background="Transparent">
 
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -364,7 +317,7 @@
                     <StackPanel>
                         <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Str_PerReport_SpendingByCategory}" />
                         <TextBlock x:Name="TxtCategorySub" Style="{StaticResource CardSubtitle}" Text="{DynamicResource Str_PerReport_PaidInThisPeriod}" />
-                        <local:RankedBarList x:Name="ListCategories" EmptyText="Nothing paid in this period yet." />
+                        <local:RankedBarList x:Name="ListCategories" />
                     </StackPanel>
                 </Border>
                 </Grid>
@@ -446,10 +399,10 @@
                                     </Grid>
                                     <DataTemplate.Triggers>
                                         <DataTrigger Binding="{Binding Status}" Value="DueSoon">
-                                            <Setter TargetName="Due" Property="Foreground" Value="#F59E0B" />
+                                            <Setter TargetName="Due" Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding Status}" Value="Overdue">
-                                            <Setter TargetName="Due" Property="Foreground" Value="#EF4444" />
+                                            <Setter TargetName="Due" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
                                         </DataTrigger>
                                     </DataTemplate.Triggers>
                                 </DataTemplate>
@@ -531,7 +484,7 @@
                                             Grid.ColumnSpan="2"
                                             Height="5"
                                             Margin="0,5,0,0"
-                                            Background="#2664748B"
+                                            Background="{DynamicResource InsetBg}"
                                             BorderThickness="0"
                                             Foreground="{Binding TypeColor}"
                                             Maximum="100"

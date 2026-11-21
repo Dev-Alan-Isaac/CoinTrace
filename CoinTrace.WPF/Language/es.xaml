@@ -2641,6 +2641,14 @@
     <system:String x:Key="Str_Main_HomeTip" xml:space="preserve">Todas las páginas en un solo lugar, con búsqueda (Ctrl+K)</system:String>
     <system:String x:Key="Str_Home_Title" xml:space="preserve">¿A dónde vamos?</system:String>
     <system:String x:Key="Str_Home_Subtitle" xml:space="preserve">Elige una página o escribe para encontrarla.</system:String>
+    <system:String x:Key="Str_Home_GreetMorning" xml:space="preserve">Buenos días</system:String>
+    <system:String x:Key="Str_Home_GreetAfternoon" xml:space="preserve">Buenas tardes</system:String>
+    <system:String x:Key="Str_Home_GreetEvening" xml:space="preserve">Buenas noches</system:String>
+    <system:String x:Key="Str_Home_HeroTag" xml:space="preserve">Tu dinero, de un vistazo.</system:String>
+    <system:String x:Key="Str_Lock_ForgotPin" xml:space="preserve">¿Olvidaste tu PIN?</system:String>
+<system:String x:Key="Str_Msg_Yes" xml:space="preserve">Sí</system:String>    <system:String x:Key="Str_Msg_No" xml:space="preserve">No</system:String>    <system:String x:Key="Str_Msg_Ok" xml:space="preserve">Aceptar</system:String>    <system:String x:Key="Str_Msg_CopyHint" xml:space="preserve">Ctrl+C copia este mensaje</system:String>
+    <system:String x:Key="Str_LendReport_NobodyOwes" xml:space="preserve">Nadie te debe nada por ahora.</system:String>
+    <system:String x:Key="Str_PersonalReport_NothingPaid" xml:space="preserve">Aún no hay pagos en este período.</system:String>
     <system:String x:Key="Str_Home_SearchTip" xml:space="preserve">Busca páginas por nombre o descripción</system:String>
     <system:String x:Key="Str_Home_NoMatch" xml:space="preserve">Ninguna página coincide con tu búsqueda.</system:String>
     <system:String x:Key="Str_Shell_Back" xml:space="preserve">Atrás</system:String>

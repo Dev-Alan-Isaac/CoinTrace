@@ -95,7 +95,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(T("LoadFailed", ex.Message), T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppDialog.Show(T("LoadFailed", ex.Message), T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
 
             _savings.Goals.CollectionChanged -= Data_CollectionChanged;

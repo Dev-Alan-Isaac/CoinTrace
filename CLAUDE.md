@@ -43,6 +43,9 @@ No MVVM framework or DI container. Views are code-behind UserControls in `View/`
 ### Calculators
 `CalcFramework.cs` defines `Calculator` and the `Qty` unit system: calculators work in **metric internally**, and `Units` converts for display/input per Settings > Units. To add a calculator, write a class in `CalcCatalog.cs` and list it in `CalcCatalog.All`. Each `CalcGroup` (Home & Construction, Loans & Money, Vehicles, Household) is its own sidebar page: `MainWindow` creates one `CalculatorsView(group)` per group, which lists only that group's calculators, so a new calculator just needs the right `Group`. `FinanceCalculators.cs` / `LoanSchedule.cs` hold the loan/interest math.
 
+### Look (soft glass / depth, restyled 2026-11-20)
+Surfaces, shadows, radii and the rule "no Effect on cards that hold a DataGrid/TextBox" are in `CoinTrace.WPF/Themes/ui-style-guide.md` (section "Look"). Page roots must stay `Transparent` so the `WindowBackdrop` in `MainWindow` shows through. To check styles without launching the app (it writes to `%AppData%\CoinTrace` on start), use a scratch WPF project that references `CoinTrace.WPF.csproj`, merges `Themes/Light|Dark.xaml`, `Themes/Controls.xaml`, `View/DialogStyles.xaml`, renders sample controls and saves a PNG. Use `dotnet build --no-incremental` after such a harness build (shared obj folder).
+
 ### Theming and localization (runtime swapping)
 - `Modules/ThemeManager` swaps `Themes/Light.xaml` / `Dark.xaml` merged dictionaries at runtime; `Themes/Controls.xaml` and `View/DialogStyles.xaml` hold shared styles.
 - `Modules/LanguageManager` swaps `Language/en.xaml` / `es.xaml`. UI text must use `{DynamicResource Str_...}`, and **`en.xaml` and `es.xaml` must keep the exact same `x:Key` set**. To add a language: add it to `LanguageManager.Supported` plus a matching xaml file.

@@ -180,6 +180,7 @@ namespace CoinTrace.WPF
             // Ctrl+L locks right away (when a PIN is set).
             PreviewKeyDown += (s, e) =>
             {
+                if (AppModal.IsOpen) return;   // an in-app modal owns the keyboard (Esc / Enter / Tab are handled by the modal)
                 if (e.Key == Key.L && Keyboard.Modifiers == ModifierKeys.Control && !_isLocked && PinService.Instance.HasPin)
                 {
                     Lock();

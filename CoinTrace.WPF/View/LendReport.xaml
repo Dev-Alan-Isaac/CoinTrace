@@ -11,57 +11,10 @@
         <local:MoneyConverter x:Key="Money" />
         <local:DateConverter x:Key="Date" />
 
-        <!--  Headline number tile  -->
-        <Style
-            x:Key="KpiTile"
-            BasedOn="{StaticResource CardStyle}"
-            TargetType="Border">
-            <Setter Property="Padding" Value="16,14" />
-            <Setter Property="Margin" Value="0,0,12,12" />
-        </Style>
-        <Style x:Key="KpiLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11.5" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-        </Style>
-        <Style x:Key="KpiValue" TargetType="TextBlock">
-            <Setter Property="Margin" Value="0,6,0,2" />
-            <Setter Property="FontFamily" Value="Consolas" />
-            <Setter Property="FontSize" Value="21" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-        </Style>
-        <Style x:Key="KpiSub" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-        </Style>
-
-        <!--  "IN SEPTEMBER 2026" / "RIGHT NOW" headings between tile rows  -->
-        <Style x:Key="ReportSectionLabel" TargetType="TextBlock">
-            <Setter Property="Margin" Value="2,4,0,8" />
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-        </Style>
-
-        <!--  Title inside a report card  -->
-        <Style x:Key="CardTitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-        </Style>
-        <Style x:Key="CardSubtitle" TargetType="TextBlock">
-            <Setter Property="Margin" Value="0,2,0,12" />
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-            <Setter Property="TextWrapping" Value="Wrap" />
-        </Style>
 
     </UserControl.Resources>
 
-    <Grid Background="{DynamicResource ContentBg}">
+    <Grid Background="Transparent">
 
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -458,7 +411,7 @@
                     <StackPanel>
                         <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Str_LendReport_TopTitle}" />
                         <TextBlock x:Name="TxtTopSub" Style="{StaticResource CardSubtitle}" Text="{DynamicResource Str_LendReport_TopSub}" />
-                        <local:RankedBarList x:Name="ListTopBorrowers" EmptyText="Nobody owes you anything right now." />
+                        <local:RankedBarList x:Name="ListTopBorrowers" />
                     </StackPanel>
                 </Border>
 

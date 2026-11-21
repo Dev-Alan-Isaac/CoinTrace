@@ -28,9 +28,19 @@ namespace CoinTrace.WPF.View
             BuildSections();
             Loaded += (_, _) =>
             {
+                RefreshHero();
                 RefreshOverview();
                 RefreshBackupNudge();
             };
+        }
+
+        /// <summary>Greeting by time of day and today's date (read when the page is shown, so a language switch applies).</summary>
+        private void RefreshHero()
+        {
+            var now = DateTime.Now;
+            string key = now.Hour < 12 ? "Str_Home_GreetMorning" : now.Hour < 19 ? "Str_Home_GreetAfternoon" : "Str_Home_GreetEvening";
+            TxtGreeting.Text = Loc.Get(key);
+            TxtToday.Text = now.ToString("D", System.Globalization.CultureInfo.CurrentCulture);
         }
 
         // "Not now" hides the nudge until the app is opened again.
@@ -136,7 +146,7 @@ namespace CoinTrace.WPF.View
                 {
                     Style = (Style)FindResource("CardStyle"),
                     Margin = new Thickness(0, 0, 0, 12),
-                    Padding = new Thickness(16, 14, 4, 4),
+                    Padding = new Thickness(18, 16, 4, 4),
                     Child = stack,
                 };
                 SectionsPanel.Children.Add(card);
@@ -187,8 +197,8 @@ namespace CoinTrace.WPF.View
             var button = new Button
             {
                 Style = (Style)FindResource("HomeTileStyle"),
-                Width = 290,
-                Height = 72,
+                Width = 300,
+                Height = 76,
                 Content = row,
             };
             button.Click += (_, _) => PageRequested?.Invoke(page.Id);

@@ -15,7 +15,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Grid Background="{DynamicResource ContentBg}">
+    <Grid Background="Transparent">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -165,7 +165,7 @@
         <!--  ================= CONTENT =================  -->
         <Grid Grid.Row="1" Margin="{StaticResource PageContentMargin}">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="300" />
+                <ColumnDefinition Width="{StaticResource SidebarColumnWidth}" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
@@ -739,14 +739,14 @@
                         Height="36"
                         Margin="0,0,12,0"
                         VerticalAlignment="Top"
-                        Background="#26EF4444"
+                        Background="{DynamicResource SidebarErrorBg}"
                         CornerRadius="18">
                         <materialDesign:PackIcon
                             Width="18"
                             Height="18"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            Foreground="#EF4444"
+                            Foreground="{DynamicResource SidebarErrorFg}"
                             Kind="DeleteOutline" />
                     </Border>
                     <StackPanel Grid.Column="1">
@@ -763,7 +763,7 @@
                     x:Name="TxtDeleteError"
                     Margin="48,8,0,0"
                     FontSize="11.5"
-                    Foreground="#EF4444"
+                    Foreground="{DynamicResource SidebarErrorFg}"
                     TextWrapping="Wrap"
                     Visibility="Collapsed" />
                 <StackPanel
