@@ -16,8 +16,8 @@
     <Thickness x:Key="PageContentMargin">16,0,16,16</Thickness>
     <sys:Double x:Key="SidebarWidth">300</sys:Double>
     <sys:Double x:Key="DialogWidthConfirm">500</sys:Double>
-    <sys:Double x:Key="DialogWidthForm">740</sys:Double>
-    <sys:Double x:Key="DialogWidthWide">940</sys:Double>
+    <sys:Double x:Key="DialogWidthForm">1100</sys:Double>
+    <sys:Double x:Key="DialogWidthWide">1500</sys:Double>
 
     <!--
         ================= SHARED MOTION + FOCUS =================

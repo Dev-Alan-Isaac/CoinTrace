@@ -1015,7 +1015,13 @@
                     Grid.Row="1"
                     HorizontalScrollBarVisibility="Disabled"
                     VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="20,0,20,6">
+                    <Grid Margin="20,0,20,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
 
                         <Border Style="{StaticResource SidebarGroupCardStyle}">
                             <StackPanel>
@@ -1200,6 +1206,8 @@
                                     TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
                         <Border Style="{StaticResource SidebarGroupCardStyle}">
                             <StackPanel>
                                 <ContentControl
@@ -1360,7 +1368,8 @@
                             </StackPanel>
                         </Border>
 
-                    </StackPanel>
+                        </StackPanel>
+                        </Grid>
                 </ScrollViewer>
 
                 <!--  Pinned footer: message + buttons stay visible while the form scrolls  -->

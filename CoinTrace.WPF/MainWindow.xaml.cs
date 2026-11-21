@@ -163,6 +163,7 @@ namespace CoinTrace.WPF
             ApplyUiScale();
             AppSettingsStore.UiScaleChanged += AppSettingsStore_UiScaleChanged;
 
+            SourceInitialized += (_, _) => ApplyUiScale();   // the monitor is only known once the window handle exists
             SourceInitialized += (_, _) => GlassWindow.Apply(this, ThemeManager.CurrentTheme == AppSettingsStore.ThemeGlass);
             Closing += MainWindow_Closing;
             Closed += MainWindow_Closed;
@@ -673,8 +674,44 @@ namespace CoinTrace.WPF
         /// <summary>Scales the sidebar and the pages (not the title bar). The layout adapts to the new size, so nothing is cut off.</summary>
         private void ApplyUiScale()
         {
-            double scale = AppSettingsStore.UiScalePercent / 100.0;
+            double scale = AppSettingsStore.UiScalePercent / 100.0 * ScreenAutoScale();
             ShellGrid.LayoutTransform = Math.Abs(scale - 1.0) < 0.001 ? Transform.Identity : new ScaleTransform(scale, scale);
+        }
+
+        // Keeps the physical size of the text about the same on every monitor: a 1440p/4K screen left at 100% Windows scaling
+        // would otherwise show the app smaller than a 1080p one. 1080p tall = 1.0; never below 1.0 (Windows' own scaling is respected).
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct NativeRect { public int Left, Top, Right, Bottom; }
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct MonitorInfo { public int Size; public NativeRect Monitor, Work; public int Flags; }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromWindow(IntPtr hwnd, int flags);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+
+        private double ScreenAutoScale()
+        {
+            try
+            {
+                IntPtr hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+                if (hwnd == IntPtr.Zero) return 1.0;
+                var info = new MonitorInfo { Size = System.Runtime.InteropServices.Marshal.SizeOf<MonitorInfo>() };
+                if (!GetMonitorInfo(MonitorFromWindow(hwnd, 2), ref info)) return 1.0;
+                double pixelsHigh = info.Monitor.Bottom - info.Monitor.Top;
+                double dpiScale = VisualTreeHelper.GetDpi(this).DpiScaleY;
+                // Square root: a full pixel-ratio boost (1.33x at 1440p) is too big, because bigger screens are also physically bigger.
+                return Math.Clamp(Math.Sqrt(pixelsHigh / 1080.0 / dpiScale), 1.0, 1.5);
+            }
+            catch (Exception) { return 1.0; }
+        }
+
+        protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+        {
+            base.OnDpiChanged(oldDpi, newDpi);
+            ApplyUiScale();
         }
 
         private static void StepUiScale(int direction)

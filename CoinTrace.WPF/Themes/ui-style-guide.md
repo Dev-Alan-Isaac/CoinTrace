@@ -19,7 +19,7 @@ Adapted from Smart Tools (`Smart-Finder/Smart Tools.WPF/Themes/ui-style-guide.md
 - No hex colours in views; no English literals in XAML (`Str_` keys in both language files).
 
 ## Layout
-- Sizes come from tokens in `Controls.xaml`, never literals: `PageActionsMargin` (16,8,16,12), `PageContentMargin` (16,0,16,16), `SidebarWidth` (300), dialog cards `DialogWidthConfirm` (500, yes/no), `DialogWidthForm` (740, editors), `DialogWidthWide` (940); these are MaxWidth values: a dialog card is `HorizontalAlignment="Stretch"` with `MaxWidth` + `Margin="24,.."` so it fills a narrow window and stops at the token on a wide one.
+- Sizes come from tokens in `Controls.xaml`, never literals: `PageActionsMargin` (16,8,16,12), `PageContentMargin` (16,0,16,16), `SidebarWidth` (300), dialog cards `DialogWidthConfirm` (500, yes/no), `DialogWidthForm` (1100, editors), `DialogWidthWide` (1500); these are MaxWidth values: a dialog card is `HorizontalAlignment="Stretch"` with `MaxWidth` + `Margin="24,.."` so it fills a narrow window and stops at the token on a wide one.
 - The find-sidebar toggle (`BtnToggleFind`, icon `TuneVariant`) uses `SidebarToggleButtonStyle`: fixed 40x40, no local Width/Height.
 - Actions card on top, list card below, options sidebar (`SidebarWidth`, `SidebarPanelStyle` > `SidebarGroupCardStyle` > `SidebarGroupHeader`) on the right, toggled by the `TuneVariant` button.
 - Content cards = `CardStyle` + `CardHeader`. Empty state = `EmptyStateBadge` + bold line + muted hint + action (different text for "no data" and "no match").

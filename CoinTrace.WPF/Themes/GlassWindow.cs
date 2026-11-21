@@ -45,6 +45,23 @@ namespace CoinTrace.WPF.View
         [DllImport("user32.dll")]
         private static extern int SetWindowCompositionAttribute(IntPtr hwnd, ref WindowCompositionAttributeData data);
 
+        [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+        private static extern int GetWindowLong(IntPtr hwnd, int index);
+
+        [DllImport("user32.dll", EntryPoint = "SetWindowLongW")]
+        private static extern int SetWindowLong(IntPtr hwnd, int index, int value);
+
+        private const int GWL_STYLE = -16;
+        private const int WS_SYSMENU = 0x00080000;
+
+        /// <summary>With the frame extended over the client area, DWM draws its own caption buttons on top of the app's custom ones; without WS_SYSMENU it draws none.</summary>
+        private static void SetNativeCaptionButtons(IntPtr hwnd, bool visible)
+        {
+            int style = GetWindowLong(hwnd, GWL_STYLE);
+            int wanted = visible ? style | WS_SYSMENU : style & ~WS_SYSMENU;
+            if (wanted != style) SetWindowLong(hwnd, GWL_STYLE, wanted);
+        }
+
         private const int WCA_ACCENT_POLICY = 19;
         private const int ACCENT_DISABLED = 0;
         private const int ACCENT_ENABLE_ACRYLICBLURBEHIND = 4;
@@ -105,6 +122,7 @@ namespace CoinTrace.WPF.View
             DwmExtendFrameIntoClientArea(hwnd, ref margins);
             if (WindowChrome.GetWindowChrome(window) is { } chrome) chrome.GlassFrameThickness = new Thickness(-1);
             window.Background = Brushes.Transparent;
+            SetNativeCaptionButtons(hwnd, false);
             return true;
         }
 
@@ -116,6 +134,7 @@ namespace CoinTrace.WPF.View
             var margins = new Margins();
             DwmExtendFrameIntoClientArea(hwnd, ref margins);
             if (WindowChrome.GetWindowChrome(window) is { } chrome) chrome.GlassFrameThickness = new Thickness(0);
+            SetNativeCaptionButtons(hwnd, true);
             source.CompositionTarget.BackgroundColor = Colors.White;
             window.SetResourceReference(Window.BackgroundProperty, "ContentBg");
             return true;
