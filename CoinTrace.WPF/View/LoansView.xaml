@@ -8,6 +8,14 @@
 
     <UserControl.Resources>
 
+        <!--  Right-aligned column header to sit over the number cells. A title wider than its column ends in an ellipsis (full text in the tooltip) instead of being cut off.  -->
+        <Style x:Key="AmountHeader" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+        </Style>
+
         <!--  Amounts and dates follow Settings (currency symbol, date format)  -->
         <local:MoneyConverter x:Key="Money" />
         <local:DateConverter x:Key="Date" />
@@ -79,10 +87,6 @@
         </Style>
 
         <!--  Right-aligned column header to sit over the number cells  -->
-        <Style x:Key="AmountHeader" TargetType="TextBlock">
-            <Setter Property="HorizontalAlignment" Value="Right" />
-            <Setter Property="Margin" Value="0,0,8,0" />
-        </Style>
 
         <!--
             Date field matching the app's TextBox look (rounded, InputBg, accent
@@ -474,7 +478,7 @@
                             </DataGridTemplateColumn>
 
                             <!--  Priority - icon + word in its own color (not a pill, so it doesn't compete with Status)  -->
-                            <DataGridTemplateColumn Width="90" SortMemberPath="Priority">
+                            <DataGridTemplateColumn Width="98" MinWidth="88" SortMemberPath="Priority">
                                 <DataGridTemplateColumn.Header>
                                     <TextBlock Text="{DynamicResource Str_Loan_FilterPriority}" />
                                 </DataGridTemplateColumn.Header>
@@ -515,7 +519,7 @@
                             </DataGridTemplateColumn>
 
                             <DataGridTextColumn
-                                Width="105"
+                                Width="108" MinWidth="98"
                                 Binding="{Binding Principal, Converter={StaticResource Money}}"
                                 ElementStyle="{StaticResource AmountCell}">
                                 <DataGridTextColumn.Header>
@@ -524,7 +528,7 @@
                             </DataGridTextColumn>
 
                             <DataGridTextColumn
-                                Width="75"
+                                Width="85" MinWidth="78"
                                 Binding="{Binding InterestRate, StringFormat={}{0:0.##}%}"
                                 ElementStyle="{StaticResource AmountCell}">
                                 <DataGridTextColumn.Header>
@@ -533,7 +537,7 @@
                             </DataGridTextColumn>
 
                             <DataGridTextColumn
-                                Width="110"
+                                Width="110" MinWidth="98"
                                 Binding="{Binding TotalDue, Converter={StaticResource Money}}"
                                 SortMemberPath="TotalDue">
                                 <DataGridTextColumn.Header>
@@ -938,11 +942,11 @@
         <Border
             x:Name="LoanEditorCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthWide}"
-            Margin="0,20"
-            HorizontalAlignment="Center"
+            MaxWidth="{StaticResource DialogWidthWide}"
+            Margin="24,20"
+            HorizontalAlignment="Stretch"
             VerticalAlignment="Center"
-            Background="{DynamicResource SidebarBg}"
+            Background="{DynamicResource DialogBg}"
             BorderBrush="{DynamicResource SidebarBorder}"
             BorderThickness="1"
             CornerRadius="12"
@@ -1406,11 +1410,11 @@
         <Border
             x:Name="PaymentCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthForm}"
-            Margin="0,20"
-            HorizontalAlignment="Center"
+            MaxWidth="{StaticResource DialogWidthForm}"
+            Margin="24,20"
+            HorizontalAlignment="Stretch"
             VerticalAlignment="Center"
-            Background="{DynamicResource SidebarBg}"
+            Background="{DynamicResource DialogBg}"
             BorderBrush="{DynamicResource SidebarBorder}"
             BorderThickness="1"
             CornerRadius="12"
@@ -1609,10 +1613,11 @@
         <Border
             x:Name="DeleteConfirmCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthConfirm}"
-            HorizontalAlignment="Center"
+            MaxWidth="{StaticResource DialogWidthConfirm}"
+            Margin="24,0"
+            HorizontalAlignment="Stretch"
             VerticalAlignment="Center"
-            Background="{DynamicResource SidebarBg}"
+            Background="{DynamicResource DialogBg}"
             BorderBrush="{DynamicResource SidebarBorder}"
             BorderThickness="1"
             CornerRadius="12"

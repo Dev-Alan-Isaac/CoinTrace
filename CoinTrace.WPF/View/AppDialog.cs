@@ -46,7 +46,7 @@ namespace CoinTrace.WPF.View
                 var chosenDefault = defaultResult != MessageBoxResult.None && list.Contains(defaultResult) ? defaultResult : list[0];
 
                 AppModal.Session? session = null;
-                var card = AppModal.Card(Build(text ?? "", caption, list, chosenDefault, image, r => { result = r; session?.Close(); }), minWidth: 400, maxWidth: 580);
+                var card = AppModal.Card(Build(text ?? "", caption, list, chosenDefault, image, r => { result = r; session?.Close(); }), minWidth: 480, maxWidth: 820);
                 Action escape = () => { result = CloseResult(buttons); session?.Close(); };
                 session = AppModal.Open(card, onEscape: buttons == MessageBoxButton.YesNo ? null : escape);
                 if (session == null) return Fallback(owner, text, caption, buttons, image, defaultResult);
@@ -68,6 +68,76 @@ namespace CoinTrace.WPF.View
             {
                 return Fallback(owner, text, caption, buttons, image, defaultResult);
             }
+        }
+
+        /// <summary>
+        /// "Saved to ..." after an export: an in-app modal with Open file, Show in folder and Close, instead of a Yes/No question.
+        /// Falls back to the old "Open it now?" question when the in-app layer is not available.
+        /// </summary>
+        public static void ShowSaved(Window? owner, string title, string path)
+        {
+            var app = Application.Current;
+            if (app == null) return;
+            if (!app.Dispatcher.CheckAccess()) { app.Dispatcher.Invoke(() => ShowSaved(owner, title, path)); return; }
+
+            Action? after = null;
+            AppModal.Session? session = null;
+
+            var root = new StackPanel();
+            var head = new Grid();
+            head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            var badge = new Border { Width = 46, Height = 46, CornerRadius = new CornerRadius(23), Margin = new Thickness(0, 0, 16, 0), VerticalAlignment = VerticalAlignment.Top };
+            badge.SetResourceReference(Border.BackgroundProperty, "StatusSuccessBg");
+            var glyph = new PackIcon { Kind = PackIconKind.CheckCircleOutline, Width = 26, Height = 26, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            glyph.SetResourceReference(Control.ForegroundProperty, "StatusSuccessFg");
+            badge.Child = glyph;
+            head.Children.Add(badge);
+
+            var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            var heading = new TextBlock { Text = Loc.Get("Str_Saved_Title"), FontSize = 17, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) };
+            heading.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            var subtitle = new TextBlock { Text = title, FontSize = 12.5, TextWrapping = TextWrapping.Wrap };
+            subtitle.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+            var location = new TextBlock { Text = path, FontFamily = new System.Windows.Media.FontFamily("Consolas"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
+            location.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            texts.Children.Add(heading);
+            texts.Children.Add(subtitle);
+            texts.Children.Add(location);
+            Grid.SetColumn(texts, 1);
+            head.Children.Add(texts);
+            root.Children.Add(head);
+
+            var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 22, 0, 0) };
+            Button Make(string key, bool primary, Action? run)
+            {
+                var b = new Button { Content = new TextBlock { Text = Loc.Get(key), VerticalAlignment = VerticalAlignment.Center }, MinWidth = 100, Height = 36, Padding = new Thickness(16, 0, 16, 0), Margin = new Thickness(10, 0, 0, 0) };
+                b.SetResourceReference(FrameworkElement.StyleProperty, primary ? "PrimaryButtonStyle" : "NeutralIconButtonStyle");
+                b.Click += (_, _) => { after = run; session?.Close(); };
+                return b;
+            }
+            row.Children.Add(Make("Str_Common_Close", false, null));
+            row.Children.Add(Make("Str_Saved_Show", false, () => ShowInFolder(path)));
+            row.Children.Add(Make("Str_Saved_Open", true, () => ExportHelper.OpenWithShell(path, owner)));
+            root.Children.Add(row);
+
+            var card = AppModal.Card(root, minWidth: 520, maxWidth: 820);
+            session = AppModal.Open(card, onEscape: () => session?.Close());
+            if (session == null)
+            {
+                if (Show(owner, Loc.Format("Str_Export_SavedTo0Open", path), title, MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
+                    ExportHelper.OpenWithShell(path, owner);
+                return;
+            }
+
+            session.Wait();
+            after?.Invoke();   // after the modal is gone, so the opened program can take the focus
+        }
+
+        private static void ShowInFolder(string path)
+        {
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", "/select,\"" + path + "\"") { UseShellExecute = true }); }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { /* nothing to select */ }
         }
 
         private static MessageBoxResult Fallback(Window? owner, string? text, string caption, MessageBoxButton buttons, MessageBoxImage image, MessageBoxResult defaultResult) =>

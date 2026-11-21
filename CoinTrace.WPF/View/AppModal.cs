@@ -133,7 +133,7 @@ namespace CoinTrace.WPF.View
                 Padding = new Thickness(24),
                 Child = content,
             };
-            face.SetResourceReference(Border.BackgroundProperty, "Glass2Bg");
+            face.SetResourceReference(Border.BackgroundProperty, "PopupBg");   // opaque: a modal must stay readable over any theme
             face.SetResourceReference(Border.BorderBrushProperty, "GlassEdgeBrush");
 
             var grid = new Grid
@@ -144,7 +144,12 @@ namespace CoinTrace.WPF.View
                 MinWidth = minWidth,
                 MaxWidth = maxWidth,
             };
-            if (width.HasValue) grid.Width = width.Value;
+            if (width.HasValue)
+            {
+                // "width" is the widest the card may be: it fills the window up to that, and shrinks with a narrow window
+                grid.MaxWidth = width.Value;
+                grid.HorizontalAlignment = HorizontalAlignment.Stretch;
+            }
             grid.Children.Add(caster);
             grid.Children.Add(face);
             KeyboardNavigation.SetTabNavigation(grid, KeyboardNavigationMode.Cycle);

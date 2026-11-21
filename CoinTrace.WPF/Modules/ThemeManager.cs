@@ -94,6 +94,8 @@ namespace CoinTrace.WPF.Services
         {
             if (string.Equals(theme, AppSettingsStore.ThemeDark, StringComparison.OrdinalIgnoreCase))
                 return AppSettingsStore.ThemeDark;
+            if (string.Equals(theme, AppSettingsStore.ThemeGlass, StringComparison.OrdinalIgnoreCase))
+                return AppSettingsStore.ThemeGlass;
             if (string.Equals(theme, AppSettingsStore.ThemeLight, StringComparison.OrdinalIgnoreCase))
                 return AppSettingsStore.ThemeLight;
 
@@ -152,7 +154,7 @@ namespace CoinTrace.WPF.Services
         // DarkTheme.xaml, AppDark.xaml, Colors.Dark.xaml, theme-light.xaml,
         // dark_theme.xaml - but not Highlight.xaml, Darker.xaml or Controls.xaml.
         private static readonly Regex ThemeWord = new Regex(
-            @"(?<![a-z])(light|dark)(?![a-z])|(Light|Dark)(?=[A-Z]|[^a-zA-Z]|$)",
+            @"(?<![a-z])(light|dark|glass)(?![a-z])|(Light|Dark|Glass)(?=[A-Z]|[^a-zA-Z]|$)",
             RegexOptions.Compiled);
 
         private static Uri? SwapThemeWord(Uri? source, string resolved)

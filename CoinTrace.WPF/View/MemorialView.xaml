@@ -19,19 +19,22 @@
         Opacity="0">
 
         <!--
-            Optional full-page background image. Both this and the dimming
-            overlay below start Collapsed - the code-behind only shows them
-            if BackgroundImagePath actually points to a real file, so an
-            empty/missing path just leaves the plain ContentBg showing.
+            Optional background picture, as in Smart Tools: a rounded panel inset from the page
+            edges (so it never touches the header card or the window border). The picture is the
+            panel's brush, set from code, so the corners clip it. Both panels start Collapsed and
+            are shown only if BackgroundImagePath points to a real file.
         -->
-        <Image
-            x:Name="ImgBackground"
-            Stretch="UniformToFill"
+        <Border
+            x:Name="BackdropImage"
+            Margin="16"
+            CornerRadius="20"
             Visibility="Collapsed" />
 
         <Border
             x:Name="BackgroundOverlay"
+            Margin="16"
             Background="{DynamicResource DeepScrim}"
+            CornerRadius="20"
             Visibility="Collapsed" />
 
         <Viewbox

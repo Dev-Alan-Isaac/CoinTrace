@@ -699,6 +699,15 @@ namespace CoinTrace.WPF.View
         {
             var target = _pendingDelete;
             Debt keep = null;
+
+            // Copies to put it back with (taken before the delete).
+            Debt debtBackup = (target as Debt)?.Clone();
+            var debtEntries = target is Debt d0
+                ? _debts.Entries.Where(en => en.DebtId == d0.Id).Select(en => en.Clone()).OrderBy(en => en.Date).ThenBy(en => en.Id).ToList()
+                : null;
+            DebtEntry entryBackup = (target as DebtEntry)?.Clone();
+            string removedName = (target as Debt)?.Name ?? (target as DebtEntry)?.Debt?.Name ?? string.Empty;
+
             try
             {
                 if (target is Debt debt) _debts.DeleteDebt(debt);
@@ -712,6 +721,34 @@ namespace CoinTrace.WPF.View
             }
             CloseOverlay();
             Reload(keep);
+
+            // Undo: a deleted debt comes back as a new debt with its whole history; a deleted entry is added again.
+            UndoService.Offer(Loc.Format("Str_Undo_Deleted", removedName), () =>
+            {
+                Debt restored = null;
+                try
+                {
+                    if (debtBackup != null)
+                    {
+                        restored = _debts.AddDebt(debtBackup);
+                        foreach (var entry in debtEntries)
+                        {
+                            entry.DebtId = restored.Id;
+                            _debts.AddEntry(entry);
+                        }
+                    }
+                    else if (entryBackup != null)
+                    {
+                        _debts.AddEntry(entryBackup);
+                        restored = _debts.Debts.FirstOrDefault(x => x.Id == entryBackup.DebtId);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    AppDialog.Show(Window.GetWindow(this), T("CouldntRemove", ex.Message), T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+                Reload(restored);
+            });
         }
 
         // ================================================================ export

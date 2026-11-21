@@ -549,6 +549,8 @@ namespace CoinTrace.WPF.View
         private void BtnConfirmDelete_Click(object sender, RoutedEventArgs e)
         {
             var target = _pendingDelete;
+            Account accountBackup = !_pendingIsArchive ? (target as Account)?.Clone() : null;   // closing (archiving) is not a delete: Reopen undoes it
+            AccountTransfer transferBackup = (target as AccountTransfer)?.Clone();
             try
             {
                 if (target is Account account)
@@ -570,6 +572,25 @@ namespace CoinTrace.WPF.View
             }
             CloseOverlay();
             Reload();
+
+            // Undo for a removed account (only possible while it has no history) and for a removed movement.
+            if (accountBackup != null || transferBackup != null)
+            {
+                string what = accountBackup?.Name ?? Loc.Get("Str_Nav_Accounts");
+                UndoService.Offer(Loc.Format("Str_Undo_Deleted", what), () =>
+                {
+                    try
+                    {
+                        if (accountBackup != null) _accounts.AddAccount(accountBackup);
+                        else _accounts.AddTransfer(transferBackup);
+                    }
+                    catch (Exception ex)
+                    {
+                        AppDialog.Show(Window.GetWindow(this), ex.Message, Loc.Get("Str_Nav_Accounts"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                    }
+                    Reload();
+                });
+            }
         }
 
         // ================================================================ history buttons

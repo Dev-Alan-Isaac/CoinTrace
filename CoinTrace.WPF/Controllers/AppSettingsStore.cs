@@ -25,6 +25,7 @@ namespace CoinTrace.WPF.Services
     {
         public const string ThemeLight = "Light";
         public const string ThemeDark = "Dark";
+        public const string ThemeGlass = "Glass";
         public const string ThemeSystem = "System";
 
         private static readonly JsonSerializerSettings JsonSettings = new JsonSerializerSettings
@@ -210,6 +211,37 @@ namespace CoinTrace.WPF.Services
             set => _data.LoansTab = value == "Completed" ? "Completed" : "Active";
         }
 
+        // ---------------------------------------------------------------- remembered sort order, favourite and recent pages
+
+        /// <summary>The sort a grid was left on, as "Member|Asc" or "Member|Desc" (null = never changed). Key = page + grid name.</summary>
+        public static string GetGridSort(string key) => _data.GridSorts.TryGetValue(key, out var value) ? value : null;
+
+        public static void SetGridSort(string key, string value)
+        {
+            if (string.IsNullOrEmpty(value)) _data.GridSorts.Remove(key);
+            else _data.GridSorts[key] = value;
+        }
+
+        /// <summary>Pages pinned on Home (page ids, in the order pinned).</summary>
+        public static IReadOnlyList<string> FavoritePages => _data.FavoritePages;
+
+        public static bool IsFavoritePage(string pageId) => _data.FavoritePages.Contains(pageId);
+
+        public static void ToggleFavoritePage(string pageId)
+        {
+            if (!_data.FavoritePages.Remove(pageId)) _data.FavoritePages.Add(pageId);
+        }
+
+        /// <summary>Pages opened most recently, newest first (at most 6).</summary>
+        public static IReadOnlyList<string> RecentPages => _data.RecentPages;
+
+        public static void PushRecentPage(string pageId)
+        {
+            _data.RecentPages.Remove(pageId);
+            _data.RecentPages.Insert(0, pageId);
+            while (_data.RecentPages.Count > 6) _data.RecentPages.RemoveAt(_data.RecentPages.Count - 1);
+        }
+
         // ---------------------------------------------------------------- PIN lock
 
         /// <summary>PBKDF2 hash of the PIN (Base64). Empty = no PIN. Never the PIN itself.</summary>
@@ -299,6 +331,9 @@ namespace CoinTrace.WPF.Services
                 data.PinSalt ??= string.Empty;
                 data.HiddenFindSidebars ??= new List<string>();
                 data.CollapsedSections ??= new List<string>();
+                data.GridSorts ??= new Dictionary<string, string>();
+                data.FavoritePages ??= new List<string>();
+                data.RecentPages ??= new List<string>();
                 data.LoansTab = data.LoansTab == "Completed" ? "Completed" : "Active";
                 data.UiScalePercent = UiScaleSteps.OrderBy(s2 => Math.Abs(s2 - data.UiScalePercent)).First();
                 data.AutoLockMinutes = Math.Max(0, Math.Min(240, data.AutoLockMinutes));
@@ -331,6 +366,7 @@ namespace CoinTrace.WPF.Services
         {
             if (string.Equals(theme, ThemeLight, StringComparison.OrdinalIgnoreCase)) return ThemeLight;
             if (string.Equals(theme, ThemeDark, StringComparison.OrdinalIgnoreCase)) return ThemeDark;
+            if (string.Equals(theme, ThemeGlass, StringComparison.OrdinalIgnoreCase)) return ThemeGlass;
             return ThemeSystem;
         }
 
@@ -353,6 +389,9 @@ namespace CoinTrace.WPF.Services
             public List<string> HiddenFindSidebars { get; set; } = new List<string>();
             public List<string> CollapsedSections { get; set; } = new List<string>();
             public string LoansTab { get; set; } = "Active";
+            public Dictionary<string, string> GridSorts { get; set; } = new Dictionary<string, string>();
+            public List<string> FavoritePages { get; set; } = new List<string>();
+            public List<string> RecentPages { get; set; } = new List<string>();
             public int UiScalePercent { get; set; } = 100;
 
             public string UnitSystem { get; set; } = UnitsMetric;

@@ -54,7 +54,7 @@ namespace CoinTrace.WPF.View
             double room = (owner?.ActualHeight ?? 760) - 150;
             dialog.Height = Math.Max(420, Math.Min(620, room));
 
-            var session = AppModal.Open(AppModal.Card(dialog, width: 620), onEscape: () => dialog._close());
+            var session = AppModal.Open(AppModal.Card(dialog, width: 900), onEscape: () => dialog._close());
             if (session != null)
             {
                 dialog._close = session.Close;

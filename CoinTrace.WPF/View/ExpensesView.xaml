@@ -8,6 +8,14 @@
 
     <UserControl.Resources>
 
+        <!--  Right-aligned column header to sit over the number cells. A title wider than its column ends in an ellipsis (full text in the tooltip) instead of being cut off.  -->
+        <Style x:Key="AmountHeader" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+        </Style>
+
         <!--  Amounts and dates follow Settings (currency symbol, date format)  -->
         <local:MoneyConverter x:Key="Money" />
         <local:DateConverter x:Key="Date" />
@@ -170,10 +178,6 @@
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="Margin" Value="0,0,8,0" />
             <Setter Property="FontFamily" Value="Consolas" />
-        </Style>
-        <Style x:Key="AmountHeader" TargetType="TextBlock">
-            <Setter Property="HorizontalAlignment" Value="Right" />
-            <Setter Property="Margin" Value="0,0,8,0" />
         </Style>
 
         <!--  Rows of the sidebar summary  -->
@@ -998,11 +1002,11 @@
         <Border
             x:Name="ExpenseEditorCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthForm}"
-            Margin="0,20"
-            HorizontalAlignment="Center"
+            MaxWidth="{StaticResource DialogWidthForm}"
+            Margin="24,20"
+            HorizontalAlignment="Stretch"
             VerticalAlignment="Center"
-            Background="{DynamicResource SidebarBg}"
+            Background="{DynamicResource DialogBg}"
             BorderBrush="{DynamicResource SidebarBorder}"
             BorderThickness="1"
             CornerRadius="12"
@@ -1256,10 +1260,11 @@
         <Border
             x:Name="PayCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthConfirm}"
-            HorizontalAlignment="Center"
+            MaxWidth="{StaticResource DialogWidthConfirm}"
+            Margin="24,0"
+            HorizontalAlignment="Stretch"
             VerticalAlignment="Center"
-            Background="{DynamicResource SidebarBg}"
+            Background="{DynamicResource DialogBg}"
             BorderBrush="{DynamicResource SidebarBorder}"
             BorderThickness="1"
             CornerRadius="12"
@@ -1379,11 +1384,11 @@
         <Border
             x:Name="BudgetCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthForm}"
-            Margin="0,20"
-            HorizontalAlignment="Center"
+            MaxWidth="{StaticResource DialogWidthForm}"
+            Margin="24,20"
+            HorizontalAlignment="Stretch"
             VerticalAlignment="Center"
-            Background="{DynamicResource SidebarBg}"
+            Background="{DynamicResource DialogBg}"
             BorderBrush="{DynamicResource SidebarBorder}"
             BorderThickness="1"
             CornerRadius="12"
@@ -1468,10 +1473,11 @@
         <Border
             x:Name="DeleteConfirmCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthConfirm}"
-            HorizontalAlignment="Center"
+            MaxWidth="{StaticResource DialogWidthConfirm}"
+            Margin="24,0"
+            HorizontalAlignment="Stretch"
             VerticalAlignment="Center"
-            Background="{DynamicResource SidebarBg}"
+            Background="{DynamicResource DialogBg}"
             BorderBrush="{DynamicResource SidebarBorder}"
             BorderThickness="1"
             CornerRadius="12"

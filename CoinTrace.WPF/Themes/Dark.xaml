@@ -35,7 +35,7 @@
         #384157 -> #5A6680: old border was 1.45:1 on InputBg - inputs read as
         flat patches instead of fields. Now ~2.6:1.
     -->
-    <SolidColorBrush x:Key="InputBorder" Color="#5A6680" />
+    <SolidColorBrush x:Key="InputBorder" Color="#7A88A8" />
     <SolidColorBrush x:Key="InputText" Color="#EDEFF4" />
 
     <!--
@@ -169,6 +169,17 @@
 
     <SolidColorBrush x:Key="DangerFill" Color="#DC2626" />
 
+    <!--  Opaque surface for dropdown lists, menus and tooltips: they float over page text, so they must not be see-through  -->
+    <SolidColorBrush x:Key="PopupBg" Color="#232B3B" />
+    <SolidColorBrush x:Key="PopupBorder" Color="#3C4864" />
+    <!--  Page dialogs (DialogCard): the same dark surface as the sidebar, but opaque in Glass so text on it stays readable  -->
+    <LinearGradientBrush x:Key="DialogBg" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#1E2731" />
+        <GradientStop Offset="1" Color="#141920" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="OutlineButtonBg" Color="#2F3F6B" />
+    <SolidColorBrush x:Key="OutlineButtonFg" Color="#DCE6FF" />
+    <SolidColorBrush x:Key="OutlineButtonBorder" Color="#7C9BEA" />
     <SolidColorBrush x:Key="ScrollThumb" Color="#475269" />
     <SolidColorBrush x:Key="ScrollThumbHover" Color="#65718B" />
 
@@ -225,7 +236,7 @@
     <!--  Opaque base under a glass card that casts a shadow (GlassHost), so the shadow does not show through  -->
     <SolidColorBrush x:Key="GlassHostBase" Color="#1A2238" />
     <SolidColorBrush x:Key="InsetBg" Color="#59000000" />
-    <SolidColorBrush x:Key="InputInsetBg" Color="#59000000" />
+    <SolidColorBrush x:Key="InputInsetBg" Color="#A6000000" />
     <SolidColorBrush x:Key="GlassHoverBg" Color="#2E5C86E8" />
     <SolidColorBrush x:Key="StripeBg" Color="#12FFFFFF" />
     <!--  Dark veil for nested dialogs and photo overlays (the page-level veil is GlassScrim)  -->

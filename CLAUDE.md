@@ -59,3 +59,6 @@ Surfaces, shadows, radii and the rule "no Effect on cards that hold a DataGrid/T
 
 ### Other services
 `PdfExporter`/`ExportDocument`/`ExportHelper` (PDFsharp exports), `ReportCalculator` + `LendReport`/`PersonalReport` views, `PinService` (app lock), `ToastNotificationManager`, `PhotoHelper`.
+
+### Where we left off (2026-11-20)
+Built OK, uncommitted, checked with an offscreen harness on the real `MainWindow` (never shown; data folder hash unchanged), NOT clicked through in the live app. Done this session: soft glass restyle of the whole app (shared styles, shell, Home), in-app modals (`AppModal`/`AppDialog`, CSV import), rounded DataGrid corners, taller grid header, Memorial rounded background, **Glass theme + see-through window** (`Themes/Glass.xaml`, `Themes/GlassWindow.cs`; Smart Tools has the same), Ctrl+K palette, Home "Coming up" / pinned / recent, remembered sort, saved-file modal, Undo for Borrowers / Loans / Savings / Debts / Accounts (the undo code paths themselves were compiled but NOT run: they write real data). Details and rules in `CoinTrace.WPF/Themes/ui-style-guide.md`. Not done: per-page layout restructure (pages got the new look through shared styles only), Mica for non-Glass themes, checking Glass contrast on every page in the real app, Windows 10 acrylic path.

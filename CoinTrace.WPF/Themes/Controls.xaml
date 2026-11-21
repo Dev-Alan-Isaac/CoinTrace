@@ -15,9 +15,9 @@
     <Thickness x:Key="PageActionsMargin">16,8,16,12</Thickness>
     <Thickness x:Key="PageContentMargin">16,0,16,16</Thickness>
     <sys:Double x:Key="SidebarWidth">300</sys:Double>
-    <sys:Double x:Key="DialogWidthConfirm">420</sys:Double>
-    <sys:Double x:Key="DialogWidthForm">520</sys:Double>
-    <sys:Double x:Key="DialogWidthWide">600</sys:Double>
+    <sys:Double x:Key="DialogWidthConfirm">500</sys:Double>
+    <sys:Double x:Key="DialogWidthForm">740</sys:Double>
+    <sys:Double x:Key="DialogWidthWide">940</sys:Double>
 
     <!--
         ================= SHARED MOTION + FOCUS =================
@@ -316,13 +316,6 @@
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="10" />
 
-                        <!--  Glass sheen: a faint top-to-bottom highlight that gives every button a soft raised look  -->
-                        <Border
-                            x:Name="Sheen"
-                            Background="{DynamicResource GlassSheenBrush}"
-                            CornerRadius="10"
-                            IsHitTestVisible="False" />
-
                         <!--  State washes tinted from Foreground: accent tint on outline buttons, white sheen on filled ones  -->
                         <Border
                             x:Name="HoverWash"
@@ -446,11 +439,11 @@
         </Setter>
     </Style>
 
-    <!-- Default look for any plain <Button/>: outlined / secondary. -->
+    <!--  Default look for any plain <Button/>: outlined / secondary, with its own fill and label colour so it stays readable on every surface (card, sidebar, glass).  -->
     <Style BasedOn="{StaticResource BaseButtonStyle}" TargetType="Button">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+        <Setter Property="Background" Value="{DynamicResource OutlineButtonBg}" />
+        <Setter Property="Foreground" Value="{DynamicResource OutlineButtonFg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineButtonBorder}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Height" Value="30" />
         <Setter Property="FontSize" Value="12" />
@@ -1007,7 +1000,7 @@
                             PopupAnimation="Slide">
                             <!--  Outer margin leaves room for the shadow, which a Popup would otherwise clip  -->
                             <Grid Margin="6,0,6,10">
-                                <Border Background="{DynamicResource CardBg}" CornerRadius="8">
+                                <Border Background="{DynamicResource PopupBg}" CornerRadius="8">
                                     <Border.Effect>
                                         <DropShadowEffect
                                             BlurRadius="16"
@@ -1021,8 +1014,8 @@
                                     MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ComboBox}}"
                                     MaxHeight="{TemplateBinding MaxDropDownHeight}"
                                     Margin="0,4,0,0"
-                                    Background="{DynamicResource CardBg}"
-                                    BorderBrush="{DynamicResource CardBorder}"
+                                    Background="{DynamicResource PopupBg}"
+                                    BorderBrush="{DynamicResource PopupBorder}"
                                     BorderThickness="1"
                                     CornerRadius="8">
                                     <ScrollViewer SnapsToDevicePixels="True">
@@ -1640,6 +1633,7 @@
     <!--  ================= DATA GRID =================  -->
 
     <Style TargetType="DataGrid">
+        <Setter Property="local:SortMemory.Enabled" Value="True" />
         <!--  Rounded corners: the grid has no border to round, so it is clipped to a rounded rectangle  -->
         <Setter Property="local:RoundCorners.Radius" Value="12" />
         <Setter Property="Background" Value="Transparent" />
@@ -2557,8 +2551,8 @@
         or code. No code-behind changes needed to pick this up.
     -->
     <Style TargetType="ContextMenu">
-        <Setter Property="Background" Value="{DynamicResource CardBg}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+        <Setter Property="Background" Value="{DynamicResource PopupBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PopupBorder}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="4" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -2671,8 +2665,8 @@
                                 Placement="Right"
                                 PopupAnimation="Fade">
                                 <Border
-                                    Background="{DynamicResource CardBg}"
-                                    BorderBrush="{DynamicResource CardBorder}"
+                                    Background="{DynamicResource PopupBg}"
+                                    BorderBrush="{DynamicResource PopupBorder}"
                                     BorderThickness="1"
                                     CornerRadius="8">
                                     <Border.Effect>
@@ -2726,9 +2720,9 @@
         implicit TextBlock style in the presenter's resources.
     -->
     <Style TargetType="ToolTip">
-        <Setter Property="Background" Value="{DynamicResource CardBg}" />
+        <Setter Property="Background" Value="{DynamicResource PopupBg}" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PopupBorder}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="FontSize" Value="11.5" />
         <Setter Property="Padding" Value="10,7" />

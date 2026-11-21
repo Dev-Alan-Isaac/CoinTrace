@@ -163,6 +163,7 @@ namespace CoinTrace.WPF
             ApplyUiScale();
             AppSettingsStore.UiScaleChanged += AppSettingsStore_UiScaleChanged;
 
+            SourceInitialized += (_, _) => GlassWindow.Apply(this, ThemeManager.CurrentTheme == AppSettingsStore.ThemeGlass);
             Closing += MainWindow_Closing;
             Closed += MainWindow_Closed;
             Loaded += MainWindow_Loaded;
@@ -188,9 +189,8 @@ namespace CoinTrace.WPF
                 }
                 else if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control && !_isLocked)
                 {
-                    // Ctrl+K: Home with the search box ready.
-                    OpenPage(PageCatalog.HomeId);
-                    _homeView.FocusSearch();
+                    // Ctrl+K: the command palette (pages, actions, borrowers)
+                    ShowCommandPalette();
                     e.Handled = true;
                 }
                 else if (Keyboard.Modifiers == ModifierKeys.Control && (e.Key == Key.OemPlus || e.Key == Key.Add))
@@ -367,18 +367,9 @@ namespace CoinTrace.WPF
 
         private void BtnThemeToggle_Click(object sender, RoutedEventArgs e)
         {
-            // A quick toggle only makes sense as a binary switch - if the
-            // stored preference is "Match System" (or anything else),
-            // treat that the same as "currently light" so the button
-            // always has an unambiguous next state to flip to. The full
-            // Light/Dark/Match System choice still lives in Settings for
-            // anyone who wants that third option back.
-            //
-            // Flips what's actually on screen (ThemeManager.CurrentTheme), so
-            // with "System" the first click always visibly changes something.
-            string newTheme = ThemeManager.CurrentTheme == AppSettingsStore.ThemeDark
-                ? AppSettingsStore.ThemeLight
-                : AppSettingsStore.ThemeDark;
+            // Light -> Dark -> Glass -> Light, from what is actually on screen (so with "Match Windows" the first
+            // click always visibly changes something). The full choice (and "Match Windows") is in Settings.
+            string newTheme = NextTheme(ThemeManager.CurrentTheme);
 
             AppSettingsStore.Theme = newTheme;
             AppSettingsStore.Save();
@@ -387,15 +378,25 @@ namespace CoinTrace.WPF
             UpdateThemeToggleIcon();
         }
 
-        // Theme changed somewhere else (Settings page) - keep the sun/moon in step.
-        private void ThemeManager_ThemeChanged(object? sender, EventArgs e) => UpdateThemeToggleIcon();
+        private static string NextTheme(string current) =>
+            current == AppSettingsStore.ThemeLight ? AppSettingsStore.ThemeDark
+            : current == AppSettingsStore.ThemeDark ? AppSettingsStore.ThemeGlass
+            : AppSettingsStore.ThemeLight;
+
+        // Theme changed (button or Settings page): keep the icon in step and switch the see-through window backdrop on or off.
+        private void ThemeManager_ThemeChanged(object? sender, EventArgs e)
+        {
+            UpdateThemeToggleIcon();
+            GlassWindow.Apply(this, ThemeManager.CurrentTheme == AppSettingsStore.ThemeGlass);
+        }
 
         private void UpdateThemeToggleIcon()
         {
-            // Sun while dark (click for light), moon while light (click for dark).
-            var kind = ThemeManager.CurrentTheme == AppSettingsStore.ThemeDark
-                ? PackIconKind.WeatherSunny
-                : PackIconKind.WeatherNight;
+            // The icon shows what the next click gives: moon (Dark) while light, blur (Glass) while dark, sun (Light) while glass.
+            string next = NextTheme(ThemeManager.CurrentTheme);
+            var kind = next == AppSettingsStore.ThemeDark ? PackIconKind.WeatherNight
+                     : next == AppSettingsStore.ThemeGlass ? PackIconKind.Blur
+                     : PackIconKind.WeatherSunny;
             bool changed = IconThemeToggle.Kind != kind;
             IconThemeToggle.Kind = kind;
             if (changed && IsLoaded) UiMotion.Pop(IconThemeToggle, fromScale: 0.5);
@@ -526,7 +527,57 @@ namespace CoinTrace.WPF
         {
             if (sender is not RadioButton { Tag: string id } || !_viewById.TryGetValue(id, out var view)) return;
             ResetEasterEgg();
+            if (id != PageCatalog.HomeId && id != PageCatalog.SettingsId) AppSettingsStore.PushRecentPage(id);
             NavigateTo(view);
+        }
+
+        // ================================================================ command palette (Ctrl+K)
+
+        private void ShowCommandPalette()
+        {
+            var actions = new List<PaletteAction>
+            {
+                new("Str_Palette_NewLoan", PackIconKind.CashPlus, () => OpenAndPressNew("BtnLoans")),
+                new("Str_Palette_NewExpense", PackIconKind.CartPlus, () => OpenAndPressNew("BtnExpenses")),
+                new("Str_Palette_NewIncome", PackIconKind.CashPlus, () => OpenAndPressNew("BtnIncome")),
+                new("Str_Palette_BackupNow", PackIconKind.BackupRestore, BackupNowFromPalette),
+                new("Str_Palette_ToggleTheme", PackIconKind.ThemeLightDark, () => BtnThemeToggle_Click(this, new RoutedEventArgs())),
+            };
+            if (PinService.Instance.HasPin)
+                actions.Add(new("Str_Palette_LockApp", PackIconKind.LockOutline, Lock));
+
+            CommandPalette.Show(OpenPage, actions, OpenBorrowerByName);
+        }
+
+        /// <summary>Opens a page and presses its "New ..." button once the page is on screen.</summary>
+        private void OpenAndPressNew(string pageId)
+        {
+            OpenPage(pageId);
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => NewOnThisPage()));
+        }
+
+        /// <summary>Opens Borrowers with the search box filled in, so the borrower is the only row left.</summary>
+        private void OpenBorrowerByName(string name)
+        {
+            OpenPage("BtnBorrower");
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() =>
+            {
+                if (FocusSearchOnThisPage() && MainContentArea.Content is FrameworkElement page && page.FindName("TxtSearch") is TextBox box)
+                    box.Text = name;
+            }));
+        }
+
+        private void BackupNowFromPalette()
+        {
+            try
+            {
+                BackupService.Instance.CreateBackup(BackupService.BackupKind.Manual);
+                AppDialog.Show(this, Loc.Get("Str_Palette_BackupDone"), Loc.Get("Str_Palette_BackupNow"), MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                AppDialog.Show(this, Loc.Format("Str_Settings_BackupFailed", ex.Message), Loc.Get("Str_Palette_BackupNow"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         /// <summary>Opens a page by id from anywhere (Home tiles, Ctrl+K, links between pages).</summary>

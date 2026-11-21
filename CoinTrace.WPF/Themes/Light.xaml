@@ -47,7 +47,7 @@
         inputs nearly vanished on cards. Now ~2.5:1 - clearly an input,
         still soft. Hover/focus switch to AccentColor anyway.
     -->
-    <SolidColorBrush x:Key="InputBorder" Color="#9AA5B6" />
+    <SolidColorBrush x:Key="InputBorder" Color="#7F8CA6" />
     <SolidColorBrush x:Key="InputText" Color="#161E2C" />
 
     <!--
@@ -196,6 +196,17 @@
     <SolidColorBrush x:Key="DangerFill" Color="#DC2626" />
 
     <!--  Scrollbar thumb - CardBorder was only 1.25:1 and nearly invisible  -->
+    <!--  Opaque surface for dropdown lists, menus and tooltips: they float over page text, so they must not be see-through  -->
+    <SolidColorBrush x:Key="PopupBg" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PopupBorder" Color="#CBD3E2" />
+    <!--  Page dialogs (DialogCard): the same dark surface as the sidebar, but opaque in Glass so text on it stays readable  -->
+    <LinearGradientBrush x:Key="DialogBg" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#2B3A4F" />
+        <GradientStop Offset="1" Color="#1E2A3B" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="OutlineButtonBg" Color="#EAF0FC" />
+    <SolidColorBrush x:Key="OutlineButtonFg" Color="#1F3F9E" />
+    <SolidColorBrush x:Key="OutlineButtonBorder" Color="#3D6FE0" />
     <SolidColorBrush x:Key="ScrollThumb" Color="#B4BCC9" />
     <SolidColorBrush x:Key="ScrollThumbHover" Color="#8C97A8" />
 
@@ -260,7 +271,7 @@
     <SolidColorBrush x:Key="GlassHostBase" Color="#F4F7FC" />
     <SolidColorBrush x:Key="InsetBg" Color="#140F2A5E" />
     <!--  Text boxes / combo boxes: an opaque inset fill that stays readable on a card AND on the dark sidebar  -->
-    <SolidColorBrush x:Key="InputInsetBg" Color="#EDF1F9" />
+    <SolidColorBrush x:Key="InputInsetBg" Color="#E1E8F5" />
     <SolidColorBrush x:Key="GlassHoverBg" Color="#1F3D6FE0" />
     <SolidColorBrush x:Key="StripeBg" Color="#0A1E3A8A" />
     <!--  Dark veil for nested dialogs and photo overlays (the page-level veil is GlassScrim)  -->

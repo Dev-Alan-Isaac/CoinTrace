@@ -101,10 +101,7 @@ namespace CoinTrace.WPF.View
                 return;
             }
 
-            var open = AppDialog.Show(owner, Loc.Format("Str_Export_SavedTo0Open", path), Loc.Get("Str_Export_Export"),
-                MessageBoxButton.YesNo, MessageBoxImage.Information);
-            if (open == MessageBoxResult.Yes)
-                OpenWithShell(path, owner);
+            AppDialog.ShowSaved(owner, Loc.Get("Str_Export_Export"), path);
         }
 
         /// <summary>
@@ -145,9 +142,7 @@ namespace CoinTrace.WPF.View
                 return false;
             }
 
-            if (AppDialog.Show(owner, Loc.Format("Str_Export_SavedTo0Open", dialog.FileName), document.Title,
-                    MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
-                OpenWithShell(dialog.FileName, owner);
+            AppDialog.ShowSaved(owner, document.Title, dialog.FileName);
             return true;
         }
 

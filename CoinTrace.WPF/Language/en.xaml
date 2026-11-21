@@ -2647,6 +2647,36 @@
     <system:String x:Key="Str_Home_HeroTag" xml:space="preserve">Your money, at a glance.</system:String>
     <system:String x:Key="Str_Lock_ForgotPin" xml:space="preserve">Forgot your PIN?</system:String>
 <system:String x:Key="Str_Msg_Yes" xml:space="preserve">Yes</system:String>    <system:String x:Key="Str_Msg_No" xml:space="preserve">No</system:String>    <system:String x:Key="Str_Msg_Ok" xml:space="preserve">OK</system:String>    <system:String x:Key="Str_Msg_CopyHint" xml:space="preserve">Ctrl+C copies this message</system:String>
+    <system:String x:Key="Str_Home_ComingUp" xml:space="preserve">Coming up</system:String>
+    <system:String x:Key="Str_Home_ComingUpNone" xml:space="preserve">Nothing is overdue or due in the next two weeks.</system:String>
+    <system:String x:Key="Str_Home_RecordPayment" xml:space="preserve">Record payment</system:String>
+    <system:String x:Key="Str_Home_MarkPaid" xml:space="preserve">Mark paid</system:String>
+    <system:String x:Key="Str_Home_ConfirmPay" xml:space="preserve">Record a payment of {0} today for "{1}"?</system:String>
+    <system:String x:Key="Str_Home_ConfirmPaid" xml:space="preserve">Mark "{0}" ({1}) as paid today?</system:String>
+    <system:String x:Key="Str_Home_ActionFailed" xml:space="preserve">That could not be saved: {0}</system:String>
+    <system:String x:Key="Str_Home_Pinned" xml:space="preserve">Pinned</system:String>
+    <system:String x:Key="Str_Home_Recent" xml:space="preserve">Recently opened</system:String>
+    <system:String x:Key="Str_Home_Pin" xml:space="preserve">Pin to Home</system:String>
+    <system:String x:Key="Str_Home_Unpin" xml:space="preserve">Unpin from Home</system:String>
+    <system:String x:Key="Str_Palette_Placeholder" xml:space="preserve">Type a page, an action or a borrower...</system:String>
+    <system:String x:Key="Str_Palette_Pages" xml:space="preserve">Pages</system:String>
+    <system:String x:Key="Str_Palette_Actions" xml:space="preserve">Actions</system:String>
+    <system:String x:Key="Str_Palette_Borrowers" xml:space="preserve">Borrowers</system:String>
+    <system:String x:Key="Str_Palette_None" xml:space="preserve">Nothing matches.</system:String>
+    <system:String x:Key="Str_Palette_Hint" xml:space="preserve">Up / Down to move, Enter to open, Esc to close</system:String>
+    <system:String x:Key="Str_Palette_NewLoan" xml:space="preserve">New loan</system:String>
+    <system:String x:Key="Str_Palette_NewExpense" xml:space="preserve">New expense</system:String>
+    <system:String x:Key="Str_Palette_NewIncome" xml:space="preserve">New income</system:String>
+    <system:String x:Key="Str_Palette_BackupNow" xml:space="preserve">Back up now</system:String>
+    <system:String x:Key="Str_Palette_ToggleTheme" xml:space="preserve">Change theme (Light, Dark, Glass)</system:String>
+    <system:String x:Key="Str_Palette_LockApp" xml:space="preserve">Lock the app</system:String>
+    <system:String x:Key="Str_Palette_BackupDone" xml:space="preserve">Backup saved.</system:String>
+    <system:String x:Key="Str_Settings_ThemeGlass" xml:space="preserve">Glass</system:String>
+    <system:String x:Key="Str_Settings_ThemeGlassTip" xml:space="preserve">See-through: the app is semi-transparent and blurs the desktop behind it (Windows 10 or 11).</system:String>
+    <system:String x:Key="Str_Saved_Title" xml:space="preserve">Saved</system:String>
+    <system:String x:Key="Str_Saved_Open" xml:space="preserve">Open file</system:String>
+    <system:String x:Key="Str_Saved_Show" xml:space="preserve">Show in folder</system:String>
+    <system:String x:Key="Str_Undo_Removed" xml:space="preserve">Removed "{0}".</system:String>
     <system:String x:Key="Str_LendReport_NobodyOwes" xml:space="preserve">Nobody owes you anything right now.</system:String>
     <system:String x:Key="Str_PersonalReport_NothingPaid" xml:space="preserve">Nothing paid in this period yet.</system:String>
     <system:String x:Key="Str_Home_SearchTip" xml:space="preserve">Search pages by name or description</system:String>

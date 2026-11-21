@@ -231,7 +231,8 @@ namespace CoinTrace.WPF.View
             var theme = AppSettingsStore.Theme;
             RbThemeLight.IsChecked = theme == AppSettingsStore.ThemeLight;
             RbThemeDark.IsChecked = theme == AppSettingsStore.ThemeDark;
-            RbThemeSystem.IsChecked = theme != AppSettingsStore.ThemeLight && theme != AppSettingsStore.ThemeDark;
+            RbThemeGlass.IsChecked = theme == AppSettingsStore.ThemeGlass;
+            RbThemeSystem.IsChecked = theme != AppSettingsStore.ThemeLight && theme != AppSettingsStore.ThemeDark && theme != AppSettingsStore.ThemeGlass;
             _loading = false;
         }
 
@@ -241,6 +242,7 @@ namespace CoinTrace.WPF.View
 
             string theme = sender == RbThemeLight ? AppSettingsStore.ThemeLight
                          : sender == RbThemeDark ? AppSettingsStore.ThemeDark
+                         : sender == RbThemeGlass ? AppSettingsStore.ThemeGlass
                          : AppSettingsStore.ThemeSystem;
             if (theme == AppSettingsStore.Theme) return;
 

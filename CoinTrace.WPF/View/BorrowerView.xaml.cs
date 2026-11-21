@@ -482,9 +482,10 @@ namespace CoinTrace.WPF.View
                 return;
             }
 
+            var removed = _pendingDelete;
             try
             {
-                _manager.Delete(_pendingDelete);
+                _manager.Delete(removed);
             }
             catch (Exception ex)
             {
@@ -495,6 +496,14 @@ namespace CoinTrace.WPF.View
 
             CloseOverlay();
             UpdateSelectionState();
+
+            // A borrower can only be removed when it has no loans, so putting it back is just adding the record again (new id).
+            UndoService.Offer(Loc.Format("Str_Undo_Deleted", removed.Name), () =>
+            {
+                try { _manager.Add(removed.Clone()); }
+                catch (Exception ex) { AppDialog.Show(Window.GetWindow(this), T("CouldntRemove", ex.Message), T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning); }
+                UpdateSelectionState();
+            });
         }
 
         // ================================================================ row menu

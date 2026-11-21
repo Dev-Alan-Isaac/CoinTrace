@@ -37,8 +37,9 @@ namespace Smart_Tools.WPF.Views
             EllipsePhoto.Visibility = hasPhoto ? Visibility.Visible : Visibility.Collapsed;
             IconFallback.Visibility = hasPhoto ? Visibility.Collapsed : Visibility.Visible;
 
-            bool hasBackground = TryLoadImage(BackgroundImagePath, bitmap => ImgBackground.Source = bitmap);
-            ImgBackground.Visibility = hasBackground ? Visibility.Visible : Visibility.Collapsed;
+            bool hasBackground = TryLoadImage(BackgroundImagePath, bitmap =>
+                BackdropImage.Background = new ImageBrush(bitmap) { Stretch = Stretch.UniformToFill });
+            BackdropImage.Visibility = hasBackground ? Visibility.Visible : Visibility.Collapsed;
             BackgroundOverlay.Visibility = hasBackground ? Visibility.Visible : Visibility.Collapsed;
 
             // Loaded fires every time this view re-enters the visual tree

@@ -440,9 +440,9 @@
                             <UniformGrid
                                 Grid.Row="0"
                                 Grid.Column="1"
-                                MaxWidth="420"
+                                MaxWidth="560"
                                 HorizontalAlignment="Left"
-                                Columns="3">
+                                Columns="4">
                                 <RadioButton
                                     x:Name="RbThemeLight"
                                     Margin="0,0,6,0"
@@ -463,6 +463,18 @@
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="WeatherNight" />
                                         <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Settings_ThemeDark}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RbThemeGlass"
+                                    Margin="3,0"
+                                    Checked="Theme_Checked"
+                                    GroupName="Theme"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Settings_ThemeGlassTip}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Blur" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Settings_ThemeGlass}" />
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton
@@ -1061,10 +1073,11 @@
         <Border
             x:Name="PinCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthConfirm}"
-            HorizontalAlignment="Center"
+            MaxWidth="{StaticResource DialogWidthConfirm}"
+            Margin="24,0"
+            HorizontalAlignment="Stretch"
             VerticalAlignment="Center"
-            Background="{DynamicResource SidebarBg}"
+            Background="{DynamicResource DialogBg}"
             BorderBrush="{DynamicResource SidebarBorder}"
             BorderThickness="1"
             CornerRadius="12"
@@ -1166,10 +1179,11 @@
         <Border
             x:Name="ConfirmCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthConfirm}"
-            HorizontalAlignment="Center"
+            MaxWidth="{StaticResource DialogWidthConfirm}"
+            Margin="24,0"
+            HorizontalAlignment="Stretch"
             VerticalAlignment="Center"
-            Background="{DynamicResource SidebarBg}"
+            Background="{DynamicResource DialogBg}"
             BorderBrush="{DynamicResource SidebarBorder}"
             BorderThickness="1"
             CornerRadius="12"

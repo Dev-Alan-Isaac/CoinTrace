@@ -19,7 +19,7 @@ Adapted from Smart Tools (`Smart-Finder/Smart Tools.WPF/Themes/ui-style-guide.md
 - No hex colours in views; no English literals in XAML (`Str_` keys in both language files).
 
 ## Layout
-- Sizes come from tokens in `Controls.xaml`, never literals: `PageActionsMargin` (16,8,16,12), `PageContentMargin` (16,0,16,16), `SidebarWidth` (300), dialog cards `DialogWidthConfirm` (420, yes/no), `DialogWidthForm` (520, editors), `DialogWidthWide` (600).
+- Sizes come from tokens in `Controls.xaml`, never literals: `PageActionsMargin` (16,8,16,12), `PageContentMargin` (16,0,16,16), `SidebarWidth` (300), dialog cards `DialogWidthConfirm` (500, yes/no), `DialogWidthForm` (740, editors), `DialogWidthWide` (940); these are MaxWidth values: a dialog card is `HorizontalAlignment="Stretch"` with `MaxWidth` + `Margin="24,.."` so it fills a narrow window and stops at the token on a wide one.
 - The find-sidebar toggle (`BtnToggleFind`, icon `TuneVariant`) uses `SidebarToggleButtonStyle`: fixed 40x40, no local Width/Height.
 - Actions card on top, list card below, options sidebar (`SidebarWidth`, `SidebarPanelStyle` > `SidebarGroupCardStyle` > `SidebarGroupHeader`) on the right, toggled by the `TuneVariant` button.
 - Content cards = `CardStyle` + `CardHeader`. Empty state = `EmptyStateBadge` + bold line + muted hint + action (different text for "no data" and "no match").
@@ -89,3 +89,17 @@ Adapted from Smart Tools (`Smart-Finder/Smart Tools.WPF/Themes/ui-style-guide.md
 - **Undo after delete**: a page calls `UndoService.Offer(message, restoreAction)` after a successful delete; `MainWindow` shows the bar for 8 s. Restoring re-adds through the manager, so the record gets a new id. Done for Expenses, Income and Deposits; Borrowers/Loans/Savings/Debts/Accounts delete with side effects and are not covered yet.
 - **Ctrl+N / Ctrl+F** work on every page through `FindName` (the "new" buttons are listed in `MainWindow.NewButtonNames`; search is the control named `TxtSearch`, opening the Find sidebar first if hidden). Esc and Enter in dialogs were already handled per page.
 - **Remembered layout**: Find sidebar open/closed per page, folded sidebar sections, and the Loans tab (`AppSettingsStore`). Filters are deliberately not remembered, so a forgotten filter can't hide records.
+
+## Glass theme (third theme, 2026-11-20)
+- `Themes/Glass.xaml` has the same keys as Light/Dark but translucent surfaces (cards 15-30 % white, sidebar and inputs dark glass). `ThemeManager` swaps it like the others (`AppSettingsStore.ThemeGlass`, Settings > Appearance, the sidebar button cycles Light > Dark > Glass).
+- The window itself is made see-through by `Themes/GlassWindow.cs` (`GlassWindow.Apply(window, on)`): Windows 11 system backdrop (acrylic) or the Windows 10 accent policy; with no support the theme still works over a plain dark window. `MainWindow` calls it on `SourceInitialized` and on every theme change. Smart Tools has a copy (`Modules/GlassWindow.cs`) plus `FixSecondaryWindows`, which gives dialog windows an opaque dark background while Glass is on.
+- A new theme token must be added to **all three** theme files. Never paint an opaque `ContentBg` on a page root (it hides the blur).
+
+## Quality of life added 2026-11-20
+- **Ctrl+K command palette** (`View/CommandPalette.cs`): pages, actions (New loan / expense / income, Back up now, change theme, Lock) and borrowers by name; empty box lists pinned + recent pages. `MainWindow.ShowCommandPalette` builds the action list.
+- **Home**: "Coming up" (`UpcomingBuilder` in `Controllers/HomeOverview.cs`: overdue or due within 14 days, with Record payment / Mark paid after a confirmation), Pinned and Recently opened pages (`AppSettingsStore.FavoritePages/RecentPages`; right-click a tile to pin).
+- **Remembered sort**: `Themes/SortMemory.cs`, switched on for every named DataGrid by the implicit style; stored in settings.json as `GridSorts`. Filters are not remembered on purpose.
+- **Saved-file modal**: `AppDialog.ShowSaved(owner, title, path)` (Open file / Show in folder / Close) after exports.
+- **Undo** now also covers Borrowers, Loans (with payments and collateral; collateral photos are only deleted when the undo offer ends), Savings goals/entries, Debts/entries, Accounts and account movements. IDs are new after an undo.
+- Pages that do not merge `DialogStyles.xaml` keep a local copy of `AmountHeader`: change all copies together.
+- **Readable fields and popups (2026-11-20):** text boxes / combo boxes use `InputInsetBg` + `InputBorder`, chosen to differ clearly from both a card and the sidebar in every theme. Anything that floats over page text (combo drop-downs, context menus, submenus, tooltips, in-app modals) uses the **opaque** `PopupBg` / `PopupBorder`; page dialog cards use `DialogBg`. Never use `CardBg` / `Glass*` for a floating surface: in Glass they are see-through.

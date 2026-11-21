@@ -209,6 +209,28 @@
                 </Grid>
             </Border>
 
+            <!--  Coming up: what is overdue or due in the next two weeks, with the action on the row  -->
+            <Border
+                Margin="0,0,0,14"
+                Padding="18,16,18,6"
+                Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <ContentControl
+                        Margin="0,0,0,10"
+                        Content="{DynamicResource Str_Home_ComingUp}"
+                        Style="{StaticResource CardHeader}"
+                        Tag="{x:Static materialDesign:PackIconKind.CalendarClock}" />
+                    <StackPanel x:Name="UpcomingPanel" />
+                    <TextBlock
+                        x:Name="TxtUpcomingNone"
+                        Margin="2,2,0,12"
+                        FontSize="12.5"
+                        Foreground="{DynamicResource TextSecondary}"
+                        Text="{DynamicResource Str_Home_ComingUpNone}"
+                        Visibility="Collapsed" />
+                </StackPanel>
+            </Border>
+
             <!--  Overview: what needs attention today. Each tile opens the page it comes from.  -->
             <Border
                 Margin="0,0,0,12"
@@ -324,6 +346,9 @@
                     </WrapPanel>
                 </StackPanel>
             </Border>
+            <!--  Pinned pages and recently opened pages (built in code)  -->
+            <StackPanel x:Name="QuickPanel" />
+
             <!--  One card per section, built in code from PageCatalog  -->
             <StackPanel x:Name="SectionsPanel" />
 

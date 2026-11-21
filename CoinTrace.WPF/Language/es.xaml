@@ -2647,6 +2647,36 @@
     <system:String x:Key="Str_Home_HeroTag" xml:space="preserve">Tu dinero, de un vistazo.</system:String>
     <system:String x:Key="Str_Lock_ForgotPin" xml:space="preserve">¿Olvidaste tu PIN?</system:String>
 <system:String x:Key="Str_Msg_Yes" xml:space="preserve">Sí</system:String>    <system:String x:Key="Str_Msg_No" xml:space="preserve">No</system:String>    <system:String x:Key="Str_Msg_Ok" xml:space="preserve">Aceptar</system:String>    <system:String x:Key="Str_Msg_CopyHint" xml:space="preserve">Ctrl+C copia este mensaje</system:String>
+    <system:String x:Key="Str_Home_ComingUp" xml:space="preserve">Próximamente</system:String>
+    <system:String x:Key="Str_Home_ComingUpNone" xml:space="preserve">Nada vencido ni por vencer en las próximas dos semanas.</system:String>
+    <system:String x:Key="Str_Home_RecordPayment" xml:space="preserve">Registrar pago</system:String>
+    <system:String x:Key="Str_Home_MarkPaid" xml:space="preserve">Marcar pagado</system:String>
+    <system:String x:Key="Str_Home_ConfirmPay" xml:space="preserve">¿Registrar hoy un pago de {0} para "{1}"?</system:String>
+    <system:String x:Key="Str_Home_ConfirmPaid" xml:space="preserve">¿Marcar "{0}" ({1}) como pagado hoy?</system:String>
+    <system:String x:Key="Str_Home_ActionFailed" xml:space="preserve">No se pudo guardar: {0}</system:String>
+    <system:String x:Key="Str_Home_Pinned" xml:space="preserve">Fijadas</system:String>
+    <system:String x:Key="Str_Home_Recent" xml:space="preserve">Abiertas recientemente</system:String>
+    <system:String x:Key="Str_Home_Pin" xml:space="preserve">Fijar en Inicio</system:String>
+    <system:String x:Key="Str_Home_Unpin" xml:space="preserve">Quitar de Inicio</system:String>
+    <system:String x:Key="Str_Palette_Placeholder" xml:space="preserve">Escribe una página, una acción o un prestatario...</system:String>
+    <system:String x:Key="Str_Palette_Pages" xml:space="preserve">Páginas</system:String>
+    <system:String x:Key="Str_Palette_Actions" xml:space="preserve">Acciones</system:String>
+    <system:String x:Key="Str_Palette_Borrowers" xml:space="preserve">Prestatarios</system:String>
+    <system:String x:Key="Str_Palette_None" xml:space="preserve">Nada coincide.</system:String>
+    <system:String x:Key="Str_Palette_Hint" xml:space="preserve">Arriba / Abajo para moverte, Enter para abrir, Esc para cerrar</system:String>
+    <system:String x:Key="Str_Palette_NewLoan" xml:space="preserve">Nuevo préstamo</system:String>
+    <system:String x:Key="Str_Palette_NewExpense" xml:space="preserve">Nuevo gasto</system:String>
+    <system:String x:Key="Str_Palette_NewIncome" xml:space="preserve">Nuevo ingreso</system:String>
+    <system:String x:Key="Str_Palette_BackupNow" xml:space="preserve">Respaldar ahora</system:String>
+    <system:String x:Key="Str_Palette_ToggleTheme" xml:space="preserve">Cambiar tema (Claro, Oscuro, Cristal)</system:String>
+    <system:String x:Key="Str_Palette_LockApp" xml:space="preserve">Bloquear la app</system:String>
+    <system:String x:Key="Str_Palette_BackupDone" xml:space="preserve">Respaldo guardado.</system:String>
+    <system:String x:Key="Str_Settings_ThemeGlass" xml:space="preserve">Cristal</system:String>
+    <system:String x:Key="Str_Settings_ThemeGlassTip" xml:space="preserve">Transparente: la app es semitransparente y difumina el escritorio detrás (Windows 10 u 11).</system:String>
+    <system:String x:Key="Str_Saved_Title" xml:space="preserve">Guardado</system:String>
+    <system:String x:Key="Str_Saved_Open" xml:space="preserve">Abrir archivo</system:String>
+    <system:String x:Key="Str_Saved_Show" xml:space="preserve">Mostrar en la carpeta</system:String>
+    <system:String x:Key="Str_Undo_Removed" xml:space="preserve">Se eliminó "{0}".</system:String>
     <system:String x:Key="Str_LendReport_NobodyOwes" xml:space="preserve">Nadie te debe nada por ahora.</system:String>
     <system:String x:Key="Str_PersonalReport_NothingPaid" xml:space="preserve">Aún no hay pagos en este período.</system:String>
     <system:String x:Key="Str_Home_SearchTip" xml:space="preserve">Busca páginas por nombre o descripción</system:String>

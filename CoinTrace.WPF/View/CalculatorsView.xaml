@@ -330,8 +330,8 @@
         <Border
             x:Name="ProjectCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthForm}"
-            Margin="0,20"
+            MaxWidth="{StaticResource DialogWidthForm}"
+            Margin="24,20"
             Style="{StaticResource DialogCard}"
             Visibility="Collapsed">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -410,8 +410,8 @@
         <Border
             x:Name="DebtCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthForm}"
-            Margin="0,20"
+            MaxWidth="{StaticResource DialogWidthForm}"
+            Margin="24,20"
             Style="{StaticResource DialogCard}"
             Visibility="Collapsed">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -485,8 +485,8 @@
         <Border
             x:Name="GoalCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthForm}"
-            Margin="0,20"
+            MaxWidth="{StaticResource DialogWidthForm}"
+            Margin="24,20"
             Style="{StaticResource DialogCard}"
             Visibility="Collapsed">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">

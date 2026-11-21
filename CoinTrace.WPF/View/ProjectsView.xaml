@@ -464,8 +464,8 @@
         <Border
             x:Name="ProjectEditorCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthForm}"
-            Margin="0,20"
+            MaxWidth="{StaticResource DialogWidthForm}"
+            Margin="24,20"
             Style="{StaticResource DialogCard}"
             Visibility="Collapsed">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -567,8 +567,8 @@
         <Border
             x:Name="LineEditorCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthForm}"
-            Margin="0,20"
+            MaxWidth="{StaticResource DialogWidthForm}"
+            Margin="24,20"
             Style="{StaticResource DialogCard}"
             Visibility="Collapsed">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -653,8 +653,8 @@
         <Border
             x:Name="GoalCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthForm}"
-            Margin="0,20"
+            MaxWidth="{StaticResource DialogWidthForm}"
+            Margin="24,20"
             Style="{StaticResource DialogCard}"
             Visibility="Collapsed">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -725,7 +725,8 @@
         <Border
             x:Name="DeleteConfirmCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthConfirm}"
+            MaxWidth="{StaticResource DialogWidthConfirm}"
+            Margin="24,0"
             Style="{StaticResource DialogCard}"
             Visibility="Collapsed">
             <StackPanel Margin="20">
