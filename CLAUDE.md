@@ -21,6 +21,9 @@ dotnet run --project CoinTrace.WPF/CoinTrace.WPF.csproj
 
 Build the `.csproj` directly rather than the `.slnx` (the installer project can't be built by the CLI).
 
+## Standing rule
+**Never delete or remove the Memorial view (`CoinTrace.WPF/View/MemorialView`) and keep it as it is** (Alan's one personal condition for the project; he changes it himself). The app is free and open source; credits to the NuGet packages must be kept.
+
 ## Pending: public release review
 `PUBLIC_RELEASE_TODO.md` (repo root, written 2026-11-19 from the Smart Tools notes, this project NOT audited yet) lists signing, licenses/privacy, install tests, data-safety and shared-code items to fix in a later session. Read it first when Alan asks about releasing or hardening the app.
 

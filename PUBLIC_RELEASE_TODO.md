@@ -12,6 +12,8 @@ Goal: make the app safe and credible for non-technical users and for developers 
 ```mermaid
 flowchart LR
   ST_CORE["Smart Tools: CORE (other project)"] --> CORE
+  PROJLIC --> SIGN
+  CI_BUILD --> SIGN
   SIGN --> AV
   SIGN --> UPDATE
   SIGN --> PORTABLE
@@ -32,11 +34,12 @@ flowchart LR
 ```
 
 ## Ready now (nothing blocks these)
-SIGN, LIC, PRIV, PROJLIC, DISC, DATA, SAFEWRITE, RATES, TOAST, MSI_TEST, RUNALL, TESTS, CRASH, SINGLE, UIPASS, MEM, GUIDE, ARM, DATE
+PROJLIC, CI_BUILD, LIC, PRIV, DISC, DATA, SAFEWRITE, RATES, TOAST, MSI_TEST, RUNALL, TESTS, CRASH, SINGLE, UIPASS, MEM, GUIDE, ARM, DATE
 (`CORE` waits for Smart Tools' `CORE` to exist.)
 
 ## 1. Trust and first impression
-- [ ] **SIGN** Code signing of the exe, dlls and installer (unsigned = SmartScreen "unknown publisher"). Options: certificate, Azure Trusted Signing, SignPath. — needs: none
+- [ ] **SIGN** Code signing. DECIDED (Alan, 2026-11-19): free project, apply to **SignPath Foundation** (free for open source, signs from GitHub Actions); check their current terms. Fallback: Microsoft Trusted Signing. — needs: PROJLIC, CI_BUILD
+- [ ] **CI_BUILD** SignPath signs what a GitHub Actions workflow builds; `CoinTrace.Setup` is a `.vdproj` that only Visual Studio can build. Decide: move to WiX (or MSIX) and build + sign in a workflow. Best done once for both apps. — needs: none
 - [ ] **AV** Check the signed build on VirusTotal; prepare a false-positive note. — needs: SIGN
 - [ ] **MSI_TEST** Real install, upgrade and uninstall test of the installer (`CoinTrace.Setup`, needs administrator). — needs: none
 
@@ -50,7 +53,7 @@ SIGN, LIC, PRIV, PROJLIC, DISC, DATA, SAFEWRITE, RATES, TOAST, MSI_TEST, RUNALL,
 ## 3. Legal and privacy
 - [ ] **LIC** Third-party licenses file for every package and data source used. — needs: none
 - [ ] **PRIV** Privacy page listing every network call and what is sent (no personal data; no telemetry unless opt-in). — needs: none
-- [ ] **PROJLIC** Project license decision and disclaimer. — needs: none
+- [ ] **PROJLIC** License. Same wishes as Smart Tools: free, modifiable, credits kept, Memorial view must stay. Recommended **Apache-2.0** + NOTICE with the memorial dedication as a request (a binding "keep the memorial" clause makes it non-OSI, which SignPath refuses). Add a disclaimer. — needs: none
 
 ## 4. Distribution and updates
 - [ ] **PORTABLE** Portable zip or winget/Scoop/Chocolatey for developers. — needs: SIGN
