@@ -95,7 +95,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(T("LoadFailed", ex.Message), T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppDialog.Show(T("LoadFailed", ex.Message), T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
 
             _savings.Goals.CollectionChanged -= Data_CollectionChanged;
@@ -796,6 +796,14 @@ namespace CoinTrace.WPF.View
         {
             var goalToKeepSelected = _pendingDeleteEntry?.Goal;
 
+            // What is needed to put it back (copies, taken before the delete).
+            var goalBackup = _pendingDeleteGoal?.Clone();
+            var goalEntries = _pendingDeleteGoal == null
+                ? null
+                : _savings.Entries.Where(en => en.GoalId == _pendingDeleteGoal.Id).Select(en => en.Clone()).OrderBy(en => en.Date).ThenBy(en => en.Id).ToList();
+            var entryBackup = _pendingDeleteEntry?.Clone();
+            string removedName = _pendingDeleteGoal?.Name ?? _pendingDeleteEntry?.Goal?.Name ?? string.Empty;
+
             try
             {
                 if (_pendingDeleteGoal != null)
@@ -813,6 +821,35 @@ namespace CoinTrace.WPF.View
             CloseOverlay();
             RefreshAll();
             SelectGoal(goalToKeepSelected);
+
+            // Undo: a deleted goal comes back as a new goal with all its entries; a deleted entry is added again to its goal.
+            UndoService.Offer(Loc.Format("Str_Undo_Deleted", removedName), () =>
+            {
+                SavingsGoal restoredGoal = null;
+                try
+                {
+                    if (goalBackup != null)
+                    {
+                        restoredGoal = _savings.AddGoal(goalBackup);
+                        foreach (var entry in goalEntries)
+                        {
+                            entry.GoalId = restoredGoal.Id;
+                            _savings.AddEntry(entry);
+                        }
+                    }
+                    else if (entryBackup != null)
+                    {
+                        _savings.AddEntry(entryBackup);
+                        restoredGoal = _savings.Goals.FirstOrDefault(g => g.Id == entryBackup.GoalId);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    AppDialog.Show(Window.GetWindow(this), T("CouldntRemove", ex.Message), T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+                RefreshAll();
+                SelectGoal(restoredGoal);
+            });
         }
 
         // ================================================================ export

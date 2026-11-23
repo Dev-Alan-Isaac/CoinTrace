@@ -79,7 +79,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                AppDialog.Show(
                     T("LoadFailedBorrowers", _manager.FilePath, ex.Message),
                     T("Title"),
                     MessageBoxButton.OK,
@@ -92,7 +92,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                AppDialog.Show(
                     T("LoadFailedLoans", _loans.FilePath, ex.Message),
                     T("Title"),
                     MessageBoxButton.OK,
@@ -127,7 +127,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Window.GetWindow(this), T("StatementFailed", ex.Message), T("Statement"),
+                AppDialog.Show(Window.GetWindow(this), T("StatementFailed", ex.Message), T("Statement"),
                     MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
@@ -482,9 +482,10 @@ namespace CoinTrace.WPF.View
                 return;
             }
 
+            var removed = _pendingDelete;
             try
             {
-                _manager.Delete(_pendingDelete);
+                _manager.Delete(removed);
             }
             catch (Exception ex)
             {
@@ -495,6 +496,14 @@ namespace CoinTrace.WPF.View
 
             CloseOverlay();
             UpdateSelectionState();
+
+            // A borrower can only be removed when it has no loans, so putting it back is just adding the record again (new id).
+            UndoService.Offer(Loc.Format("Str_Undo_Deleted", removed.Name), () =>
+            {
+                try { _manager.Add(removed.Clone()); }
+                catch (Exception ex) { AppDialog.Show(Window.GetWindow(this), T("CouldntRemove", ex.Message), T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning); }
+                UpdateSelectionState();
+            });
         }
 
         // ================================================================ row menu
@@ -535,7 +544,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Window.GetWindow(this), T("StatusChangeFailed", ex.Message), T("Title"),
+                AppDialog.Show(Window.GetWindow(this), T("StatusChangeFailed", ex.Message), T("Title"),
                     MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }

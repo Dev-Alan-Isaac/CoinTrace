@@ -159,8 +159,8 @@ namespace CoinTrace.WPF.View
 
             // ---- legend (2 series -> always shown)
             var legend = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 0, 10) };
-            legend.Children.Add(LegendItem(SeriesAName, ReportColors.SeriesA));
-            legend.Children.Add(LegendItem(SeriesBName, ReportColors.SeriesB));
+            legend.Children.Add(LegendItem(SeriesAName, "ChartSeries1"));
+            legend.Children.Add(LegendItem(SeriesBName, "ChartSeries3"));
             Grid.SetColumn(legend, 1);
             root.Children.Add(legend);
 
@@ -205,8 +205,6 @@ namespace CoinTrace.WPF.View
 
             // ---- bars: one column per month, two bars side by side
             var bars = new UniformGrid { Rows = 1, Columns = Math.Max(1, points.Count) };
-            var brushA = ReportColors.Brush(ReportColors.SeriesA);
-            var brushB = ReportColors.Brush(ReportColors.SeriesB);
 
             foreach (var p in points)
             {
@@ -216,8 +214,8 @@ namespace CoinTrace.WPF.View
                 cell.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2) });   // 2px gap between the pair
                 cell.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-                var barA = Bar(p.A, top, brushA);
-                var barB = Bar(p.B, top, brushB);
+                var barA = Bar(p.A, top, "ChartSeries1");
+                var barB = Bar(p.B, top, "ChartSeries3");
                 Grid.SetColumn(barB, 2);
                 cell.Children.Add(barA);
                 cell.Children.Add(barB);
@@ -261,7 +259,7 @@ namespace CoinTrace.WPF.View
         }
 
         /// <summary>A bar filling value/top of the height: rows (1-p)* over p* - no pixel math needed.</summary>
-        private static Grid Bar(decimal value, decimal top, Brush brush)
+        private static Grid Bar(decimal value, decimal top, string brushKey)
         {
             double share = top <= 0m ? 0 : (double)Math.Max(0m, Math.Min(1m, value / top));
             var holder = new Grid();
@@ -272,30 +270,32 @@ namespace CoinTrace.WPF.View
             {
                 var bar = new Border
                 {
-                    Background = brush,
-                    CornerRadius = new CornerRadius(4, 4, 0, 0),
+                    // Background set from the theme token below
+                    CornerRadius = new CornerRadius(6, 6, 0, 0),
                     MinHeight = 2,
-                    MaxWidth = 22,
+                    MaxWidth = 26,
                     HorizontalAlignment = HorizontalAlignment.Stretch
                 };
+                bar.SetResourceReference(Border.BackgroundProperty, brushKey);
                 Grid.SetRow(bar, 1);
                 holder.Children.Add(bar);
             }
             return holder;
         }
 
-        private static UIElement LegendItem(string name, string color)
+        private static UIElement LegendItem(string name, string brushKey)
         {
             var panel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(14, 0, 0, 0) };
-            panel.Children.Add(new Border
+            var swatch = new Border
             {
                 Width = 10,
                 Height = 10,
-                CornerRadius = new CornerRadius(2),
-                Background = ReportColors.Brush(color),
+                CornerRadius = new CornerRadius(3),
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(0, 0, 6, 0)
-            });
+            };
+            swatch.SetResourceReference(Border.BackgroundProperty, brushKey);
+            panel.Children.Add(swatch);
             var text = new TextBlock { Text = name, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center };
             text.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
             panel.Children.Add(text);
@@ -381,7 +381,8 @@ namespace CoinTrace.WPF.View
                 double pct = Math.Max(0, Math.Min(100, row.Percent));
                 bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(pct, GridUnitType.Star) });
                 bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(100 - pct, GridUnitType.Star) });
-                var track = new Border { CornerRadius = new CornerRadius(3), Background = ReportColors.Brush("#2664748B") };
+                var track = new Border { CornerRadius = new CornerRadius(3), };
+                track.SetResourceReference(Border.BackgroundProperty, "InsetBg");
                 Grid.SetColumnSpan(track, 2);
                 bar.Children.Add(track);
                 if (pct > 0)

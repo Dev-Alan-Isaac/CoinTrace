@@ -240,6 +240,24 @@ namespace CoinTrace.WPF.Services
             foreach (var item in removed) DeletePhotoFile(item.PhotoFile);
         }
 
+        /// <summary>Points every item of one loan at another loan (used when a deleted loan is restored with Undo, which gives it a new id).</summary>
+        public void MoveToLoan(int fromLoanId, int toLoanId)
+        {
+            EnsureLoaded();
+            var moved = Items.Where(c => c.LoanId == fromLoanId).ToList();
+            if (moved.Count == 0) return;
+            foreach (var item in moved) item.LoanId = toLoanId;
+            try
+            {
+                Save();
+            }
+            catch
+            {
+                foreach (var item in moved) item.LoanId = fromLoanId;
+                throw;
+            }
+        }
+
         /// <summary>Marks an item returned (or kept) today - or back to held.</summary>
         public void SetStatus(Collateral item, CollateralStatus status, DateTime? when = null)
         {

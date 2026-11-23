@@ -97,6 +97,7 @@ namespace CoinTrace.WPF.View
             ChartMonthly.SetData(r.Monthly);
             TxtChartSub.Text = Loc.Format("Str_PerReport_ChartSub", (r.Monthly.Sum(m => m.A)).ToMoney(), (r.Monthly.Sum(m => m.B)).ToMoney());
 
+            ListCategories.EmptyText = Loc.Get("Str_PersonalReport_NothingPaid");
             ListCategories.SetData(r.ByCategory);
             TxtCategorySub.Text = r.SpentInPeriod > 0m ? Loc.Format("Str_PerReport_PaidAmount", r.SpentInPeriod.ToMoney()) : Loc.Get("Str_PerReport_PaidInThisPeriod");
 

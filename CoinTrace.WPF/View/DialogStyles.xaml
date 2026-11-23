@@ -180,7 +180,7 @@
         <Setter Property="Background" Value="{DynamicResource SidebarCardBg}" />
         <Setter Property="BorderBrush" Value="{DynamicResource SidebarBorder}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="12" />
     </Style>
     <Style x:Key="StatLabel" TargetType="TextBlock">
         <Setter Property="FontSize" Value="10.5" />
@@ -199,19 +199,11 @@
     <Style x:Key="DialogCard" TargetType="Border">
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
-    <Setter Property="Background" Value="{DynamicResource SidebarBg}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource SidebarBorder}" />
+    <Setter Property="Background" Value="{DynamicResource DialogBg}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GlassEdgeBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="12" />
-    <Setter Property="Effect">
-        <Setter.Value>
-            <DropShadowEffect
-                BlurRadius="36"
-                Opacity="0.45"
-                ShadowDepth="10"
-                Color="Black" />
-        </Setter.Value>
-    </Setter>
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="Effect" Value="{DynamicResource DepthShadowLg}" />
     </Style>
 
     <Style x:Key="DialogTitle" TargetType="TextBlock">
@@ -262,6 +254,9 @@
     <Style x:Key="AmountHeader" TargetType="TextBlock">
         <Setter Property="HorizontalAlignment" Value="Right" />
         <Setter Property="Margin" Value="0,0,8,0" />
+        <!--  A title wider than its column ends in an ellipsis (full text in the tooltip) instead of being cut from the left  -->
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
     </Style>
     <Style x:Key="CellText" TargetType="TextBlock">
         <Setter Property="VerticalAlignment" Value="Center" />

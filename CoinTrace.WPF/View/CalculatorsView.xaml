@@ -15,7 +15,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Grid Background="{DynamicResource ContentBg}">
+    <Grid Background="Transparent">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -124,7 +124,7 @@
         <!--  ================= CONTENT =================  -->
         <Grid Grid.Row="1" Margin="{StaticResource PageContentMargin}">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="270" />
+                <ColumnDefinition Width="{StaticResource SidebarColumnWidth}" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
@@ -166,7 +166,7 @@
                                                     </Trigger>
                                                     <Trigger Property="IsSelected" Value="True">
                                                         <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
-                                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
+                                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SidebarInfoBg}" />
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -254,9 +254,9 @@
                         <StackPanel>
                             <TextBlock Margin="0,0,0,8" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_CalcUi_Result}" />
                             <UniformGrid x:Name="PanelMain" Columns="2" />
-                            <Border x:Name="BorderWarning" Margin="0,10,0,0" Padding="10,8" Background="#1FF59E0B" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="8" Visibility="Collapsed">
+                            <Border x:Name="BorderWarning" Margin="0,10,0,0" Padding="10,8" Background="{DynamicResource StatusWarningBg}" BorderBrush="{DynamicResource StatusWarningFg}" BorderThickness="1" CornerRadius="8" Visibility="Collapsed">
                                 <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Top" Foreground="#F59E0B" Kind="AlertOutline" />
+                                    <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Top" Foreground="{DynamicResource StatusWarningFg}" Kind="AlertOutline" />
                                     <TextBlock x:Name="TxtWarning" MaxWidth="520" FontSize="12" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
@@ -330,8 +330,8 @@
         <Border
             x:Name="ProjectCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthForm}"
-            Margin="0,20"
+            MaxWidth="{StaticResource DialogWidthForm}"
+            Margin="24,20"
             Style="{StaticResource DialogCard}"
             Visibility="Collapsed">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -410,8 +410,8 @@
         <Border
             x:Name="DebtCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthForm}"
-            Margin="0,20"
+            MaxWidth="{StaticResource DialogWidthForm}"
+            Margin="24,20"
             Style="{StaticResource DialogCard}"
             Visibility="Collapsed">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -485,8 +485,8 @@
         <Border
             x:Name="GoalCard"
             Grid.RowSpan="2"
-            Width="{StaticResource DialogWidthForm}"
-            Margin="0,20"
+            MaxWidth="{StaticResource DialogWidthForm}"
+            Margin="24,20"
             Style="{StaticResource DialogCard}"
             Visibility="Collapsed">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">

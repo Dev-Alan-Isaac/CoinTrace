@@ -28,9 +28,159 @@ namespace CoinTrace.WPF.View
             BuildSections();
             Loaded += (_, _) =>
             {
+                RefreshHero();
+                RefreshUpcoming();
                 RefreshOverview();
+                RefreshQuick();
                 RefreshBackupNudge();
             };
+        }
+
+        // ================================================================ Coming up
+
+        /// <summary>Rebuilds the "Coming up" rows (overdue and due within two weeks) with their one-click action.</summary>
+        private void RefreshUpcoming()
+        {
+            UpcomingPanel.Children.Clear();
+            var items = UpcomingBuilder.Build(6);
+            TxtUpcomingNone.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var item in items) UpcomingPanel.Children.Add(BuildUpcomingRow(item));
+        }
+
+        private FrameworkElement BuildUpcomingRow(UpcomingItem item)
+        {
+            var row = new Grid { Margin = new Thickness(0, 0, 0, 8), Background = System.Windows.Media.Brushes.Transparent, Cursor = Cursors.Hand };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.MouseLeftButtonUp += (_, e) => { if (!e.Handled) PageRequested?.Invoke(item.PageId); };
+
+            var badge = new Border { Width = 38, Height = 38, CornerRadius = new CornerRadius(12), Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
+            badge.SetResourceReference(Border.BackgroundProperty, item.IsOverdue ? "StatusErrorBg" : item.IsLoan ? "StatusInfoBg" : "StatusWarningBg");
+            var glyph = new PackIcon { Kind = item.IsLoan ? PackIconKind.CashMultiple : PackIconKind.ReceiptTextOutline, Width = 20, Height = 20, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            glyph.SetResourceReference(Control.ForegroundProperty, item.IsOverdue ? "StatusErrorFg" : item.IsLoan ? "StatusInfoFg" : "StatusWarningFg");
+            badge.Child = glyph;
+            row.Children.Add(badge);
+
+            var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            var title = new TextBlock { Text = item.Title, FontSize = 13.5, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
+            title.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            var sub = new TextBlock { FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis, Text = string.IsNullOrEmpty(item.Subtitle) ? item.When : item.Subtitle + "  ·  " + item.When };
+            sub.SetResourceReference(TextBlock.ForegroundProperty, item.IsOverdue ? "StatusErrorFg" : "TextSecondary");
+            texts.Children.Add(title);
+            texts.Children.Add(sub);
+            Grid.SetColumn(texts, 1);
+            row.Children.Add(texts);
+
+            var amount = new TextBlock { Text = item.Amount.ToMoney(), FontFamily = new System.Windows.Media.FontFamily("Consolas"), FontSize = 14, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 14, 0) };
+            amount.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            Grid.SetColumn(amount, 2);
+            row.Children.Add(amount);
+
+            var action = new Button { Content = Loc.Get(item.IsLoan ? "Str_Home_RecordPayment" : "Str_Home_MarkPaid"), MinWidth = 120, Height = 32 };
+            action.SetResourceReference(StyleProperty, "PrimaryButtonStyle");
+            action.Click += (_, e) => { e.Handled = true; DoUpcomingAction(item); };
+            Grid.SetColumn(action, 3);
+            row.Children.Add(action);
+            return row;
+        }
+
+        /// <summary>Asks first, then records the loan payment / marks the bill paid, and refreshes Home.</summary>
+        private void DoUpcomingAction(UpcomingItem item)
+        {
+            string question = item.IsLoan
+                ? Loc.Format("Str_Home_ConfirmPay", item.Amount.ToMoney(), item.Title)
+                : Loc.Format("Str_Home_ConfirmPaid", item.Title, item.Amount.ToMoney());
+            if (AppDialog.Show(Window.GetWindow(this), question, Loc.Get("Str_Home_ComingUp"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                if (item.IsLoan)
+                    DepositManager.Instance.Add(new Models.Deposit { LoanId = item.Loan.Id, Amount = item.Amount, Date = DateTime.Today, Note = string.Empty });
+                else
+                    ExpenseManager.Instance.MarkPaid(item.Expense, DateTime.Today);
+            }
+            catch (Exception ex)
+            {
+                AppDialog.Show(Window.GetWindow(this), Loc.Format("Str_Home_ActionFailed", ex.Message), Loc.Get("Str_Home_ComingUp"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            RefreshUpcoming();
+            RefreshOverview();
+        }
+
+        // ================================================================ pinned + recent
+
+        /// <summary>Rebuilds the "Pinned" and "Recently opened" rows (hidden while empty).</summary>
+        private void RefreshQuick()
+        {
+            QuickPanel.Children.Clear();
+            AddQuickCard("Str_Home_Pinned", PackIconKind.PinOutline, AppSettingsStore.FavoritePages);
+            AddQuickCard("Str_Home_Recent", PackIconKind.History, AppSettingsStore.RecentPages.Where(id => !AppSettingsStore.IsFavoritePage(id)).Take(5).ToList());
+        }
+
+        private void AddQuickCard(string titleKey, PackIconKind icon, IReadOnlyList<string> ids)
+        {
+            var pages = ids.Select(id => PageCatalog.All.FirstOrDefault(p => p.Id == id)).Where(p => p != null).ToList();
+            if (pages.Count == 0) return;
+
+            var wrap = new WrapPanel();
+            foreach (var page in pages) wrap.Children.Add(BuildChip(page!));
+
+            var header = new ContentControl { Style = (Style)FindResource("CardHeader"), Tag = icon, Margin = new Thickness(0, 0, 0, 10) };
+            header.SetResourceReference(ContentControl.ContentProperty, titleKey);
+            var stack = new StackPanel();
+            stack.Children.Add(header);
+            stack.Children.Add(wrap);
+            QuickPanel.Children.Add(new Border { Style = (Style)FindResource("CardStyle"), Margin = new Thickness(0, 0, 0, 14), Padding = new Thickness(18, 16, 4, 4), Child = stack });
+        }
+
+        private Button BuildChip(PageInfo page)
+        {
+            var icon = new PackIcon { Kind = page.Icon, Width = 18, Height = 18, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+            icon.SetResourceReference(Control.ForegroundProperty, "AccentColor");
+            var name = new TextBlock { FontSize = 13, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
+            name.SetResourceReference(TextBlock.TextProperty, page.NameKey);
+            name.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            var content = new StackPanel { Orientation = Orientation.Horizontal };
+            content.Children.Add(icon);
+            content.Children.Add(name);
+
+            var chip = new Button { Style = (Style)FindResource("HomeTileStyle"), Content = content, Padding = new Thickness(14, 8, 14, 8), Margin = new Thickness(0, 0, 10, 10), HorizontalContentAlignment = HorizontalAlignment.Left };
+            chip.Click += (_, _) => PageRequested?.Invoke(page.Id);
+            AttachPinMenu(chip, page);
+            return chip;
+        }
+
+        /// <summary>Right-click on a tile or chip: pin it to Home / unpin it. Built here (not in a style) because a menu with handlers inside a style setter breaks the page's XAML.</summary>
+        private void AttachPinMenu(FrameworkElement element, PageInfo page)
+        {
+            element.ContextMenuOpening += (_, _) =>
+            {
+                var menu = new ContextMenu();
+                bool pinned = AppSettingsStore.IsFavoritePage(page.Id);
+                var item = new MenuItem { Header = Loc.Get(pinned ? "Str_Home_Unpin" : "Str_Home_Pin"), Icon = new PackIcon { Kind = pinned ? PackIconKind.PinOffOutline : PackIconKind.PinOutline } };
+                item.Click += (_, _) =>
+                {
+                    AppSettingsStore.ToggleFavoritePage(page.Id);
+                    AppSettingsStore.Save();
+                    RefreshQuick();
+                };
+                menu.Items.Add(item);
+                element.ContextMenu = menu;
+            };
+        }
+
+        /// <summary>Greeting by time of day and today's date (read when the page is shown, so a language switch applies).</summary>
+        private void RefreshHero()
+        {
+            var now = DateTime.Now;
+            string key = now.Hour < 12 ? "Str_Home_GreetMorning" : now.Hour < 19 ? "Str_Home_GreetAfternoon" : "Str_Home_GreetEvening";
+            TxtGreeting.Text = Loc.Get(key);
+            TxtToday.Text = now.ToString("D", System.Globalization.CultureInfo.CurrentCulture);
         }
 
         // "Not now" hides the nudge until the app is opened again.
@@ -136,7 +286,7 @@ namespace CoinTrace.WPF.View
                 {
                     Style = (Style)FindResource("CardStyle"),
                     Margin = new Thickness(0, 0, 0, 12),
-                    Padding = new Thickness(16, 14, 4, 4),
+                    Padding = new Thickness(18, 16, 4, 4),
                     Child = stack,
                 };
                 SectionsPanel.Children.Add(card);
@@ -187,11 +337,12 @@ namespace CoinTrace.WPF.View
             var button = new Button
             {
                 Style = (Style)FindResource("HomeTileStyle"),
-                Width = 290,
-                Height = 72,
+                Width = 300,
+                Height = 76,
                 Content = row,
             };
             button.Click += (_, _) => PageRequested?.Invoke(page.Id);
+            AttachPinMenu(button, page);
             return button;
         }
 

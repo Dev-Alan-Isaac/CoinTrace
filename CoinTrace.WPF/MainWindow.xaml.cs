@@ -163,6 +163,8 @@ namespace CoinTrace.WPF
             ApplyUiScale();
             AppSettingsStore.UiScaleChanged += AppSettingsStore_UiScaleChanged;
 
+            SourceInitialized += (_, _) => ApplyUiScale();   // the monitor is only known once the window handle exists
+            SourceInitialized += (_, _) => GlassWindow.Apply(this, ThemeManager.CurrentTheme == AppSettingsStore.ThemeGlass);
             Closing += MainWindow_Closing;
             Closed += MainWindow_Closed;
             Loaded += MainWindow_Loaded;
@@ -180,6 +182,7 @@ namespace CoinTrace.WPF
             // Ctrl+L locks right away (when a PIN is set).
             PreviewKeyDown += (s, e) =>
             {
+                if (AppModal.IsOpen) return;   // an in-app modal owns the keyboard (Esc / Enter / Tab are handled by the modal)
                 if (e.Key == Key.L && Keyboard.Modifiers == ModifierKeys.Control && !_isLocked && PinService.Instance.HasPin)
                 {
                     Lock();
@@ -187,9 +190,8 @@ namespace CoinTrace.WPF
                 }
                 else if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control && !_isLocked)
                 {
-                    // Ctrl+K: Home with the search box ready.
-                    OpenPage(PageCatalog.HomeId);
-                    _homeView.FocusSearch();
+                    // Ctrl+K: the command palette (pages, actions, borrowers)
+                    ShowCommandPalette();
                     e.Handled = true;
                 }
                 else if (Keyboard.Modifiers == ModifierKeys.Control && (e.Key == Key.OemPlus || e.Key == Key.Add))
@@ -366,18 +368,9 @@ namespace CoinTrace.WPF
 
         private void BtnThemeToggle_Click(object sender, RoutedEventArgs e)
         {
-            // A quick toggle only makes sense as a binary switch - if the
-            // stored preference is "Match System" (or anything else),
-            // treat that the same as "currently light" so the button
-            // always has an unambiguous next state to flip to. The full
-            // Light/Dark/Match System choice still lives in Settings for
-            // anyone who wants that third option back.
-            //
-            // Flips what's actually on screen (ThemeManager.CurrentTheme), so
-            // with "System" the first click always visibly changes something.
-            string newTheme = ThemeManager.CurrentTheme == AppSettingsStore.ThemeDark
-                ? AppSettingsStore.ThemeLight
-                : AppSettingsStore.ThemeDark;
+            // Light -> Dark -> Glass -> Light, from what is actually on screen (so with "Match Windows" the first
+            // click always visibly changes something). The full choice (and "Match Windows") is in Settings.
+            string newTheme = NextTheme(ThemeManager.CurrentTheme);
 
             AppSettingsStore.Theme = newTheme;
             AppSettingsStore.Save();
@@ -386,15 +379,25 @@ namespace CoinTrace.WPF
             UpdateThemeToggleIcon();
         }
 
-        // Theme changed somewhere else (Settings page) - keep the sun/moon in step.
-        private void ThemeManager_ThemeChanged(object? sender, EventArgs e) => UpdateThemeToggleIcon();
+        private static string NextTheme(string current) =>
+            current == AppSettingsStore.ThemeLight ? AppSettingsStore.ThemeDark
+            : current == AppSettingsStore.ThemeDark ? AppSettingsStore.ThemeGlass
+            : AppSettingsStore.ThemeLight;
+
+        // Theme changed (button or Settings page): keep the icon in step and switch the see-through window backdrop on or off.
+        private void ThemeManager_ThemeChanged(object? sender, EventArgs e)
+        {
+            UpdateThemeToggleIcon();
+            GlassWindow.Apply(this, ThemeManager.CurrentTheme == AppSettingsStore.ThemeGlass);
+        }
 
         private void UpdateThemeToggleIcon()
         {
-            // Sun while dark (click for light), moon while light (click for dark).
-            var kind = ThemeManager.CurrentTheme == AppSettingsStore.ThemeDark
-                ? PackIconKind.WeatherSunny
-                : PackIconKind.WeatherNight;
+            // The icon shows what the next click gives: moon (Dark) while light, blur (Glass) while dark, sun (Light) while glass.
+            string next = NextTheme(ThemeManager.CurrentTheme);
+            var kind = next == AppSettingsStore.ThemeDark ? PackIconKind.WeatherNight
+                     : next == AppSettingsStore.ThemeGlass ? PackIconKind.Blur
+                     : PackIconKind.WeatherSunny;
             bool changed = IconThemeToggle.Kind != kind;
             IconThemeToggle.Kind = kind;
             if (changed && IsLoaded) UiMotion.Pop(IconThemeToggle, fromScale: 0.5);
@@ -525,7 +528,57 @@ namespace CoinTrace.WPF
         {
             if (sender is not RadioButton { Tag: string id } || !_viewById.TryGetValue(id, out var view)) return;
             ResetEasterEgg();
+            if (id != PageCatalog.HomeId && id != PageCatalog.SettingsId) AppSettingsStore.PushRecentPage(id);
             NavigateTo(view);
+        }
+
+        // ================================================================ command palette (Ctrl+K)
+
+        private void ShowCommandPalette()
+        {
+            var actions = new List<PaletteAction>
+            {
+                new("Str_Palette_NewLoan", PackIconKind.CashPlus, () => OpenAndPressNew("BtnLoans")),
+                new("Str_Palette_NewExpense", PackIconKind.CartPlus, () => OpenAndPressNew("BtnExpenses")),
+                new("Str_Palette_NewIncome", PackIconKind.CashPlus, () => OpenAndPressNew("BtnIncome")),
+                new("Str_Palette_BackupNow", PackIconKind.BackupRestore, BackupNowFromPalette),
+                new("Str_Palette_ToggleTheme", PackIconKind.ThemeLightDark, () => BtnThemeToggle_Click(this, new RoutedEventArgs())),
+            };
+            if (PinService.Instance.HasPin)
+                actions.Add(new("Str_Palette_LockApp", PackIconKind.LockOutline, Lock));
+
+            CommandPalette.Show(OpenPage, actions, OpenBorrowerByName);
+        }
+
+        /// <summary>Opens a page and presses its "New ..." button once the page is on screen.</summary>
+        private void OpenAndPressNew(string pageId)
+        {
+            OpenPage(pageId);
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => NewOnThisPage()));
+        }
+
+        /// <summary>Opens Borrowers with the search box filled in, so the borrower is the only row left.</summary>
+        private void OpenBorrowerByName(string name)
+        {
+            OpenPage("BtnBorrower");
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() =>
+            {
+                if (FocusSearchOnThisPage() && MainContentArea.Content is FrameworkElement page && page.FindName("TxtSearch") is TextBox box)
+                    box.Text = name;
+            }));
+        }
+
+        private void BackupNowFromPalette()
+        {
+            try
+            {
+                BackupService.Instance.CreateBackup(BackupService.BackupKind.Manual);
+                AppDialog.Show(this, Loc.Get("Str_Palette_BackupDone"), Loc.Get("Str_Palette_BackupNow"), MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                AppDialog.Show(this, Loc.Format("Str_Settings_BackupFailed", ex.Message), Loc.Get("Str_Palette_BackupNow"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         /// <summary>Opens a page by id from anywhere (Home tiles, Ctrl+K, links between pages).</summary>
@@ -621,8 +674,44 @@ namespace CoinTrace.WPF
         /// <summary>Scales the sidebar and the pages (not the title bar). The layout adapts to the new size, so nothing is cut off.</summary>
         private void ApplyUiScale()
         {
-            double scale = AppSettingsStore.UiScalePercent / 100.0;
+            double scale = AppSettingsStore.UiScalePercent / 100.0 * ScreenAutoScale();
             ShellGrid.LayoutTransform = Math.Abs(scale - 1.0) < 0.001 ? Transform.Identity : new ScaleTransform(scale, scale);
+        }
+
+        // Keeps the physical size of the text about the same on every monitor: a 1440p/4K screen left at 100% Windows scaling
+        // would otherwise show the app smaller than a 1080p one. 1080p tall = 1.0; never below 1.0 (Windows' own scaling is respected).
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct NativeRect { public int Left, Top, Right, Bottom; }
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct MonitorInfo { public int Size; public NativeRect Monitor, Work; public int Flags; }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromWindow(IntPtr hwnd, int flags);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+
+        private double ScreenAutoScale()
+        {
+            try
+            {
+                IntPtr hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+                if (hwnd == IntPtr.Zero) return 1.0;
+                var info = new MonitorInfo { Size = System.Runtime.InteropServices.Marshal.SizeOf<MonitorInfo>() };
+                if (!GetMonitorInfo(MonitorFromWindow(hwnd, 2), ref info)) return 1.0;
+                double pixelsHigh = info.Monitor.Bottom - info.Monitor.Top;
+                double dpiScale = VisualTreeHelper.GetDpi(this).DpiScaleY;
+                // Square root: a full pixel-ratio boost (1.33x at 1440p) is too big, because bigger screens are also physically bigger.
+                return Math.Clamp(Math.Sqrt(pixelsHigh / 1080.0 / dpiScale), 1.0, 1.5);
+            }
+            catch (Exception) { return 1.0; }
+        }
+
+        protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+        {
+            base.OnDpiChanged(oldDpi, newDpi);
+            ApplyUiScale();
         }
 
         private static void StepUiScale(int direction)

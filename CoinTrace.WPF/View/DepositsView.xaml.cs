@@ -77,7 +77,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                AppDialog.Show(
                     T("LoadFailed", _deposits.FilePath, ex.Message),
                     T("Title"),
                     MessageBoxButton.OK,
@@ -652,7 +652,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Window.GetWindow(this), T("ReceiptFailed", ex.Message), T("Receipt"),
+                AppDialog.Show(Window.GetWindow(this), T("ReceiptFailed", ex.Message), T("Receipt"),
                     MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }

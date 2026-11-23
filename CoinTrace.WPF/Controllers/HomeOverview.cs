@@ -92,3 +92,65 @@ namespace CoinTrace.WPF.Services
         public static void Offer(string message, Action undo, Action discard = null) => Offered?.Invoke(message, undo, discard);
     }
 }
+namespace CoinTrace.WPF.Services
+{
+    /// <summary>One line of Home's "Coming up" list: a loan instalment or a bill that is overdue or due within two weeks.</summary>
+    public sealed record UpcomingItem(bool IsLoan, string Title, string Subtitle, string When, decimal Amount, bool IsOverdue, DateTime Due, Loan Loan, Expense Expense)
+    {
+        /// <summary>The page that shows this item (a <see cref="PageInfo.Id"/>).</summary>
+        public string PageId => IsLoan ? "BtnLoans" : "BtnExpenses";
+    }
+
+    /// <summary>Builds the "Coming up" list from the managers' data (never saved, never throws).</summary>
+    public static class UpcomingBuilder
+    {
+        public const int HorizonDays = 14;
+
+        public static List<UpcomingItem> Build(int max = 6)
+        {
+            var list = new List<UpcomingItem>();
+            try
+            {
+                DepositManager.Instance.EnsureLoaded();
+                DepositManager.Instance.RefreshIfDayChanged();
+                ExpenseManager.Instance.EnsureLoaded();
+
+                var today = DateTime.Today;
+                var horizon = today.AddDays(HorizonDays);
+
+                foreach (var loan in LoanManager.Instance.Loans.Where(l => !l.IsCompleted && l.Remaining > 0m))
+                {
+                    bool overdue = loan.Status == LoanStatus.Overdue;
+                    var due = loan.NextDueDate?.Date;
+                    if (!overdue && (due == null || due > horizon)) continue;
+
+                    decimal amount = overdue && loan.LateAmount > 0m ? loan.LateAmount : loan.NextAmountDue;
+                    if (amount <= 0m) continue;
+                    list.Add(new UpcomingItem(true, loan.DisplayName, loan.Borrower?.Name ?? string.Empty, loan.DueText, amount, overdue, due ?? today, loan, null));
+                }
+
+                foreach (var bill in ExpenseManager.Instance.Expenses.Where(x => !x.IsPaid && x.DueDate.Date <= horizon))
+                {
+                    bool overdue = bill.DueDate.Date < today;
+                    list.Add(new UpcomingItem(false, bill.Name, Loc.Get("Str_Nav_Expenses"), DueWords(bill.DueDate.Date, today), bill.Amount, overdue, bill.DueDate.Date, null, bill));
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[UpcomingBuilder] {ex.Message}");
+                return new List<UpcomingItem>();
+            }
+
+            return list.OrderByDescending(i => i.IsOverdue).ThenBy(i => i.Due).Take(max).ToList();
+        }
+
+        private static string DueWords(DateTime due, DateTime today)
+        {
+            int days = (due - today).Days;
+            if (days == 0) return Loc.Get("Str_Loan_DueToday");
+            if (days == 1) return Loc.Get("Str_Loan_DueTomorrow");
+            if (days > 1) return Loc.Format("Str_Loan_DueInDays", days);
+            return days == -1 ? Loc.Get("Str_Loan_DueLateOne") : Loc.Format("Str_Loan_DueLateDays", -days);
+        }
+    }
+}

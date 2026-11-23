@@ -62,7 +62,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(owner, Loc.Format("Str_Export_CouldnTPrepareThe", ex.Message), Loc.Get("Str_Export_Export"),
+                AppDialog.Show(owner, Loc.Format("Str_Export_CouldnTPrepareThe", ex.Message), Loc.Get("Str_Export_Export"),
                     MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
@@ -89,22 +89,19 @@ namespace CoinTrace.WPF.View
             catch (IOException ex)
             {
                 // Most often: the old copy is still open in Excel / a PDF viewer.
-                MessageBox.Show(owner,
+                AppDialog.Show(owner,
                     Loc.Format("Str_Export_CouldnTWriteThe", ex.Message),
                     Loc.Get("Str_Export_Export"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(owner, Loc.Format("Str_Export_ExportFailed0", ex.Message), Loc.Get("Str_Export_Export"),
+                AppDialog.Show(owner, Loc.Format("Str_Export_ExportFailed0", ex.Message), Loc.Get("Str_Export_Export"),
                     MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
-            var open = MessageBox.Show(owner, Loc.Format("Str_Export_SavedTo0Open", path), Loc.Get("Str_Export_Export"),
-                MessageBoxButton.YesNo, MessageBoxImage.Information);
-            if (open == MessageBoxResult.Yes)
-                OpenWithShell(path, owner);
+            AppDialog.ShowSaved(owner, Loc.Get("Str_Export_Export"), path);
         }
 
         /// <summary>
@@ -133,21 +130,19 @@ namespace CoinTrace.WPF.View
             }
             catch (IOException ex)
             {
-                MessageBox.Show(owner,
+                AppDialog.Show(owner,
                     Loc.Format("Str_Export_CouldnTWriteThe_9db4", ex.Message),
                     document.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return false;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(owner, Loc.Format("Str_Export_CouldnTMakeThe", ex.Message), document.Title,
+                AppDialog.Show(owner, Loc.Format("Str_Export_CouldnTMakeThe", ex.Message), document.Title,
                     MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             }
 
-            if (MessageBox.Show(owner, Loc.Format("Str_Export_SavedTo0Open", dialog.FileName), document.Title,
-                    MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
-                OpenWithShell(dialog.FileName, owner);
+            AppDialog.ShowSaved(owner, document.Title, dialog.FileName);
             return true;
         }
 
@@ -169,7 +164,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(owner ?? Application.Current?.MainWindow, Loc.Format("Str_Export_CouldnTOpenIt", ex.Message), Loc.Get("Str_Export_CoinTrace"),
+                AppDialog.Show(owner ?? Application.Current?.MainWindow, Loc.Format("Str_Export_CouldnTOpenIt", ex.Message), Loc.Get("Str_Export_CoinTrace"),
                     MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }

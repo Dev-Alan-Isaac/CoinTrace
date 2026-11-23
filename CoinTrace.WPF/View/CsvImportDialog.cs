@@ -32,7 +32,7 @@ namespace CoinTrace.WPF.View
     /// field (guessed from the headers), import. A row that can't be added is skipped with the reason; nothing is
     /// changed in the file and rows already in the app are never overwritten.
     /// </summary>
-    public sealed class CsvImportDialog : Window
+    public sealed class CsvImportDialog : UserControl
     {
         private const string NoColumn = "";
 
@@ -45,26 +45,38 @@ namespace CoinTrace.WPF.View
         private readonly TextBox _result = new();
         private readonly Button _import = new();
 
+        private Action _close = () => { };
+
+        /// <summary>Shows the import as an in-app modal over the main window and returns when it is closed.</summary>
         public static void Show(Window owner, CsvImportSpec spec)
         {
-            var dialog = new CsvImportDialog(spec) { Owner = owner };
-            dialog.ShowDialog();
+            var dialog = new CsvImportDialog(spec);
+            double room = (owner?.ActualHeight ?? 760) - 150;
+            dialog.Height = Math.Max(420, Math.Min(620, room));
+
+            var session = AppModal.Open(AppModal.Card(dialog, width: 900), onEscape: () => dialog._close());
+            if (session != null)
+            {
+                dialog._close = session.Close;
+                session.Wait();
+                return;
+            }
+
+            // The in-app layer is not available (start-up): fall back to a plain window
+            var window = new Window { Width = 640, Height = 720, ShowInTaskbar = false, Owner = owner, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = new Border { Padding = new Thickness(20), Child = dialog } };
+            window.SetResourceReference(Window.TitleProperty, spec.TitleKey);
+            window.SetResourceReference(Window.BackgroundProperty, "ContentBg");
+            dialog.Height = double.NaN;
+            dialog._close = window.Close;
+            window.ShowDialog();
         }
 
         private CsvImportDialog(CsvImportSpec spec)
         {
             _spec = spec;
-            Width = 560;
-            Height = 640;
-            MinWidth = 460;
-            MinHeight = 480;
-            ShowInTaskbar = false;
-            WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            SetResourceReference(TitleProperty, spec.TitleKey);
-            SetResourceReference(BackgroundProperty, "ContentBg");
             SetResourceReference(FontFamilyProperty, "AppFont");
 
-            var root = new Grid { Margin = new Thickness(20) };
+            var root = new Grid { Margin = new Thickness(0, 14, 0, 0) };
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -120,7 +132,7 @@ namespace CoinTrace.WPF.View
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
             var close = new Button { Width = 90, Margin = new Thickness(0, 0, 8, 0) };
             close.SetResourceReference(ContentProperty, "Str_Common_Close");
-            close.Click += (_, _) => Close();
+            close.Click += (_, _) => _close();
             _import.Padding = new Thickness(16, 0, 16, 0);
             _import.IsEnabled = false;
             _import.SetResourceReference(ContentProperty, "Str_Import_Run");
@@ -131,7 +143,15 @@ namespace CoinTrace.WPF.View
             Grid.SetRow(buttons, 2);
             root.Children.Add(buttons);
 
-            Content = root;
+            // title above the three steps
+            var shell = new DockPanel();
+            var title = new TextBlock { FontSize = 19, FontWeight = FontWeights.SemiBold };
+            title.SetResourceReference(TextBlock.TextProperty, spec.TitleKey);
+            title.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            DockPanel.SetDock(title, Dock.Top);
+            shell.Children.Add(title);
+            shell.Children.Add(root);
+            Content = shell;
         }
 
         private TextBlock _mapTitle;
@@ -143,7 +163,7 @@ namespace CoinTrace.WPF.View
                 Filter = Loc.Get("Str_Import_FileFilter") + "|*.csv;*.txt|*.*|*.*",
                 Title = Loc.Get("Str_Import_Choose")
             };
-            if (dialog.ShowDialog(this) != true) return;
+            if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
 
             try
             {

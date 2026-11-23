@@ -52,7 +52,7 @@ namespace CoinTrace.WPF.View
                 try { _incomes.EnsureLoaded(); }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(T("LoadFailed", _incomes.FilePath, ex.Message), T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                    AppDialog.Show(T("LoadFailed", _incomes.FilePath, ex.Message), T("Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 _incomes.Incomes.CollectionChanged -= Incomes_CollectionChanged;
                 _incomes.Incomes.CollectionChanged += Incomes_CollectionChanged;
@@ -181,7 +181,7 @@ namespace CoinTrace.WPF.View
         /// <summary>Deletes the selected records after one confirmation; the undo bar can bring them all back.</summary>
         private void BulkDelete(List<Income> selected)
         {
-            if (MessageBox.Show(T("BulkDeleteMsg", selected.Count), Loc.Get("Str_Nav_Income"),
+            if (AppDialog.Show(T("BulkDeleteMsg", selected.Count), Loc.Get("Str_Nav_Income"),
                     MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
 
             var removed = new List<Income>();
@@ -195,7 +195,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(T("CouldntRemove", ex.Message), Loc.Get("Str_Nav_Income"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppDialog.Show(T("CouldntRemove", ex.Message), Loc.Get("Str_Nav_Income"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
 
             Finance.Refresh();

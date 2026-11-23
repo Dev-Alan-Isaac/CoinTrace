@@ -125,7 +125,7 @@ namespace CoinTrace.WPF.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                AppDialog.Show(
                     T("LoadFailed", ex.Message),
                     T("Title"),
                     MessageBoxButton.OK,
@@ -1160,6 +1160,8 @@ namespace CoinTrace.WPF.View
             }
 
             var removed = _pendingDelete;
+            var removedDeposits = _deposits.Deposits.Where(d => d.LoanId == removed.Id).Select(d => d.Clone()).OrderBy(d => d.Date).ThenBy(d => d.Id).ToList();
+            var loanBackup = removed.Clone();
             try
             {
                 _deposits.DeleteLoanWithDeposits(removed);   // the loan + its deposits, together
@@ -1171,13 +1173,41 @@ namespace CoinTrace.WPF.View
                 return;
             }
 
-            // Its collateral (and photos) go too. The loan is already gone, so a
-            // failure here only leaves an orphaned record - not worth blocking on.
-            try { CollateralManager.Instance.DeleteForLoan(removed); }
-            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[LoansView] Couldn't remove collateral: {ex.Message}"); }
-
             CloseOverlay();
             RefreshAll();
+
+            // Undo for 8 seconds: the loan comes back as a new record with its payments (re-added one by one, so the
+            // paid amount and the schedule are rebuilt the normal way) and its collateral. The collateral and its photos
+            // are only deleted for good when the undo offer ends, because a deleted photo cannot be brought back.
+            int oldId = removed.Id;
+            UndoService.Offer(Loc.Format("Str_Undo_Deleted", removed.DisplayName),
+                () =>
+                {
+                    try
+                    {
+                        decimal fromPayments = removedDeposits.Sum(d => d.Amount);
+                        loanBackup.AmountPaid = Math.Max(0m, loanBackup.AmountPaid - fromPayments);   // money paid before payments were tracked stays
+                        var restored = _loans.Add(loanBackup);
+                        foreach (var payment in removedDeposits)
+                        {
+                            payment.LoanId = restored.Id;
+                            _deposits.Add(payment);
+                        }
+                        CollateralManager.Instance.MoveToLoan(oldId, restored.Id);
+                    }
+                    catch (Exception ex)
+                    {
+                        AppDialog.Show(Window.GetWindow(this), T("CouldntRemove", ex.Message), Loc.Get("Str_Nav_Loans"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                    }
+                    RefreshAll();
+                },
+                () =>
+                {
+                    // Not undone: the collateral (and photos) go too. The loan is already gone, so a
+                    // failure here only leaves an orphaned record - not worth blocking on.
+                    try { CollateralManager.Instance.DeleteForLoan(removed); }
+                    catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[LoansView] Couldn't remove collateral: {ex.Message}"); }
+                });
         }
 
         // ================================================================ find
