@@ -20,25 +20,25 @@
     -->
 
     <!--  Page / content area background (behind cards)  -->
-    <SolidColorBrush x:Key="ContentBg" Color="#F3F5F9" />
+    <SolidColorBrush x:Key="ContentBg" Color="#F3F4F6" />
 
     <!--  Frosted-glass veil behind dialogs (see GlassBackdrop)  -->
-    <SolidColorBrush x:Key="GlassScrim" Color="#99F3F5F9" />
+    <SolidColorBrush x:Key="GlassScrim" Color="#99F3F4F6" />
 
     <!--  Card / panel surfaces  -->
     <SolidColorBrush x:Key="CardBg" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="CardBorder" Color="#E2E6EF" />
+    <SolidColorBrush x:Key="CardBorder" Color="#E4E6EA" />
 
     <!--  A slightly recessed row background used inside cards (list rows, etc.)  -->
-    <SolidColorBrush x:Key="RowBg" Color="#F7F9FC" />
+    <SolidColorBrush x:Key="RowBg" Color="#F6F7F9" />
 
     <!--  Text  -->
-    <SolidColorBrush x:Key="TextPrimary" Color="#161E2C" />
+    <SolidColorBrush x:Key="TextPrimary" Color="#1B1E24" />
     <!--
         #64748B -> #5B6B82: the old value was 4.36:1 on ContentBg, just under
         the 4.5:1 WCAG AA minimum for body text. Visually near-identical.
     -->
-    <SolidColorBrush x:Key="TextSecondary" Color="#5B6B82" />
+    <SolidColorBrush x:Key="TextSecondary" Color="#5D6573" />
 
     <!--  Inputs (TextBox / ComboBox) that sit on a light card  -->
     <SolidColorBrush x:Key="InputBg" Color="#FFFFFF" />
@@ -47,8 +47,8 @@
         inputs nearly vanished on cards. Now ~2.5:1 - clearly an input,
         still soft. Hover/focus switch to AccentColor anyway.
     -->
-    <SolidColorBrush x:Key="InputBorder" Color="#7F8CA6" />
-    <SolidColorBrush x:Key="InputText" Color="#161E2C" />
+    <SolidColorBrush x:Key="InputBorder" Color="#C9CED6" />
+    <SolidColorBrush x:Key="InputText" Color="#1B1E24" />
 
     <!--
         Accent — deepened from the old #4C8DFF sky-blue to a richer,
@@ -59,7 +59,7 @@
         but grep for "#4C8DFF" and switch those to the resource so the
         whole app repaints consistently.
     -->
-    <SolidColorBrush x:Key="AccentColor" Color="#3D6FE0" />
+    <SolidColorBrush x:Key="AccentColor" Color="#3563D4" />
 
     <!--
         ============ SEMANTIC STATUS COLORS ============
@@ -91,34 +91,31 @@
         options rail feel like a designed surface rather than a filler
         block of color.
     -->
-    <LinearGradientBrush x:Key="SidebarBg" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Offset="0" Color="#2B3A4F" />
-        <GradientStop Offset="1" Color="#1E2A3B" />
-    </LinearGradientBrush>
+    <SolidColorBrush x:Key="SidebarBg" Color="#FFFFFF" />
 
     <!--  Nested "step"/filter cards that sit ON the sidebar  -->
-    <SolidColorBrush x:Key="SidebarCardBg" Color="#38475A" />
+    <SolidColorBrush x:Key="SidebarCardBg" Color="#F6F7F9" />
 
     <!--  Hover background for sidebar nav buttons (MainWindow)  -->
-    <SolidColorBrush x:Key="SidebarItemHoverBg" Color="#435269" />
+    <SolidColorBrush x:Key="SidebarItemHoverBg" Color="#EEF0F3" />
 
     <!--
         A further-recessed sub-panel inside a sidebar card (e.g. "Group
         Unknown Extensions" panel nested inside a step card)
     -->
-    <SolidColorBrush x:Key="SidebarSubPanelBg" Color="#1B2530" />
+    <SolidColorBrush x:Key="SidebarSubPanelBg" Color="#EEF0F3" />
 
     <!--  Text sitting directly on the (always-dark) sidebar  -->
-    <SolidColorBrush x:Key="SidebarText" Color="#EDEFF4" />
-    <SolidColorBrush x:Key="SidebarTextMuted" Color="#9BA8BC" />
+    <SolidColorBrush x:Key="SidebarText" Color="#1B1E24" />
+    <SolidColorBrush x:Key="SidebarTextMuted" Color="#5D6573" />
 
     <!--
         Inputs that sit ON the sidebar — separate from InputBg/InputBorder
         above, which are for inputs sitting on the main (light) CardBg surface
     -->
-    <SolidColorBrush x:Key="SidebarInputBg" Color="#1B2431" />
-    <SolidColorBrush x:Key="SidebarInputBorder" Color="#46536B" />
-    <SolidColorBrush x:Key="SidebarInputText" Color="#EDEFF4" />
+    <SolidColorBrush x:Key="SidebarInputBg" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SidebarInputBorder" Color="#C9CED6" />
+    <SolidColorBrush x:Key="SidebarInputText" Color="#1B1E24" />
 
     <!--
         Subtle hairline border for panels/modals that sit on the
@@ -126,7 +123,7 @@
         Same translucent-white value in both themes since that surface
         never changes color between Light/Dark.
     -->
-    <SolidColorBrush x:Key="SidebarBorder" Color="#17FFFFFF" />
+    <SolidColorBrush x:Key="SidebarBorder" Color="#14000000" />
 
     <!--
         Hairline border for the video-compare player frames, which sit
@@ -140,14 +137,11 @@
         gradient PrimaryButtonStyle and proper hover/pressed shading
         instead of the old "just drop the opacity" treatment.
     -->
-    <SolidColorBrush x:Key="AccentColorHover" Color="#345FD1" />
+    <SolidColorBrush x:Key="AccentColorHover" Color="#2F58C4" />
     <SolidColorBrush x:Key="AccentColorPressed" Color="#2A4EB0" />
-    <SolidColorBrush x:Key="AccentColorSubtle" Color="#E9EEFC" />
+    <SolidColorBrush x:Key="AccentColorSubtle" Color="#E8EEFC" />
 
-    <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Offset="0" Color="#4C7EF2" />
-        <GradientStop Offset="1" Color="#2C4FC7" />
-    </LinearGradientBrush>
+    <SolidColorBrush x:Key="AccentGradient" Color="#3563D4" />
 
     <!--
         ============ NEW: ELEVATION ============
@@ -158,15 +152,15 @@
     -->
     <DropShadowEffect
         x:Key="CardElevation"
-        BlurRadius="20"
+        BlurRadius="16"
         Direction="270"
-        Opacity="0.10"
-        ShadowDepth="3"
+        Opacity="0.07"
+        ShadowDepth="2"
         Color="#1A202C" />
 
     <DropShadowEffect
         x:Key="ButtonElevation"
-        BlurRadius="14"
+        BlurRadius="16"
         Direction="270"
         Opacity="0.22"
         ShadowDepth="2"
@@ -180,7 +174,7 @@
         hover/press, and animating a single shared Freezable would make
         every button glow at once.
     -->
-    <Color x:Key="ButtonHoverGlowColor">#2C4FC7</Color>
+    <Color x:Key="ButtonHoverGlowColor">#00000000</Color>
 
     <!--
         ============ NEW: FILLS, DANGER, SCROLLBAR ============
@@ -198,17 +192,14 @@
     <!--  Scrollbar thumb - CardBorder was only 1.25:1 and nearly invisible  -->
     <!--  Opaque surface for dropdown lists, menus and tooltips: they float over page text, so they must not be see-through  -->
     <SolidColorBrush x:Key="PopupBg" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="PopupBorder" Color="#CBD3E2" />
+    <SolidColorBrush x:Key="PopupBorder" Color="#DADDE3" />
     <!--  Page dialogs (DialogCard): the same dark surface as the sidebar, but opaque in Glass so text on it stays readable  -->
-    <LinearGradientBrush x:Key="DialogBg" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Offset="0" Color="#2B3A4F" />
-        <GradientStop Offset="1" Color="#1E2A3B" />
-    </LinearGradientBrush>
-    <SolidColorBrush x:Key="OutlineButtonBg" Color="#EAF0FC" />
-    <SolidColorBrush x:Key="OutlineButtonFg" Color="#1F3F9E" />
-    <SolidColorBrush x:Key="OutlineButtonBorder" Color="#3D6FE0" />
-    <SolidColorBrush x:Key="ScrollThumb" Color="#B4BCC9" />
-    <SolidColorBrush x:Key="ScrollThumbHover" Color="#8C97A8" />
+    <SolidColorBrush x:Key="DialogBg" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="OutlineButtonBg" Color="#E8EEFC" />
+    <SolidColorBrush x:Key="OutlineButtonFg" Color="#2F58C4" />
+    <SolidColorBrush x:Key="OutlineButtonBorder" Color="#3563D4" />
+    <SolidColorBrush x:Key="ScrollThumb" Color="#C5CAD2" />
+    <SolidColorBrush x:Key="ScrollThumbHover" Color="#A3AAB5" />
 
     <!--
         Status colours for text on the always-dark sidebar surface (dialogs, details
@@ -216,15 +207,15 @@
         dark tones that would be hard to read on this surface; these stay bright
         in both themes.
     -->
-    <SolidColorBrush x:Key="SidebarSuccessFg" Color="#4ADE80" />
-    <SolidColorBrush x:Key="SidebarInfoFg" Color="#60A5FA" />
-    <SolidColorBrush x:Key="SidebarWarningFg" Color="#FBBF24" />
-    <SolidColorBrush x:Key="SidebarErrorFg" Color="#F87171" />
-    <SolidColorBrush x:Key="SidebarSuccessBg" Color="#2616A34A" />
-    <SolidColorBrush x:Key="SidebarInfoBg" Color="#263987E5" />
-    <SolidColorBrush x:Key="SidebarErrorBg" Color="#26EF4444" />
-    <SolidColorBrush x:Key="SidebarNeutralBg" Color="#2664748B" />
-    <SolidColorBrush x:Key="SidebarWarningBg" Color="#26F59E0B" />
+    <SolidColorBrush x:Key="SidebarSuccessFg" Color="#15803D" />
+    <SolidColorBrush x:Key="SidebarInfoFg" Color="#1D4ED8" />
+    <SolidColorBrush x:Key="SidebarWarningFg" Color="#B45309" />
+    <SolidColorBrush x:Key="SidebarErrorFg" Color="#B91C1C" />
+    <SolidColorBrush x:Key="SidebarSuccessBg" Color="#DCFCE7" />
+    <SolidColorBrush x:Key="SidebarInfoBg" Color="#DBEAFE" />
+    <SolidColorBrush x:Key="SidebarErrorBg" Color="#FEE2E2" />
+    <SolidColorBrush x:Key="SidebarNeutralBg" Color="#EEF0F3" />
+    <SolidColorBrush x:Key="SidebarWarningBg" Color="#FEF3C7" />
 
     <!--
         ============ SOFT GLASS / DEPTH (restyle) ============
@@ -234,80 +225,46 @@
         sheen is a faint top-to-bottom highlight laid over cards/buttons.
         Dark.xaml MUST define the same keys.
     -->
-    <LinearGradientBrush x:Key="WindowBackdrop" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Offset="0" Color="#F1F5FC" />
-        <GradientStop Offset="0.55" Color="#E4EBF8" />
-        <GradientStop Offset="1" Color="#EDE8F8" />
-    </LinearGradientBrush>
+    <SolidColorBrush x:Key="WindowBackdrop" Color="#F3F4F6" />
 
-    <RadialGradientBrush
-        x:Key="BackdropGlowA"
-        Center="0.5,0.5"
-        GradientOrigin="0.5,0.5"
-        RadiusX="0.5"
-        RadiusY="0.5">
-        <GradientStop Offset="0" Color="#4D6FA8FF" />
-        <GradientStop Offset="1" Color="#006FA8FF" />
-    </RadialGradientBrush>
-    <RadialGradientBrush
-        x:Key="BackdropGlowB"
-        Center="0.5,0.5"
-        GradientOrigin="0.5,0.5"
-        RadiusX="0.5"
-        RadiusY="0.5">
-        <GradientStop Offset="0" Color="#40B79CFF" />
-        <GradientStop Offset="1" Color="#00B79CFF" />
-    </RadialGradientBrush>
+    <SolidColorBrush x:Key="BackdropGlowA" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="BackdropGlowB" Color="#00FFFFFF" />
 
-    <LinearGradientBrush x:Key="Glass1Bg" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Offset="0" Color="#F5FFFFFF" />
-        <GradientStop Offset="1" Color="#CCFFFFFF" />
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="Glass2Bg" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Offset="0" Color="#FFFFFFFF" />
-        <GradientStop Offset="1" Color="#F0F3F7FF" />
-    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Glass1Bg" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Glass2Bg" Color="#FFFFFF" />
     <!--  Opaque base under a glass card that casts a shadow (GlassHost), so the shadow does not show through  -->
-    <SolidColorBrush x:Key="GlassHostBase" Color="#F4F7FC" />
-    <SolidColorBrush x:Key="InsetBg" Color="#140F2A5E" />
+    <SolidColorBrush x:Key="GlassHostBase" Color="#F3F4F6" />
+    <SolidColorBrush x:Key="InsetBg" Color="#F1F3F6" />
     <!--  Text boxes / combo boxes: an opaque inset fill that stays readable on a card AND on the dark sidebar  -->
-    <SolidColorBrush x:Key="InputInsetBg" Color="#E1E8F5" />
-    <SolidColorBrush x:Key="GlassHoverBg" Color="#1F3D6FE0" />
-    <SolidColorBrush x:Key="StripeBg" Color="#0A1E3A8A" />
+    <SolidColorBrush x:Key="InputInsetBg" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="GlassHoverBg" Color="#143563D4" />
+    <SolidColorBrush x:Key="StripeBg" Color="#00FFFFFF" />
     <!--  Dark veil for nested dialogs and photo overlays (the page-level veil is GlassScrim)  -->
     <SolidColorBrush x:Key="DeepScrim" Color="#99101828" />
 
-    <LinearGradientBrush x:Key="GlassEdgeBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Offset="0" Color="#FFFFFFFF" />
-        <GradientStop Offset="0.5" Color="#80FFFFFF" />
-        <GradientStop Offset="1" Color="#4D9AA9C7" />
-    </LinearGradientBrush>
+    <SolidColorBrush x:Key="GlassEdgeBrush" Color="#E4E6EA" />
 
-    <LinearGradientBrush x:Key="GlassSheenBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Offset="0" Color="#4DFFFFFF" />
-        <GradientStop Offset="0.45" Color="#14FFFFFF" />
-        <GradientStop Offset="1" Color="#00FFFFFF" />
-    </LinearGradientBrush>
+    <SolidColorBrush x:Key="GlassSheenBrush" Color="#00FFFFFF" />
 
     <DropShadowEffect
         x:Key="DepthShadowSm"
         BlurRadius="10"
         Direction="270"
-        Opacity="0.10"
+        Opacity="0.04"
         ShadowDepth="2"
         Color="#1E2A4A" />
     <DropShadowEffect
         x:Key="DepthShadowMd"
         BlurRadius="24"
         Direction="270"
-        Opacity="0.14"
+        Opacity="0.07"
         ShadowDepth="6"
         Color="#1E2A4A" />
     <DropShadowEffect
         x:Key="DepthShadowLg"
         BlurRadius="40"
         Direction="270"
-        Opacity="0.20"
+        Opacity="0.16"
         ShadowDepth="12"
         Color="#1E2A4A" />
 
@@ -324,12 +281,37 @@
     <Color x:Key="WarningSubtleColor">#26D97706</Color>
 
     <!--  Chart series (GroupedBarChart / RankedBarList read these)  -->
-    <SolidColorBrush x:Key="ChartSeries1" Color="#4C7EF2" />
-    <SolidColorBrush x:Key="ChartSeries2" Color="#2BB673" />
-    <SolidColorBrush x:Key="ChartSeries3" Color="#F5A524" />
-    <SolidColorBrush x:Key="ChartSeries4" Color="#E5586B" />
-    <SolidColorBrush x:Key="ChartSeries5" Color="#8B6CEF" />
-    <SolidColorBrush x:Key="ChartSeries6" Color="#26B6C9" />
+    <SolidColorBrush x:Key="ChartSeries1" Color="#3B82F6" />
+    <SolidColorBrush x:Key="ChartSeries2" Color="#22A06B" />
+    <SolidColorBrush x:Key="ChartSeries3" Color="#F59E0B" />
+    <SolidColorBrush x:Key="ChartSeries4" Color="#E5484D" />
+    <SolidColorBrush x:Key="ChartSeries5" Color="#8B5CF6" />
+    <SolidColorBrush x:Key="ChartSeries6" Color="#14B8A6" />
     <SolidColorBrush x:Key="ChartOther" Color="#94A3B8" />
+
+
+    <!--  Used by the control styles shared with Smart Tools  -->
+    <SolidColorBrush x:Key="AccentFillGradient" Color="#3563D4" />
+    <SolidColorBrush x:Key="CardBgGradient" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="CardBorderGradient" Color="#E4E6EA" />
+    <LinearGradientBrush x:Key="DataGridBackdrop" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,36">
+        <GradientStop Offset="0" Color="#F1F3F6" />
+        <GradientStop Offset="0.999" Color="#F1F3F6" />
+        <GradientStop Offset="1" Color="#FFFFFF" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ProgressFill" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Offset="0" Color="#1B3BAA" />
+        <GradientStop Offset="0.216" Color="#2248B8" />
+        <GradientStop Offset="0.216" Color="#3357CB" />
+        <GradientStop Offset="0.51" Color="#3B5ECE" />
+        <GradientStop Offset="0.51" Color="#8DAEEB" />
+        <GradientStop Offset="0.63" Color="#8BB1EA" />
+        <GradientStop Offset="0.63" Color="#4C95E4" />
+        <GradientStop Offset="0.76" Color="#4A9DE1" />
+        <GradientStop Offset="0.76" Color="#3591D3" />
+        <GradientStop Offset="0.875" Color="#2E89C5" />
+        <GradientStop Offset="0.875" Color="#1278AE" />
+        <GradientStop Offset="1" Color="#0A6A9C" />
+    </LinearGradientBrush>
 
 </ResourceDictionary>

@@ -5,6 +5,8 @@
     xmlns:sys="clr-namespace:System;assembly=System.Runtime"
     xmlns:local="clr-namespace:CoinTrace.WPF.View">
 
+    <local:UpperCaseConverter x:Key="UpperCaseConverter" />
+
     <!--
         ================= PAGE LAYOUT TOKENS =================
         One size set for every view. Use these instead of literal numbers.
@@ -32,9 +34,9 @@
         EasingMode="EaseOut" />
 
     <!--  Shape + type tokens shared with Smart Tools: Sm = chips, Md = buttons/inputs, Lg = cards.  -->
-    <CornerRadius x:Key="RadiusSm">8</CornerRadius>
-    <CornerRadius x:Key="RadiusMd">10</CornerRadius>
-    <CornerRadius x:Key="RadiusLg">16</CornerRadius>
+    <CornerRadius x:Key="RadiusSm">6</CornerRadius>
+    <CornerRadius x:Key="RadiusMd">8</CornerRadius>
+    <CornerRadius x:Key="RadiusLg">14</CornerRadius>
     <CornerRadius x:Key="RadiusXl">22</CornerRadius>
     <sys:Double x:Key="SidebarWidthWide">340</sys:Double>
     <!--  Same sizes as GridLength, for ColumnDefinition.Width (a Double token is not accepted there)  -->
@@ -122,7 +124,7 @@
         one place instead of 35 separate copies drifting apart over time.
     -->
     <Style x:Key="PageTitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="21" />
+        <Setter Property="FontSize" Value="20" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
     </Style>
@@ -136,7 +138,7 @@
 
     <!--  A card's own internal heading (e.g. "Results", "Files", "Preview")  -->
     <Style x:Key="SectionHeading" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
     </Style>
@@ -165,12 +167,11 @@
         use GlassHost / ElevatedCardHost around small cards for a real shadow.
     -->
     <Style x:Key="CardStyle" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource Glass1Bg}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource GlassEdgeBrush}" />
-        <Setter Property="BorderThickness" Value="{StaticResource GlassBorderThickness}" />
-        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Background" Value="{DynamicResource CardBgGradient}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorderGradient}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusLg}" />
         <Setter Property="Padding" Value="18" />
-        <Setter Property="SnapsToDevicePixels" Value="True" />
     </Style>
 
     <!--
@@ -183,10 +184,9 @@
     -->
     <Style x:Key="SidebarPanelStyle" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource SidebarBg}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource SidebarBorder}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="16" />
-        <Setter Property="Effect" Value="{DynamicResource DepthShadowMd}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusLg}" />
     </Style>
 
     <!--
@@ -242,12 +242,12 @@
         </Border>
     -->
     <Style x:Key="SidebarGroupCardStyle" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource SidebarCardBg}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource SidebarBorder}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="Padding" Value="14" />
-        <Setter Property="Margin" Value="0,0,0,10" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="2,10,2,16" />
+        <Setter Property="Margin" Value="0,0,0,4" />
     </Style>
 
     <!--
@@ -260,7 +260,7 @@
         x:Key="RoundedCardStyle"
         BasedOn="{StaticResource CardStyle}"
         TargetType="Border">
-        <Setter Property="CornerRadius" Value="22" />
+        <Setter Property="CornerRadius" Value="18" />
     </Style>
 
     <!--  ================= BUTTONS =================  -->
@@ -280,8 +280,14 @@
         while running) kept looking fully enabled.
         - hover lifts 1px, press squeezes to 97% and springs back
     -->
+    <Style x:Key="ButtonLabelTextStyle" TargetType="TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+
     <Style x:Key="BaseButtonStyle" TargetType="Button">
         <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingVisual}" />
@@ -297,7 +303,7 @@
                         </Grid.RenderTransform>
 
                         <!--  Glow layer (never holds text)  -->
-                        <Border Background="{TemplateBinding Background}" CornerRadius="10">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="8">
                             <Border.Effect>
                                 <DropShadowEffect
                                     x:Name="BdShadow"
@@ -314,19 +320,19 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="10" />
+                            CornerRadius="8" />
 
                         <!--  State washes tinted from Foreground: accent tint on outline buttons, white sheen on filled ones  -->
                         <Border
                             x:Name="HoverWash"
                             Background="{TemplateBinding Foreground}"
-                            CornerRadius="10"
+                            CornerRadius="8"
                             IsHitTestVisible="False"
                             Opacity="0" />
                         <Border
                             x:Name="PressWash"
                             Background="{TemplateBinding Foreground}"
-                            CornerRadius="10"
+                            CornerRadius="8"
                             IsHitTestVisible="False"
                             Opacity="0" />
 
@@ -334,7 +340,11 @@
                             Margin="{TemplateBinding Padding}"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            RecognizesAccessKey="True" />
+                            RecognizesAccessKey="True">
+                            <ContentPresenter.Resources>
+                                <Style BasedOn="{StaticResource ButtonLabelTextStyle}" TargetType="TextBlock" />
+                            </ContentPresenter.Resources>
+                        </ContentPresenter>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -349,13 +359,13 @@
                                         <DoubleAnimation
                                             Storyboard.TargetName="BdShadow"
                                             Storyboard.TargetProperty="Opacity"
-                                            To="0.35"
+                                            To="0.16"
                                             Duration="0:0:0.18" />
                                         <DoubleAnimation
                                             EasingFunction="{StaticResource EaseOut}"
                                             Storyboard.TargetName="RootLift"
                                             Storyboard.TargetProperty="Y"
-                                            To="-1"
+                                            To="0"
                                             Duration="0:0:0.18" />
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -441,13 +451,13 @@
 
     <!--  Default look for any plain <Button/>: outlined / secondary, with its own fill and label colour so it stays readable on every surface (card, sidebar, glass).  -->
     <Style BasedOn="{StaticResource BaseButtonStyle}" TargetType="Button">
-        <Setter Property="Background" Value="{DynamicResource OutlineButtonBg}" />
-        <Setter Property="Foreground" Value="{DynamicResource OutlineButtonFg}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource OutlineButtonBorder}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Height" Value="30" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Padding" Value="14,4" />
     </Style>
 
     <!--  Opt-in: solid accent fill, for the one clear primary action on a card/page.  -->
@@ -456,12 +466,12 @@
         BasedOn="{StaticResource BaseButtonStyle}"
         TargetType="Button">
         <!--  AccentFill (not AccentColor): keeps white label >= 4.5:1 in Dark  -->
-        <Setter Property="Background" Value="{DynamicResource AccentFill}" />
+        <Setter Property="Background" Value="{DynamicResource AccentFillGradient}" />
         <Setter Property="Foreground" Value="White" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Height" Value="34" />
-        <Setter Property="FontSize" Value="12.5" />
-        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="16,5" />
     </Style>
 
     <!--
@@ -480,6 +490,8 @@
         <Setter Property="Padding" Value="0" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingVisual}" />
+        <!--  Icon-only: the ToolTip is the only label, so screen readers read it as the button's name  -->
+        <Setter Property="AutomationProperties.Name" Value="{Binding RelativeSource={RelativeSource Self}, Path=ToolTip}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -594,7 +606,8 @@
         <Setter Property="FontSize" Value="12" />
         <!--  Removed Width and Height setters so it can stretch  -->
         <Setter Property="MinHeight" Value="28" />
-        <Setter Property="Padding" Value="10,0" />
+        <!--  Text buttons breathe: the content is inset by Padding. Fixed-size icon buttons set Padding="0".  -->
+        <Setter Property="Padding" Value="14,4" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingVisual}" />
         <Setter Property="Template">
@@ -610,7 +623,11 @@
                         <Border.RenderTransform>
                             <ScaleTransform x:Name="BdScale" ScaleX="1" ScaleY="1" />
                         </Border.RenderTransform>
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <ContentPresenter.Resources>
+                                <Style BasedOn="{StaticResource ButtonLabelTextStyle}" TargetType="TextBlock" />
+                            </ContentPresenter.Resources>
+                        </ContentPresenter>
                     </Border>
                     <!--  Triggers remain the same  -->
                     <ControlTemplate.Triggers>
@@ -711,7 +728,7 @@
         BasedOn="{StaticResource BaseButtonStyle}"
         TargetType="Button">
         <Style.Resources>
-            <Color x:Key="ButtonHoverGlowColor">#DC2626</Color>
+            <Color x:Key="ButtonHoverGlowColor">#00000000</Color>
         </Style.Resources>
         <Setter Property="Height" Value="32" />
         <Setter Property="Padding" Value="12,0" />
@@ -724,9 +741,9 @@
     <!--  ================= TEXT BOX =================  -->
 
     <Style TargetType="TextBox">
-        <Setter Property="Height" Value="30" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Padding" Value="10,0" />
 
         <!--  IMPORTANT  -->
         <Setter Property="TextWrapping" Value="NoWrap" />
@@ -743,7 +760,7 @@
         <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
         <Setter Property="VerticalScrollBarVisibility" Value="Hidden" />
 
-        <Setter Property="Background" Value="{DynamicResource InputInsetBg}" />
+        <Setter Property="Background" Value="{DynamicResource InputBg}" />
         <Setter Property="Foreground" Value="{DynamicResource InputText}" />
         <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}" />
         <Setter Property="BorderThickness" Value="1" />
@@ -764,7 +781,7 @@
                             through an offscreen bitmap - slow, and it drops text
                             to greyscale anti-aliasing.
                         -->
-                        <Border Background="{DynamicResource GlassHostBase}" CornerRadius="10">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="8">
                             <Border.Effect>
                                 <DropShadowEffect
                                     x:Name="FocusGlow"
@@ -781,7 +798,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="10">
+                            CornerRadius="8">
                             <Grid>
                                 <ScrollViewer
                                     x:Name="PART_ContentHost"
@@ -889,13 +906,13 @@
         text field - give those a different style if any view needs one.
     -->
     <Style TargetType="ComboBox">
-        <Setter Property="Height" Value="30" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Background" Value="{DynamicResource InputInsetBg}" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Background" Value="{DynamicResource InputBg}" />
         <Setter Property="Foreground" Value="{DynamicResource InputText}" />
         <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="8,0,26,0" />
+        <Setter Property="Padding" Value="10,0,26,0" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Cursor" Value="Hand" />
@@ -915,7 +932,7 @@
                                         Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ComboBox}}"
                                         BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=ComboBox}}"
                                         BorderThickness="{Binding BorderThickness, RelativeSource={RelativeSource AncestorType=ComboBox}}"
-                                        CornerRadius="10">
+                                        CornerRadius="8">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
@@ -990,6 +1007,25 @@
                             ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
                             IsHitTestVisible="False" />
 
+                        <!--  Only shown when IsEditable="True"; the right margin leaves the chevron clickable  -->
+                        <TextBox
+                            x:Name="PART_EditableTextBox"
+                            Margin="8,1,26,1"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Center"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            CaretBrush="{TemplateBinding Foreground}"
+                            Focusable="True"
+                            Foreground="{TemplateBinding Foreground}"
+                            Visibility="Collapsed">
+                            <TextBox.Template>
+                                <ControlTemplate TargetType="TextBox">
+                                    <ScrollViewer x:Name="PART_ContentHost" Focusable="False" />
+                                </ControlTemplate>
+                            </TextBox.Template>
+                        </TextBox>
+
                         <Popup
                             x:Name="Popup"
                             AllowsTransparency="True"
@@ -1000,13 +1036,13 @@
                             PopupAnimation="Slide">
                             <!--  Outer margin leaves room for the shadow, which a Popup would otherwise clip  -->
                             <Grid Margin="6,0,6,10">
-                                <Border Background="{DynamicResource PopupBg}" CornerRadius="8">
+                                <Border Background="{DynamicResource PopupBg}" CornerRadius="10">
                                     <Border.Effect>
                                         <DropShadowEffect
-                                            BlurRadius="16"
+                                            BlurRadius="20"
                                             Direction="270"
-                                            Opacity="0.2"
-                                            ShadowDepth="3"
+                                            Opacity="0.14"
+                                            ShadowDepth="4"
                                             Color="Black" />
                                     </Border.Effect>
                                 </Border>
@@ -1017,7 +1053,7 @@
                                     Background="{DynamicResource PopupBg}"
                                     BorderBrush="{DynamicResource PopupBorder}"
                                     BorderThickness="1"
-                                    CornerRadius="8">
+                                    CornerRadius="10">
                                     <ScrollViewer SnapsToDevicePixels="True">
                                         <StackPanel
                                             Margin="4"
@@ -1029,6 +1065,11 @@
                         </Popup>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsEditable" Value="True">
+                            <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed" />
+                            <Setter Property="Cursor" Value="IBeam" />
+                        </Trigger>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
                             <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
                         </Trigger>
@@ -1043,9 +1084,9 @@
     </Style>
 
     <Style TargetType="ComboBoxItem">
-        <Setter Property="Padding" Value="8,7" />
+        <Setter Property="Padding" Value="10,8" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontSize" Value="12.5" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
@@ -1103,7 +1144,8 @@
     -->
     <Style x:Key="ModeToggleButtonStyle" TargetType="RadioButton">
         <Setter Property="GroupName" Value="Mode" />
-        <Setter Property="Height" Value="34" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="36" />
         <Setter Property="Foreground" Value="{DynamicResource SidebarText}" />
         <Setter Property="FontSize" Value="12.5" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -1114,54 +1156,54 @@
                 <ControlTemplate TargetType="RadioButton">
                     <Border
                         x:Name="Bd"
-                        Background="{DynamicResource SidebarInputBg}"
-                        CornerRadius="6"
+                        Background="Transparent"
+                        BorderBrush="{DynamicResource SidebarInputBorder}"
+                        BorderThickness="1"
+                        CornerRadius="8"
                         RenderTransformOrigin="0.5,0.5">
                         <Border.RenderTransform>
                             <ScaleTransform x:Name="BdScale" ScaleX="1" ScaleY="1" />
                         </Border.RenderTransform>
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <StackPanel
+                            x:Name="Row"
+                            Margin="8,4"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                x:Name="ChoiceGlyph"
+                                Width="16"
+                                Height="16"
+                                Margin="0,0,6,0"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Kind="{Binding Path=(local:ChoiceIcon.Kind), RelativeSource={RelativeSource TemplatedParent}}" />
+                            <ContentPresenter VerticalAlignment="Center">
+                                <ContentPresenter.Resources>
+                                    <Style BasedOn="{StaticResource ButtonLabelTextStyle}" TargetType="TextBlock" />
+                                </ContentPresenter.Resources>
+                            </ContentPresenter>
+                        </StackPanel>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <!--  No icon set: collapse it so there is no gap. Tall style: icon above the label.  -->
+                        <Trigger Property="local:ChoiceIcon.Kind" Value="{x:Null}">
+                            <Setter TargetName="ChoiceGlyph" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="local:ChoiceIcon.Stacked" Value="True">
+                            <Setter TargetName="Row" Property="Orientation" Value="Vertical" />
+                            <Setter TargetName="ChoiceGlyph" Property="Width" Value="18" />
+                            <Setter TargetName="ChoiceGlyph" Property="Height" Value="18" />
+                            <Setter TargetName="ChoiceGlyph" Property="Margin" Value="0,0,0,3" />
+                        </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SidebarItemHoverBg}" />
-                            <Trigger.EnterActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation
-                                            Storyboard.TargetName="BdScale"
-                                            Storyboard.TargetProperty="ScaleX"
-                                            To="1.015"
-                                            Duration="0:0:0.1" />
-                                        <DoubleAnimation
-                                            Storyboard.TargetName="BdScale"
-                                            Storyboard.TargetProperty="ScaleY"
-                                            To="1.015"
-                                            Duration="0:0:0.1" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation
-                                            Storyboard.TargetName="BdScale"
-                                            Storyboard.TargetProperty="ScaleX"
-                                            To="1"
-                                            Duration="0:0:0.12" />
-                                        <DoubleAnimation
-                                            Storyboard.TargetName="BdScale"
-                                            Storyboard.TargetProperty="ScaleY"
-                                            To="1"
-                                            Duration="0:0:0.12" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.ExitActions>
                         </Trigger>
-                        <!--  AccentFill + white: SidebarText on AccentColor was only 3.0:1 in Dark  -->
+                        <!--  Chosen: accent tint + accent outline and text (flat look, accent only on the choice)  -->
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentFill}" />
-                            <Setter Property="Foreground" Value="White" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+                            <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.4" />
@@ -1182,7 +1224,8 @@
         selection, since none of these buttons is ever "the active one".
     -->
     <Style x:Key="SegmentedActionButtonStyle" TargetType="Button">
-        <Setter Property="Height" Value="34" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="34" />
         <Setter Property="Foreground" Value="{DynamicResource SidebarText}" />
         <Setter Property="FontSize" Value="12.5" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -1199,7 +1242,11 @@
                         <Border.RenderTransform>
                             <ScaleTransform x:Name="BdScale" ScaleX="1" ScaleY="1" />
                         </Border.RenderTransform>
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <ContentPresenter Margin="8,4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <ContentPresenter.Resources>
+                                <Style BasedOn="{StaticResource ButtonLabelTextStyle}" TargetType="TextBlock" />
+                            </ContentPresenter.Resources>
+                        </ContentPresenter>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -1238,7 +1285,7 @@
                             </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentFill}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentFillGradient}" />
                             <Setter Property="Foreground" Value="White" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
@@ -1324,12 +1371,19 @@
                             </Grid>
                         </Border>
 
+                        <!--  A label longer than the sidebar wraps onto a second line instead of being cut off  -->
                         <ContentPresenter
                             x:Name="Label"
                             Grid.Column="1"
                             Margin="8,0,0,0"
                             VerticalAlignment="Center"
-                            RecognizesAccessKey="True" />
+                            RecognizesAccessKey="True">
+                            <ContentPresenter.Resources>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextWrapping" Value="Wrap" />
+                                </Style>
+                            </ContentPresenter.Resources>
+                        </ContentPresenter>
                     </Grid>
 
                     <ControlTemplate.Triggers>
@@ -1488,7 +1542,8 @@
                                 Cursor="Hand"
                                 Focusable="False"
                                 IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                OverridesDefaultStyle="True">
+                                OverridesDefaultStyle="True"
+                                Padding="10,6,8,6">
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
                                         <Border
@@ -1633,15 +1688,16 @@
     <!--  ================= DATA GRID =================  -->
 
     <Style TargetType="DataGrid">
-        <Setter Property="local:SortMemory.Enabled" Value="True" />
-        <!--  Rounded corners: the grid has no border to round, so it is clipped to a rounded rectangle  -->
+        <!--  The grid has no border to round, so it is clipped to a rounded rectangle (same as CoinTrace)  -->
         <Setter Property="local:RoundCorners.Radius" Value="12" />
-        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="local:SortMemory.Enabled" Value="True" />
+        <Setter Property="Background" Value="{DynamicResource DataGridBackdrop}" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-        <Setter Property="BorderBrush" Value="Transparent" />
+        <!--  Border thickness 0: the outline is drawn by RoundCorners as a rounded adorner (a square border is cut at the corners by the clip)  -->
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="RowBackground" Value="Transparent" />
-        <Setter Property="AlternatingRowBackground" Value="{DynamicResource StripeBg}" />
+        <Setter Property="AlternatingRowBackground" Value="Transparent" />
         <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource CardBorder}" />
         <Setter Property="VerticalGridLinesBrush" Value="Transparent" />
         <Setter Property="GridLinesVisibility" Value="None" />
@@ -1654,11 +1710,17 @@
             any DataGridTextColumn.ElementStyle that sets TextWrapping="Wrap"
             to actually work instead of silently clipping.
         -->
-        <Setter Property="MinRowHeight" Value="36" />
+        <Setter Property="MinRowHeight" Value="40" />
         <Setter Property="CanUserAddRows" Value="False" />
         <Setter Property="CanUserResizeRows" Value="False" />
         <Setter Property="HeadersVisibility" Value="Column" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
+        <!--
+            No horizontal scrollbar: star columns shrink to the viewport, and
+            long cell text trims (EllipsisCellTextStyle) or wraps
+            (WrappingCellTextStyle) instead of pushing other columns away.
+        -->
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
     </Style>
 
     <!--
@@ -1719,14 +1781,14 @@
     -->
     <Style TargetType="DataGridColumnHeader">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="Background" Value="{DynamicResource InsetBg}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Padding" Value="10,10" />
-        <Setter Property="MinHeight" Value="44" />
-        <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
-        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="Template">
             <Setter.Value>
@@ -1734,8 +1796,9 @@
                     <Grid>
                         <Border
                             x:Name="HeaderBd"
-                            Margin="0,0,0,6"
+                            Margin="2"
                             Padding="{TemplateBinding Padding}"
+                            CornerRadius="8"
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}">
@@ -1750,7 +1813,15 @@
                                     Content="{TemplateBinding Content}"
                                     ContentStringFormat="{TemplateBinding ContentStringFormat}"
                                     ContentTemplate="{TemplateBinding ContentTemplate}"
-                                    RecognizesAccessKey="True" />
+                                    RecognizesAccessKey="True">
+                                    <!--  A long header shows an ellipsis instead of pushing the sort arrow or the next column.  -->
+                                    <ContentPresenter.Resources>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                        </Style>
+
+                                    </ContentPresenter.Resources>
+                                </ContentPresenter>
                                 <Path
                                     x:Name="SortArrow"
                                     Grid.Column="1"
@@ -1813,19 +1884,19 @@
                         x:Name="Bd"
                         Margin="0,1"
                         Background="{TemplateBinding Background}"
-                        CornerRadius="10"
+                        CornerRadius="8"
                         SnapsToDevicePixels="True">
                         <Grid>
                             <!--  Hover wash fades in/out rather than snapping as the mouse sweeps down the grid  -->
                             <Border
                                 x:Name="HoverWash"
-                                Background="{DynamicResource GlassHoverBg}"
-                                CornerRadius="10"
+                                Background="{DynamicResource CardBorder}"
+                                CornerRadius="8"
                                 Opacity="0" />
                             <Border
                                 x:Name="SelectWash"
                                 Background="{DynamicResource AccentColorSubtle}"
-                                CornerRadius="10"
+                                CornerRadius="8"
                                 Opacity="0" />
                             <Border
                                 x:Name="SelectBar"
@@ -1866,7 +1937,7 @@
                                         <DoubleAnimation
                                             Storyboard.TargetName="HoverWash"
                                             Storyboard.TargetProperty="Opacity"
-                                            To="1"
+                                            To="0.6"
                                             Duration="0:0:0.1" />
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -1901,7 +1972,7 @@
 
     <Style TargetType="DataGridCell">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="Padding" Value="12,6" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
         <Setter Property="Template">
@@ -1964,7 +2035,7 @@
     -->
     <Style TargetType="ProgressBar">
         <Setter Property="Height" Value="10" />
-        <Setter Property="Foreground" Value="{DynamicResource AccentGradient}" />
+        <Setter Property="Foreground" Value="{DynamicResource ProgressFill}" />
         <Setter Property="Background" Value="{DynamicResource RowBg}" />
         <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
         <Setter Property="BorderThickness" Value="1" />
@@ -1983,6 +2054,33 @@
                                 HorizontalAlignment="Left"
                                 Background="{TemplateBinding Foreground}"
                                 CornerRadius="5">
+                                <!--  Rounded clip for the full-width layer below (ClipToBounds only cuts square corners)  -->
+                                <Border.OpacityMask>
+                                    <VisualBrush>
+                                        <VisualBrush.Visual>
+                                            <Border
+                                                Width="{Binding ActualWidth, ElementName=PART_Indicator}"
+                                                Height="{Binding ActualHeight, ElementName=PART_Indicator}"
+                                                Background="Black"
+                                                CornerRadius="5" />
+                                        </VisualBrush.Visual>
+                                    </VisualBrush>
+                                </Border.OpacityMask>
+                                <Grid ClipToBounds="True">
+                                    <!--
+                                        The fill painted across the WHOLE track and uncovered as the bar grows, so a banded brush
+                                        (ProgressFill) keeps its colours in place instead of squeezing into the filled part; skewed
+                                        so the band edges slant. A plain colour set by a view looks the same as before.
+                                    -->
+                                    <Border
+                                        Width="{Binding ActualWidth, ElementName=PART_Track}"
+                                        HorizontalAlignment="Left"
+                                        Background="{TemplateBinding Foreground}"
+                                        RenderTransformOrigin="0.5,0.5">
+                                        <Border.RenderTransform>
+                                            <SkewTransform AngleX="50" />
+                                        </Border.RenderTransform>
+                                    </Border>
                                 <!--  Soft top sheen so the fill reads as a lit bar, not a flat stripe  -->
                                 <Border CornerRadius="5">
                                     <Border.Background>
@@ -1992,6 +2090,7 @@
                                         </LinearGradientBrush>
                                     </Border.Background>
                                 </Border>
+                                </Grid>
                             </Border>
                             <Border
                                 x:Name="Sweep"
@@ -2053,13 +2152,17 @@
     <Style TargetType="ScrollBar">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource ScrollThumb}" />
-        <Setter Property="Width" Value="10" />
-        <Setter Property="MinWidth" Value="10" />
+        <Setter Property="Width" Value="12" />
+        <Setter Property="MinWidth" Value="12" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ScrollBar">
                     <Grid Background="Transparent" SnapsToDevicePixels="True">
                         <Track x:Name="PART_Track" IsDirectionReversed="True">
+                            <Track.Resources>
+                                <!--  The Track sizes the thumb itself and only keeps it at least HALF of this tall (a MinHeight on the Thumb is clipped)  -->
+                                <sys:Double x:Key="{x:Static SystemParameters.VerticalScrollBarButtonHeightKey}" xmlns:system="clr-namespace:System;assembly=System.Runtime">96</sys:Double>
+                            </Track.Resources>
                             <Track.DecreaseRepeatButton>
                                 <RepeatButton
                                     Command="ScrollBar.PageUpCommand"
@@ -2070,6 +2173,7 @@
                                 <Thumb
                                     x:Name="Thumb"
                                     Width="4"
+                                    MinHeight="48"
                                     HorizontalAlignment="Center"
                                     Background="{TemplateBinding Foreground}">
                                     <Thumb.Template>
@@ -2142,6 +2246,9 @@
                         <ControlTemplate TargetType="ScrollBar">
                             <Grid Background="Transparent" SnapsToDevicePixels="True">
                                 <Track x:Name="PART_Track">
+                                    <Track.Resources>
+                                        <sys:Double x:Key="{x:Static SystemParameters.HorizontalScrollBarButtonWidthKey}" xmlns:system="clr-namespace:System;assembly=System.Runtime">96</sys:Double>
+                                    </Track.Resources>
                                     <Track.DecreaseRepeatButton>
                                         <RepeatButton
                                             Command="ScrollBar.PageLeftCommand"
@@ -2152,6 +2259,7 @@
                                         <Thumb
                                             x:Name="Thumb"
                                             Height="4"
+                                            MinWidth="48"
                                             VerticalAlignment="Center"
                                             Background="{TemplateBinding Foreground}">
                                             <Thumb.Template>
@@ -2340,7 +2448,7 @@
                             through an offscreen bitmap - slow, and it drops text
                             to greyscale anti-aliasing.
                         -->
-                        <Border Background="{TemplateBinding Background}" CornerRadius="7">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="8">
                             <Border.Effect>
                                 <DropShadowEffect
                                     x:Name="FocusGlow"
@@ -2357,7 +2465,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="7">
+                            CornerRadius="8">
                             <ScrollViewer
                                 x:Name="PART_ContentHost"
                                 Margin="{TemplateBinding Padding}"
@@ -2586,18 +2694,8 @@
         <Setter Property="Padding" Value="10,7" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
-        <!--
-            Left, not the FrameworkElement default of Stretch - a ContextMenu's
-            items sit in a vertical StackPanel, which arranges every child at
-            the width of the WIDEST sibling when they're left at the default
-            Stretch alignment. Combined with the Header column below being "*"
-            (star-sized), that stretched width used to get silently absorbed
-            by the Header column, leaving visible dead space after any item
-            shorter than its widest sibling (e.g. "Delete File" next to "Open
-            File Location"). Left alignment makes each row hug its own
-            content's natural width instead.
-        -->
-        <Setter Property="HorizontalAlignment" Value="Left" />
+        <!--  Every row spans the full menu width, so the hover highlight does too  -->
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="MenuItem">
@@ -2609,7 +2707,7 @@
                         CornerRadius="6">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
@@ -2797,7 +2895,7 @@
                             x:Name="Bd"
                             Padding="{TemplateBinding Padding}"
                             Background="Transparent"
-                            CornerRadius="7,7,0,0">
+                            CornerRadius="8,8,0,0">
                             <ContentPresenter
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
@@ -2893,6 +2991,7 @@
         <Setter Property="Padding" Value="8,4" />
         <Setter Property="CornerRadius" Value="6" />
         <Setter Property="Background" Value="{DynamicResource RowBg}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
     <!--
@@ -3394,7 +3493,7 @@
         x:Key="ElevatedCardStyle"
         BasedOn="{StaticResource CardStyle}"
         TargetType="Border">
-        <Setter Property="Effect" Value="{DynamicResource DepthShadowMd}" />
+        <Setter Property="Effect" Value="{DynamicResource CardElevation}" />
     </Style>
 
     <!--
@@ -3407,25 +3506,25 @@
         </ContentControl>
     -->
     <Style x:Key="ElevatedCardHost" TargetType="ContentControl">
-        <Setter Property="Background" Value="{DynamicResource Glass1Bg}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource GlassEdgeBrush}" />
-        <Setter Property="BorderThickness" Value="{StaticResource GlassBorderThickness}" />
-        <Setter Property="Padding" Value="18" />
+        <Setter Property="Background" Value="{DynamicResource CardBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="16" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContentControl">
                     <Grid>
                         <Border
-                            Background="{DynamicResource GlassHostBase}"
-                            CornerRadius="16"
-                            Effect="{DynamicResource DepthShadowMd}" />
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="12"
+                            Effect="{DynamicResource CardElevation}" />
                         <Border
                             Padding="{TemplateBinding Padding}"
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="16">
+                            CornerRadius="12">
                             <ContentPresenter />
                         </Border>
                     </Grid>
@@ -3438,16 +3537,7 @@
         x:Key="ElevatedSidebarGroupCardStyle"
         BasedOn="{StaticResource SidebarGroupCardStyle}"
         TargetType="Border">
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect
-                    BlurRadius="14"
-                    Direction="270"
-                    Opacity="0.14"
-                    ShadowDepth="3"
-                    Color="#000000" />
-            </Setter.Value>
-        </Setter>
+        <!--  Same as SidebarGroupCardStyle since the flat restyle (groups have no box, so no shadow either). Kept so views that use it still work.  -->
     </Style>
 
     <!--
@@ -3516,7 +3606,11 @@
                 Margin="{TemplateBinding Padding}"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                RecognizesAccessKey="True" />
+                RecognizesAccessKey="True">
+                <ContentPresenter.Resources>
+                                <Style BasedOn="{StaticResource ButtonLabelTextStyle}" TargetType="TextBlock" />
+                            </ContentPresenter.Resources>
+            </ContentPresenter>
         </Grid>
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
@@ -3623,10 +3717,11 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="White" />
-        <Setter Property="Background" Value="{DynamicResource AccentFill}" />
-        <Setter Property="Height" Value="42" />
+        <Setter Property="Background" Value="{DynamicResource AccentFillGradient}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="42" />
         <Setter Property="FontSize" Value="13.5" />
-        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="Padding" Value="16,6" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingVisual}" />
         <Setter Property="Template" Value="{StaticResource HeroButtonTemplate}" />
@@ -3638,7 +3733,7 @@
         BasedOn="{StaticResource AccentPrimaryButtonStyle}"
         TargetType="Button">
         <Style.Resources>
-            <Color x:Key="ButtonHoverGlowColor">#DC2626</Color>
+            <Color x:Key="ButtonHoverGlowColor">#00000000</Color>
         </Style.Resources>
         <Setter Property="Background" Value="{DynamicResource DangerFill}" />
     </Style>
@@ -3724,14 +3819,14 @@
                             Height="22"
                             Margin="0,0,8,0"
                             VerticalAlignment="Center"
-                            Background="{DynamicResource AccentGradient}"
+                            Background="{DynamicResource AccentColorSubtle}"
                             CornerRadius="6">
                             <materialDesign:PackIcon
                                 Width="13"
                                 Height="13"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
-                                Foreground="White"
+                                Foreground="{DynamicResource AccentColor}"
                                 Kind="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
                         </Border>
                         <TextBlock
@@ -3739,7 +3834,7 @@
                             FontSize="12"
                             FontWeight="Bold"
                             Foreground="{DynamicResource SidebarTextMuted}"
-                            Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" />
+                            Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource UpperCaseConverter}}" />
                     </StackPanel>
                 </ControlTemplate>
             </Setter.Value>
@@ -3759,14 +3854,14 @@
                             Height="28"
                             Margin="0,0,10,0"
                             VerticalAlignment="Center"
-                            Background="{DynamicResource AccentGradient}"
+                            Background="{DynamicResource AccentColorSubtle}"
                             CornerRadius="8">
                             <materialDesign:PackIcon
                                 Width="16"
                                 Height="16"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
-                                Foreground="White"
+                                Foreground="{DynamicResource AccentColor}"
                                 Kind="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
                         </Border>
                         <TextBlock
@@ -3789,7 +3884,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContentControl">
-                    <Border Background="{DynamicResource Glass2Bg}" BorderBrush="{DynamicResource GlassEdgeBrush}" BorderThickness="1" Effect="{DynamicResource DepthShadowSm}" CornerRadius="28">
+                    <Border Background="{DynamicResource AccentColorSubtle}" CornerRadius="28">
                         <materialDesign:PackIcon
                             Width="26"
                             Height="26"
@@ -3863,8 +3958,9 @@
         x:Key="ModeToggleTallStyle"
         BasedOn="{StaticResource ModeToggleButtonStyle}"
         TargetType="RadioButton">
-        <Setter Property="Height" Value="54" />
+        <Setter Property="MinHeight" Value="54" />
         <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="local:ChoiceIcon.Stacked" Value="True" />
     </Style>
 
     <!--  Compact "chip" that groups a small control cluster (volume, speed, ...)  -->
@@ -3966,10 +4062,6 @@
         through ContentPresenter.Resources; the matching styles use
         MinHeight (not Height) so the button grows to fit the extra line.
     -->
-    <Style x:Key="ButtonLabelTextStyle" TargetType="TextBlock">
-        <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="TextAlignment" Value="Center" />
-    </Style>
 
     <!--
         Base template for text buttons. Rebuilt so that:
@@ -4031,8 +4123,8 @@
         BasedOn="{StaticResource ListToolButtonStyle}"
         TargetType="Button">
         <Style.Resources>
-            <SolidColorBrush x:Key="AccentColor" Color="{DynamicResource DangerColor}" />
-            <SolidColorBrush x:Key="AccentColorSubtle" Color="{DynamicResource DangerSubtleColor}" />
+            <SolidColorBrush x:Key="AccentColor" Color="#DC2626" />
+            <SolidColorBrush x:Key="AccentColorSubtle" Color="#26DC2626" />
         </Style.Resources>
         <Setter Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
     </Style>
@@ -4052,8 +4144,8 @@
         BasedOn="{StaticResource ListToolButtonStyle}"
         TargetType="Button">
         <Style.Resources>
-            <SolidColorBrush x:Key="AccentColor" Color="{DynamicResource WarningColor}" />
-            <SolidColorBrush x:Key="AccentColorSubtle" Color="{DynamicResource WarningSubtleColor}" />
+            <SolidColorBrush x:Key="AccentColor" Color="#D97706" />
+            <SolidColorBrush x:Key="AccentColorSubtle" Color="#26D97706" />
         </Style.Resources>
         <Setter Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
     </Style>
@@ -4103,7 +4195,7 @@
     <!--  AccentFill + white keeps 4.6-4.75:1 in both themes  -->
     <Style x:Key="SliderValuePill" TargetType="Border">
         <Setter Property="Padding" Value="8,2" />
-        <Setter Property="Background" Value="{DynamicResource AccentFill}" />
+        <Setter Property="Background" Value="{DynamicResource AccentFillGradient}" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusMd}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -4111,8 +4203,7 @@
     <!--  Stat tile: small number-over-caption card used by the network and system tools  -->
     <!--  Stat tile: small number-over-caption card used by the network and system tools  -->
     <Style x:Key="StatTileStyle" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource Glass2Bg}" />
-<Setter Property="BorderBrush" Value="{DynamicResource GlassEdgeBrush}" />        <Setter Property="BorderThickness" Value="{StaticResource GlassBorderThickness}" />
+        <Setter Property="Background" Value="{DynamicResource RowBg}" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusMd}" />
         <Setter Property="Padding" Value="12,8" />
         <Setter Property="Margin" Value="0,0,8,8" />
