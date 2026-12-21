@@ -10,6 +10,7 @@
                 <ResourceDictionary Source="Themes/Light.xaml" />
                 <ResourceDictionary Source="Themes/Controls.xaml" />
                 <ResourceDictionary Source="Themes/Radios.xaml" />
+                <ResourceDictionary Source="Themes/DatePicker.xaml" />
                 <ResourceDictionary Source="Language/en.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

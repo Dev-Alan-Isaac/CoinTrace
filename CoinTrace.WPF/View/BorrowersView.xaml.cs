@@ -25,8 +25,31 @@ public partial class BorrowersView : UserControl
         public string StatusText => BorrowerDialogView.StatusText(Borrower.Status);
         public int Loans => Stats.Loans;
         public decimal Balance => Stats.Balance;
-        public int Records => Stats.Records;
-        public string Notes => Borrower.Notes.ReplaceLineEndings(" ");
+        public Attention Attention => Stats.Attention;
+        public int Score => Stats.Score ?? -1;
+        public bool Good => Stats.Score >= 80 && Stats.Attention == Attention.None;
+
+        /// <summary>The follow-up in one line: the score and what to do.</summary>
+        public string RecordsText => Stats.Score is not { } score ? "—"
+            : Loc.F("Str_Borrower_Records_Line", score, Loc.T(Stats.Attention switch
+            {
+                Attention.Overdue => "Str_Borrower_Rec_Overdue",
+                Attention.Watch => "Str_Borrower_Rec_Watch",
+                _ => "Str_Borrower_Rec_Ok",
+            }));
+
+        /// <summary>What you wrote, then the note the app writes from how the loans are going.</summary>
+        public string Notes => string.Join("  ·  ", new[] { Borrower.Notes.ReplaceLineEndings(" "), AutoNote() }.Where(n => n.Length > 0));
+
+        private string AutoNote()
+        {
+            var s = Stats;
+            if (s.Loans == 0 || s.Score == null) return "";
+            if (s.Overdue > 0) return Loc.F("Str_Borrower_Auto_Overdue", s.Overdue);
+            if (s.Behind > 0) return Loc.F("Str_Borrower_Auto_Behind", s.Behind);
+            if (s.PaidLate > 0) return Loc.T("Str_Borrower_Auto_PaidLate");
+            return Loc.T("Str_Borrower_Auto_Ok");
+        }
     }
 
     private readonly ListCollectionView _view;
@@ -42,6 +65,7 @@ public partial class BorrowersView : UserControl
         Loaded += (_, _) =>
         {
             Store.Changed += OnStoreChanged;
+            LoanStore.Instance.Changed += OnStoreChanged;
             Preferences.Changed += OnStoreChanged;
             ThemeManager.LanguageChanged += OnStoreChanged;
             Reload();
@@ -50,6 +74,7 @@ public partial class BorrowersView : UserControl
         Unloaded += (_, _) =>
         {
             Store.Changed -= OnStoreChanged;
+            LoanStore.Instance.Changed -= OnStoreChanged;
             Preferences.Changed -= OnStoreChanged;
             ThemeManager.LanguageChanged -= OnStoreChanged;
         };
@@ -149,7 +174,7 @@ public partial class BorrowersView : UserControl
         SumBlocked.Text = _rows.Count(r => r.Status == BorrowerStatus.Blocked).ToString(CultureInfo.CurrentUICulture);
         SumLoans.Text = _rows.Sum(r => r.Loans).ToString(CultureInfo.CurrentUICulture);
         SumBalance.Text = Money(_rows.Sum(r => r.Balance));
-        SumRecords.Text = _rows.Sum(r => r.Records).ToString(CultureInfo.CurrentUICulture);
+        SumAttention.Text = _rows.Count(r => r.Attention != Attention.None).ToString(CultureInfo.CurrentUICulture);
     }
 
     private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateState();

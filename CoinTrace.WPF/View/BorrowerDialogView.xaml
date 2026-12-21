@@ -24,13 +24,28 @@
                     Foreground="{DynamicResource TextSecondary}" />
             </StackPanel>
 
-            <TextBlock Margin="0,12,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Borrower_Name}" />
-            <TextBox x:Name="TxtName" MaxLength="100" TextChanged="Field_Changed" />
+            <TextBlock
+                Margin="0,12,0,4"
+                Style="{StaticResource FieldLabel}"
+                Text="{DynamicResource Str_Borrower_Name}" />
+            <TextBox
+                x:Name="TxtName"
+                MaxLength="100"
+                TextChanged="Field_Changed" />
 
-            <TextBlock Margin="0,12,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Borrower_Status}" />
-            <ComboBox x:Name="CmbStatus" MaxWidth="220" HorizontalAlignment="Left" />
+            <TextBlock
+                Margin="0,12,0,4"
+                Style="{StaticResource FieldLabel}"
+                Text="{DynamicResource Str_Borrower_Status}" />
+            <ComboBox
+                x:Name="CmbStatus"
+                MaxWidth="220"
+                HorizontalAlignment="Left" />
 
-            <TextBlock Margin="0,12,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Borrower_Notes}" />
+            <TextBlock
+                Margin="0,12,0,4"
+                Style="{StaticResource FieldLabel}"
+                Text="{DynamicResource Str_Borrower_Notes}" />
             <TextBox
                 x:Name="TxtNotes"
                 Height="90"
@@ -54,15 +69,15 @@
                 Orientation="Horizontal">
                 <Button
                     x:Name="BtnCancel"
-                    MinWidth="90"
                     Height="36"
+                    MinWidth="90"
                     Margin="0,0,8,0"
                     Content="{DynamicResource Str_Common_Cancel}"
                     IsCancel="True" />
                 <Button
                     x:Name="BtnSave"
-                    MinWidth="90"
                     Height="36"
+                    MinWidth="90"
                     Click="BtnSave_Click"
                     Content="{DynamicResource Str_Common_Save}"
                     IsDefault="True"

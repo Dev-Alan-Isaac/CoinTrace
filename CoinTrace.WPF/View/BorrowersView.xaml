@@ -17,7 +17,10 @@
         </Grid.RowDefinitions>
 
         <!--  Toolbar: filters on the left, actions on the right  -->
-        <Border Margin="0,4,0,12" Padding="12,10" Style="{StaticResource CardStyle}">
+        <Border
+            Margin="0,4,0,12"
+            Padding="12,10"
+            Style="{StaticResource CardStyle}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -108,7 +111,12 @@
                         Style="{StaticResource AccentPrimaryButtonStyle}"
                         ToolTip="{DynamicResource Str_Borrower_NewTip}">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="AccountPlusOutline" />
+                            <materialDesign:PackIcon
+                                Width="17"
+                                Height="17"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center"
+                                Kind="AccountPlusOutline" />
                             <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Borrower_New}" />
                         </StackPanel>
                     </Button>
@@ -119,7 +127,12 @@
                         Click="BtnEdit_Click"
                         ToolTip="{DynamicResource Str_Borrower_EditTip}">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="PencilOutline" />
+                            <materialDesign:PackIcon
+                                Width="17"
+                                Height="17"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center"
+                                Kind="PencilOutline" />
                             <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Borrower_Edit}" />
                         </StackPanel>
                     </Button>
@@ -130,7 +143,12 @@
                         Style="{StaticResource DangerButtonStyle}"
                         ToolTip="{DynamicResource Str_Borrower_DeleteTip}">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="TrashCanOutline" />
+                            <materialDesign:PackIcon
+                                Width="17"
+                                Height="17"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center"
+                                Kind="TrashCanOutline" />
                             <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Borrower_Delete}" />
                         </StackPanel>
                     </Button>
@@ -229,16 +247,33 @@
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTextColumn
-                        Width="90"
-                        Binding="{Binding Records}"
-                        Header="{DynamicResource Str_Borrower_Records}">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style BasedOn="{StaticResource EllipsisCellTextStyle}" TargetType="TextBlock">
-                                <Setter Property="HorizontalAlignment" Value="Right" />
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
+                    <DataGridTemplateColumn
+                        Width="190"
+                        Header="{DynamicResource Str_Borrower_Records}"
+                        SortMemberPath="Score">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock
+                                    x:Name="Rec"
+                                    VerticalAlignment="Center"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource TextSecondary}"
+                                    Text="{Binding RecordsText}"
+                                    TextTrimming="CharacterEllipsis" />
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Attention}" Value="{x:Static models:Attention.Overdue}">
+                                        <Setter TargetName="Rec" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Attention}" Value="{x:Static models:Attention.Watch}">
+                                        <Setter TargetName="Rec" Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Good}" Value="True">
+                                        <Setter TargetName="Rec" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn
                         Width="3*"
                         Binding="{Binding Notes}"
@@ -278,111 +313,111 @@
                     Style="{StaticResource CardHeader}"
                     Tag="{x:Static materialDesign:PackIconKind.ChartBoxOutline}" />
                 <UniformGrid Grid.Column="1" Columns="7">
-                <StackPanel Margin="0,0,0,0">
-                    <TextBlock
-                        FontSize="11"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextSecondary}"
-                        Text="{DynamicResource Str_Borrower_SumBorrowers}"
-                        TextTrimming="CharacterEllipsis" />
-                    <TextBlock
-                        x:Name="SumBorrowers"
-                        Margin="0,2,0,0"
-                        FontSize="20"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextPrimary}"
-                        TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-                <StackPanel Margin="14,0,0,0">
-                    <TextBlock
-                        FontSize="11"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextSecondary}"
-                        Text="{DynamicResource Str_Borrower_Status_Active}"
-                        TextTrimming="CharacterEllipsis" />
-                    <TextBlock
-                        x:Name="SumActive"
-                        Margin="0,2,0,0"
-                        FontSize="20"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextPrimary}"
-                        TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-                <StackPanel Margin="14,0,0,0">
-                    <TextBlock
-                        FontSize="11"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextSecondary}"
-                        Text="{DynamicResource Str_Borrower_Status_Inactive}"
-                        TextTrimming="CharacterEllipsis" />
-                    <TextBlock
-                        x:Name="SumInactive"
-                        Margin="0,2,0,0"
-                        FontSize="20"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextPrimary}"
-                        TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-                <StackPanel Margin="14,0,0,0">
-                    <TextBlock
-                        FontSize="11"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextSecondary}"
-                        Text="{DynamicResource Str_Borrower_Status_Blocked}"
-                        TextTrimming="CharacterEllipsis" />
-                    <TextBlock
-                        x:Name="SumBlocked"
-                        Margin="0,2,0,0"
-                        FontSize="20"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextPrimary}"
-                        TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-                <StackPanel Margin="14,0,0,0">
-                    <TextBlock
-                        FontSize="11"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextSecondary}"
-                        Text="{DynamicResource Str_Borrower_Loans}"
-                        TextTrimming="CharacterEllipsis" />
-                    <TextBlock
-                        x:Name="SumLoans"
-                        Margin="0,2,0,0"
-                        FontSize="20"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextPrimary}"
-                        TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-                <StackPanel Margin="14,0,0,0">
-                    <TextBlock
-                        FontSize="11"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextSecondary}"
-                        Text="{DynamicResource Str_Borrower_Balance}"
-                        TextTrimming="CharacterEllipsis" />
-                    <TextBlock
-                        x:Name="SumBalance"
-                        Margin="0,2,0,0"
-                        FontSize="20"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextPrimary}"
-                        TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-                <StackPanel Margin="14,0,0,0">
-                    <TextBlock
-                        FontSize="11"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextSecondary}"
-                        Text="{DynamicResource Str_Borrower_Records}"
-                        TextTrimming="CharacterEllipsis" />
-                    <TextBlock
-                        x:Name="SumRecords"
-                        Margin="0,2,0,0"
-                        FontSize="20"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextPrimary}"
-                        TextTrimming="CharacterEllipsis" />
-                </StackPanel>
+                    <StackPanel Margin="0,0,0,0">
+                        <TextBlock
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Text="{DynamicResource Str_Borrower_SumBorrowers}"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            x:Name="SumBorrowers"
+                            Margin="0,2,0,0"
+                            FontSize="20"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextPrimary}"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Margin="14,0,0,0">
+                        <TextBlock
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Text="{DynamicResource Str_Borrower_Status_Active}"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            x:Name="SumActive"
+                            Margin="0,2,0,0"
+                            FontSize="20"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextPrimary}"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Margin="14,0,0,0">
+                        <TextBlock
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Text="{DynamicResource Str_Borrower_Status_Inactive}"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            x:Name="SumInactive"
+                            Margin="0,2,0,0"
+                            FontSize="20"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextPrimary}"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Margin="14,0,0,0">
+                        <TextBlock
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Text="{DynamicResource Str_Borrower_Status_Blocked}"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            x:Name="SumBlocked"
+                            Margin="0,2,0,0"
+                            FontSize="20"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextPrimary}"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Margin="14,0,0,0">
+                        <TextBlock
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Text="{DynamicResource Str_Borrower_Loans}"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            x:Name="SumLoans"
+                            Margin="0,2,0,0"
+                            FontSize="20"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextPrimary}"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Margin="14,0,0,0">
+                        <TextBlock
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Text="{DynamicResource Str_Borrower_Balance}"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            x:Name="SumBalance"
+                            Margin="0,2,0,0"
+                            FontSize="20"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextPrimary}"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Margin="14,0,0,0">
+                        <TextBlock
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Text="{DynamicResource Str_Borrower_NeedAttention}"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            x:Name="SumAttention"
+                            Margin="0,2,0,0"
+                            FontSize="20"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextPrimary}"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
                 </UniformGrid>
             </Grid>
         </Border>

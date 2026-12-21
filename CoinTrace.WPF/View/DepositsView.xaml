@@ -1,8 +1,327 @@
 <UserControl
     x:Class="CoinTrace.WPF.View.DepositsView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    Focusable="True"
+    PreviewKeyDown="UserControl_PreviewKeyDown">
 
-    <!--  Deposits page: empty on purpose, the contents come step by step.  -->
-    <Grid />
+    <!--  Deposits: the payments received on loans, with create, edit and delete.  -->
+    <Grid Margin="16,8,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!--  Toolbar: filters on the left, actions on the right  -->
+        <Border
+            Margin="0,4,0,12"
+            Padding="12,10"
+            Style="{StaticResource CardStyle}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel
+                    Grid.Column="1"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal">
+                    <Border
+                        Width="280"
+                        Height="36"
+                        Padding="10,0"
+                        Background="{DynamicResource InputBg}"
+                        BorderBrush="{DynamicResource CardBorder}"
+                        BorderThickness="1"
+                        CornerRadius="8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <materialDesign:PackIcon
+                                Width="16"
+                                Height="16"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource TextSecondary}"
+                                Kind="Magnify" />
+                            <TextBlock
+                                x:Name="TxtFilterHint"
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                FontSize="13"
+                                Foreground="{DynamicResource TextSecondary}"
+                                IsHitTestVisible="False"
+                                Text="{DynamicResource Str_Deposit_FilterHint}"
+                                TextTrimming="CharacterEllipsis" />
+                            <TextBox
+                                x:Name="TxtFilter"
+                                Grid.Column="1"
+                                Padding="0"
+                                VerticalAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                CaretBrush="{DynamicResource TextPrimary}"
+                                FontSize="13"
+                                Foreground="{DynamicResource TextPrimary}"
+                                TextChanged="TxtFilter_TextChanged" />
+                            <Button
+                                x:Name="BtnClearFilter"
+                                Grid.Column="2"
+                                Width="22"
+                                Height="22"
+                                Padding="0"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Click="BtnClearFilter_Click"
+                                Cursor="Hand"
+                                Focusable="False"
+                                Visibility="Collapsed">
+                                <materialDesign:PackIcon
+                                    Width="14"
+                                    Height="14"
+                                    Foreground="{DynamicResource TextSecondary}"
+                                    Kind="Close" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                </StackPanel>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <Button
+                        x:Name="BtnNew"
+                        Height="36"
+                        Margin="0,0,8,0"
+                        Click="BtnNew_Click"
+                        Style="{StaticResource AccentPrimaryButtonStyle}"
+                        ToolTip="{DynamicResource Str_Deposit_NewTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="17"
+                                Height="17"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center"
+                                Kind="CashPlus" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Deposit_New}" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="BtnEdit"
+                        Height="36"
+                        Margin="0,0,8,0"
+                        Click="BtnEdit_Click"
+                        ToolTip="{DynamicResource Str_Deposit_EditTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="17"
+                                Height="17"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center"
+                                Kind="PencilOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Deposit_Edit}" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="BtnDelete"
+                        Height="36"
+                        Click="BtnDelete_Click"
+                        Style="{StaticResource DangerButtonStyle}"
+                        ToolTip="{DynamicResource Str_Deposit_DeleteTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="17"
+                                Height="17"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center"
+                                Kind="TrashCanOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Deposit_Delete}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border
+            x:Name="UnreadableBanner"
+            Grid.Row="1"
+            Margin="0,0,0,12"
+            Padding="12,9"
+            Background="{DynamicResource StatusWarningBg}"
+            CornerRadius="8"
+            Visibility="Collapsed">
+            <TextBlock
+                FontWeight="SemiBold"
+                Foreground="{DynamicResource StatusWarningFg}"
+                Text="{DynamicResource Str_Deposit_Unreadable}"
+                TextWrapping="Wrap" />
+        </Border>
+
+        <Grid Grid.Row="2">
+            <DataGrid
+                x:Name="Grid"
+                AutoGenerateColumns="False"
+                IsReadOnly="True"
+                MouseDoubleClick="Grid_MouseDoubleClick"
+                SelectionChanged="Grid_SelectionChanged"
+                SelectionMode="Single"
+                SelectionUnit="FullRow">
+                <DataGrid.Columns>
+                    <DataGridTextColumn
+                        Width="90"
+                        Binding="{Binding Id}"
+                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                        Header="{DynamicResource Str_Deposit_Id}" />
+                    <DataGridTextColumn
+                        Width="110"
+                        Binding="{Binding DateText}"
+                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                        Header="{DynamicResource Str_Deposit_Date}"
+                        SortMemberPath="Date" />
+                    <DataGridTextColumn
+                        Width="90"
+                        Binding="{Binding LoanId}"
+                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                        Header="{DynamicResource Str_Deposit_Loan}" />
+                    <DataGridTextColumn
+                        Width="2*"
+                        Binding="{Binding BorrowerName}"
+                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                        Header="{DynamicResource Str_Deposit_Borrower}" />
+                    <DataGridTextColumn
+                        Width="130"
+                        Binding="{Binding AmountText}"
+                        Header="{DynamicResource Str_Deposit_Amount}"
+                        SortMemberPath="Amount">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style BasedOn="{StaticResource EllipsisCellTextStyle}" TargetType="TextBlock">
+                                <Setter Property="HorizontalAlignment" Value="Right" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn
+                        Width="3*"
+                        Binding="{Binding Note}"
+                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                        Header="{DynamicResource Str_Deposit_Note}" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <TextBlock
+                x:Name="TxtEmpty"
+                Margin="24"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                FontSize="14"
+                Foreground="{DynamicResource TextSecondary}"
+                IsHitTestVisible="False"
+                TextAlignment="Center"
+                TextWrapping="Wrap"
+                Visibility="Collapsed" />
+        </Grid>
+
+        <!--  Summary of all the deposits, whatever the filter shows  -->
+        <Border
+            Grid.Row="3"
+            Margin="0,12,0,0"
+            Padding="16,12"
+            Style="{StaticResource CardStyle}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ContentControl
+                    Margin="0,0,24,0"
+                    VerticalAlignment="Center"
+                    Content="{DynamicResource Str_Borrower_Summary}"
+                    Style="{StaticResource CardHeader}"
+                    Tag="{x:Static materialDesign:PackIconKind.ChartBoxOutline}" />
+                <UniformGrid Grid.Column="1" Columns="5">
+                    <StackPanel Margin="0,0,0,0">
+                        <TextBlock
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Text="{DynamicResource Str_Deposit_SumCount}"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            x:Name="SumCount"
+                            Margin="0,2,0,0"
+                            FontSize="20"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextPrimary}"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Margin="14,0,0,0">
+                        <TextBlock
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Text="{DynamicResource Str_Deposit_SumTotal}"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            x:Name="SumTotal"
+                            Margin="0,2,0,0"
+                            FontSize="20"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextPrimary}"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Margin="14,0,0,0">
+                        <TextBlock
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Text="{DynamicResource Str_Deposit_SumMonth}"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            x:Name="SumMonth"
+                            Margin="0,2,0,0"
+                            FontSize="20"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextPrimary}"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Margin="14,0,0,0">
+                        <TextBlock
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Text="{DynamicResource Str_Deposit_SumLargest}"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            x:Name="SumLargest"
+                            Margin="0,2,0,0"
+                            FontSize="20"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextPrimary}"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Margin="14,0,0,0">
+                        <TextBlock
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Text="{DynamicResource Str_Deposit_SumLast}"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            x:Name="SumLast"
+                            Margin="0,2,0,0"
+                            FontSize="20"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextPrimary}"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </UniformGrid>
+            </Grid>
+        </Border>
+    </Grid>
 </UserControl>

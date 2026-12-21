@@ -60,6 +60,15 @@ public partial class SettingsView : UserControl
         foreach (int m in AppLock.AutoLockChoices)
             CmbAutoLock.Items.Add(new ComboBoxItem { Tag = m, Content = m == 0 ? Loc.T("Str_Settings_Never") : Loc.F("Str_Settings_Minutes", m) });
 
+        CmbScoreWeight.Items.Clear();
+        foreach (int w in ScoreSettings.PunctualityChoices)
+            CmbScoreWeight.Items.Add(new ComboBoxItem { Tag = w, Content = Loc.F("Str_Settings_ScoreWeightItem", w, 100 - w) });
+        CmbScoreWeight.SelectedIndex = Math.Max(0, Array.IndexOf(ScoreSettings.PunctualityChoices, ScoreSettings.Punctuality));
+        CmbScoreBehind.Items.Clear();
+        foreach (int b in ScoreSettings.BehindChoices)
+            CmbScoreBehind.Items.Add(new ComboBoxItem { Tag = b, Content = Loc.F("Str_Settings_ScoreBehindItem", b) });
+        CmbScoreBehind.SelectedIndex = Math.Max(0, Array.IndexOf(ScoreSettings.BehindChoices, ScoreSettings.Behind));
+
         ChkReminders.IsChecked = Reminders.Enabled;
         ChkMinimizeTray.IsChecked = TrayManager.MinimizeToTray;
         ChkCloseTray.IsChecked = TrayManager.CloseToTray;
@@ -139,6 +148,29 @@ public partial class SettingsView : UserControl
     {
         if (_loading) return;
         Preferences.Units = RdoImperial.IsChecked == true ? Preferences.Imperial : Preferences.Metric;
+    }
+
+    // =================================================================
+    //  Borrower score
+    // =================================================================
+
+    private void CmbScoreWeight_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loading && CmbScoreWeight.SelectedItem is ComboBoxItem { Tag: int w }) ScoreSettings.Punctuality = w;
+    }
+
+    private void CmbScoreBehind_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loading && CmbScoreBehind.SelectedItem is ComboBoxItem { Tag: int b }) ScoreSettings.Behind = b;
+    }
+
+    private void BtnScoreReset_Click(object sender, RoutedEventArgs e)
+    {
+        ScoreSettings.Reset();
+        _loading = true;
+        CmbScoreWeight.SelectedIndex = Array.IndexOf(ScoreSettings.PunctualityChoices, ScoreSettings.DefaultPunctuality);
+        CmbScoreBehind.SelectedIndex = Array.IndexOf(ScoreSettings.BehindChoices, ScoreSettings.DefaultBehind);
+        _loading = false;
     }
 
     // =================================================================

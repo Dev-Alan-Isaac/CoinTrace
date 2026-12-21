@@ -27,6 +27,3 @@ public sealed class Borrower
 
     public DateTime Updated { get; set; }
 }
-
-/// <summary>What the loans say about one borrower: how many loans, what is still owed, and how many records (payments) there are.</summary>
-public readonly record struct BorrowerStats(int Loans, decimal Balance, int Records);

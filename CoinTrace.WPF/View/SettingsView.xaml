@@ -294,6 +294,46 @@
                         </StackPanel>
                     </Border>
 
+                    <!--  ============ Borrower score ============  -->
+                    <Border Margin="0,14,0,0" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Settings_Score}"
+                                Style="{StaticResource CardHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.GaugeFull}" />
+                            <TextBlock
+                                Margin="0,4,0,14"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextSecondary}"
+                                Text="{DynamicResource Str_Settings_ScoreIntro}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                Margin="0,0,0,4"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_Settings_ScoreWeight}" />
+                            <ComboBox
+                                x:Name="CmbScoreWeight"
+                                MaxWidth="320"
+                                HorizontalAlignment="Left"
+                                SelectionChanged="CmbScoreWeight_SelectionChanged" />
+                            <TextBlock
+                                Margin="0,14,0,4"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_Settings_ScoreBehind}" />
+                            <ComboBox
+                                x:Name="CmbScoreBehind"
+                                MaxWidth="320"
+                                HorizontalAlignment="Left"
+                                SelectionChanged="CmbScoreBehind_SelectionChanged" />
+                            <Button
+                                Height="36"
+                                Margin="0,14,0,0"
+                                HorizontalAlignment="Left"
+                                Click="BtnScoreReset_Click"
+                                Content="{DynamicResource Str_Settings_ScoreReset}" />
+                        </StackPanel>
+                    </Border>
+
                     <!--  ============ Reminders ============  -->
                     <Border Margin="0,14,0,0" Style="{StaticResource CardStyle}">
                         <StackPanel>

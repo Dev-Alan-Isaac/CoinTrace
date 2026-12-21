@@ -60,11 +60,8 @@ public sealed class BorrowerStore
         lock (_gate) return _items.FirstOrDefault(b => b.Id == id) is { } b ? Copy(b) : null;
     }
 
-    /// <summary>
-    /// Loans, balance and records of a borrower. There are no loans in the app yet, so this is zero for everyone;
-    /// it is the one place to connect them when the Lent page exists.
-    /// </summary>
-    public BorrowerStats StatsFor(string id) => default;
+    /// <summary>What the loans say about a borrower: how many, what is owed, the score and whether they need attention.</summary>
+    public BorrowerStats StatsFor(string id) => LoanStore.Instance.StatsFor(id);
 
     public void Reload()
     {

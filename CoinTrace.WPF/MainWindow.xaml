@@ -301,9 +301,9 @@
                 Grid.Column="0"
                 Grid.ColumnSpan="5"
                 Width="360"
-                HorizontalAlignment="Center"
                 Height="34"
                 Padding="12,0,10,0"
+                HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 Background="{DynamicResource CardBg}"
                 BorderBrush="{DynamicResource CardBorder}"
@@ -336,8 +336,6 @@
                         TextTrimming="CharacterEllipsis" />
                     <TextBox
                         x:Name="TxtSearch"
-                        LostKeyboardFocus="TxtSearch_LostKeyboardFocus"
-                        PreviewKeyDown="TxtSearch_PreviewKeyDown"
                         Grid.Column="1"
                         Padding="0"
                         VerticalAlignment="Center"
@@ -347,6 +345,8 @@
                         CaretBrush="{DynamicResource TextPrimary}"
                         FontSize="12.5"
                         Foreground="{DynamicResource TextPrimary}"
+                        LostKeyboardFocus="TxtSearch_LostKeyboardFocus"
+                        PreviewKeyDown="TxtSearch_PreviewKeyDown"
                         TextChanged="TxtSearch_TextChanged" />
                     <Border
                         x:Name="SearchKeyChip"
@@ -364,89 +364,89 @@
                             Text="Ctrl+K" />
                     </Border>
 
-            <!--  Suggestions under the search: the pages whose name has what you typed. Nothing in it takes focus, so the cursor stays in the field.  -->
-            <Popup
-                x:Name="SearchPopup"
-                AllowsTransparency="True"
-                Focusable="False"
-                IsOpen="False"
-                Placement="Bottom"
-                PlacementTarget="{Binding ElementName=SearchBox}"
-                StaysOpen="True"
-                VerticalOffset="6">
-                <Border
-                    x:Name="SearchPopupCard"
-                    Margin="8"
-                    Padding="6"
-                    Background="{DynamicResource CardBg}"
-                    BorderBrush="{DynamicResource CardBorder}"
-                    BorderThickness="1"
-                    CornerRadius="10">
-                    <Border.Effect>
-                        <DropShadowEffect
-                            BlurRadius="16"
-                            Opacity="0.2"
-                            ShadowDepth="3"
-                            Color="Black" />
-                    </Border.Effect>
-                    <ListBox
-                        x:Name="SearchResults"
-                        Background="Transparent"
-                        BorderThickness="0"
+                    <!--  Suggestions under the search: the pages whose name has what you typed. Nothing in it takes focus, so the cursor stays in the field.  -->
+                    <Popup
+                        x:Name="SearchPopup"
+                        AllowsTransparency="True"
                         Focusable="False"
-                        MouseLeftButtonUp="SearchResults_MouseLeftButtonUp"
-                        ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                        <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem">
-                                <Setter Property="Focusable" Value="False" />
-                                <Setter Property="Cursor" Value="Hand" />
-                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="ListBoxItem">
-                                            <Border
-                                                x:Name="Bd"
-                                                Height="34"
-                                                Margin="0,1"
-                                                Padding="10,0"
-                                                Background="Transparent"
-                                                CornerRadius="7">
-                                                <ContentPresenter VerticalAlignment="Center" />
-                                            </Border>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowBg}" />
-                                                </Trigger>
-                                                <Trigger Property="IsSelected" Value="True">
-                                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
-                                                    <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
-                                                </Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </ListBox.ItemContainerStyle>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon
-                                        Width="18"
-                                        Height="18"
-                                        VerticalAlignment="Center"
-                                        Kind="{Binding Icon}" />
-                                    <TextBlock
-                                        Margin="10,0,0,0"
-                                        VerticalAlignment="Center"
-                                        FontSize="13"
-                                        FontWeight="SemiBold"
-                                        Text="{Binding Name}" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </Border>
-            </Popup>
+                        IsOpen="False"
+                        Placement="Bottom"
+                        PlacementTarget="{Binding ElementName=SearchBox}"
+                        StaysOpen="True"
+                        VerticalOffset="6">
+                        <Border
+                            x:Name="SearchPopupCard"
+                            Margin="8"
+                            Padding="6"
+                            Background="{DynamicResource CardBg}"
+                            BorderBrush="{DynamicResource CardBorder}"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                            <Border.Effect>
+                                <DropShadowEffect
+                                    BlurRadius="16"
+                                    Opacity="0.2"
+                                    ShadowDepth="3"
+                                    Color="Black" />
+                            </Border.Effect>
+                            <ListBox
+                                x:Name="SearchResults"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Focusable="False"
+                                MouseLeftButtonUp="SearchResults_MouseLeftButtonUp"
+                                ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Focusable" Value="False" />
+                                        <Setter Property="Cursor" Value="Hand" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border
+                                                        x:Name="Bd"
+                                                        Height="34"
+                                                        Margin="0,1"
+                                                        Padding="10,0"
+                                                        Background="Transparent"
+                                                        CornerRadius="7">
+                                                        <ContentPresenter VerticalAlignment="Center" />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowBg}" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon
+                                                Width="18"
+                                                Height="18"
+                                                VerticalAlignment="Center"
+                                                Kind="{Binding Icon}" />
+                                            <TextBlock
+                                                Margin="10,0,0,0"
+                                                VerticalAlignment="Center"
+                                                FontSize="13"
+                                                FontWeight="SemiBold"
+                                                Text="{Binding Name}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+                    </Popup>
                 </Grid>
             </Border>
 
