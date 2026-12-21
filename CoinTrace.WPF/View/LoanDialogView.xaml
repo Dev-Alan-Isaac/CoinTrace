@@ -24,6 +24,15 @@
                     Foreground="{DynamicResource TextSecondary}" />
             </StackPanel>
 
+            <TextBlock
+                Margin="0,12,0,4"
+                Style="{StaticResource FieldLabel}"
+                Text="{DynamicResource Str_Loan_Name}" />
+            <TextBox
+                x:Name="TxtName"
+                MaxLength="100"
+                TextChanged="Field_Changed" />
+
             <Grid Margin="0,12,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -76,6 +85,100 @@
                     <TextBox x:Name="TxtPaid" TextChanged="Field_Changed" />
                 </StackPanel>
             </Grid>
+
+            <!--  How it is paid: in full, or in monthly instalments (1, 3, 6, 12, 15 months or your own number)  -->
+            <TextBlock
+                Margin="0,12,0,4"
+                Style="{StaticResource FieldLabel}"
+                Text="{DynamicResource Str_Loan_Plan}" />
+            <Border Style="{StaticResource SegmentTrackStyle}">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton
+                        x:Name="RdoFull"
+                        Checked="Plan_Checked"
+                        Content="{DynamicResource Str_Loan_PlanFull}"
+                        GroupName="Plan"
+                        IsChecked="True"
+                        Style="{StaticResource SegmentTabStyle}" />
+                    <RadioButton
+                        x:Name="RdoInstallments"
+                        Checked="Plan_Checked"
+                        Content="{DynamicResource Str_Loan_PlanInstallments}"
+                        GroupName="Plan"
+                        Style="{StaticResource SegmentTabStyle}" />
+                </StackPanel>
+            </Border>
+            <StackPanel
+                x:Name="InstallmentsPanel"
+                Margin="0,10,0,0"
+                Visibility="Collapsed">
+                <TextBlock
+                    Margin="0,0,0,4"
+                    Style="{StaticResource FieldLabel}"
+                    Text="{DynamicResource Str_Loan_Months}" />
+                <StackPanel Orientation="Horizontal">
+                    <Border Style="{StaticResource SegmentTrackStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton
+                                x:Name="Chip1"
+                                Checked="Months_Checked"
+                                Content="1"
+                                GroupName="Months"
+                                Style="{StaticResource SegmentTabStyle}"
+                                Tag="1" />
+                            <RadioButton
+                                x:Name="Chip3"
+                                Checked="Months_Checked"
+                                Content="3"
+                                GroupName="Months"
+                                Style="{StaticResource SegmentTabStyle}"
+                                Tag="3" />
+                            <RadioButton
+                                x:Name="Chip6"
+                                Checked="Months_Checked"
+                                Content="6"
+                                GroupName="Months"
+                                Style="{StaticResource SegmentTabStyle}"
+                                Tag="6" />
+                            <RadioButton
+                                x:Name="Chip12"
+                                Checked="Months_Checked"
+                                Content="12"
+                                GroupName="Months"
+                                Style="{StaticResource SegmentTabStyle}"
+                                Tag="12" />
+                            <RadioButton
+                                x:Name="Chip13"
+                                Checked="Months_Checked"
+                                Content="13"
+                                GroupName="Months"
+                                Style="{StaticResource SegmentTabStyle}"
+                                Tag="13" />
+                            <RadioButton
+                                x:Name="Chip15"
+                                Checked="Months_Checked"
+                                Content="15"
+                                GroupName="Months"
+                                Style="{StaticResource SegmentTabStyle}"
+                                Tag="15" />
+                            <RadioButton
+                                x:Name="ChipCustom"
+                                Checked="Months_Checked"
+                                Content="{DynamicResource Str_Loan_MonthsCustom}"
+                                GroupName="Months"
+                                Style="{StaticResource SegmentTabStyle}"
+                                Tag="0" />
+                        </StackPanel>
+                    </Border>
+                    <TextBox
+                        x:Name="TxtMonths"
+                        Width="80"
+                        Margin="10,0,0,0"
+                        MaxLength="3"
+                        TextChanged="Field_Changed"
+                        Visibility="Collapsed" />
+                </StackPanel>
+            </StackPanel>
 
             <Grid Margin="0,12,0,0">
                 <Grid.ColumnDefinitions>

@@ -20,7 +20,8 @@ public partial class DepositDialogView : UserControl
     private readonly Dictionary<string, Loan> _loans = [];
     private readonly Deposit? _existing;
 
-    public DepositDialogView(Deposit? existing, SaveDeposit save, Action close)
+    /// <param name="presetLoanId">For a new deposit: the loan to choose already (from the Lent page); the amount starts at 0.00.</param>
+    public DepositDialogView(Deposit? existing, SaveDeposit save, Action close, string? presetLoanId = null)
     {
         InitializeComponent();
         _save = save;
@@ -36,7 +37,7 @@ public partial class DepositDialogView : UserControl
         {
             _loans[loan.Id] = loan;
             string who = BorrowerStore.Instance.Get(loan.BorrowerId)?.Name ?? loan.BorrowerId;
-            CmbLoan.Items.Add(new ComboBoxItem { Tag = loan.Id, Content = Loc.F("Str_Deposit_LoanItem", loan.Id, who, Money(loan.Outstanding)) });
+            CmbLoan.Items.Add(new ComboBoxItem { Tag = loan.Id, Content = Loc.F("Str_Deposit_LoanItem", loan.Id, loan.Name.Length > 0 ? loan.Name : "—", who, Money(loan.Outstanding)) });
         }
 
         LblAmount.Text = Loc.F("Str_Deposit_AmountField", symbol);
@@ -48,11 +49,22 @@ public partial class DepositDialogView : UserControl
         DpDate.SelectedDate = (existing?.Date ?? today).ToDateTime(TimeOnly.MinValue);
         DpDate.DisplayDateEnd = DateTime.Today;
         CmbLoan.SelectedIndex = CmbLoan.Items.Count > 0 && existing != null ? 0 : -1;
+        bool preset = false;
+        if (existing == null && presetLoanId != null && _loans.TryGetValue(presetLoanId, out var chosen))
+        {
+            CmbLoan.SelectedIndex = CmbLoan.Items.Cast<ComboBoxItem>().ToList().FindIndex(i => (string)i.Tag == presetLoanId);
+            TxtAmount.Text = 0m.ToString("0.00", CultureInfo.CurrentCulture);
+            preset = true;
+        }
         CmbLoan.IsEnabled = existing == null;
         ShowLoanInfo();
 
         BtnCancel.Click += (_, _) => _close();
-        Loaded += (_, _) => Dispatcher.BeginInvoke(() => Keyboard.Focus(existing == null ? CmbLoan : TxtAmount), System.Windows.Threading.DispatcherPriority.Input);
+        Loaded += (_, _) => Dispatcher.BeginInvoke(() => 
+        {
+            Keyboard.Focus(existing == null && !preset ? CmbLoan : TxtAmount);
+            if (preset) TxtAmount.SelectAll();   // typing replaces the 0.00
+        }, System.Windows.Threading.DispatcherPriority.Input);
     }
 
     private static string Money(decimal v) => Preferences.CurrencySymbol + v.ToString("N2", CultureInfo.CurrentUICulture);

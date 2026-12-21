@@ -31,6 +31,9 @@ public sealed class Loan
     /// <summary>The unique identifier, like "LN-0001". Made by the app and never changed afterwards.</summary>
     public string Id { get; set; } = "";
 
+    /// <summary>What the loan is for, to know what is being paid (for example "Car repair"). Required for new loans.</summary>
+    public string Name { get; set; } = "";
+
     /// <summary>The <see cref="Borrower.Id"/> of the person it was lent to.</summary>
     public string BorrowerId { get; set; } = "";
 
@@ -61,6 +64,12 @@ public sealed class Loan
     [JsonIgnore]
     public DateOnly? CompletedOn => Outstanding > 0 ? null : LastDeposit is { } d && (PaidOn is not { } p || d > p) ? d : PaidOn;
 
+    /// <summary>
+    /// How it is paid: 1 (or 0, for loans made before this existed) = in full, one payment by the finish date; more than 1 = that many monthly
+    /// instalments, and the finish date is the start plus that many months.
+    /// </summary>
+    public int Installments { get; set; } = 1;
+
     /// <summary>When it started.</summary>
     public DateOnly Start { get; set; }
 
@@ -76,6 +85,13 @@ public sealed class Loan
 
     [JsonIgnore]
     public decimal TotalToPay => Math.Round(Amount * (1 + InterestPercent / 100m), 2, MidpointRounding.AwayFromZero);
+
+    [JsonIgnore]
+    public bool InInstallments => Installments > 1;
+
+    /// <summary>One instalment (the total, rounded; the last one may differ by a few cents), or the whole total when it is paid in full.</summary>
+    [JsonIgnore]
+    public decimal InstallmentAmount => InInstallments ? Math.Round(TotalToPay / Installments, 2, MidpointRounding.AwayFromZero) : TotalToPay;
 
     [JsonIgnore]
     public decimal Interest => TotalToPay - Amount;

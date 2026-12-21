@@ -30,7 +30,7 @@ public static class LoanAnalysis
             decimal total = loan.TotalToPay;
             balance += loan.Outstanding;
 
-            decimal expected = state == LoanState.Active ? total * Elapsed(loan, today) : total;
+            decimal expected = state == LoanState.Active ? total * DueShare(loan, today) : total;
             expectedSum += expected;
             doneSum += Math.Min(loan.TotalPaid, expected);
 
@@ -60,11 +60,16 @@ public static class LoanAnalysis
         return new BorrowerStats(loans.Count, active, overdue, behind, paidLate, balance, score, attention);
     }
 
-    /// <summary>How much of the time between start and end has gone by (0 to 1).</summary>
-    private static decimal Elapsed(Loan loan, DateOnly today)
+    /// <summary>
+    /// The share of the total that should be paid by today (0 to 1): with instalments, the ones whose monthly date has come (one a month from the start);
+    /// paid in full, nothing until the finish date, when the loan is overdue anyway.
+    /// </summary>
+    private static decimal DueShare(Loan loan, DateOnly today)
     {
-        int span = loan.End.DayNumber - loan.Start.DayNumber;
-        if (span <= 0) return 1;
-        return Math.Clamp((decimal)(today.DayNumber - loan.Start.DayNumber) / span, 0, 1);
+        if (!loan.InInstallments) return 0;
+        int due = 0;
+        for (int i = 1; i <= loan.Installments; i++)
+            if (loan.Start.AddMonths(i) <= today) due = i;
+        return (decimal)due / loan.Installments;
     }
 }
