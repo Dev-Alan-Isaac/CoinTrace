@@ -1,0 +1,74 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:system="clr-namespace:System;assembly=mscorlib">
+
+    <!--  Español. en.xaml tiene exactamente las mismas claves.  -->
+
+    <system:String x:Key="Str_App_Title">Coin Trace</system:String>
+
+    <!--  Barra de título  -->
+    <system:String x:Key="Str_Main_Home">Inicio</system:String>
+    <system:String x:Key="Str_Main_HomeTip">Inicio</system:String>
+    <system:String x:Key="Str_Main_SwitchBetweenLightAnd">Cambiar entre tema claro y oscuro</system:String>
+    <system:String x:Key="Str_Shell_Search">Buscar…</system:String>
+    <system:String x:Key="Str_Shell_SearchTip">Buscar (escribe un nombre)</system:String>
+    <system:String x:Key="Str_Win_Minimize">Minimizar</system:String>
+    <system:String x:Key="Str_Win_Maximize">Maximizar o restaurar</system:String>
+    <system:String x:Key="Str_Win_Close">Cerrar</system:String>
+    <system:String x:Key="Str_Common_Close">Cerrar</system:String>
+
+    <system:String x:Key="Str_Password_Show">Mostrar la contraseña</system:String>
+    <system:String x:Key="Str_Password_Hide">Ocultar la contraseña</system:String>
+
+    <!--  Páginas y botón de bloqueo  -->
+    <system:String x:Key="Str_Nav_Settings">Ajustes</system:String>
+    <system:String x:Key="Str_Shell_LockNow">Bloquear ahora</system:String>
+    <system:String x:Key="Str_Common_Cancel">Cancelar</system:String>
+    <system:String x:Key="Str_Common_Ok">Aceptar</system:String>
+
+    <!--  Pantalla de bloqueo  -->
+    <system:String x:Key="Str_Lock_Title">Coin Trace está bloqueado</system:String>
+    <system:String x:Key="Str_Lock_Hint">Escribe tu contraseña para continuar.</system:String>
+    <system:String x:Key="Str_Lock_Password">Contraseña</system:String>
+    <system:String x:Key="Str_Lock_Unlock">Desbloquear</system:String>
+    <system:String x:Key="Str_Lock_Wrong">Esa contraseña no es correcta.</system:String>
+
+    <!--  Ajustes > Seguridad  -->
+    <system:String x:Key="Str_Settings_NavSecurity">Seguridad</system:String>
+    <system:String x:Key="Str_Settings_Password">Contraseña</system:String>
+    <system:String x:Key="Str_Settings_PasswordIntro">Una contraseña evita que otras personas entren a Coin Trace. La contraseña no se guarda: solo se guarda en esta PC un hash con sal (PBKDF2-SHA512, 600.000 rondas). Si la olvidas, no se puede recuperar.</system:String>
+    <system:String x:Key="Str_Settings_PasswordOn">Hay una contraseña establecida.</system:String>
+    <system:String x:Key="Str_Settings_PasswordOff">No hay contraseña. Cualquiera que abra la app lo ve todo.</system:String>
+    <system:String x:Key="Str_Settings_SetPassword">Establecer contraseña</system:String>
+    <system:String x:Key="Str_Settings_ChangePassword">Cambiar contraseña</system:String>
+    <system:String x:Key="Str_Settings_RemovePassword">Quitar contraseña</system:String>
+    <system:String x:Key="Str_Settings_Locking">Bloqueo</system:String>
+    <system:String x:Key="Str_Settings_LockIntro">La app se bloquea sola cuando dejas de usarla durante este tiempo. Usar el mouse o el teclado reinicia el contador.</system:String>
+    <system:String x:Key="Str_Settings_LockNeedsPassword">El bloqueo necesita una contraseña: primero establece una arriba.</system:String>
+    <system:String x:Key="Str_Settings_AutoLockAfter">Bloquear después de</system:String>
+    <system:String x:Key="Str_Settings_Never">Nunca</system:String>
+    <system:String x:Key="Str_Settings_Minutes">{0} min</system:String>
+    <system:String x:Key="Str_Settings_LockOnMinimize">Bloquear al minimizar la ventana</system:String>
+    <system:String x:Key="Str_Settings_LockOnSession">Bloquear cuando Windows se bloquea o cierro sesión</system:String>
+
+    <!--  Tarjeta de contraseña  -->
+    <system:String x:Key="Str_Pwd_SetTitle">Establecer una contraseña</system:String>
+    <system:String x:Key="Str_Pwd_SetIntro">Usa al menos {0} caracteres. Si la olvidas, no se puede recuperar.</system:String>
+    <system:String x:Key="Str_Pwd_ChangeTitle">Cambiar la contraseña</system:String>
+    <system:String x:Key="Str_Pwd_RemoveTitle">Quitar la contraseña</system:String>
+    <system:String x:Key="Str_Pwd_RemoveIntro">Escribe la contraseña actual para quitar el bloqueo. Después, cualquiera que abra la app lo verá todo.</system:String>
+    <system:String x:Key="Str_Pwd_Current">Contraseña actual</system:String>
+    <system:String x:Key="Str_Pwd_New">Contraseña nueva</system:String>
+    <system:String x:Key="Str_Pwd_Confirm">Repite la contraseña nueva</system:String>
+    <system:String x:Key="Str_Pwd_TooShort">Usa al menos {0} caracteres.</system:String>
+    <system:String x:Key="Str_Pwd_Mismatch">Las dos contraseñas no son iguales.</system:String>
+    <system:String x:Key="Str_Pwd_WrongCurrent">La contraseña actual no es correcta.</system:String>
+
+    <!--  Memorial  -->
+    <system:String x:Key="Str_Memorial_Heading">EN MEMORIA, CON CARIÑO</system:String>
+    <system:String x:Key="Str_Memorial_Name">Toxy</system:String>
+    <system:String x:Key="Str_Memorial_Dates">5 de julio de 2019 – 23 de junio de 2026</system:String>
+    <system:String x:Key="Str_Memorial_Message">Un día tendré alas, y estaremos juntos de nuevo.</system:String>
+    <system:String x:Key="Str_Memorial_Forever">Siempre en nuestros corazones</system:String>
+</ResourceDictionary>

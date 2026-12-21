@@ -2,13 +2,19 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## State (2026-12-20): empty shell, rebuilt from scratch on Alan's instructions
-All app code was removed on branch `UI-Redesign`. What is left in `CoinTrace.WPF`: an `App` that opens an empty `MainWindow`, the Memorial view, `Images\`, `app.manifest`, `AssemblyInfo.cs`. The only package is MaterialDesignThemes (the Memorial view uses its icons).
-**Alan rebuilds the app step by step from his own instructions. Build only what he asks for, in the way he asks; do not design or add pages, features, architecture or packages on your own.** Propose ideas, but wait for his go-ahead.
-The old app (views, managers, models, themes, language files, style guide, PROJECT_DOCUMENTATION.md) is in git: commit `1999ebe` is the last full version. Read it only when Alan asks to bring something back.
+## State (2026-12-21): Smart Tools main window + password lock + Settings
+All app code was removed on branch `UI-Redesign` and the app is rebuilt from Alan's instructions. What exists now in `CoinTrace.WPF`:
+- `MainWindow` copied from Smart Tools: custom title bar (`WindowChrome`, 52 px): brand, Home toggle, icon + page name, search field (Ctrl+K focuses it; for now it only reacts to the word "toxy"), theme button (Light/Dark, saved in `%AppData%\CoinTrace\shell.json`), minimize/maximize/close; empty page area `MainContentArea`; modal layer `ModalHost` (Esc or a click outside closes). Starts maximized.
+- `Themes\Light.xaml` and `Dark.xaml` are Smart Tools' files, unchanged (same token names: `ContentBg`, `CardBg`, `CardBorder`, `RowBg`, `AccentColor`, `AccentFill`, `ScrimBg`...). `Language\en.xaml` and `es.xaml` hold only the title bar and memorial strings. `Modules\ThemeManager` swaps the theme and language dictionaries (language follows Windows).
+- `View\MemorialView` is Smart Tools' memorial card (arch photo, beating heart, drifting hearts, floral background), shown in the modal layer.
+- `Themes\Controls.xaml` is Smart Tools' shared style file (plus its helpers in `Controls\`: `ChoiceIcon`, `PresetChips`, `RoundCorners`, `UpperCaseConverter`; `Modules\ModalState`). Use its styles (`CardStyle`, `CardHeader`, `FieldLabel`, `AccentPrimaryButtonStyle`, `DangerButtonStyle`...) for every page.
+- **Password lock** (`Modules\AppLock`, file `%AppData%\CoinTrace\lock.json`): only a random salt + PBKDF2-SHA512 hash (600,000 rounds) is stored, never the password; passwords are char[] wiped after use. Locks at start (when a password is set), after N idle minutes (0/1/2/5/10/15/30/60, default 5; mouse/keyboard resets it), on minimize, on Windows lock/sign-out (both can be turned off). `View\LockView` covers the page area (title bar stays); `View\PasswordDialogView` is the card for set/change/remove, shown with `MainWindow.ShowModalCard`. A damaged lock.json is moved to `lock.json.bad` and the app starts without a password. It stops someone at the open app; it does NOT encrypt files on disk (no data exists yet: when it does, derive an encryption key from the password). Tested in a scratch console against a temp file (22 checks incl. idle timer by reflection); the real window flow (typing the password, the timer firing, minimize, Windows lock) was NOT driven by hand.
+- `View\SettingsView`: Smart Tools layout (section list left, cards right), one section "Security" (password card + locking card). Title bar: Settings cog, lock-now button (only with a password).
+**Alan directs the rebuild step by step. Build only what he asks, in the way he asks; do not design or add pages, features, architecture or packages on your own.** Propose ideas, but wait for his go-ahead.
+The old app is in git: commit `1999ebe` is the last full version. Read it only when Alan asks to bring something back.
 
 ## Standing rule
-**Never delete or remove the Memorial view (`CoinTrace.WPF/View/MemorialView`) and keep it as it is** (Alan's one personal condition for the project; he changes it himself). It needs, from whatever theme and language files come next: brushes `CardBg`, `CardBorder`, `DeepScrim`, `TextPrimary`, `TextSecondary` and strings `Str_Memorial_Heading/Name/Dates/Message`. Their old text is in `1999ebe:CoinTrace.WPF/Language/en.xaml` and `es.xaml`, copy it word for word. The app is free and open source; credits to the NuGet packages must be kept.
+**Never delete or remove the Memorial view (`CoinTrace.WPF/View/MemorialView`) and keep it as it is** (Alan's one personal condition for the project; he changes it himself). Its colours are fixed on purpose (a photo stage); its texts are the `Str_Memorial_*` keys in the language files. The app is free and open source; credits to the NuGet packages must be kept.
 
 ## Solution layout
 `CoinTrace.slnx`: **CoinTrace.WPF** (the app, .NET 10 WPF, `net10.0-windows10.0.17763.0`), **CoinTrace.WF** (old WinForms stub, not used), **CoinTrace.Setup** (`.vdproj` installer, Visual Studio only).

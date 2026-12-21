@@ -1,95 +1,151 @@
 ﻿using System.IO;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
+using MaterialDesignThemes.Wpf;
+using Color = System.Windows.Media.Color;
 using UserControl = System.Windows.Controls.UserControl;
 
-namespace Smart_Tools.WPF.Views
+namespace CoinTrace.WPF.View;
+
+/// <summary>
+/// The memorial card for Toxy (typing "toxy" in the search of the title bar), in the same design as Smart Tools:
+/// arch photo frame with a beating heart, serif text, drifting hearts and paws over a floral background.
+///
+/// PhotoPath / BackgroundImagePath are relative to the app's folder. A missing or unreadable file falls back to a paw
+/// in the frame and the plain card colour; it never crashes.
+/// </summary>
+public partial class MemorialView : UserControl
 {
-    /// <summary>
-    /// Interaction logic for MemorialView.xaml
-    ///
-    /// The heading, name, dates and message come from the Str_Memorial_* language
-    /// strings (en + es). There is no back button here: the window's header
-    /// card has one.
-    ///
-    /// PhotoPath / BackgroundImagePath below are both empty by default, so
-    /// the view falls back to the plain flower icon and solid background
-    /// it had before - set either one to a real file path (relative to the
-    /// app's folder, or a full absolute path - both work) to show that
-    /// image instead. Neither one crashes the view if the path is empty or
-    /// the file can't be found; it just quietly falls back.
-    /// </summary>
-    public partial class MemorialView : UserControl
+    private const string PhotoPath = @"Images\Memento.jpeg";
+    private const string BackgroundImagePath = @"Images\Memento-bg.png";
+    private const int HeartCount = 9;
+
+    private MemorialView(Action close)
     {
-        private const string PhotoPath = @"Images\Memento.jpeg";
-        private const string BackgroundImagePath = @"Images\Memento-bg.png";
+        InitializeComponent();
 
-        private static readonly TimeSpan FadeInDuration = TimeSpan.FromMilliseconds(450);
+        bool hasPhoto = TryLoadImage(PhotoPath, 700, bitmap =>
+            PhotoBorder.Background = new ImageBrush(bitmap) { Stretch = Stretch.UniformToFill });
+        IconFallback.Visibility = hasPhoto ? Visibility.Collapsed : Visibility.Visible;
+        TryLoadImage(BackgroundImagePath, 1640, bitmap =>
+            BackdropImage.Background = new ImageBrush(bitmap) { Stretch = Stretch.UniformToFill });
 
-        public MemorialView()
+        BtnClose.Click += (_, _) => close();
+
+        Loaded += (_, _) =>
         {
-            InitializeComponent();
+            if (!SystemParameters.ClientAreaAnimation) return;   // Windows "show animations" is off: keep it still
+            FadeIn(TextPanel);
+            StartHeartbeat();
+            StartDriftingHearts();
+        };
+        Unloaded += (_, _) => StopAnimations();
+    }
 
-            bool hasPhoto = TryLoadImage(PhotoPath, bitmap =>
-                EllipsePhoto.Fill = new ImageBrush(bitmap) { Stretch = Stretch.UniformToFill });
-            EllipsePhoto.Visibility = hasPhoto ? Visibility.Visible : Visibility.Collapsed;
-            IconFallback.Visibility = hasPhoto ? Visibility.Collapsed : Visibility.Visible;
+    /// <summary>The card, ready to put in the modal layer. <paramref name="focus"/> is the close button.</summary>
+    public static UIElement Create(Action close, out IInputElement focus)
+    {
+        var view = new MemorialView(close);
+        focus = view.BtnClose;
+        // shrinks with a small window, never grows past its own size
+        return new Viewbox { Child = view, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, MaxWidth = 820, Margin = new Thickness(24) };
+    }
 
-            bool hasBackground = TryLoadImage(BackgroundImagePath, bitmap =>
-                BackdropImage.Background = new ImageBrush(bitmap) { Stretch = Stretch.UniformToFill });
-            BackdropImage.Visibility = hasBackground ? Visibility.Visible : Visibility.Collapsed;
-            BackgroundOverlay.Visibility = hasBackground ? Visibility.Visible : Visibility.Collapsed;
+    private static void FadeIn(FrameworkElement element)
+    {
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        element.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(900)) { EasingFunction = ease });
+        var shift = new TranslateTransform();
+        element.RenderTransform = shift;
+        shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(6, 0, TimeSpan.FromMilliseconds(960)) { EasingFunction = ease });
+    }
 
-            // Loaded fires every time this view re-enters the visual tree
-            // (i.e. every time someone navigates back to it), not just the
-            // first time, so the fade-in replays on each visit.
-            Loaded += (_, _) =>
+    private void StartHeartbeat()
+    {
+        var beat = new DoubleAnimationUsingKeyFrames { RepeatBehavior = RepeatBehavior.Forever, Duration = TimeSpan.FromSeconds(2.4) };
+        beat.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        beat.KeyFrames.Add(new EasingDoubleKeyFrame(1.18, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(180))));
+        beat.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(360))));
+        beat.KeyFrames.Add(new EasingDoubleKeyFrame(1.12, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(520))));
+        beat.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(720))));
+        HeartScale.BeginAnimation(ScaleTransform.ScaleXProperty, beat);
+        HeartScale.BeginAnimation(ScaleTransform.ScaleYProperty, beat);
+    }
+
+    private void StartDriftingHearts()
+    {
+        var rng = new Random();
+        var tint = new SolidColorBrush(Color.FromArgb(0x70, 0xD9, 0x7A, 0xA0));
+        tint.Freeze();
+        for (var i = 0; i < HeartCount; i++)
+        {
+            var size = rng.Next(10, 20);
+            var heart = new PackIcon
             {
-                var fadeIn = new DoubleAnimation(0, 1, FadeInDuration)
-                {
-                    EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
-                };
-                RootGrid.BeginAnimation(OpacityProperty, fadeIn);
+                Kind = i % 3 == 0 ? PackIconKind.Paw : PackIconKind.Heart,
+                Width = size,
+                Height = size,
+                Foreground = tint,
+                Opacity = 0
             };
+            Canvas.SetLeft(heart, rng.Next(20, (int)Width - 40));
+            Canvas.SetTop(heart, Height);
+            HeartLayer.Children.Add(heart);
+
+            var duration = TimeSpan.FromSeconds(rng.Next(9, 15));
+            var delay = TimeSpan.FromSeconds(rng.NextDouble() * 8);
+
+            var rise = new DoubleAnimation(Height + 10, -30, duration) { BeginTime = delay, RepeatBehavior = RepeatBehavior.Forever };
+            var fade = new DoubleAnimationUsingKeyFrames { BeginTime = delay, Duration = duration, RepeatBehavior = RepeatBehavior.Forever };
+            fade.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromPercent(0)));
+            fade.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromPercent(0.2)));
+            fade.KeyFrames.Add(new LinearDoubleKeyFrame(0.8, KeyTime.FromPercent(0.7)));
+            fade.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromPercent(1)));
+
+            heart.BeginAnimation(Canvas.TopProperty, rise);
+            heart.BeginAnimation(OpacityProperty, fade);
         }
+    }
 
-        /// <summary>Loads an image from a relative or absolute path and hands
-        /// it to <paramref name="apply"/> if it exists and decodes
-        /// successfully; returns false (and applies nothing) otherwise -
-        /// covers an empty path, a typo'd path, a deleted file, or a
-        /// corrupt/unsupported image, none of which should ever crash this
-        /// view.</summary>
-        private static bool TryLoadImage(string path, Action<BitmapImage> apply)
+    /// <summary>The endless animations stop with the card, so nothing keeps ticking after it is closed.</summary>
+    private void StopAnimations()
+    {
+        HeartScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        HeartScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        foreach (UIElement heart in HeartLayer.Children)
         {
-            if (string.IsNullOrWhiteSpace(path))
-                return false;
+            heart.BeginAnimation(Canvas.TopProperty, null);
+            heart.BeginAnimation(OpacityProperty, null);
+        }
+        HeartLayer.Children.Clear();
+    }
 
-            try
-            {
-                // Path.Combine returns the second argument as-is when it's
-                // already rooted (e.g. "C:\Users\Me\photo.jpg"), so this
-                // handles a full absolute path and a path relative to the
-                // app's own folder (e.g. "Assets\photo.jpg") the same way.
-                string fullPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, path);
-                if (!File.Exists(fullPath))
-                    return false;
+    /// <summary>Loads a picture from the app's folder; false (nothing applied) when it is missing or cannot be read.</summary>
+    private static bool TryLoadImage(string path, int decodeWidth, Action<BitmapImage> apply)
+    {
+        try
+        {
+            string fullPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, path);
+            if (!File.Exists(fullPath)) return false;
 
-                var bitmap = new BitmapImage();
-                bitmap.BeginInit();
-                bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                bitmap.UriSource = new Uri(fullPath, UriKind.Absolute);
-                bitmap.EndInit();
-                bitmap.Freeze();
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.DecodePixelWidth = decodeWidth;
+            bitmap.UriSource = new Uri(fullPath, UriKind.Absolute);
+            bitmap.EndInit();
+            bitmap.Freeze();
 
-                apply(bitmap);
-                return true;
-            }
-            catch
-            {
-                return false;
-            }
+            apply(bitmap);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException or ArgumentException)
+        {
+            return false;
         }
     }
 }

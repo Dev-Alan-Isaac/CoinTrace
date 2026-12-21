@@ -1,0 +1,74 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:system="clr-namespace:System;assembly=mscorlib">
+
+    <!--  English. es.xaml has exactly the same keys.  -->
+
+    <system:String x:Key="Str_App_Title">Coin Trace</system:String>
+
+    <!--  Title bar  -->
+    <system:String x:Key="Str_Main_Home">Home</system:String>
+    <system:String x:Key="Str_Main_HomeTip">Home</system:String>
+    <system:String x:Key="Str_Main_SwitchBetweenLightAnd">Switch between light and dark theme</system:String>
+    <system:String x:Key="Str_Shell_Search">Search…</system:String>
+    <system:String x:Key="Str_Shell_SearchTip">Search (type a name)</system:String>
+    <system:String x:Key="Str_Win_Minimize">Minimize</system:String>
+    <system:String x:Key="Str_Win_Maximize">Maximize or restore</system:String>
+    <system:String x:Key="Str_Win_Close">Close</system:String>
+    <system:String x:Key="Str_Common_Close">Close</system:String>
+
+    <system:String x:Key="Str_Password_Show">Show the password</system:String>
+    <system:String x:Key="Str_Password_Hide">Hide the password</system:String>
+
+    <!--  Pages and lock button  -->
+    <system:String x:Key="Str_Nav_Settings">Settings</system:String>
+    <system:String x:Key="Str_Shell_LockNow">Lock now</system:String>
+    <system:String x:Key="Str_Common_Cancel">Cancel</system:String>
+    <system:String x:Key="Str_Common_Ok">OK</system:String>
+
+    <!--  Lock screen  -->
+    <system:String x:Key="Str_Lock_Title">Coin Trace is locked</system:String>
+    <system:String x:Key="Str_Lock_Hint">Type your password to continue.</system:String>
+    <system:String x:Key="Str_Lock_Password">Password</system:String>
+    <system:String x:Key="Str_Lock_Unlock">Unlock</system:String>
+    <system:String x:Key="Str_Lock_Wrong">That password is not right.</system:String>
+
+    <!--  Settings > Security  -->
+    <system:String x:Key="Str_Settings_NavSecurity">Security</system:String>
+    <system:String x:Key="Str_Settings_Password">Password</system:String>
+    <system:String x:Key="Str_Settings_PasswordIntro">A password keeps other people out of Coin Trace. The password itself is never saved: only a salted hash of it (PBKDF2-SHA512, 600,000 rounds) is kept on this PC. If you forget it, it can't be recovered.</system:String>
+    <system:String x:Key="Str_Settings_PasswordOn">A password is set.</system:String>
+    <system:String x:Key="Str_Settings_PasswordOff">No password is set. Anyone who opens the app sees everything.</system:String>
+    <system:String x:Key="Str_Settings_SetPassword">Set password</system:String>
+    <system:String x:Key="Str_Settings_ChangePassword">Change password</system:String>
+    <system:String x:Key="Str_Settings_RemovePassword">Remove password</system:String>
+    <system:String x:Key="Str_Settings_Locking">Locking</system:String>
+    <system:String x:Key="Str_Settings_LockIntro">The app locks itself when you stop using it for this long. Using the mouse or keyboard resets the timer.</system:String>
+    <system:String x:Key="Str_Settings_LockNeedsPassword">Locking needs a password: set one above first.</system:String>
+    <system:String x:Key="Str_Settings_AutoLockAfter">Lock after</system:String>
+    <system:String x:Key="Str_Settings_Never">Never</system:String>
+    <system:String x:Key="Str_Settings_Minutes">{0} min</system:String>
+    <system:String x:Key="Str_Settings_LockOnMinimize">Lock when the window is minimized</system:String>
+    <system:String x:Key="Str_Settings_LockOnSession">Lock when Windows locks or I sign out</system:String>
+
+    <!--  Password card  -->
+    <system:String x:Key="Str_Pwd_SetTitle">Set a password</system:String>
+    <system:String x:Key="Str_Pwd_SetIntro">Use at least {0} characters. If you forget it, it can't be recovered.</system:String>
+    <system:String x:Key="Str_Pwd_ChangeTitle">Change the password</system:String>
+    <system:String x:Key="Str_Pwd_RemoveTitle">Remove the password</system:String>
+    <system:String x:Key="Str_Pwd_RemoveIntro">Type the current password to remove the lock. Anyone who opens the app will then see everything.</system:String>
+    <system:String x:Key="Str_Pwd_Current">Current password</system:String>
+    <system:String x:Key="Str_Pwd_New">New password</system:String>
+    <system:String x:Key="Str_Pwd_Confirm">Repeat the new password</system:String>
+    <system:String x:Key="Str_Pwd_TooShort">Use at least {0} characters.</system:String>
+    <system:String x:Key="Str_Pwd_Mismatch">The two passwords are not the same.</system:String>
+    <system:String x:Key="Str_Pwd_WrongCurrent">The current password is not right.</system:String>
+
+    <!--  Memorial  -->
+    <system:String x:Key="Str_Memorial_Heading">IN LOVING MEMORY</system:String>
+    <system:String x:Key="Str_Memorial_Name">Toxy</system:String>
+    <system:String x:Key="Str_Memorial_Dates">July 5, 2019 – June 23, 2026</system:String>
+    <system:String x:Key="Str_Memorial_Message">One day I will grow wings, and I will be reunited.</system:String>
+    <system:String x:Key="Str_Memorial_Forever">Forever in our hearts</system:String>
+</ResourceDictionary>

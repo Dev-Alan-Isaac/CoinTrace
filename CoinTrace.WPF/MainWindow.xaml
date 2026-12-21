@@ -2,9 +2,423 @@
     x:Class="CoinTrace.WPF.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="Coin Trace"
-    Width="1280"
-    Height="800"
-    WindowStartupLocation="CenterScreen">
-    <Grid />
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:views="clr-namespace:CoinTrace.WPF.View"
+    Title="{DynamicResource Str_App_Title}"
+    Width="1100"
+    Height="700"
+    MinWidth="520"
+    MinHeight="420"
+    Background="{DynamicResource ContentBg}"
+    FontFamily="{DynamicResource AppFont}"
+    Icon="/CoinTrace.WPF;component/Images/Graphicloads-Flat-Finance-Dollar.ico"
+    PreviewKeyDown="Window_PreviewKeyDown"
+    StateChanged="Window_StateChanged"
+    WindowStartupLocation="CenterScreen"
+    WindowState="Maximized">
+
+    <!--  Custom title bar (same as Smart Tools): Windows draws only the resize frame, the caption is the TitleBar row below  -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome
+            CaptionHeight="52"
+            CornerRadius="0"
+            GlassFrameThickness="0"
+            ResizeBorderThickness="6"
+            UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+
+        <!--  Caption button (minimize / maximize / close). Tag="Close" turns the hover red like a native close button.  -->
+        <Style x:Key="TitleBarButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="46" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowBg}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardBorder}" />
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True" />
+                                    <Condition Property="Tag" Value="Close" />
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource DangerFill}" />
+                                <Setter Property="Foreground" Value="White" />
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  Flat 36 px icon button of the command bar  -->
+        <Style x:Key="TitleIconButtonStyle" TargetType="Button">
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="Bd"
+                            Background="Transparent"
+                            BorderBrush="Transparent"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowBg}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  Icon toggle that shows which page is open (Home)  -->
+        <Style x:Key="TitleNavToggleStyle" TargetType="RadioButton">
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border
+                            x:Name="Bd"
+                            Background="Transparent"
+                            BorderBrush="Transparent"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowBg}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="52" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!--
+            ================= COMMAND BAR (the title bar) =================
+            Left: brand, Home, and where you are (icon, section > page). Middle: the search. Right: theme, window buttons.
+            No side list: the page gets the whole width.
+        -->
+        <Grid
+            x:Name="TitleBar"
+            Grid.Row="0"
+            Background="{DynamicResource ContentBg}"
+            SizeChanged="TitleBar_SizeChanged">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel
+                x:Name="TitleLeft"
+                Grid.Column="0"
+                Margin="12,0,8,0"
+                VerticalAlignment="Center"
+                Orientation="Horizontal">
+                <!--  Brand: part of the title bar's drag area  -->
+                <Border
+                    x:Name="BrandArea"
+                    Margin="0,0,10,0"
+                    VerticalAlignment="Stretch">
+                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                        <Border
+                            Width="26"
+                            Height="26"
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource AccentFill}"
+                            CornerRadius="7">
+                            <materialDesign:PackIcon
+                                Width="16"
+                                Height="16"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Foreground="White"
+                                Kind="CurrencyUsd" />
+                        </Border>
+                        <TextBlock
+                            x:Name="TxtAppTitle"
+                            VerticalAlignment="Center"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextPrimary}"
+                            Text="{DynamicResource Str_App_Title}" />
+                    </StackPanel>
+                </Border>
+
+                <Border
+                    Width="1"
+                    Height="20"
+                    Margin="2,0,6,0"
+                    Background="{DynamicResource CardBorder}" />
+
+                <RadioButton
+                    x:Name="BtnHome"
+                    Click="BtnHome_Click"
+                    GroupName="MainNav"
+                    IsChecked="True"
+                    Style="{StaticResource TitleNavToggleStyle}"
+                    ToolTip="{DynamicResource Str_Main_HomeTip}">
+                    <materialDesign:PackIcon
+                        Width="18"
+                        Height="18"
+                        Kind="HomeOutline" />
+                </RadioButton>
+
+                <!--  Where you are: the page's icon, its section and its name  -->
+                <Border
+                    x:Name="ActiveToolBadge"
+                    Width="28"
+                    Height="28"
+                    Margin="10,0,10,0"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource AccentColorSubtle}"
+                    CornerRadius="7"
+                    IsHitTestVisible="False">
+                    <materialDesign:PackIcon
+                        x:Name="IconActiveTool"
+                        Width="17"
+                        Height="17"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource AccentColor}"
+                        Kind="HomeOutline" />
+                </Border>
+                <StackPanel
+                    x:Name="BreadcrumbPanel"
+                    VerticalAlignment="Center"
+                    IsHitTestVisible="False"
+                    Orientation="Horizontal">
+                    <TextBlock
+                        x:Name="TxtBreadcrumbActive"
+                        MaxWidth="320"
+                        VerticalAlignment="Center"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TextPrimary}"
+                        Text="{DynamicResource Str_Main_Home}"
+                        TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </StackPanel>
+
+            <!--  Search field (Ctrl+K puts the cursor in it). For now it only knows one name; the real search comes with the pages.  -->
+            <Border
+                x:Name="SearchBox"
+                Grid.Column="2"
+                Width="420"
+                Height="34"
+                Margin="8,0"
+                Padding="12,0,10,0"
+                VerticalAlignment="Center"
+                Background="{DynamicResource CardBg}"
+                BorderBrush="{DynamicResource CardBorder}"
+                BorderThickness="1"
+                CornerRadius="8"
+                ToolTip="{DynamicResource Str_Shell_SearchTip}"
+                WindowChrome.IsHitTestVisibleInChrome="True">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <materialDesign:PackIcon
+                        x:Name="IconSearch"
+                        Width="16"
+                        Height="16"
+                        Margin="0,0,8,0"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource TextSecondary}"
+                        Kind="Magnify" />
+                    <TextBlock
+                        x:Name="TxtSearchHint"
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        FontSize="12.5"
+                        Foreground="{DynamicResource TextSecondary}"
+                        IsHitTestVisible="False"
+                        Text="{DynamicResource Str_Shell_Search}"
+                        TextTrimming="CharacterEllipsis" />
+                    <TextBox
+                        x:Name="TxtSearch"
+                        Grid.Column="1"
+                        Padding="0"
+                        VerticalAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        CaretBrush="{DynamicResource TextPrimary}"
+                        FontSize="12.5"
+                        Foreground="{DynamicResource TextPrimary}"
+                        TextChanged="TxtSearch_TextChanged" />
+                    <Border
+                        x:Name="SearchKeyChip"
+                        Grid.Column="2"
+                        Padding="6,1"
+                        VerticalAlignment="Center"
+                        Background="{DynamicResource RowBg}"
+                        BorderBrush="{DynamicResource CardBorder}"
+                        BorderThickness="1"
+                        CornerRadius="5"
+                        IsHitTestVisible="False">
+                        <TextBlock
+                            FontSize="11"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Text="Ctrl+K" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <StackPanel
+                x:Name="TitleRight"
+                Grid.Column="4"
+                VerticalAlignment="Center"
+                Orientation="Horizontal">
+                <!--  Lock now: only shown when a password is set  -->
+                <Button
+                    x:Name="BtnLock"
+                    Click="BtnLock_Click"
+                    Style="{StaticResource TitleIconButtonStyle}"
+                    ToolTip="{DynamicResource Str_Shell_LockNow}"
+                    Visibility="Collapsed">
+                    <materialDesign:PackIcon
+                        Width="18"
+                        Height="18"
+                        Kind="LockOutline" />
+                </Button>
+                <Button
+                    x:Name="BtnThemeToggle"
+                    Click="BtnThemeToggle_Click"
+                    Style="{StaticResource TitleIconButtonStyle}"
+                    ToolTip="{DynamicResource Str_Main_SwitchBetweenLightAnd}">
+                    <materialDesign:PackIcon
+                        x:Name="IconThemeToggle"
+                        Width="18"
+                        Height="18"
+                        Kind="WeatherNight" />
+                </Button>
+                <RadioButton
+                    x:Name="BtnSettings"
+                    Click="BtnSettings_Click"
+                    GroupName="MainNav"
+                    Style="{StaticResource TitleNavToggleStyle}"
+                    ToolTip="{DynamicResource Str_Nav_Settings}">
+                    <materialDesign:PackIcon
+                        Width="18"
+                        Height="18"
+                        Kind="CogOutline" />
+                </RadioButton>
+
+                <Border
+                    Width="1"
+                    Height="20"
+                    Margin="8,0,4,0"
+                    Background="{DynamicResource CardBorder}" />
+
+                <Button
+                    x:Name="BtnWinMinimize"
+                    Click="BtnWinMinimize_Click"
+                    Content="&#xE921;"
+                    Style="{StaticResource TitleBarButtonStyle}"
+                    ToolTip="{DynamicResource Str_Win_Minimize}" />
+                <Button
+                    x:Name="BtnWinMaximize"
+                    Click="BtnWinMaximize_Click"
+                    Content="&#xE922;"
+                    Style="{StaticResource TitleBarButtonStyle}"
+                    ToolTip="{DynamicResource Str_Win_Maximize}" />
+                <Button
+                    x:Name="BtnWinClose"
+                    Click="BtnWinClose_Click"
+                    Content="&#xE8BB;"
+                    Style="{StaticResource TitleBarButtonStyle}"
+                    Tag="Close"
+                    ToolTip="{DynamicResource Str_Win_Close}" />
+            </StackPanel>
+        </Grid>
+
+        <!--  ================= CONTENT AREA (empty for now) =================  -->
+        <Border Grid.Row="1" Background="{DynamicResource ContentBg}">
+            <ContentControl
+                x:Name="MainContentArea"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch" />
+        </Border>
+
+        <!--  Lock screen: over the page while the app is locked. The title bar stays, so the window can still be minimized or closed.  -->
+        <views:LockView
+            x:Name="LockScreen"
+            Grid.Row="1"
+            Panel.ZIndex="900"
+            Visibility="Collapsed" />
+
+        <!--  Modal layer: the memorial is shown here, over the title bar and the page  -->
+        <Grid
+            x:Name="ModalHost"
+            Grid.RowSpan="2"
+            Panel.ZIndex="1000"
+            Visibility="Collapsed">
+            <Border x:Name="ModalScrim" Background="{DynamicResource ScrimBg}" MouseDown="ModalScrim_MouseDown" />
+            <ContentControl
+                x:Name="ModalContent"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Focusable="False" />
+        </Grid>
+    </Grid>
 </Window>

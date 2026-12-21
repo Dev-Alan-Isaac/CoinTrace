@@ -1,0 +1,80 @@
+<UserControl
+    x:Class="CoinTrace.WPF.View.LockView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+
+    <!--  Covers the page while the app is locked. Opaque on purpose: nothing behind it may show.  -->
+    <Grid Background="{DynamicResource ContentBg}">
+        <Border
+            Width="380"
+            Padding="28,26"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <Border
+                    Width="52"
+                    Height="52"
+                    HorizontalAlignment="Center"
+                    Background="{DynamicResource AccentColorSubtle}"
+                    CornerRadius="14">
+                    <materialDesign:PackIcon
+                        Width="28"
+                        Height="28"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource AccentColor}"
+                        Kind="LockOutline" />
+                </Border>
+                <TextBlock
+                    Margin="0,14,0,4"
+                    HorizontalAlignment="Center"
+                    FontSize="18"
+                    FontWeight="SemiBold"
+                    Foreground="{DynamicResource TextPrimary}"
+                    Text="{DynamicResource Str_Lock_Title}" />
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    FontSize="12.5"
+                    Foreground="{DynamicResource TextSecondary}"
+                    Text="{DynamicResource Str_Lock_Hint}"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap" />
+
+                <TextBlock
+                    Margin="0,18,0,4"
+                    Style="{StaticResource FieldLabel}"
+                    Text="{DynamicResource Str_Lock_Password}" />
+                <PasswordBox x:Name="PwBox" PasswordChanged="PwBox_PasswordChanged" />
+
+                <TextBlock
+                    x:Name="TxtError"
+                    Margin="0,10,0,0"
+                    FontWeight="SemiBold"
+                    Foreground="{DynamicResource StatusErrorFg}"
+                    Text="{DynamicResource Str_Lock_Wrong}"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
+
+                <Button
+                    x:Name="BtnUnlock"
+                    Height="38"
+                    Margin="0,18,0,0"
+                    Click="BtnUnlock_Click"
+                    IsDefault="True"
+                    Style="{StaticResource AccentPrimaryButtonStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon
+                            Width="17"
+                            Height="17"
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Center"
+                            Kind="LockOpenVariantOutline" />
+                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Lock_Unlock}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
