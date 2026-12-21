@@ -11,7 +11,7 @@
 		<AssemblyName>CoinTrace.WPF</AssemblyName>
 		<AssemblyTitle>Coin Trace</AssemblyTitle>
 		<Product>Coin Trace</Product>
-		<!--<ApplicationIcon></ApplicationIcon>-->
+		<ApplicationIcon>Images\money_icon_transparent.ico</ApplicationIcon>
 	</PropertyGroup>
 
 	<ItemGroup>
