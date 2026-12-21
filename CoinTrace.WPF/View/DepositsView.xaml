@@ -160,7 +160,7 @@
             <TextBlock
                 FontWeight="SemiBold"
                 Foreground="{DynamicResource StatusWarningFg}"
-                Text="{DynamicResource Str_Deposit_Unreadable}"
+                x:Name="TxtBanner"
                 TextWrapping="Wrap" />
         </Border>
 
@@ -192,6 +192,11 @@
                         Header="{DynamicResource Str_Deposit_Loan}" />
                     <DataGridTextColumn
                         Width="2*"
+                        Binding="{Binding LoanName}"
+                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                        Header="{DynamicResource Str_Loan_Name}" />
+                    <DataGridTextColumn
+                        Width="1.5*"
                         Binding="{Binding BorrowerName}"
                         ElementStyle="{StaticResource EllipsisCellTextStyle}"
                         Header="{DynamicResource Str_Deposit_Borrower}" />

@@ -68,6 +68,17 @@
                     Foreground="{DynamicResource TextSecondary}"
                     Text="{DynamicResource Str_Backup_AutoHint}"
                     TextWrapping="Wrap" />
+                <CheckBox
+                    x:Name="ChkDaily"
+                    Margin="26,10,0,0"
+                    Click="ChkDaily_Click"
+                    Content="{DynamicResource Str_Backup_Daily}" />
+                <TextBlock
+                    Margin="52,2,0,0"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextSecondary}"
+                    Text="{DynamicResource Str_Backup_DailyHint}"
+                    TextWrapping="Wrap" />
 
                 <StackPanel Margin="0,14,0,0" Orientation="Horizontal">
                     <StackPanel Margin="0,0,16,0">

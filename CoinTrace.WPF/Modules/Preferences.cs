@@ -51,12 +51,16 @@ public static class Preferences
         return null;
     }
 
-    /// <summary>Removes a currency you added. If it was the chosen one, the Windows region's currency comes back.</summary>
-    public static void RemoveCurrency(string code)
+    /// <summary>
+    /// Removes a currency you added. The one that is in use (the chosen one) cannot be removed: choose another first.
+    /// Returns null when it was removed, or the key of the text that says why not.
+    /// </summary>
+    public static string? RemoveCurrency(string code)
     {
-        if (_custom.RemoveAll(c => c.Code == code) == 0) return;
-        if (_currency == code) _currency = RegionCurrency();
+        if (code == Currency) return "Str_Currency_InUse";
+        if (_custom.RemoveAll(c => c.Code == code) == 0) return "Str_Currency_NotFound";
         Save();
+        return null;
     }
 
     private static string RegionCurrency()

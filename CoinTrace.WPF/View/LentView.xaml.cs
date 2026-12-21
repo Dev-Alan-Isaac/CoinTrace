@@ -20,6 +20,7 @@ public partial class LentView : UserControl
     private sealed record Row(Loan Loan, string BorrowerName, DateOnly Today)
     {
         public string Id => Loan.Id;
+        public string Name => Loan.Name.Length > 0 ? Loan.Name : "—";
         public LoanPriority Priority => Loan.Priority;
         public string PriorityText => Loc.T($"Str_Loan_Priority_{Loan.Priority}");
         public LoanState State => Loan.StateOn(Today);
@@ -29,6 +30,9 @@ public partial class LentView : UserControl
         public decimal Total => Loan.TotalToPay;
         public decimal Paid => Loan.TotalPaid;
         public decimal Outstanding => Loan.Outstanding;
+        /// <summary>"In full", or "6 × $183.33".</summary>
+        public string PlanText => Loan.InInstallments ? Loc.F("Str_Loan_PlanLine", Loan.Installments, Money(Loan.InstallmentAmount)) : Loc.T("Str_Loan_PlanFull");
+        public bool CanDeposit => Loan.Outstanding > 0;
         public DateOnly Start => Loan.Start;
         public DateOnly End => Loan.End;
         public string AmountText => Money(Amount);
@@ -87,7 +91,10 @@ public partial class LentView : UserControl
         _view.Refresh();
         Grid.SelectedItem = _rows.FirstOrDefault(r => r.Id == keepId);
 
-        UnreadableBanner.Visibility = Store.LoadError != null ? Visibility.Visible : Visibility.Collapsed;
+        // the file was damaged and replaced (the notice), or could not be read at all (nothing can be changed)
+        string? notice = Store.LoadError != null ? Loc.T(Store.LoadError) : Store.Recovery is { } r ? BackupService.RecoveryText("Str_Loan", r) : null;
+        TxtBanner.Text = notice ?? "";
+        UnreadableBanner.Visibility = notice != null ? Visibility.Visible : Visibility.Collapsed;
         UpdateSummary();
         UpdateState();
     }
@@ -100,6 +107,7 @@ public partial class LentView : UserControl
         string text = TxtFilter.Text.Trim();
         return text.Length == 0
             || row.Id.Contains(text, StringComparison.CurrentCultureIgnoreCase)
+            || row.Name.Contains(text, StringComparison.CurrentCultureIgnoreCase)
             || row.BorrowerName.Contains(text, StringComparison.CurrentCultureIgnoreCase)
             || row.PriorityText.Contains(text, StringComparison.CurrentCultureIgnoreCase)
             || row.StateText.Contains(text, StringComparison.CurrentCultureIgnoreCase);
@@ -167,9 +175,9 @@ public partial class LentView : UserControl
     private static MainWindow Window => (MainWindow)Application.Current.MainWindow;
 
     private void BtnNew_Click(object sender, RoutedEventArgs e)
-        => Window.ShowModalCard(close => new LoanDialogView(null, (borrower, priority, amount, interest, paid, start, end) =>
+        => Window.ShowModalCard(close => new LoanDialogView(null, (name, borrower, priority, amount, interest, paid, start, end, installments) =>
         {
-            string? problem = Store.Add(borrower, priority, amount, interest, paid, start, end, out var created);
+            string? problem = Store.Add(name, borrower, priority, amount, interest, paid, start, end, installments, out var created);
             if (problem == null && created != null) Select(created.Id);
             return problem;
         }, close));
@@ -181,8 +189,29 @@ public partial class LentView : UserControl
         if (Store.LoadError != null || Grid.SelectedItem is not Row row) return;
         var loan = Store.Get(row.Id);
         if (loan == null) return;
-        Window.ShowModalCard(close => new LoanDialogView(loan, (borrower, priority, amount, interest, paid, start, end)
-            => Store.Update(loan.Id, borrower, priority, amount, interest, paid, start, end), close));
+        Window.ShowModalCard(close => new LoanDialogView(loan, (name, borrower, priority, amount, interest, paid, start, end, installments)
+            => Store.Update(loan.Id, name, borrower, priority, amount, interest, paid, start, end, installments), close));
+    }
+
+    // ---- quick deposit: record a payment on a loan without going to the Deposits page
+
+    private void BtnRowDeposit_Click(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is Row row) QuickDeposit(row);
+    }
+
+    private void QuickDeposit(Row row)
+    {
+        if (!row.CanDeposit) return;
+        if (DepositStore.Instance.LoadError is { } problem)
+        {
+            Window.ShowModalCard(close => new ConfirmDialogView(
+                Loc.T("Str_Deposit_CannotAdd"), Loc.T(problem), Loc.T("Str_Common_Ok"), danger: false, () => { }, close));
+            return;
+        }
+        Grid.SelectedItem = row;
+        Window.ShowModalCard(close => new DepositDialogView(null,
+            (loan, date, amount, note) => DepositStore.Instance.Add(loan, date, amount, note, out _), close, row.Id));
     }
 
     private void BtnDelete_Click(object sender, RoutedEventArgs e) => DeleteSelected();
@@ -192,7 +221,7 @@ public partial class LentView : UserControl
         if (Store.LoadError != null || Grid.SelectedItem is not Row row) return;
         Window.ShowModalCard(close => new ConfirmDialogView(
             Loc.T("Str_Loan_DeleteTitle"),
-            Loc.F("Str_Loan_DeleteText", row.Id, row.BorrowerName, row.AmountText),
+            Loc.F("Str_Loan_DeleteText", row.Id, row.BorrowerName, row.AmountText, row.Name),
             Loc.T("Str_Loan_Delete"), danger: true,
             () =>
             {
@@ -221,7 +250,13 @@ public partial class LentView : UserControl
 
     private void Grid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (e.OriginalSource is DependencyObject d && FindRow(d) != null) EditSelected();
+        if (e.OriginalSource is DependencyObject d && FindRow(d) != null && !IsInButton(d)) EditSelected();
+    }
+
+    private static bool IsInButton(DependencyObject d)
+    {
+        while (d != null && d is not DataGridRow) { if (d is Button) return true; d = System.Windows.Media.VisualTreeHelper.GetParent(d); }
+        return false;
     }
 
     private static DataGridRow? FindRow(DependencyObject d)
@@ -235,6 +270,7 @@ public partial class LentView : UserControl
         if (Keyboard.FocusedElement is TextBox || Keyboard.FocusedElement is ComboBox) return;
         if (e.Key == Key.Delete) { DeleteSelected(); e.Handled = true; }
         else if (e.Key == Key.Enter) { EditSelected(); e.Handled = true; }
+        else if (e.Key == Key.D && Keyboard.Modifiers == ModifierKeys.Control && Grid.SelectedItem is Row picked) { QuickDeposit(picked); e.Handled = true; }
         else if (e.Key == Key.N && Keyboard.Modifiers == ModifierKeys.Control) { BtnNew_Click(this, new RoutedEventArgs()); e.Handled = true; }
     }
 }

@@ -168,7 +168,7 @@
             <TextBlock
                 FontWeight="SemiBold"
                 Foreground="{DynamicResource StatusWarningFg}"
-                Text="{DynamicResource Str_Borrower_Unreadable}"
+                x:Name="TxtBanner"
                 TextWrapping="Wrap" />
         </Border>
 

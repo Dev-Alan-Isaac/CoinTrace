@@ -41,6 +41,7 @@ public partial class BackupPanel : UserControl
     {
         _loading = true;
         ChkAuto.IsChecked = Backups.AutoOnChange;
+        ChkDaily.IsChecked = Backups.OncePerDay;
 
         CmbKeepCount.Items.Clear();
         foreach (int n in KeepCountChoices) CmbKeepCount.Items.Add(new ComboBoxItem { Tag = n, Content = Loc.F("Str_Backup_Newest", n) });
@@ -80,6 +81,8 @@ public partial class BackupPanel : UserControl
     // =================================================================
 
     private void ChkAuto_Click(object sender, RoutedEventArgs e) => Backups.AutoOnChange = ChkAuto.IsChecked == true;
+
+    private void ChkDaily_Click(object sender, RoutedEventArgs e) => Backups.OncePerDay = ChkDaily.IsChecked == true;
 
     private void CmbKeepCount_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {

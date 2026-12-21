@@ -17,7 +17,7 @@ public partial class DepositsView : UserControl
     private static DepositStore Store => DepositStore.Instance;
 
     /// <summary>One line of the grid.</summary>
-    private sealed record Row(Deposit Deposit, string BorrowerName)
+    private sealed record Row(Deposit Deposit, string BorrowerName, string LoanName)
     {
         public string Id => Deposit.Id;
         public string LoanId => Deposit.LoanId;
@@ -71,12 +71,15 @@ public partial class DepositsView : UserControl
         foreach (var d in Store.All.OrderByDescending(d => d.Date).ThenByDescending(d => d.Id))
         {
             string borrower = loans.TryGetValue(d.LoanId, out var loan) ? BorrowerStore.Instance.Get(loan.BorrowerId)?.Name ?? loan.BorrowerId : "—";
-            _rows.Add(new Row(d, borrower));
+            _rows.Add(new Row(d, borrower, loans.TryGetValue(d.LoanId, out var ln) && ln.Name.Length > 0 ? ln.Name : "—"));
         }
         _view.Refresh();
         Grid.SelectedItem = _rows.FirstOrDefault(r => r.Id == keepId);
 
-        UnreadableBanner.Visibility = Store.LoadError != null ? Visibility.Visible : Visibility.Collapsed;
+        // the file was damaged and replaced (the notice), or could not be read at all (nothing can be changed)
+        string? notice = Store.LoadError != null ? Loc.T(Store.LoadError) : Store.Recovery is { } r ? BackupService.RecoveryText("Str_Deposit", r) : null;
+        TxtBanner.Text = notice ?? "";
+        UnreadableBanner.Visibility = notice != null ? Visibility.Visible : Visibility.Collapsed;
         UpdateSummary();
         UpdateState();
     }
@@ -88,6 +91,7 @@ public partial class DepositsView : UserControl
         return text.Length == 0
             || row.Id.Contains(text, StringComparison.CurrentCultureIgnoreCase)
             || row.LoanId.Contains(text, StringComparison.CurrentCultureIgnoreCase)
+            || row.LoanName.Contains(text, StringComparison.CurrentCultureIgnoreCase)
             || row.BorrowerName.Contains(text, StringComparison.CurrentCultureIgnoreCase)
             || row.Note.Contains(text, StringComparison.CurrentCultureIgnoreCase);
     }

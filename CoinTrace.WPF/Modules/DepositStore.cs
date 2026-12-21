@@ -21,21 +21,26 @@ public sealed class DepositStore
 
     private readonly string _path;
     private readonly Func<string, Loan?> _findLoan;
+    private readonly BackupService _backups;
     private readonly object _gate = new();
     private List<Deposit> _items = [];
 
     public string? LoadError { get; private set; }
 
+    /// <summary>Set when the file was damaged and the store put something in its place (see <see cref="BackupService.RecoverDataFile"/>); the page tells the user.</summary>
+    public BackupService.DataRecovery? Recovery { get; private set; }
+
     /// <summary>A deposit was added, changed or removed, or the list was loaded again. May come from another thread.</summary>
     public event EventHandler? Changed;
 
-    public DepositStore() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CoinTrace"), id => LoanStore.Instance.Get(id))
+    public DepositStore() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CoinTrace"), id => LoanStore.Instance.Get(id), BackupService.Instance)
     {
         BackupService.Instance.Restored += (_, _) => Reload();
     }
 
-    public DepositStore(string dataFolder, Func<string, Loan?> findLoan)
+    public DepositStore(string dataFolder, Func<string, Loan?> findLoan, BackupService? backups = null)
     {
+        _backups = backups ?? new BackupService(dataFolder);
         _path = Path.Combine(dataFolder, FileName);
         _findLoan = findLoan;
         Load();
@@ -177,19 +182,46 @@ public sealed class DepositStore
         lock (_gate)
         {
             LoadError = null;
+            Recovery = null;
             _items = [];
             if (!File.Exists(_path)) return;
             try
             {
-                var list = JsonSerializer.Deserialize<List<Deposit>>(File.ReadAllText(_path), Json);
-                if (list == null || list.Any(d => string.IsNullOrWhiteSpace(d.Id)) || list.Select(d => d.Id).Distinct().Count() != list.Count)
-                    throw new JsonException("ids");
-                _items = list;
+                _items = Parse(File.ReadAllText(_path));
             }
-            catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException)
+            catch (JsonException)
             {
-                LoadError = "Str_Deposit_Unreadable";
+                Recover();   // damaged: put back the newest good backup of this file, or start a new one
             }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException)
+            {
+                LoadError = "Str_Deposit_Unreadable";   // maybe only locked for now: nothing is moved or replaced
+            }
+        }
+    }
+
+    private static List<Deposit> Parse(string text)
+    {
+        var list = JsonSerializer.Deserialize<List<Deposit>>(text, Json);
+        if (list == null || list.Any(x => string.IsNullOrWhiteSpace(x.Id)) || list.Select(x => x.Id).Distinct().Count() != list.Count)
+            throw new JsonException("ids");
+        return list;
+    }
+
+    private void Recover()
+    {
+        var done = _backups.RecoverDataFile(FileName, text =>
+        {
+            try { Parse(text); return true; }
+            catch (JsonException) { return false; }
+        });
+        if (done == null) { LoadError = "Str_Deposit_Unreadable"; return; }   // the damaged file could not even be moved aside: leave it alone
+        Recovery = done;
+        if (!File.Exists(_path)) return;
+        try { _items = Parse(File.ReadAllText(_path)); }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        {
+            LoadError = "Str_Deposit_Unreadable";
         }
     }
 

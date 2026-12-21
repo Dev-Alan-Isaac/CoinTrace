@@ -77,7 +77,7 @@ public partial class SettingsView : UserControl
         foreach (var (code, symbol) in Preferences.Currencies)
             CmbCurrency.Items.Add(new ComboBoxItem { Tag = code, Content = $"{code}  ({symbol})" });
         CmbCurrency.SelectedIndex = Math.Max(0, Preferences.Currencies.Select(c => c.Code).ToList().IndexOf(Preferences.Currency));
-        BtnRemoveCurrency.Visibility = Preferences.IsCustom(Preferences.Currency) ? Visibility.Visible : Visibility.Collapsed;
+        BtnRemoveCurrency.Visibility = Preferences.Currencies.Any(c => Preferences.IsCustom(c.Code)) ? Visibility.Visible : Visibility.Collapsed;
         RdoMetric.IsChecked = Preferences.Units == Preferences.Metric;
         RdoImperial.IsChecked = Preferences.Units == Preferences.Imperial;
 
@@ -111,7 +111,7 @@ public partial class SettingsView : UserControl
     {
         if (_loading || CmbCurrency.SelectedItem is not ComboBoxItem { Tag: string code }) return;
         Preferences.Currency = code;
-        BtnRemoveCurrency.Visibility = Preferences.IsCustom(code) ? Visibility.Visible : Visibility.Collapsed;
+        BtnRemoveCurrency.Visibility = Preferences.Currencies.Any(c => Preferences.IsCustom(c.Code)) ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void BtnAddCurrency_Click(object sender, RoutedEventArgs e)
@@ -138,10 +138,27 @@ public partial class SettingsView : UserControl
         Load();   // the list now has the new currency, and it is the chosen one
     }
 
+    /// <summary>Lists the currencies you added; the one in use is shown but cannot be picked.</summary>
     private void BtnRemoveCurrency_Click(object sender, RoutedEventArgs e)
     {
-        Preferences.RemoveCurrency(Preferences.Currency);
-        Load();
+        var menu = new ContextMenu { PlacementTarget = BtnRemoveCurrency, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (var (code, symbol) in Preferences.Currencies.Where(c => Preferences.IsCustom(c.Code)))
+        {
+            bool inUse = code == Preferences.Currency;
+            var item = new MenuItem { Header = inUse ? $"{code}  ({symbol})  ·  {Loc.T("Str_Currency_InUse")}" : $"{code}  ({symbol})", IsEnabled = !inUse };
+            item.Click += (_, _) =>
+            {
+                string? problem = Preferences.RemoveCurrency(code);
+                if (problem != null)
+                {
+                    TxtCurrencyError.Text = Loc.T(problem);
+                    TxtCurrencyError.Visibility = Visibility.Visible;
+                }
+                Load();
+            };
+            menu.Items.Add(item);
+        }
+        menu.IsOpen = true;
     }
 
     private void Units_Checked(object sender, RoutedEventArgs e)

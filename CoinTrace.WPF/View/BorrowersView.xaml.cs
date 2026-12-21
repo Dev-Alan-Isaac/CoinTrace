@@ -112,7 +112,10 @@ public partial class BorrowersView : UserControl
         _view.Refresh();
         Grid.SelectedItem = _rows.FirstOrDefault(r => r.Id == keepId);
 
-        UnreadableBanner.Visibility = Store.LoadError != null ? Visibility.Visible : Visibility.Collapsed;
+        // the file was damaged and replaced (the notice), or could not be read at all (nothing can be changed)
+        string? notice = Store.LoadError != null ? Loc.T(Store.LoadError) : Store.Recovery is { } r ? BackupService.RecoveryText("Str_Borrower", r) : null;
+        TxtBanner.Text = notice ?? "";
+        UnreadableBanner.Visibility = notice != null ? Visibility.Visible : Visibility.Collapsed;
         _loading = false;
         UpdateSummary();
         UpdateState();

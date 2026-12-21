@@ -14,6 +14,8 @@ namespace CoinTrace.WPF.Modules;
 public sealed class LoanStore
 {
     public const string FileName = "loans.json";
+    public const int MaxNameLength = 100;
+    public const int MaxInstallments = 360;
     public const decimal MaxAmount = 1_000_000_000m;
     public const decimal MaxInterest = 1000m;
 
@@ -28,23 +30,28 @@ public sealed class LoanStore
     private readonly string _path;
     private readonly Func<string, Borrower?> _findBorrower;
     private readonly Func<string, (decimal Sum, DateOnly? Last)> _depositsOf;
+    private readonly BackupService _backups;
     private readonly object _gate = new();
     private List<Loan> _items = [];
 
     public string? LoadError { get; private set; }
 
+    /// <summary>Set when the file was damaged and the store put something in its place (see <see cref="BackupService.RecoverDataFile"/>); the page tells the user.</summary>
+    public BackupService.DataRecovery? Recovery { get; private set; }
+
     /// <summary>A loan was added, changed or removed, or the list was loaded again. May come from another thread.</summary>
     public event EventHandler? Changed;
 
-    public LoanStore() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CoinTrace"), id => BorrowerStore.Instance.Get(id), id => DepositStore.Instance.SumFor(id))
+    public LoanStore() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CoinTrace"), id => BorrowerStore.Instance.Get(id), id => DepositStore.Instance.SumFor(id), BackupService.Instance)
     {
         BackupService.Instance.Restored += (_, _) => Reload();
         DepositStore.Instance.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);   // the paid amounts come from the deposits
         BorrowerStore.Instance.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);   // names and statuses shown with the loans
     }
 
-    public LoanStore(string dataFolder, Func<string, Borrower?> findBorrower, Func<string, (decimal Sum, DateOnly? Last)>? depositsOf = null)
+    public LoanStore(string dataFolder, Func<string, Borrower?> findBorrower, Func<string, (decimal Sum, DateOnly? Last)>? depositsOf = null, BackupService? backups = null)
     {
+        _backups = backups ?? new BackupService(dataFolder);
         _depositsOf = depositsOf ?? (_ => (0m, null));
         _path = Path.Combine(dataFolder, FileName);
         _findBorrower = findBorrower;
@@ -80,17 +87,18 @@ public sealed class LoanStore
 
     // ============================================================ create
 
-    public string? Add(string borrowerId, LoanPriority priority, decimal amount, decimal interest, decimal paid, DateOnly start, DateOnly end, out Loan? created)
+    public string? Add(string name, string borrowerId, LoanPriority priority, decimal amount, decimal interest, decimal paid, DateOnly start, DateOnly end, int installments, out Loan? created)
     {
         created = null;
+        end = EffectiveEnd(start, end, installments);
         lock (_gate)
         {
-            string? problem = CanChange() ?? Validate(amount, interest, paid, 0, start, end) ?? CheckBorrower(borrowerId, mustBeLendable: true);
+            string? problem = CanChange() ?? CheckName(name) ?? CheckInstallments(installments) ?? Validate(amount, interest, paid, 0, start, end) ?? CheckBorrower(borrowerId, mustBeLendable: true);
             if (problem != null) return problem;
 
             var now = DateTime.Now;
             var loan = new Loan { Id = NextId(), BorrowerId = borrowerId, Created = now, Updated = now };
-            Fill(loan, borrowerId, priority, amount, interest, paid, start, end);
+            Fill(loan, name, borrowerId, priority, amount, interest, paid, start, end, installments);
             _items.Add(loan);
             problem = Save();
             if (problem != null) { _items.Remove(loan); return problem; }
@@ -102,20 +110,21 @@ public sealed class LoanStore
 
     // ============================================================ update
 
-    public string? Update(string id, string borrowerId, LoanPriority priority, decimal amount, decimal interest, decimal paid, DateOnly start, DateOnly end)
+    public string? Update(string id, string name, string borrowerId, LoanPriority priority, decimal amount, decimal interest, decimal paid, DateOnly start, DateOnly end, int installments)
     {
+        end = EffectiveEnd(start, end, installments);
         lock (_gate)
         {
             var item = _items.FirstOrDefault(l => l.Id == id);
             if (item == null) return CanChange() ?? "Str_Loan_NotFound";
-            string? problem = CanChange() ?? Validate(amount, interest, paid, _depositsOf(id).Sum, start, end);
+            string? problem = CanChange() ?? CheckName(name) ?? CheckInstallments(installments) ?? Validate(amount, interest, paid, _depositsOf(id).Sum, start, end);
             if (problem != null) return problem;
             // a loan that stays with its borrower may be edited even if the borrower was blocked since; moving it to someone else needs a lendable one
             problem = CheckBorrower(borrowerId, mustBeLendable: borrowerId != item.BorrowerId);
             if (problem != null) return problem;
 
             var before = Copy(item);
-            Fill(item, borrowerId, priority, amount, interest, paid, start, end);
+            Fill(item, name, borrowerId, priority, amount, interest, paid, start, end, installments);
             item.Updated = DateTime.Now;
             problem = Save();
             if (problem != null)
@@ -162,6 +171,19 @@ public sealed class LoanStore
         return null;
     }
 
+    private static string? CheckInstallments(int installments)
+        => installments is < 1 or > MaxInstallments ? "Str_Loan_InstallmentsInvalid" : null;
+
+    /// <summary>With instalments the loan ends when the last one is due: the start plus that many months. Paid in full keeps the date given.</summary>
+    private static DateOnly EffectiveEnd(DateOnly start, DateOnly end, int installments)
+        => installments is > 1 and <= MaxInstallments ? start.AddMonths(installments) : end;
+
+    private static string? CheckName(string? name)
+    {
+        string n = (name ?? "").Trim();
+        return n.Length == 0 ? "Str_Loan_NameRequired" : n.Length > MaxNameLength ? "Str_Loan_NameTooLong" : null;
+    }
+
     private static string? Validate(decimal amount, decimal interest, decimal paid, decimal deposited, DateOnly start, DateOnly end)
     {
         if (amount <= 0 || amount > MaxAmount) return "Str_Loan_AmountInvalid";
@@ -173,8 +195,10 @@ public sealed class LoanStore
         return null;
     }
 
-    private static void Fill(Loan loan, string borrowerId, LoanPriority priority, decimal amount, decimal interest, decimal paid, DateOnly start, DateOnly end)
+    private static void Fill(Loan loan, string name, string borrowerId, LoanPriority priority, decimal amount, decimal interest, decimal paid, DateOnly start, DateOnly end, int installments)
     {
+        loan.Installments = installments < 1 ? 1 : installments;
+        loan.Name = (name ?? "").Trim();
         loan.BorrowerId = borrowerId;
         loan.Priority = priority;
         loan.Amount = Math.Round(amount, 2, MidpointRounding.AwayFromZero);
@@ -205,8 +229,8 @@ public sealed class LoanStore
 
     private static Loan Copy(Loan l) => new()
     {
-        Id = l.Id, BorrowerId = l.BorrowerId, Priority = l.Priority, Amount = l.Amount, InterestPercent = l.InterestPercent,
-        Paid = l.Paid, Start = l.Start, End = l.End, PaidOn = l.PaidOn, Created = l.Created, Updated = l.Updated,
+        Id = l.Id, Name = l.Name, BorrowerId = l.BorrowerId, Priority = l.Priority, Amount = l.Amount, InterestPercent = l.InterestPercent,
+        Paid = l.Paid, Installments = l.Installments, Start = l.Start, End = l.End, PaidOn = l.PaidOn, Created = l.Created, Updated = l.Updated,
     };
 
     // ============================================================ disk
@@ -216,19 +240,46 @@ public sealed class LoanStore
         lock (_gate)
         {
             LoadError = null;
+            Recovery = null;
             _items = [];
             if (!File.Exists(_path)) return;
             try
             {
-                var list = JsonSerializer.Deserialize<List<Loan>>(File.ReadAllText(_path), Json);
-                if (list == null || list.Any(l => string.IsNullOrWhiteSpace(l.Id)) || list.Select(l => l.Id).Distinct().Count() != list.Count)
-                    throw new JsonException("ids");
-                _items = list;
+                _items = Parse(File.ReadAllText(_path));
             }
-            catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException)
+            catch (JsonException)
             {
-                LoadError = "Str_Loan_Unreadable";
+                Recover();   // damaged: put back the newest good backup of this file, or start a new one
             }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException)
+            {
+                LoadError = "Str_Loan_Unreadable";   // maybe only locked for now: nothing is moved or replaced
+            }
+        }
+    }
+
+    private static List<Loan> Parse(string text)
+    {
+        var list = JsonSerializer.Deserialize<List<Loan>>(text, Json);
+        if (list == null || list.Any(x => string.IsNullOrWhiteSpace(x.Id)) || list.Select(x => x.Id).Distinct().Count() != list.Count)
+            throw new JsonException("ids");
+        return list;
+    }
+
+    private void Recover()
+    {
+        var done = _backups.RecoverDataFile(FileName, text =>
+        {
+            try { Parse(text); return true; }
+            catch (JsonException) { return false; }
+        });
+        if (done == null) { LoadError = "Str_Loan_Unreadable"; return; }   // the damaged file could not even be moved aside: leave it alone
+        Recovery = done;
+        if (!File.Exists(_path)) return;
+        try { _items = Parse(File.ReadAllText(_path)); }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        {
+            LoadError = "Str_Loan_Unreadable";
         }
     }
 

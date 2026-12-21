@@ -11,7 +11,7 @@ namespace CoinTrace.WPF.Modules;
 /// <summary>
 /// Zip backups of the data files of Coin Trace, in %AppData%\CoinTrace\Backup (a new folder: the older "Backups" folder is never touched).
 ///   Back up now      -> CoinTrace-manual-20261221-101500.zip        (kept until you delete it)
-///   Automatic        -> CoinTrace-auto-...zip                      (made a few seconds after a data file changes; only the newest N / the last D days are kept)
+///   Automatic        -> CoinTrace-auto-...zip                      (made a few seconds after a data file changes; by default one a day: later changes of the same day replace that day's copy; only the newest N / the last D days are kept)
 ///   Before a restore -> CoinTrace-before-restore-...zip            (safety copy of what you had, kept until you delete it)
 /// Each zip holds the data files plus a manifest with how many records each one has ("1 borrower, 3 loans, 0 deposits ...").
 /// Only the files named in <see cref="DataSets"/> are ever read or written, so a zip can't write anywhere else on the PC,
@@ -58,6 +58,15 @@ public sealed class BackupService : IDisposable
         }));
     }
 
+    /// <summary>What <see cref="RecoverDataFile"/> did: the backup the file came from (null when a new empty one was started) and where the damaged file was kept.</summary>
+    public sealed record DataRecovery(string? BackupName, DateTime? BackupDate, string DamagedCopy);
+
+    /// <summary>The text for the page's notice: <c>{prefix}_Recovered</c> ({0} backup date, {1} damaged copy) or <c>{prefix}_RecoveredNew</c> ({0} damaged copy).</summary>
+    public static string RecoveryText(string keyPrefix, DataRecovery r)
+        => r.BackupDate is { } date
+            ? Loc.F(keyPrefix + "_Recovered", date.ToString("g", CultureInfo.CurrentUICulture), r.DamagedCopy)
+            : Loc.F(keyPrefix + "_RecoveredNew", r.DamagedCopy);
+
     private sealed class Manifest
     {
         public string App { get; set; } = "Coin Trace";
@@ -71,6 +80,7 @@ public sealed class BackupService : IDisposable
     private sealed class Options
     {
         public bool AutoOnChange { get; set; } = true;
+        public bool OncePerDay { get; set; } = true;
         public int KeepCount { get; set; } = 20;
         public int KeepDays { get; set; }
     }
@@ -109,6 +119,13 @@ public sealed class BackupService : IDisposable
     {
         get => _options.AutoOnChange;
         set { _options.AutoOnChange = value; SaveOptions(); }
+    }
+
+    /// <summary>One automatic backup a day: a change made later the same day replaces that day's automatic copy instead of adding another.</summary>
+    public bool OncePerDay
+    {
+        get => _options.OncePerDay;
+        set { _options.OncePerDay = value; SaveOptions(); }
     }
 
     public int KeepCount
@@ -200,7 +217,15 @@ public sealed class BackupService : IDisposable
             {
                 if (!HasData()) return;
                 if (ComputeHash() == List().FirstOrDefault()?.Hash()) return;   // nothing really changed since the last backup
-                CreateBackupCore(BackupKind.Auto);
+                var todays = _options.OncePerDay
+                    ? List().Where(b => b.Info.Kind == BackupKind.Auto && b.Info.Created.Date == DateTime.Today).ToList()
+                    : [];
+                CreateBackupCore(BackupKind.Auto);   // the new copy is made first, so there is never a moment without one
+                foreach (var old in todays)
+                {
+                    try { File.Delete(old.Info.Path); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* in use: the prune gets it later */ }
+                }
                 PruneCore();
             }
             Changed?.Invoke(this, EventArgs.Empty);
@@ -266,9 +291,9 @@ public sealed class BackupService : IDisposable
     private static string UniquePath(string path)
     {
         if (!File.Exists(path)) return path;
-        string stem = Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path));
+        string dir = Path.GetDirectoryName(path)!, stem = Path.GetFileNameWithoutExtension(path), ext = Path.GetExtension(path);
         for (int i = 2; ; i++)
-            if (!File.Exists($"{stem}-{i}.zip")) return $"{stem}-{i}.zip";
+            if (!File.Exists(Path.Combine(dir, $"{stem}-{i}{ext}"))) return Path.Combine(dir, $"{stem}-{i}{ext}");
     }
 
     /// <summary>How many records a data file holds: the items of its list (or of the first list inside it).</summary>
@@ -375,6 +400,57 @@ public sealed class BackupService : IDisposable
             if (!tooMany && !tooOld) continue;
             try { File.Delete(autos[i].Info.Path); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* in use: the next prune gets it */ }
+        }
+    }
+
+    // ============================================================ recover one damaged data file
+
+    /// <summary>
+    /// For a data file that cannot be read: the damaged file is moved aside (kept, never deleted, as "name.json.bad-yyyyMMdd-HHmmss"), then the newest
+    /// backup that holds a version of it that <paramref name="isValid"/> accepts is put in its place. When no backup has a good one, nothing is put
+    /// there: the page starts with a new empty list and the file is created again at the next save.
+    /// Returns what was done, or null when the damaged file could not be moved aside (it is then left exactly as it was).
+    /// Only this one file is touched; the other data files and the settings are not.
+    /// </summary>
+    public DataRecovery? RecoverDataFile(string fileName, Func<string, bool> isValid)
+    {
+        if (!DataSets.Any(d => string.Equals(d.File, fileName, StringComparison.OrdinalIgnoreCase))) return null;
+        lock (_gate)
+        {
+            string path = Path.Combine(DataFolder, fileName);
+            string damaged = UniquePath(Path.Combine(DataFolder, $"{fileName}.bad-{DateTime.Now:yyyyMMdd-HHmmss}"));
+            _paused = true;   // moving and restoring this file must not start an automatic backup that replaces the good copy
+            try
+            {
+                try { File.Move(path, damaged); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+
+                foreach (var b in List())   // newest first
+                {
+                    try
+                    {
+                        using var zip = ZipFile.OpenRead(b.Info.Path);
+                        var entry = zip.GetEntry(fileName);
+                        if (entry == null || entry.Length > MaxEntryBytes) continue;
+                        using var reader = new StreamReader(entry.Open(), Encoding.UTF8);
+                        string text = reader.ReadToEnd();
+                        if (!isValid(text)) continue;
+                        string temp = path + ".restoring";
+                        File.WriteAllText(temp, text);
+                        File.Move(temp, path, overwrite: true);
+                        return new DataRecovery(b.Info.FileName, b.Info.Created, Path.GetFileName(damaged));
+                    }
+                    catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+                    {
+                        // this backup cannot be used: try the next one
+                    }
+                }
+                return new DataRecovery(null, null, Path.GetFileName(damaged));
+            }
+            finally
+            {
+                Task.Delay(1500).ContinueWith(_ => _paused = false);
+            }
         }
     }
 

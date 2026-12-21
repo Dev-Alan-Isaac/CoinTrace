@@ -8,8 +8,10 @@ namespace CoinTrace.WPF.Modules;
 /// <summary>
 /// The borrowers: create, read, update, delete. They live in %AppData%\CoinTrace\borrowers.json (one JSON list), which is also one of
 /// the files the backup watches, so every change here is backed up by itself.
-/// If that file cannot be read (damaged, or written by another version), nothing is changed on disk: the list stays empty,
-/// <see cref="LoadError"/> says why, and every change is refused, so a file you may still need is never overwritten.
+/// If that file is damaged (or written by another version), it is kept aside as "borrowers.json.bad-...", the newest backup that has a good
+/// copy of it is put back, and when there is none a new empty list is started (see <see cref="Recovery"/>). Nothing is ever deleted.
+/// If the file cannot even be moved aside, or is only locked, nothing is changed on disk: the list stays empty, <see cref="LoadError"/> says why,
+/// and every change is refused, so a file you may still need is never overwritten.
 /// The methods that change something return null when it worked, or the key of the text that says what is wrong.
 /// </summary>
 public sealed class BorrowerStore
@@ -27,22 +29,27 @@ public sealed class BorrowerStore
     public static BorrowerStore Instance { get; } = new();
 
     private readonly string _path;
+    private readonly BackupService _backups;
     private readonly object _gate = new();
     private List<Borrower> _items = [];
 
     /// <summary>Set when borrowers.json exists but could not be read. No change is accepted while it is set.</summary>
     public string? LoadError { get; private set; }
 
+    /// <summary>Set when borrowers.json was damaged and the store put something in its place (see <see cref="BackupService.RecoverDataFile"/>); the page tells the user.</summary>
+    public BackupService.DataRecovery? Recovery { get; private set; }
+
     /// <summary>A borrower was added, changed or removed, or the list was loaded again (for example after a restore). May come from another thread.</summary>
     public event EventHandler? Changed;
 
-    public BorrowerStore() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CoinTrace"))
+    public BorrowerStore() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CoinTrace"), BackupService.Instance)
     {
         BackupService.Instance.Restored += (_, _) => Reload();   // a restored backup replaces borrowers.json
     }
 
-    public BorrowerStore(string dataFolder)
+    public BorrowerStore(string dataFolder, BackupService? backups = null)
     {
+        _backups = backups ?? new BackupService(dataFolder);
         _path = Path.Combine(dataFolder, FileName);
         Load();
     }
@@ -170,19 +177,46 @@ public sealed class BorrowerStore
         lock (_gate)
         {
             LoadError = null;
+            Recovery = null;
             _items = [];
             if (!File.Exists(_path)) return;
             try
             {
-                var list = JsonSerializer.Deserialize<List<Borrower>>(File.ReadAllText(_path), Json);
-                if (list == null || list.Any(b => string.IsNullOrWhiteSpace(b.Id)) || list.Select(b => b.Id).Distinct().Count() != list.Count)
-                    throw new JsonException("ids");
-                _items = list;
+                _items = Parse(File.ReadAllText(_path));
             }
-            catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or NotSupportedException)
+            catch (JsonException)
             {
-                LoadError = "Str_Borrower_Unreadable";
+                Recover();   // damaged: put back the newest good backup of this file, or start a new one
             }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException)
+            {
+                LoadError = "Str_Borrower_Unreadable";   // maybe only locked for now: nothing is moved or replaced
+            }
+        }
+    }
+
+    private static List<Borrower> Parse(string text)
+    {
+        var list = JsonSerializer.Deserialize<List<Borrower>>(text, Json);
+        if (list == null || list.Any(x => string.IsNullOrWhiteSpace(x.Id)) || list.Select(x => x.Id).Distinct().Count() != list.Count)
+            throw new JsonException("ids");
+        return list;
+    }
+
+    private void Recover()
+    {
+        var done = _backups.RecoverDataFile(FileName, text =>
+        {
+            try { Parse(text); return true; }
+            catch (JsonException) { return false; }
+        });
+        if (done == null) { LoadError = "Str_Borrower_Unreadable"; return; }   // the damaged file could not even be moved aside: leave it alone
+        Recovery = done;
+        if (!File.Exists(_path)) return;
+        try { _items = Parse(File.ReadAllText(_path)); }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        {
+            LoadError = "Str_Borrower_Unreadable";
         }
     }
 
