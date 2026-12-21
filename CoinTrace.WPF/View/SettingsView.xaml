@@ -64,9 +64,28 @@
             <!--  ================= SECTIONS =================  -->
             <StackPanel Grid.Column="0" Margin="0,4,0,0">
                 <RadioButton
-                    x:Name="BtnNavSecurity"
+                    x:Name="BtnNavGeneral"
+                    Checked="Section_Checked"
                     GroupName="SettingsNav"
                     IsChecked="True"
+                    Style="{StaticResource NavButtonStyle}"
+                    ToolTip="{DynamicResource Str_Settings_NavGeneral}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon
+                            Width="18"
+                            Height="18"
+                            VerticalAlignment="Center"
+                            Kind="TuneVariant" />
+                        <TextBlock
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center"
+                            Text="{DynamicResource Str_Settings_NavGeneral}" />
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton
+                    x:Name="BtnNavSecurity"
+                    Checked="Section_Checked"
+                    GroupName="SettingsNav"
                     Style="{StaticResource NavButtonStyle}"
                     ToolTip="{DynamicResource Str_Settings_NavSecurity}">
                     <StackPanel Orientation="Horizontal">
@@ -89,6 +108,31 @@
                 HorizontalScrollBarVisibility="Disabled"
                 VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="0,4,8,16">
+
+                <StackPanel x:Name="GeneralSection">
+                    <!--  ============ Language ============  -->
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Settings_Language}"
+                                Style="{StaticResource CardHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Translate}" />
+                            <TextBlock
+                                Margin="0,4,0,14"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextSecondary}"
+                                Text="{DynamicResource Str_Settings_LanguageIntro}"
+                                TextWrapping="Wrap" />
+                            <ComboBox
+                                x:Name="CmbLanguage"
+                                MaxWidth="240"
+                                HorizontalAlignment="Left"
+                                SelectionChanged="CmbLanguage_SelectionChanged" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel x:Name="SecuritySection" Visibility="Collapsed">
 
                     <!--  ============ Password ============  -->
                     <Border Style="{StaticResource CardStyle}">
@@ -206,6 +250,7 @@
                             </StackPanel>
                         </StackPanel>
                     </Border>
+                </StackPanel>
                 </StackPanel>
             </ScrollViewer>
         </Grid>

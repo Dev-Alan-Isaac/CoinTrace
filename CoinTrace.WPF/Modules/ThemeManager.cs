@@ -7,7 +7,7 @@ namespace CoinTrace.WPF.Modules;
 
 /// <summary>
 /// Light / Dark theme and English / Spanish text: each is one merged dictionary of the application that is replaced as a whole.
-/// The chosen theme is kept in %AppData%\CoinTrace\shell.json (a new file: the data files of older versions are never touched).
+/// The chosen theme and language are kept in %AppData%\CoinTrace\shell.json (a new file: the data files of older versions are never touched).
 /// </summary>
 public static class ThemeManager
 {
@@ -19,13 +19,21 @@ public static class ThemeManager
     /// <summary>"Light" or "Dark": what is on screen now.</summary>
     public static string Current { get; private set; } = Light;
 
+    /// <summary>Languages the app has text for (the file Language/{code}.xaml). Add a code here when a new language file exists.</summary>
+    public static readonly string[] Languages = ["en", "es"];
+
+    /// <summary>"en" or "es": what is on screen now.</summary>
+    public static string CurrentLanguage { get; private set; } = "en";
+
     public static event EventHandler? ThemeChanged;
+    public static event EventHandler? LanguageChanged;
 
     /// <summary>Called once at start, before the window is built: saved theme (or the Windows one) and the Windows language.</summary>
     public static void ApplyAtStart()
     {
-        ApplyLanguage(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? "es" : "en");
-        Apply(ReadSaved() ?? (WindowsUsesDarkApps() ? Dark : Light), save: false);
+        string windowsLanguage = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? "es" : "en";
+        ApplyLanguage(ReadSaved("Language") ?? windowsLanguage, save: false);
+        Apply(ReadSaved("Theme") ?? (WindowsUsesDarkApps() ? Dark : Light), save: false);
     }
 
     public static void Toggle() => Apply(Current == Light ? Dark : Light, save: true);
@@ -35,16 +43,23 @@ public static class ThemeManager
         theme = theme == Dark ? Dark : Light;
         Replace(["Light.xaml", "Dark.xaml"], $"Themes/{theme}.xaml");
         Current = theme;
-        if (save) Save(theme);
+        if (save) Save("Theme", theme);
         ThemeChanged?.Invoke(null, EventArgs.Empty);
     }
 
-    private static void ApplyLanguage(string code)
+    /// <summary>Switches the whole app to "en" or "es" at once (texts are DynamicResource) and remembers the choice. An unknown code is ignored.</summary>
+    public static void SetLanguage(string code) => ApplyLanguage(code, save: true);
+
+    private static void ApplyLanguage(string code, bool save)
     {
+        if (!Languages.Contains(code)) code = "en";
         Replace(["en.xaml", "es.xaml"], $"Language/{code}.xaml");
         var culture = new CultureInfo(code);
         Thread.CurrentThread.CurrentUICulture = culture;
         CultureInfo.DefaultThreadCurrentUICulture = culture;
+        CurrentLanguage = code;
+        if (save) Save("Language", code);
+        LanguageChanged?.Invoke(null, EventArgs.Empty);
     }
 
     /// <summary>Loads the new dictionary first, then swaps it in, so a missing file leaves the old one in place.</summary>
@@ -63,13 +78,11 @@ public static class ThemeManager
         dicts.Add(next);
     }
 
-    private static string? ReadSaved()
+    private static string? ReadSaved(string key)
     {
         try
         {
-            if (!File.Exists(SettingsFile)) return null;
-            using var doc = JsonDocument.Parse(File.ReadAllText(SettingsFile));
-            return doc.RootElement.TryGetProperty("Theme", out var t) ? t.GetString() : null;
+            return ReadAll().TryGetValue(key, out var v) ? v : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -77,16 +90,26 @@ public static class ThemeManager
         }
     }
 
-    private static void Save(string theme)
+    private static Dictionary<string, string> ReadAll()
+        => File.Exists(SettingsFile)
+            ? JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(SettingsFile)) ?? []
+            : [];
+
+    /// <summary>Writes one setting and keeps the others in the file.</summary>
+    private static void Save(string key, string value)
     {
         try
         {
+            Dictionary<string, string> all;
+            try { all = ReadAll(); }
+            catch (JsonException) { all = []; }
+            all[key] = value;
             Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile)!);
-            File.WriteAllText(SettingsFile, JsonSerializer.Serialize(new { Theme = theme }));
+            File.WriteAllText(SettingsFile, JsonSerializer.Serialize(all));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // not saving the theme is not worth an error window
+            // not saving a setting is not worth an error window
         }
     }
 

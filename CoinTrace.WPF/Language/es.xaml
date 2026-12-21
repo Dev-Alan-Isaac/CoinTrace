@@ -24,6 +24,11 @@
     <!--  Páginas y botón de bloqueo  -->
     <system:String x:Key="Str_Nav_Borrowers">Prestatarios</system:String>
     <system:String x:Key="Str_Nav_Lent">Prestado</system:String>
+    <system:String x:Key="Str_Nav_Reports">Reportes mensuales</system:String>
+    <system:String x:Key="Str_Nav_Deposits">Depósitos</system:String>
+    <system:String x:Key="Str_Nav_SectionLent">Préstamos</system:String>
+    <system:String x:Key="Str_Nav_SectionPersonal">Personal</system:String>
+    <system:String x:Key="Str_Nav_Accounts">Cuentas</system:String>
     <system:String x:Key="Str_Nav_Settings">Ajustes</system:String>
     <system:String x:Key="Str_Shell_LockNow">Bloquear ahora</system:String>
     <system:String x:Key="Str_Common_Cancel">Cancelar</system:String>
@@ -37,6 +42,9 @@
     <system:String x:Key="Str_Lock_Wrong">Esa contraseña no es correcta.</system:String>
 
     <!--  Ajustes > Seguridad  -->
+    <system:String x:Key="Str_Settings_NavGeneral">General</system:String>
+    <system:String x:Key="Str_Settings_Language">Idioma</system:String>
+    <system:String x:Key="Str_Settings_LanguageIntro">El idioma de toda la aplicación. Cambia al instante y se recuerda.</system:String>
     <system:String x:Key="Str_Settings_NavSecurity">Seguridad</system:String>
     <system:String x:Key="Str_Settings_Password">Contraseña</system:String>
     <system:String x:Key="Str_Settings_PasswordIntro">Una contraseña evita que otras personas entren a Coin Trace. La contraseña no se guarda: solo se guarda en esta PC un hash con sal (PBKDF2-SHA512, 600.000 rondas). Si la olvidas, no se puede recuperar.</system:String>

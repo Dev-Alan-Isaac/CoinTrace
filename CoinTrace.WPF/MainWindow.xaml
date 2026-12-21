@@ -457,6 +457,12 @@
                         Color="Black" />
                 </Border.Effect>
                 <StackPanel>
+                    <TextBlock
+                        Margin="12,4,0,6"
+                        FontSize="11"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TextSecondary}"
+                        Text="{DynamicResource Str_Nav_SectionLent}" />
                     <RadioButton
                         x:Name="BtnBorrowers"
                         Click="BtnBorrowers_Click"
@@ -493,6 +499,74 @@
                                 FontSize="14"
                                 FontWeight="SemiBold"
                                 Text="{DynamicResource Str_Nav_Lent}" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton
+                        x:Name="BtnDeposits"
+                        Click="BtnDeposits_Click"
+                        GroupName="MainNav"
+                        Style="{StaticResource SideNavItemStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="20"
+                                Height="20"
+                                VerticalAlignment="Center"
+                                Kind="CashMultiple" />
+                            <TextBlock
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Text="{DynamicResource Str_Nav_Deposits}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton
+                        x:Name="BtnReports"
+                        Click="BtnReports_Click"
+                        GroupName="MainNav"
+                        Style="{StaticResource SideNavItemStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="20"
+                                Height="20"
+                                VerticalAlignment="Center"
+                                Kind="ChartBoxOutline" />
+                            <TextBlock
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Text="{DynamicResource Str_Nav_Reports}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <Border
+                        Height="1"
+                        Margin="10,10,10,0"
+                        Background="{DynamicResource CardBorder}" />
+                    <TextBlock
+                        Margin="12,8,0,6"
+                        FontSize="11"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TextSecondary}"
+                        Text="{DynamicResource Str_Nav_SectionPersonal}" />
+                    <RadioButton
+                        x:Name="BtnAccounts"
+                        Click="BtnAccounts_Click"
+                        GroupName="MainNav"
+                        Style="{StaticResource SideNavItemStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="20"
+                                Height="20"
+                                VerticalAlignment="Center"
+                                Kind="BankOutline" />
+                            <TextBlock
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Text="{DynamicResource Str_Nav_Accounts}" />
                         </StackPanel>
                     </RadioButton>
                 </StackPanel>

@@ -24,6 +24,11 @@
     <!--  Pages and lock button  -->
     <system:String x:Key="Str_Nav_Borrowers">Borrowers</system:String>
     <system:String x:Key="Str_Nav_Lent">Lent</system:String>
+    <system:String x:Key="Str_Nav_Reports">Monthly reports</system:String>
+    <system:String x:Key="Str_Nav_Deposits">Deposits</system:String>
+    <system:String x:Key="Str_Nav_SectionLent">Lent</system:String>
+    <system:String x:Key="Str_Nav_SectionPersonal">Personal</system:String>
+    <system:String x:Key="Str_Nav_Accounts">Accounts</system:String>
     <system:String x:Key="Str_Nav_Settings">Settings</system:String>
     <system:String x:Key="Str_Shell_LockNow">Lock now</system:String>
     <system:String x:Key="Str_Common_Cancel">Cancel</system:String>
@@ -37,6 +42,9 @@
     <system:String x:Key="Str_Lock_Wrong">That password is not right.</system:String>
 
     <!--  Settings > Security  -->
+    <system:String x:Key="Str_Settings_NavGeneral">General</system:String>
+    <system:String x:Key="Str_Settings_Language">Language</system:String>
+    <system:String x:Key="Str_Settings_LanguageIntro">The language of the whole app. It changes right away and is remembered.</system:String>
     <system:String x:Key="Str_Settings_NavSecurity">Security</system:String>
     <system:String x:Key="Str_Settings_Password">Password</system:String>
     <system:String x:Key="Str_Settings_PasswordIntro">A password keeps other people out of Coin Trace. The password itself is never saved: only a salted hash of it (PBKDF2-SHA512, 600,000 rounds) is kept on this PC. If you forget it, it can't be recovered.</system:String>

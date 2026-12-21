@@ -11,12 +11,37 @@ public partial class SettingsView : UserControl
     public SettingsView()
     {
         InitializeComponent();
-        foreach (int m in AppLock.AutoLockChoices)
-            CmbAutoLock.Items.Add(new ComboBoxItem { Tag = m, Content = m == 0 ? Loc.T("Str_Settings_Never") : Loc.F("Str_Settings_Minutes", m) });
 
         // the page follows the lock while it is open (locked from the title bar, password set or removed, ...)
-        Loaded += (_, _) => { AppLock.Instance.Changed += OnLockChanged; Load(); };
-        Unloaded += (_, _) => AppLock.Instance.Changed -= OnLockChanged;
+        Loaded += (_, _) =>
+        {
+            AppLock.Instance.Changed += OnLockChanged;
+            ThemeManager.LanguageChanged += OnLanguageChanged;
+            Load();
+        };
+        Unloaded += (_, _) =>
+        {
+            AppLock.Instance.Changed -= OnLockChanged;
+            ThemeManager.LanguageChanged -= OnLanguageChanged;
+        };
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e) => Load();   // texts made in code need to be made again
+
+    private void Section_Checked(object sender, RoutedEventArgs e)
+    {
+        if (GeneralSection == null || SecuritySection == null) return;   // fires while the page is being built
+        GeneralSection.Visibility = BtnNavGeneral.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        SecuritySection.Visibility = BtnNavSecurity.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Each language is shown with its own name, so it can be found even when the app is in a language you can't read.</summary>
+    private static string LanguageName(string code) => code == "es" ? "Español" : "English";
+
+    private void CmbLanguage_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || CmbLanguage.SelectedItem is not ComboBoxItem { Tag: string code }) return;
+        ThemeManager.SetLanguage(code);
     }
 
     private void OnLockChanged(object? sender, EventArgs e) => Load();
@@ -24,6 +49,16 @@ public partial class SettingsView : UserControl
     private void Load()
     {
         _loading = true;
+
+        CmbLanguage.Items.Clear();
+        foreach (string code in ThemeManager.Languages)
+            CmbLanguage.Items.Add(new ComboBoxItem { Tag = code, Content = LanguageName(code) });
+        CmbLanguage.SelectedIndex = Math.Max(0, Array.IndexOf(ThemeManager.Languages, ThemeManager.CurrentLanguage));
+
+        CmbAutoLock.Items.Clear();
+        foreach (int m in AppLock.AutoLockChoices)
+            CmbAutoLock.Items.Add(new ComboBoxItem { Tag = m, Content = m == 0 ? Loc.T("Str_Settings_Never") : Loc.F("Str_Settings_Minutes", m) });
+
         var l = AppLock.Instance;
         bool has = l.HasPassword;
 

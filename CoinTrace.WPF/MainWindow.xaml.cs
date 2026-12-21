@@ -108,6 +108,12 @@ public partial class MainWindow : Window
 
     private void BtnLent_Click(object sender, RoutedEventArgs e) => ShowPage(new LentView(), PackIconKind.HandCoinOutline, "Str_Nav_Lent");
 
+    private void BtnReports_Click(object sender, RoutedEventArgs e) => ShowPage(new ReportsView(), PackIconKind.ChartBoxOutline, "Str_Nav_Reports");
+
+    private void BtnDeposits_Click(object sender, RoutedEventArgs e) => ShowPage(new DepositsView(), PackIconKind.CashMultiple, "Str_Nav_Deposits");
+
+    private void BtnAccounts_Click(object sender, RoutedEventArgs e) => ShowPage(new AccountsView(), PackIconKind.BankOutline, "Str_Nav_Accounts");
+
     private void BtnSettings_Click(object sender, RoutedEventArgs e) => ShowPage(new SettingsView(), PackIconKind.CogOutline, "Str_Nav_Settings");
 
     private void ShowPage(UIElement? page, PackIconKind icon, string titleKey)
@@ -134,6 +140,9 @@ public partial class MainWindow : Window
         BtnHome.IsEnabled = !l.IsLocked;
         BtnBorrowers.IsEnabled = !l.IsLocked;
         BtnLent.IsEnabled = !l.IsLocked;
+        BtnReports.IsEnabled = !l.IsLocked;
+        BtnDeposits.IsEnabled = !l.IsLocked;
+        BtnAccounts.IsEnabled = !l.IsLocked;
         BtnSettings.IsEnabled = !l.IsLocked;
         BtnLock.IsEnabled = !l.IsLocked;
         if (l.IsLocked && !wasLocked)
