@@ -19,7 +19,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Resource Include="Images\Graphicloads-Flat-Finance-Dollar.ico" />
+		<Resource Include="Images\money_icon_transparent.ico" />
 	</ItemGroup>
 	
 	<ItemGroup>

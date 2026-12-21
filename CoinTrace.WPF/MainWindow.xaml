@@ -11,7 +11,7 @@
     MinHeight="420"
     Background="{DynamicResource ContentBg}"
     FontFamily="{DynamicResource AppFont}"
-    Icon="/CoinTrace.WPF;component/Images/Graphicloads-Flat-Finance-Dollar.ico"
+    Icon="/CoinTrace.WPF;component/Images/money_icon_transparent.ico"
     PreviewKeyDown="Window_PreviewKeyDown"
     StateChanged="Window_StateChanged"
     WindowStartupLocation="CenterScreen"
@@ -457,44 +457,44 @@
                         Color="Black" />
                 </Border.Effect>
                 <StackPanel>
-                <RadioButton
-                    x:Name="BtnBorrowers"
-                    Click="BtnBorrowers_Click"
-                    GroupName="MainNav"
-                    Style="{StaticResource SideNavItemStyle}">
-                    <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon
-                            Width="20"
-                            Height="20"
-                            VerticalAlignment="Center"
-                            Kind="AccountMultipleOutline" />
-                        <TextBlock
-                            Margin="12,0,0,0"
-                            VerticalAlignment="Center"
-                            FontSize="14"
-                            FontWeight="SemiBold"
-                            Text="{DynamicResource Str_Nav_Borrowers}" />
-                    </StackPanel>
-                </RadioButton>
-                <RadioButton
-                    x:Name="BtnLent"
-                    Click="BtnLent_Click"
-                    GroupName="MainNav"
-                    Style="{StaticResource SideNavItemStyle}">
-                    <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon
-                            Width="20"
-                            Height="20"
-                            VerticalAlignment="Center"
-                            Kind="HandCoinOutline" />
-                        <TextBlock
-                            Margin="12,0,0,0"
-                            VerticalAlignment="Center"
-                            FontSize="14"
-                            FontWeight="SemiBold"
-                            Text="{DynamicResource Str_Nav_Lent}" />
-                    </StackPanel>
-                </RadioButton>
+                    <RadioButton
+                        x:Name="BtnBorrowers"
+                        Click="BtnBorrowers_Click"
+                        GroupName="MainNav"
+                        Style="{StaticResource SideNavItemStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="20"
+                                Height="20"
+                                VerticalAlignment="Center"
+                                Kind="AccountMultipleOutline" />
+                            <TextBlock
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Text="{DynamicResource Str_Nav_Borrowers}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton
+                        x:Name="BtnLent"
+                        Click="BtnLent_Click"
+                        GroupName="MainNav"
+                        Style="{StaticResource SideNavItemStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="20"
+                                Height="20"
+                                VerticalAlignment="Center"
+                                Kind="HandCoinOutline" />
+                            <TextBlock
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Text="{DynamicResource Str_Nav_Lent}" />
+                        </StackPanel>
+                    </RadioButton>
                 </StackPanel>
             </Border>
 
@@ -518,7 +518,10 @@
             Grid.RowSpan="2"
             Panel.ZIndex="1000"
             Visibility="Collapsed">
-            <Border x:Name="ModalScrim" Background="{DynamicResource ScrimBg}" MouseDown="ModalScrim_MouseDown" />
+            <Border
+                x:Name="ModalScrim"
+                Background="{DynamicResource ScrimBg}"
+                MouseDown="ModalScrim_MouseDown" />
             <ContentControl
                 x:Name="ModalContent"
                 HorizontalAlignment="Center"
