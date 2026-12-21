@@ -762,7 +762,7 @@
         {
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_B59F629DAB5549978E1054948A06155C"
             {
-            "SourcePath" = "8:..\\CoinTrace.WPF\\obj\\Debug\\net10.0-windows10.0.17763.0\\apphost.exe"
+            "SourcePath" = "8:..\\CoinTrace.WPF\\obj\\Debug\\net10.0-windows10.0.19041.0\\apphost.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_B78134F1D372454FA7F44307B5C73DDA"

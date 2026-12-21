@@ -17,7 +17,7 @@ The old app is in git: commit `1999ebe` is the last full version. Read it only w
 **Never delete or remove the Memorial view (`CoinTrace.WPF/View/MemorialView`) and keep it as it is** (Alan's one personal condition for the project; he changes it himself). Its colours are fixed on purpose (a photo stage); its texts are the `Str_Memorial_*` keys in the language files. The app is free and open source; credits to the NuGet packages must be kept.
 
 ## Solution layout
-`CoinTrace.slnx`: **CoinTrace.WPF** (the app, .NET 10 WPF, `net10.0-windows10.0.17763.0`), **CoinTrace.WF** (old WinForms stub, not used), **CoinTrace.Setup** (`.vdproj` installer, Visual Studio only).
+`CoinTrace.slnx`: **CoinTrace.WPF** (the app, .NET 10 WPF, `net10.0-windows10.0.19041.0`, needs Windows 10 2004 or newer for the toasts; uses the `Microsoft.Toolkit.Uwp.Notifications` package for Windows notifications), **CoinTrace.WF** (old WinForms stub, not used), **CoinTrace.Setup** (`.vdproj` installer, Visual Studio only).
 
 ## Commands
 ```

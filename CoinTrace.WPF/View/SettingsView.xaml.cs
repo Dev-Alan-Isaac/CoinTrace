@@ -59,6 +59,8 @@ public partial class SettingsView : UserControl
         foreach (int m in AppLock.AutoLockChoices)
             CmbAutoLock.Items.Add(new ComboBoxItem { Tag = m, Content = m == 0 ? Loc.T("Str_Settings_Never") : Loc.F("Str_Settings_Minutes", m) });
 
+        ChkReminders.IsChecked = Reminders.Enabled;
+
         var l = AppLock.Instance;
         bool has = l.HasPassword;
 
@@ -79,6 +81,19 @@ public partial class SettingsView : UserControl
         ChkLockMinimize.IsChecked = l.LockOnMinimize;
         ChkLockSession.IsChecked = l.LockOnSessionLock;
         _loading = false;
+    }
+
+    // =================================================================
+    //  Reminders
+    // =================================================================
+
+    private void ChkReminders_Click(object sender, RoutedEventArgs e) => Reminders.Enabled = ChkReminders.IsChecked == true;
+
+    private void BtnTestReminder_Click(object sender, RoutedEventArgs e)
+    {
+        bool shown = Reminders.Show(Loc.T("Str_App_Title"), Loc.T("Str_Settings_RemindersTestBody"));
+        TxtReminderResult.Text = Loc.T("Str_Settings_RemindersBlocked");
+        TxtReminderResult.Visibility = shown ? Visibility.Collapsed : Visibility.Visible;
     }
 
     // =================================================================

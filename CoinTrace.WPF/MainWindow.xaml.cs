@@ -11,9 +11,36 @@ public partial class MainWindow : Window
 {
     private const string MemorialWord = "toxy";
 
+    /// <summary>A page you can open from the sidebar, the title bar or the search. A null Create is the empty Home.</summary>
+    private sealed record PageEntry(string TitleKey, PackIconKind Icon, RadioButton Button, Func<UIElement?> Create);
+
+    /// <summary>One line in the search suggestions.</summary>
+    private sealed record SearchHit(PageEntry Page, string Name)
+    {
+        public PackIconKind Icon => Page.Icon;
+    }
+
+    private readonly List<PageEntry> _pages;
+
     public MainWindow()
     {
         InitializeComponent();
+        _pages =
+        [
+            new("Str_Main_Home", PackIconKind.HomeOutline, BtnHome, () => null),
+            new("Str_Nav_Borrowers", PackIconKind.AccountMultipleOutline, BtnBorrowers, () => new BorrowersView()),
+            new("Str_Nav_Lent", PackIconKind.HandCoinOutline, BtnLent, () => new LentView()),
+            new("Str_Nav_Reports", PackIconKind.ChartBoxOutline, BtnReports, () => new ReportsView()),
+            new("Str_Nav_Deposits", PackIconKind.CashMultiple, BtnDeposits, () => new DepositsView()),
+            new("Str_Nav_Expenses", PackIconKind.CartOutline, BtnExpenses, () => new ExpensesView()),
+            new("Str_Nav_Budgets", PackIconKind.WalletOutline, BtnBudgets, () => new BudgetsView()),
+            new("Str_Nav_Accounts", PackIconKind.BankOutline, BtnAccounts, () => new AccountsView()),
+            new("Str_Nav_Goals", PackIconKind.BullseyeArrow, BtnGoals, () => new GoalsView()),
+            new("Str_Nav_Calculator", PackIconKind.CalculatorVariantOutline, BtnCalculator, () => new CalculatorView()),
+            new("Str_Nav_LoanCalculator", PackIconKind.BankTransfer, BtnLoanCalculator, () => new LoanCalculatorView()),
+            new("Str_Nav_Debts", PackIconKind.CreditCardClockOutline, BtnDebts, () => new DebtsView()),
+            new("Str_Nav_Settings", PackIconKind.CogOutline, BtnSettings, () => new SettingsView()),
+        ];
         ThemeManager.ThemeChanged += (_, _) => UpdateThemeToggleIcon();
         UpdateThemeToggleIcon();
         Window_StateChanged(null, EventArgs.Empty);   // the window starts maximized
@@ -45,16 +72,23 @@ public partial class MainWindow : Window
         BtnWinMaximize.Content = maximized ? "\uE923" : "\uE922";
     }
 
-    /// <summary>On a narrow window the search shrinks (and loses its Ctrl+K chip) so the window buttons always fit.</summary>
+    /// <summary>
+    /// The search sits in the exact middle of the title bar, whatever the page name is. Its width depends only on the window width,
+    /// and the page name in the title bar gets what is left between it and the search.
+    /// </summary>
     private void TitleBar_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        double room = TitleBar.ActualWidth - 560;   // what the left side and the right side leave
-        double width = Math.Max(44, Math.Min(420, room));
+        const double sideReserve = 300;   // what the window buttons and their neighbours need on the right
+        double width = Math.Max(44, Math.Min(360, TitleBar.ActualWidth - 2 * sideReserve - 16));
         SearchBox.Width = width;
         SearchKeyChip.Visibility = width >= 300 ? Visibility.Visible : Visibility.Collapsed;
         TxtSearch.Visibility = width >= 120 ? Visibility.Visible : Visibility.Collapsed;
         TxtSearchHint.Visibility = width >= 120 && TxtSearch.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        BreadcrumbPanel.Visibility = TitleBar.ActualWidth >= 760 ? Visibility.Visible : Visibility.Collapsed;
+
+        double fixedLeft = TitleLeft.ActualWidth - (BreadcrumbPanel.Visibility == Visibility.Visible ? TxtBreadcrumbActive.ActualWidth : 0);
+        double room = TitleBar.ActualWidth / 2 - width / 2 - 12 - fixedLeft;
+        BreadcrumbPanel.Visibility = room >= 70 ? Visibility.Visible : Visibility.Collapsed;
+        TxtBreadcrumbActive.MaxWidth = Math.Min(320, Math.Max(0, room));
     }
 
     // =================================================================
@@ -94,33 +128,103 @@ public partial class MainWindow : Window
         if (string.Equals(TxtSearch.Text.Trim(), MemorialWord, StringComparison.OrdinalIgnoreCase))
         {
             TxtSearch.Clear();
+            CloseSearchResults();
             ShowMemorial();
+            return;
         }
+
+        UpdateSearchResults();
+    }
+
+    /// <summary>Lists the pages whose name has the typed text in it (in the current language), best matches (starting with it) first.</summary>
+    private void UpdateSearchResults()
+    {
+        string text = TxtSearch.Text.Trim();
+        if (text.Length == 0 || AppLock.Instance.IsLocked)
+        {
+            CloseSearchResults();
+            return;
+        }
+
+        var hits = _pages
+            .Select(p => new SearchHit(p, Loc.T(p.TitleKey)))
+            .Where(h => h.Name.Contains(text, StringComparison.CurrentCultureIgnoreCase))
+            .OrderByDescending(h => h.Name.StartsWith(text, StringComparison.CurrentCultureIgnoreCase))
+            .ToList();
+        if (hits.Count == 0)
+        {
+            CloseSearchResults();
+            return;
+        }
+
+        SearchResults.ItemsSource = hits;
+        SearchResults.SelectedIndex = 0;
+        SearchPopupCard.Width = Math.Max(SearchBox.ActualWidth, 240) + 16;
+        SearchPopup.IsOpen = true;
+    }
+
+    private void CloseSearchResults() => SearchPopup.IsOpen = false;
+
+    private void TxtSearch_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) => CloseSearchResults();
+
+    private void TxtSearch_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (!SearchPopup.IsOpen) return;
+        switch (e.Key)
+        {
+            case Key.Down:
+                SearchResults.SelectedIndex = Math.Min(SearchResults.Items.Count - 1, SearchResults.SelectedIndex + 1);
+                e.Handled = true;
+                break;
+            case Key.Up:
+                SearchResults.SelectedIndex = Math.Max(0, SearchResults.SelectedIndex - 1);
+                e.Handled = true;
+                break;
+            case Key.Enter:
+                OpenSearchHit(SearchResults.SelectedItem as SearchHit);
+                e.Handled = true;
+                break;
+            case Key.Escape:
+                CloseSearchResults();
+                e.Handled = true;
+                break;
+        }
+    }
+
+    private void SearchResults_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject d && FindListBoxItem(d)?.DataContext is SearchHit hit) OpenSearchHit(hit);
+    }
+
+    private static ListBoxItem? FindListBoxItem(DependencyObject d)
+    {
+        while (d != null && d is not ListBoxItem) d = System.Windows.Media.VisualTreeHelper.GetParent(d);
+        return d as ListBoxItem;
+    }
+
+    private void OpenSearchHit(SearchHit? hit)
+    {
+        if (hit == null) return;
+        TxtSearch.Clear();
+        CloseSearchResults();
+        OpenPage(hit.Page);
+        Keyboard.ClearFocus();
     }
 
     // =================================================================
     //  Pages (Home is empty for now)
     // =================================================================
 
-    private void BtnHome_Click(object sender, RoutedEventArgs e) => ShowPage(null, PackIconKind.HomeOutline, "Str_Main_Home");
+    /// <summary>Every sidebar and title bar page button comes here; the table says which page it opens.</summary>
+    private void NavButton_Click(object sender, RoutedEventArgs e)
+        => OpenPage(_pages.First(p => ReferenceEquals(p.Button, sender)));
 
-    private void BtnBorrowers_Click(object sender, RoutedEventArgs e) => ShowPage(new BorrowersView(), PackIconKind.AccountMultipleOutline, "Str_Nav_Borrowers");
-
-    private void BtnLent_Click(object sender, RoutedEventArgs e) => ShowPage(new LentView(), PackIconKind.HandCoinOutline, "Str_Nav_Lent");
-
-    private void BtnReports_Click(object sender, RoutedEventArgs e) => ShowPage(new ReportsView(), PackIconKind.ChartBoxOutline, "Str_Nav_Reports");
-
-    private void BtnDeposits_Click(object sender, RoutedEventArgs e) => ShowPage(new DepositsView(), PackIconKind.CashMultiple, "Str_Nav_Deposits");
-
-    private void BtnAccounts_Click(object sender, RoutedEventArgs e) => ShowPage(new AccountsView(), PackIconKind.BankOutline, "Str_Nav_Accounts");
-
-    private void BtnSettings_Click(object sender, RoutedEventArgs e) => ShowPage(new SettingsView(), PackIconKind.CogOutline, "Str_Nav_Settings");
-
-    private void ShowPage(UIElement? page, PackIconKind icon, string titleKey)
+    private void OpenPage(PageEntry page)
     {
-        MainContentArea.Content = page;
-        IconActiveTool.Kind = icon;
-        TxtBreadcrumbActive.SetResourceReference(TextBlock.TextProperty, titleKey);
+        page.Button.IsChecked = true;
+        MainContentArea.Content = page.Create();
+        IconActiveTool.Kind = page.Icon;
+        TxtBreadcrumbActive.SetResourceReference(TextBlock.TextProperty, page.TitleKey);
     }
 
     // =================================================================
@@ -137,12 +241,19 @@ public partial class MainWindow : Window
         bool wasLocked = LockScreen.Visibility == Visibility.Visible;
         LockScreen.Visibility = l.IsLocked ? Visibility.Visible : Visibility.Collapsed;
         SearchBox.IsEnabled = !l.IsLocked;
+        if (l.IsLocked) CloseSearchResults();
         BtnHome.IsEnabled = !l.IsLocked;
         BtnBorrowers.IsEnabled = !l.IsLocked;
         BtnLent.IsEnabled = !l.IsLocked;
         BtnReports.IsEnabled = !l.IsLocked;
         BtnDeposits.IsEnabled = !l.IsLocked;
+        BtnExpenses.IsEnabled = !l.IsLocked;
+        BtnBudgets.IsEnabled = !l.IsLocked;
         BtnAccounts.IsEnabled = !l.IsLocked;
+        BtnGoals.IsEnabled = !l.IsLocked;
+        BtnDebts.IsEnabled = !l.IsLocked;
+        BtnCalculator.IsEnabled = !l.IsLocked;
+        BtnLoanCalculator.IsEnabled = !l.IsLocked;
         BtnSettings.IsEnabled = !l.IsLocked;
         BtnLock.IsEnabled = !l.IsLocked;
         if (l.IsLocked && !wasLocked)

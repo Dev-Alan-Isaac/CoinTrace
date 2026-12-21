@@ -7,7 +7,7 @@
     Title="{DynamicResource Str_App_Title}"
     Width="1100"
     Height="700"
-    MinWidth="520"
+    MinWidth="640"
     MinHeight="420"
     Background="{DynamicResource ContentBg}"
     FontFamily="{DynamicResource AppFont}"
@@ -248,7 +248,7 @@
 
                 <RadioButton
                     x:Name="BtnHome"
-                    Click="BtnHome_Click"
+                    Click="NavButton_Click"
                     GroupName="MainNav"
                     IsChecked="True"
                     Style="{StaticResource TitleNavToggleStyle}"
@@ -298,10 +298,11 @@
             <!--  Search field (Ctrl+K puts the cursor in it). For now it only knows one name; the real search comes with the pages.  -->
             <Border
                 x:Name="SearchBox"
-                Grid.Column="2"
-                Width="420"
+                Grid.Column="0"
+                Grid.ColumnSpan="5"
+                Width="360"
+                HorizontalAlignment="Center"
                 Height="34"
-                Margin="8,0"
                 Padding="12,0,10,0"
                 VerticalAlignment="Center"
                 Background="{DynamicResource CardBg}"
@@ -335,6 +336,8 @@
                         TextTrimming="CharacterEllipsis" />
                     <TextBox
                         x:Name="TxtSearch"
+                        LostKeyboardFocus="TxtSearch_LostKeyboardFocus"
+                        PreviewKeyDown="TxtSearch_PreviewKeyDown"
                         Grid.Column="1"
                         Padding="0"
                         VerticalAlignment="Center"
@@ -360,6 +363,90 @@
                             Foreground="{DynamicResource TextSecondary}"
                             Text="Ctrl+K" />
                     </Border>
+
+            <!--  Suggestions under the search: the pages whose name has what you typed. Nothing in it takes focus, so the cursor stays in the field.  -->
+            <Popup
+                x:Name="SearchPopup"
+                AllowsTransparency="True"
+                Focusable="False"
+                IsOpen="False"
+                Placement="Bottom"
+                PlacementTarget="{Binding ElementName=SearchBox}"
+                StaysOpen="True"
+                VerticalOffset="6">
+                <Border
+                    x:Name="SearchPopupCard"
+                    Margin="8"
+                    Padding="6"
+                    Background="{DynamicResource CardBg}"
+                    BorderBrush="{DynamicResource CardBorder}"
+                    BorderThickness="1"
+                    CornerRadius="10">
+                    <Border.Effect>
+                        <DropShadowEffect
+                            BlurRadius="16"
+                            Opacity="0.2"
+                            ShadowDepth="3"
+                            Color="Black" />
+                    </Border.Effect>
+                    <ListBox
+                        x:Name="SearchResults"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Focusable="False"
+                        MouseLeftButtonUp="SearchResults_MouseLeftButtonUp"
+                        ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Focusable" Value="False" />
+                                <Setter Property="Cursor" Value="Hand" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border
+                                                x:Name="Bd"
+                                                Height="34"
+                                                Margin="0,1"
+                                                Padding="10,0"
+                                                Background="Transparent"
+                                                CornerRadius="7">
+                                                <ContentPresenter VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowBg}" />
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon
+                                        Width="18"
+                                        Height="18"
+                                        VerticalAlignment="Center"
+                                        Kind="{Binding Icon}" />
+                                    <TextBlock
+                                        Margin="10,0,0,0"
+                                        VerticalAlignment="Center"
+                                        FontSize="13"
+                                        FontWeight="SemiBold"
+                                        Text="{Binding Name}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+            </Popup>
                 </Grid>
             </Border>
 
@@ -393,7 +480,7 @@
                 </Button>
                 <RadioButton
                     x:Name="BtnSettings"
-                    Click="BtnSettings_Click"
+                    Click="NavButton_Click"
                     GroupName="MainNav"
                     Style="{StaticResource TitleNavToggleStyle}"
                     ToolTip="{DynamicResource Str_Nav_Settings}">
@@ -465,7 +552,7 @@
                         Text="{DynamicResource Str_Nav_SectionLent}" />
                     <RadioButton
                         x:Name="BtnBorrowers"
-                        Click="BtnBorrowers_Click"
+                        Click="NavButton_Click"
                         GroupName="MainNav"
                         Style="{StaticResource SideNavItemStyle}">
                         <StackPanel Orientation="Horizontal">
@@ -484,7 +571,7 @@
                     </RadioButton>
                     <RadioButton
                         x:Name="BtnLent"
-                        Click="BtnLent_Click"
+                        Click="NavButton_Click"
                         GroupName="MainNav"
                         Style="{StaticResource SideNavItemStyle}">
                         <StackPanel Orientation="Horizontal">
@@ -504,7 +591,7 @@
 
                     <RadioButton
                         x:Name="BtnDeposits"
-                        Click="BtnDeposits_Click"
+                        Click="NavButton_Click"
                         GroupName="MainNav"
                         Style="{StaticResource SideNavItemStyle}">
                         <StackPanel Orientation="Horizontal">
@@ -521,9 +608,134 @@
                                 Text="{DynamicResource Str_Nav_Deposits}" />
                         </StackPanel>
                     </RadioButton>
+                    <Border
+                        Height="1"
+                        Margin="10,10,10,0"
+                        Background="{DynamicResource CardBorder}" />
+                    <TextBlock
+                        Margin="12,8,0,6"
+                        FontSize="11"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TextSecondary}"
+                        Text="{DynamicResource Str_Nav_SectionSpend}" />
+                    <RadioButton
+                        x:Name="BtnExpenses"
+                        Click="NavButton_Click"
+                        GroupName="MainNav"
+                        Style="{StaticResource SideNavItemStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="20"
+                                Height="20"
+                                VerticalAlignment="Center"
+                                Kind="CartOutline" />
+                            <TextBlock
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Text="{DynamicResource Str_Nav_Expenses}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton
+                        x:Name="BtnBudgets"
+                        Click="NavButton_Click"
+                        GroupName="MainNav"
+                        Style="{StaticResource SideNavItemStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="20"
+                                Height="20"
+                                VerticalAlignment="Center"
+                                Kind="WalletOutline" />
+                            <TextBlock
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Text="{DynamicResource Str_Nav_Budgets}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <Border
+                        Height="1"
+                        Margin="10,10,10,0"
+                        Background="{DynamicResource CardBorder}" />
+                    <TextBlock
+                        Margin="12,8,0,6"
+                        FontSize="11"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TextSecondary}"
+                        Text="{DynamicResource Str_Nav_SectionPersonal}" />
+                    <RadioButton
+                        x:Name="BtnAccounts"
+                        Click="NavButton_Click"
+                        GroupName="MainNav"
+                        Style="{StaticResource SideNavItemStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="20"
+                                Height="20"
+                                VerticalAlignment="Center"
+                                Kind="BankOutline" />
+                            <TextBlock
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Text="{DynamicResource Str_Nav_Accounts}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton
+                        x:Name="BtnGoals"
+                        Click="NavButton_Click"
+                        GroupName="MainNav"
+                        Style="{StaticResource SideNavItemStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="20"
+                                Height="20"
+                                VerticalAlignment="Center"
+                                Kind="BullseyeArrow" />
+                            <TextBlock
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Text="{DynamicResource Str_Nav_Goals}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton
+                        x:Name="BtnDebts"
+                        Click="NavButton_Click"
+                        GroupName="MainNav"
+                        Style="{StaticResource SideNavItemStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="20"
+                                Height="20"
+                                VerticalAlignment="Center"
+                                Kind="CreditCardClockOutline" />
+                            <TextBlock
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Text="{DynamicResource Str_Nav_Debts}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <Border
+                        Height="1"
+                        Margin="10,10,10,0"
+                        Background="{DynamicResource CardBorder}" />
+                    <TextBlock
+                        Margin="12,8,0,6"
+                        FontSize="11"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TextSecondary}"
+                        Text="{DynamicResource Str_Nav_SectionReports}" />
                     <RadioButton
                         x:Name="BtnReports"
-                        Click="BtnReports_Click"
+                        Click="NavButton_Click"
                         GroupName="MainNav"
                         Style="{StaticResource SideNavItemStyle}">
                         <StackPanel Orientation="Horizontal">
@@ -549,10 +761,10 @@
                         FontSize="11"
                         FontWeight="SemiBold"
                         Foreground="{DynamicResource TextSecondary}"
-                        Text="{DynamicResource Str_Nav_SectionPersonal}" />
+                        Text="{DynamicResource Str_Nav_SectionCalculators}" />
                     <RadioButton
-                        x:Name="BtnAccounts"
-                        Click="BtnAccounts_Click"
+                        x:Name="BtnCalculator"
+                        Click="NavButton_Click"
                         GroupName="MainNav"
                         Style="{StaticResource SideNavItemStyle}">
                         <StackPanel Orientation="Horizontal">
@@ -560,13 +772,32 @@
                                 Width="20"
                                 Height="20"
                                 VerticalAlignment="Center"
-                                Kind="BankOutline" />
+                                Kind="CalculatorVariantOutline" />
                             <TextBlock
                                 Margin="12,0,0,0"
                                 VerticalAlignment="Center"
                                 FontSize="14"
                                 FontWeight="SemiBold"
-                                Text="{DynamicResource Str_Nav_Accounts}" />
+                                Text="{DynamicResource Str_Nav_Calculator}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton
+                        x:Name="BtnLoanCalculator"
+                        Click="NavButton_Click"
+                        GroupName="MainNav"
+                        Style="{StaticResource SideNavItemStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="20"
+                                Height="20"
+                                VerticalAlignment="Center"
+                                Kind="BankTransfer" />
+                            <TextBlock
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Text="{DynamicResource Str_Nav_LoanCalculator}" />
                         </StackPanel>
                     </RadioButton>
                 </StackPanel>
