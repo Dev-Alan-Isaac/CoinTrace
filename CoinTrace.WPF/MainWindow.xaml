@@ -138,6 +138,45 @@
             </Setter>
         </Style>
 
+        <!--  Sidebar option: icon + name, accent when it is the open page  -->
+        <Style x:Key="SideNavItemStyle" TargetType="RadioButton">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Margin" Value="0,2" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border
+                            x:Name="Bd"
+                            Padding="12,0"
+                            Background="Transparent"
+                            BorderBrush="Transparent"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowBg}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
     </Window.Resources>
 
     <Grid x:Name="RootGrid">
@@ -392,13 +431,79 @@
             </StackPanel>
         </Grid>
 
-        <!--  ================= CONTENT AREA (empty for now) =================  -->
-        <Border Grid.Row="1" Background="{DynamicResource ContentBg}">
+        <!--  ================= SIDEBAR + CONTENT AREA =================  -->
+        <Grid Grid.Row="1" Background="{DynamicResource ContentBg}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!--  Floating pill: a rounded card that sits apart from the page edge  -->
+            <Border
+                x:Name="SideBar"
+                Width="196"
+                Margin="14,14,0,14"
+                Padding="8"
+                VerticalAlignment="Stretch"
+                Background="{DynamicResource CardBg}"
+                BorderBrush="{DynamicResource CardBorder}"
+                BorderThickness="1"
+                CornerRadius="28">
+                <Border.Effect>
+                    <DropShadowEffect
+                        BlurRadius="18"
+                        Opacity="0.18"
+                        ShadowDepth="3"
+                        Color="Black" />
+                </Border.Effect>
+                <StackPanel>
+                <RadioButton
+                    x:Name="BtnBorrowers"
+                    Click="BtnBorrowers_Click"
+                    GroupName="MainNav"
+                    Style="{StaticResource SideNavItemStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon
+                            Width="20"
+                            Height="20"
+                            VerticalAlignment="Center"
+                            Kind="AccountMultipleOutline" />
+                        <TextBlock
+                            Margin="12,0,0,0"
+                            VerticalAlignment="Center"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            Text="{DynamicResource Str_Nav_Borrowers}" />
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton
+                    x:Name="BtnLent"
+                    Click="BtnLent_Click"
+                    GroupName="MainNav"
+                    Style="{StaticResource SideNavItemStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon
+                            Width="20"
+                            Height="20"
+                            VerticalAlignment="Center"
+                            Kind="HandCoinOutline" />
+                        <TextBlock
+                            Margin="12,0,0,0"
+                            VerticalAlignment="Center"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            Text="{DynamicResource Str_Nav_Lent}" />
+                    </StackPanel>
+                </RadioButton>
+                </StackPanel>
+            </Border>
+
             <ContentControl
                 x:Name="MainContentArea"
+                Grid.Column="1"
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Stretch" />
-        </Border>
+        </Grid>
 
         <!--  Lock screen: over the page while the app is locked. The title bar stays, so the window can still be minimized or closed.  -->
         <views:LockView

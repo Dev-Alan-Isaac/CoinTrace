@@ -22,6 +22,8 @@
     <system:String x:Key="Str_Password_Hide">Hide the password</system:String>
 
     <!--  Pages and lock button  -->
+    <system:String x:Key="Str_Nav_Borrowers">Borrowers</system:String>
+    <system:String x:Key="Str_Nav_Lent">Lent</system:String>
     <system:String x:Key="Str_Nav_Settings">Settings</system:String>
     <system:String x:Key="Str_Shell_LockNow">Lock now</system:String>
     <system:String x:Key="Str_Common_Cancel">Cancel</system:String>

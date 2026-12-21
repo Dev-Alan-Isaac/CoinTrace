@@ -104,6 +104,10 @@ public partial class MainWindow : Window
 
     private void BtnHome_Click(object sender, RoutedEventArgs e) => ShowPage(null, PackIconKind.HomeOutline, "Str_Main_Home");
 
+    private void BtnBorrowers_Click(object sender, RoutedEventArgs e) => ShowPage(new BorrowersView(), PackIconKind.AccountMultipleOutline, "Str_Nav_Borrowers");
+
+    private void BtnLent_Click(object sender, RoutedEventArgs e) => ShowPage(new LentView(), PackIconKind.HandCoinOutline, "Str_Nav_Lent");
+
     private void BtnSettings_Click(object sender, RoutedEventArgs e) => ShowPage(new SettingsView(), PackIconKind.CogOutline, "Str_Nav_Settings");
 
     private void ShowPage(UIElement? page, PackIconKind icon, string titleKey)
@@ -128,6 +132,8 @@ public partial class MainWindow : Window
         LockScreen.Visibility = l.IsLocked ? Visibility.Visible : Visibility.Collapsed;
         SearchBox.IsEnabled = !l.IsLocked;
         BtnHome.IsEnabled = !l.IsLocked;
+        BtnBorrowers.IsEnabled = !l.IsLocked;
+        BtnLent.IsEnabled = !l.IsLocked;
         BtnSettings.IsEnabled = !l.IsLocked;
         BtnLock.IsEnabled = !l.IsLocked;
         if (l.IsLocked && !wasLocked)

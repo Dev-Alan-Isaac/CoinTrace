@@ -1,0 +1,8 @@
+<UserControl
+    x:Class="CoinTrace.WPF.View.BorrowersView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  Borrowers page: empty on purpose, the contents come step by step.  -->
+    <Grid />
+</UserControl>
