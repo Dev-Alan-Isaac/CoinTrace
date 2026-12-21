@@ -15,9 +15,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 		<PackageReference Include="MaterialDesignThemes" Version="5.3.2" />
-		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -34,10 +32,6 @@
 		<Content Include="Images\Memento-bg.png">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</Content>
-	</ItemGroup>
-	
-	<ItemGroup>
-	  <ProjectReference Include="..\CoinTrace.Core\CoinTrace.Core.csproj" />
 	</ItemGroup>
 
 </Project>
