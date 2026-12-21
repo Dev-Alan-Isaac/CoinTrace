@@ -31,7 +31,6 @@
     <system:String x:Key="Str_Borrower_HeaderHintSelected">Selected: {0} ({1})</system:String>
     <system:String x:Key="Str_Borrower_HeaderHintOwed"> · {0} owed · {1}</system:String>
     <system:String x:Key="Str_Borrower_NothingToRemind">{0} doesn't owe anything right now - nothing to remind about.</system:String>
-    <system:String x:Key="Str_Borrower_FindTitle">Find a borrower</system:String>
     <system:String x:Key="Str_Borrower_SearchTip">Part of what you are looking for. Pick where to look with Search in.</system:String>
     <system:String x:Key="Str_Borrower_SearchIn">Search in</system:String>
     <system:String x:Key="Str_Borrower_SearchEverything">Everything</system:String>
@@ -101,7 +100,6 @@
     <system:String x:Key="Str_Borrower_LoadFailedLoans">Couldn't load loans from:&#10;{0}&#10;&#10;{1}</system:String>
     <system:String x:Key="Str_Borrower_StatementFailed">Couldn't make the statement:&#10;&#10;{0}</system:String>
     <system:String x:Key="Str_Borrower_StatusChangeFailed">Couldn't change the status:&#10;&#10;{0}</system:String>
-    <system:String x:Key="Str_Borrower_ToggleSidebarTip">Show or hide the search and filters</system:String>
     <system:String x:Key="Str_Borrower_ExportTitle">Borrowers</system:String>
     <system:String x:Key="Str_Borrower_ExportNoun">borrower</system:String>
     <system:String x:Key="Str_Borrower_ExportTotal">Total</system:String>
@@ -115,8 +113,6 @@
     <system:String x:Key="Str_Loan_HeaderHintNext"> · next {0} {1} ({2}).</system:String>
     <system:String x:Key="Str_Loan_HeaderHintLateFees"> Includes {0} in late fees.</system:String>
     <system:String x:Key="Str_Loan_ExportTip">Save what's shown as a spreadsheet (CSV) or a printable PDF</system:String>
-    <system:String x:Key="Str_Loan_ToggleSidebarTip">Show or hide the search and filters</system:String>
-    <system:String x:Key="Str_Loan_FindTitle">Find a loan</system:String>
     <system:String x:Key="Str_Loan_SearchTip">Part of a loan name, a borrower's name, or an ID (L-0001 / B-0001)</system:String>
     <system:String x:Key="Str_Loan_FilterStatus">Status</system:String>
     <system:String x:Key="Str_Loan_FilterPriority">Priority</system:String>
@@ -844,8 +840,6 @@
     <system:String x:Key="Str_Settings_PinSaveFail" xml:space="preserve">Couldn't save the PIN to settings.json.</system:String>
     <system:String x:Key="Str_Settings_SettingsSaveFail" xml:space="preserve">Couldn't save settings.json.</system:String>
 
-    <system:String x:Key="Str_Deposit_FindTitle">Find a deposit</system:String>
-    <system:String x:Key="Str_Deposit_ToggleSidebarTip">Show or hide the search and summary</system:String>
     <system:String x:Key="Str_Deposit_Clear">Clear</system:String>
     <system:String x:Key="Str_Deposit_ClearTip">Clear the search and the period</system:String>
     <system:String x:Key="Str_Deposit_ReceivedPillTip">Total received in the deposits shown</system:String>
@@ -868,8 +862,6 @@
     <system:String x:Key="Str_Income_HintInto"> · into {0}</system:String>
     <system:String x:Key="Str_Income_HintNoAccount"> · not linked to an account</system:String>
     <system:String x:Key="Str_Income_ExportTip">Save what's shown as a spreadsheet (CSV) or a printable PDF</system:String>
-    <system:String x:Key="Str_Income_ToggleTip">Show or hide the search, filters and categories</system:String>
-    <system:String x:Key="Str_Income_FindTitle">Find income</system:String>
     <system:String x:Key="Str_Income_SearchTip">Source, note or ID (I-0001)</system:String>
     <system:String x:Key="Str_Income_FilterReceived">Received</system:String>
     <system:String x:Key="Str_Income_FilterCategory">Category</system:String>
@@ -968,8 +960,6 @@
     <system:String x:Key="Str_Expense_HintSelected">{0} · {1} · due {2} - {3}</system:String>
     <system:String x:Key="Str_Expense_HintRepeats"> · repeats {0}</system:String>
     <system:String x:Key="Str_Expense_ExportTip">Save what's shown as a spreadsheet (CSV) or a printable PDF</system:String>
-    <system:String x:Key="Str_Expense_ToggleTip">Show or hide the search, budgets and categories</system:String>
-    <system:String x:Key="Str_Expense_FindTitle">Find an expense</system:String>
     <system:String x:Key="Str_Expense_SearchTip">Part of a name, a note, or an ID (E-0001)</system:String>
     <system:String x:Key="Str_Expense_FilterCategory">Category</system:String>
     <system:String x:Key="Str_Expense_FilterStatus">Status</system:String>
@@ -1126,8 +1116,6 @@
     <system:String x:Key="Str_Savings_HintReached" xml:space="preserve">{0}: {1} saved - target of {2} reached!</system:String>
     <system:String x:Key="Str_Savings_HintProgress" xml:space="preserve">{0}: {1} of {2} ({3}%) · {4}.</system:String>
     <system:String x:Key="Str_Savings_ExportTip" xml:space="preserve">Save what's shown as a spreadsheet (CSV) or a printable PDF</system:String>
-    <system:String x:Key="Str_Savings_ToggleTip" xml:space="preserve">Show or hide the search and filters</system:String>
-    <system:String x:Key="Str_Savings_FindTitle" xml:space="preserve">Find a goal</system:String>
     <system:String x:Key="Str_Savings_SearchTip" xml:space="preserve">Part of a goal's name, its type, notes or ID (S-0001)</system:String>
     <system:String x:Key="Str_Savings_FilterStatus" xml:space="preserve">Status</system:String>
     <system:String x:Key="Str_Savings_All" xml:space="preserve">All</system:String>
@@ -1321,8 +1309,6 @@
     <system:String x:Key="Str_Account_HeaderHintDefault" xml:space="preserve">Select an account to see its history, transfer money, edit or remove it.</system:String>
     <system:String x:Key="Str_Account_HintSelected" xml:space="preserve">{0}: {1} · {2} linked record(s). Double-click to edit.</system:String>
     <system:String x:Key="Str_Account_ExportTip" xml:space="preserve">Save what's shown as a spreadsheet (CSV) or a printable PDF</system:String>
-    <system:String x:Key="Str_Account_ToggleTip" xml:space="preserve">Show or hide the search and filters</system:String>
-    <system:String x:Key="Str_Account_FindTitle" xml:space="preserve">Find an account</system:String>
     <system:String x:Key="Str_Account_SearchTip" xml:space="preserve">Part of a name, type, notes, what it is connected to, or ID (A-0001)</system:String>
     <system:String x:Key="Str_Account_FilterType" xml:space="preserve">Type</system:String>
     <system:String x:Key="Str_Account_FilterStatus" xml:space="preserve">Status</system:String>
@@ -1516,8 +1502,6 @@
     <system:String x:Key="Str_Debt_HintMinimum" xml:space="preserve"> · minimum {0}</system:String>
     <system:String x:Key="Str_Debt_HintLastPaid" xml:space="preserve"> · last paid {0}</system:String>
     <system:String x:Key="Str_Debt_ExportTip" xml:space="preserve">Save what's shown as a spreadsheet (CSV) or a printable PDF</system:String>
-    <system:String x:Key="Str_Debt_ToggleTip" xml:space="preserve">Show or hide the search, filters and payoff planner</system:String>
-    <system:String x:Key="Str_Debt_FindTitle" xml:space="preserve">Find a debt</system:String>
     <system:String x:Key="Str_Debt_SearchTip" xml:space="preserve">Part of a name, lender, notes, type or ID (DB-0001)</system:String>
     <system:String x:Key="Str_Debt_FilterType" xml:space="preserve">Type</system:String>
     <system:String x:Key="Str_Debt_FilterStatus" xml:space="preserve">Status</system:String>

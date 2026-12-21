@@ -378,28 +378,61 @@
                             <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Common_Export}" />
                         </StackPanel>
                     </Button>
-                    <Button
-                        x:Name="BtnToggleFind"
-                        Margin="8,0,0,0"
-                        Click="BtnToggleFind_Click"
-                        Style="{StaticResource SidebarToggleButtonStyle}"
-                        ToolTip="{DynamicResource Str_Savings_ToggleTip}">
-                        <materialDesign:PackIcon Width="17" Height="17" Kind="TuneVariant" />
-                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
 
         <!--  ================= CONTENT =================  -->
         <Grid Grid.Row="1" Margin="{StaticResource PageContentMargin}">
-
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
+            <!--  ================= FILTER BAR (always visible) =================  -->
+            <Border Grid.ColumnSpan="2" Style="{StaticResource FilterBarCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <WrapPanel VerticalAlignment="Center">
+                        <Grid Margin="0,4,18,4">
+                            <TextBox Style="{StaticResource FilterSearchBox}" Tag="{DynamicResource Str_Common_Search}" x:Name="TxtSearch" TextChanged="Filter_Changed" ToolTip="{DynamicResource Str_Savings_SearchTip}" />
+                            <materialDesign:PackIcon Style="{StaticResource FilterSearchIcon}" />
+                        </Grid>
+                        <StackPanel Style="{StaticResource FilterField}">
+                            <TextBlock Style="{StaticResource FilterLabel}" Text="{DynamicResource Str_Savings_FilterStatus}" />
+                            <ComboBox Style="{StaticResource FilterComboBox}" x:Name="CmbStatusFilter" SelectedIndex="0" SelectionChanged="Filter_Changed">
+                                <ComboBoxItem Content="{DynamicResource Str_Savings_All}" Tag="" />
+                                <ComboBoxItem Content="{DynamicResource Str_Savings_StillSaving}" Tag="StillSaving" />
+                                <ComboBoxItem Content="{DynamicResource Str_Savings_Status_OnTrack}" Tag="OnTrack" />
+                                <ComboBoxItem Content="{DynamicResource Str_Savings_Status_Behind}" Tag="Behind" />
+                                <ComboBoxItem Content="{DynamicResource Str_Savings_Status_Missed}" Tag="Missed" />
+                                <ComboBoxItem Content="{DynamicResource Str_Savings_Status_NoDeadline}" Tag="NoDeadline" />
+                                <ComboBoxItem Content="{DynamicResource Str_Savings_Status_Reached}" Tag="Reached" />
+                            </ComboBox>
+                        </StackPanel>
+                    </WrapPanel>
+                    <Button
+                        x:Name="BtnClearFilters"
+                        Grid.Column="1" Margin="12,4,0,4" VerticalAlignment="Center"
+                        Click="BtnClearFilters_Click"
+                        ToolTip="{DynamicResource Str_Savings_ClearTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" Kind="FilterRemoveOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Savings_Clear}" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
             <!--  ================= GOALS + HISTORY =================  -->
-            <Grid Grid.Column="0">
+            <Grid Grid.Row="1" Grid.Column="0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*" MinHeight="180" />
                     <RowDefinition Height="12" />
@@ -914,51 +947,6 @@
                     </Grid>
                 </Border>
             </Grid>
-
-            <!--  ================= OPTIONS SIDEBAR (find) =================  -->
-            <Border
-                x:Name="FindSidebar"
-                Grid.Column="1"
-                Width="{StaticResource SidebarWidth}"
-                Margin="12,0,0,0"
-                Padding="12"
-                Style="{StaticResource SidebarPanelStyle}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <Border Padding="12" Style="{StaticResource SidebarGroupCardStyle}">
-                        <StackPanel>
-                            <ContentControl
-                                Content="{DynamicResource Str_Savings_FindTitle}"
-                                Style="{StaticResource SidebarGroupHeader}"
-                                Tag="{x:Static materialDesign:PackIconKind.MagnifyScan}" />
-
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Common_Search}" />
-                            <TextBox x:Name="TxtSearch" TextChanged="Filter_Changed" ToolTip="{DynamicResource Str_Savings_SearchTip}" />
-
-                            <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Savings_FilterStatus}" />
-                            <ComboBox x:Name="CmbStatusFilter" SelectedIndex="0" SelectionChanged="Filter_Changed">
-                                <ComboBoxItem Content="{DynamicResource Str_Savings_All}" Tag="" />
-                                <ComboBoxItem Content="{DynamicResource Str_Savings_StillSaving}" Tag="StillSaving" />
-                                <ComboBoxItem Content="{DynamicResource Str_Savings_Status_OnTrack}" Tag="OnTrack" />
-                                <ComboBoxItem Content="{DynamicResource Str_Savings_Status_Behind}" Tag="Behind" />
-                                <ComboBoxItem Content="{DynamicResource Str_Savings_Status_Missed}" Tag="Missed" />
-                                <ComboBoxItem Content="{DynamicResource Str_Savings_Status_NoDeadline}" Tag="NoDeadline" />
-                                <ComboBoxItem Content="{DynamicResource Str_Savings_Status_Reached}" Tag="Reached" />
-                            </ComboBox>
-
-                            <Button
-                                x:Name="BtnClearFilters"
-                                Margin="0,14,0,0"
-                                Click="BtnClearFilters_Click"
-                                ToolTip="{DynamicResource Str_Savings_ClearTip}">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" Kind="FilterRemoveOutline" />
-                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Savings_Clear}" />
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-                    </Border>
-                </ScrollViewer>
-            </Border>
 
         </Grid>
 

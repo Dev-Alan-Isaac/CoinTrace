@@ -167,15 +167,6 @@ namespace CoinTrace.WPF.Services
             set => _data.LastReminderDate = value?.Date;
         }
 
-        /// <summary>Is the Find sidebar of this page (its sidebar id, e.g. "BtnLoans") hidden? Remembered between runs.</summary>
-        public static bool IsFindSidebarHidden(string pageId) => _data.HiddenFindSidebars.Contains(pageId);
-
-        public static void SetFindSidebarHidden(string pageId, bool hidden)
-        {
-            if (hidden && !_data.HiddenFindSidebars.Contains(pageId)) _data.HiddenFindSidebars.Add(pageId);
-            else if (!hidden) _data.HiddenFindSidebars.Remove(pageId);
-        }
-
         /// <summary>Is this sidebar section (PageCatalog id, e.g. "Tools") folded? Remembered between runs.</summary>
         public static bool IsSectionCollapsed(string section) => _data.CollapsedSections.Contains(section);
 
@@ -329,7 +320,6 @@ namespace CoinTrace.WPF.Services
                 data.BackupFolder = (data.BackupFolder ?? string.Empty).Trim();
                 data.PinHash ??= string.Empty;
                 data.PinSalt ??= string.Empty;
-                data.HiddenFindSidebars ??= new List<string>();
                 data.CollapsedSections ??= new List<string>();
                 data.GridSorts ??= new Dictionary<string, string>();
                 data.FavoritePages ??= new List<string>();
@@ -386,7 +376,6 @@ namespace CoinTrace.WPF.Services
 
             public bool RemindersEnabled { get; set; } = true;
             public DateTime? LastReminderDate { get; set; }
-            public List<string> HiddenFindSidebars { get; set; } = new List<string>();
             public List<string> CollapsedSections { get; set; } = new List<string>();
             public string LoansTab { get; set; } = "Active";
             public Dictionary<string, string> GridSorts { get; set; } = new Dictionary<string, string>();

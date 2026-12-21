@@ -120,8 +120,6 @@ namespace CoinTrace.WPF
         private Action _undoDiscard;
         private readonly DispatcherTimer _undoTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
 
-        // Pages whose Find sidebar state was already restored this run (it is applied once, then the user is in charge).
-        private readonly HashSet<string> _sidebarRestored = new HashSet<string>();
 
         // ---------------- Lock ----------------
         private bool _isLocked;
@@ -294,7 +292,6 @@ namespace CoinTrace.WPF
         {
             // Borrowers and loans are already saved on every change; this only
             // remembers which page to reopen next time.
-            RememberFindSidebar(MainContentArea.Content as FrameworkElement);
             if (_undoAction != null) HideUndoBar();   // an offer still open at exit counts as not undone
 
             var openPage = _navButtonById.Values.FirstOrDefault(b => b.IsChecked == true);
@@ -754,19 +751,13 @@ namespace CoinTrace.WPF
             return false;
         }
 
-        /// <summary>Ctrl+F: puts the cursor in the page's search box, opening the Find sidebar first if it is hidden.</summary>
+        /// <summary>Ctrl+F: puts the cursor in the page's search box (it is always on screen, in the filter bar).</summary>
         private bool FocusSearchOnThisPage()
         {
             if (MainContentArea.Content is not FrameworkElement page || DialogOpen(page)) return false;
             if (page.FindName("TxtSearch") is not TextBox box) return false;
 
-            if (!box.IsVisible)
-            {
-                if (page.FindName("BtnToggleFind") is not Button { IsEnabled: true } toggle) return false;
-                Press(toggle);
-                Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => { box.Focus(); box.SelectAll(); }));
-                return true;
-            }
+            if (!box.IsVisible) return false;
 
             box.Focus();
             box.SelectAll();
@@ -828,30 +819,11 @@ namespace CoinTrace.WPF
             UiMotion.FadeVisibility(UndoBar, false);
         }
 
-        // ================================================================ remembered Find sidebar
-
-        /// <summary>Saves whether the page's Find sidebar is hidden (pages that have one). Called when leaving a page and on exit.</summary>
-        private void RememberFindSidebar(FrameworkElement page)
-        {
-            if (page == null || !_meta.TryGetValue(page, out var meta)) return;
-            if (page.FindName("FindSidebar") is UIElement sidebar)
-                AppSettingsStore.SetFindSidebarHidden(meta.Id, sidebar.Visibility != Visibility.Visible);
-        }
-
-        /// <summary>The first time a page is shown in a run, hides its Find sidebar if it was hidden last time.</summary>
-        private void RestoreFindSidebar(UIElement view)
-        {
-            if (view is not FrameworkElement page || !_meta.TryGetValue(view, out var meta) || !_sidebarRestored.Add(meta.Id)) return;
-            if (page.FindName("FindSidebar") is UIElement sidebar && AppSettingsStore.IsFindSidebarHidden(meta.Id))
-                sidebar.Visibility = Visibility.Collapsed;
-        }
-
         // ================================================================ core
 
         private void NavigateTo(UIElement view)
         {
             bool changed = !ReferenceEquals(MainContentArea.Content, view);
-            if (changed) RememberFindSidebar(MainContentArea.Content as FrameworkElement);
 
             // Remember the page being left, for the Back button (not while going back).
             if (changed && !_goingBack && MainContentArea.Content is UIElement current)
@@ -865,7 +837,6 @@ namespace CoinTrace.WPF
             _formatVersionShown[view] = _formatVersion;
 
             MainContentArea.Content = view;
-            RestoreFindSidebar(view);
             ApplyHeader(view);
             EnsureSectionOpen(view);
             UpdateBackButton();

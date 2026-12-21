@@ -224,28 +224,94 @@
                             <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Common_Export}" />
                         </StackPanel>
                     </Button>
-                    <Button
-                        x:Name="BtnToggleFind"
-                        Margin="8,0,0,0"
-                        Click="BtnToggleFind_Click"
-                        Style="{StaticResource SidebarToggleButtonStyle}"
-                        ToolTip="{DynamicResource Str_Borrower_ToggleSidebarTip}">
-                        <materialDesign:PackIcon
-                            Width="17"
-                            Height="17"
-                            Kind="TuneVariant" />
-                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
 
         <!--  ================= CONTENT =================  -->
         <Grid Grid.Row="1" Margin="{StaticResource PageContentMargin}">
-
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
+
+            <!--  ================= FILTER BAR (always visible) =================  -->
+            <Border Grid.ColumnSpan="2" Style="{StaticResource FilterBarCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <WrapPanel VerticalAlignment="Center">
+                        <Grid Margin="0,4,18,4">
+                            <TextBox Style="{StaticResource FilterSearchBox}" Tag="{DynamicResource Str_Common_Search}"
+                                x:Name="TxtSearch"
+                                TextChanged="Filter_Changed"
+                                ToolTip="{DynamicResource Str_Borrower_SearchTip}" />
+                            <materialDesign:PackIcon Style="{StaticResource FilterSearchIcon}" />
+                        </Grid>
+                        <StackPanel Style="{StaticResource FilterField}">
+                            <TextBlock Style="{StaticResource FilterLabel}" Text="{DynamicResource Str_Borrower_SearchIn}" />
+                            <ComboBox Style="{StaticResource FilterComboBox}"
+                                x:Name="CmbSearchIn"
+                                SelectedIndex="0"
+                                SelectionChanged="Filter_Changed">
+                                <ComboBoxItem Content="{DynamicResource Str_Borrower_SearchEverything}" Tag="Everything" />
+                                <ComboBoxItem Content="{DynamicResource Str_Borrower_ColName}" Tag="Name" />
+                                <ComboBoxItem Content="{DynamicResource Str_Borrower_SearchId}" Tag="Id" />
+                                <ComboBoxItem Content="{DynamicResource Str_Borrower_ColAddress}" Tag="Address" />
+                                <ComboBoxItem Content="{DynamicResource Str_Borrower_ColContact}" Tag="Contact" />
+                                <ComboBoxItem Content="{DynamicResource Str_Borrower_ColNotes}" Tag="Notes" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource FilterField}">
+                            <TextBlock Style="{StaticResource FilterLabel}" Text="{DynamicResource Str_Borrower_ColStatus}" />
+                            <ComboBox Style="{StaticResource FilterComboBox}"
+                                x:Name="CmbStatusFilter"
+                                SelectedIndex="0"
+                                SelectionChanged="Filter_Changed">
+                                <ComboBoxItem Content="{DynamicResource Str_Borrower_All}" Tag="" />
+                                <ComboBoxItem Content="{DynamicResource Str_Borrower_Status_Active}" Tag="Active" />
+                                <ComboBoxItem Content="{DynamicResource Str_Borrower_Status_Overdue}" Tag="Overdue" />
+                                <ComboBoxItem Content="{DynamicResource Str_Borrower_Status_Settled}" Tag="Settled" />
+                                <ComboBoxItem Content="{DynamicResource Str_Borrower_Status_Inactive}" Tag="Inactive" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource FilterField}">
+                            <TextBlock Style="{StaticResource FilterLabel}" Text="{DynamicResource Str_Borrower_ColBalance}" />
+                            <ComboBox Style="{StaticResource FilterComboBox}"
+                                x:Name="CmbBalanceFilter"
+                                SelectedIndex="0"
+                                SelectionChanged="Filter_Changed">
+                                <ComboBoxItem Content="{DynamicResource Str_Borrower_Any}" Tag="Any" />
+                                <ComboBoxItem Content="{DynamicResource Str_Borrower_OwesMoney}" Tag="OwesMoney" />
+                                <ComboBoxItem Content="{DynamicResource Str_Borrower_OwesNothing}" Tag="OwesNothing" />
+                                <ComboBoxItem Content="{DynamicResource Str_Borrower_HasLoans}" Tag="HasLoans" />
+                                <ComboBoxItem Content="{DynamicResource Str_Borrower_NoLoans}" Tag="NoLoans" />
+                            </ComboBox>
+                        </StackPanel>
+                    </WrapPanel>
+                    <Button
+                        x:Name="BtnClearFilters"
+                        Grid.Column="1" Margin="12,4,0,4" VerticalAlignment="Center"
+                        Click="BtnClearFilters_Click"
+                        ToolTip="{DynamicResource Str_Borrower_ClearTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="14"
+                                Height="14"
+                                Margin="0,0,5,0"
+                                VerticalAlignment="Center"
+                                Kind="FilterRemoveOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Borrower_Clear}" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
 
             <!--  ================= BORROWER LIST =================  -->
             <Border
@@ -633,90 +699,6 @@
 
                 </Grid>
 
-            </Border>
-
-
-            <!--  ================= OPTIONS SIDEBAR (find) =================  -->
-            <Border
-                x:Name="FindSidebar"
-                Grid.RowSpan="2"
-                Grid.Column="1"
-                Width="{StaticResource SidebarWidth}"
-                Margin="12,0,0,0"
-                Padding="12"
-                Style="{StaticResource SidebarPanelStyle}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel>
-                        <Border Padding="12" Style="{StaticResource SidebarGroupCardStyle}">
-                            <StackPanel>
-                                <ContentControl
-                                    Content="{DynamicResource Str_Borrower_FindTitle}"
-                                    Style="{StaticResource SidebarGroupHeader}"
-                                    Tag="{x:Static materialDesign:PackIconKind.AccountSearchOutline}" />
-
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Common_Search}" />
-                                <TextBox
-                                    x:Name="TxtSearch"
-                                    TextChanged="Filter_Changed"
-                                    ToolTip="{DynamicResource Str_Borrower_SearchTip}" />
-
-                                <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Borrower_SearchIn}" />
-                                <ComboBox
-                                    x:Name="CmbSearchIn"
-                                    SelectedIndex="0"
-                                    SelectionChanged="Filter_Changed">
-                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_SearchEverything}" Tag="Everything" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_ColName}" Tag="Name" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_SearchId}" Tag="Id" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_ColAddress}" Tag="Address" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_ColContact}" Tag="Contact" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_ColNotes}" Tag="Notes" />
-                                </ComboBox>
-
-                                <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Borrower_ColStatus}" />
-                                <ComboBox
-                                    x:Name="CmbStatusFilter"
-                                    SelectedIndex="0"
-                                    SelectionChanged="Filter_Changed">
-                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_All}" Tag="" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_Status_Active}" Tag="Active" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_Status_Overdue}" Tag="Overdue" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_Status_Settled}" Tag="Settled" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_Status_Inactive}" Tag="Inactive" />
-                                </ComboBox>
-
-                                <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Borrower_ColBalance}" />
-                                <ComboBox
-                                    x:Name="CmbBalanceFilter"
-                                    SelectedIndex="0"
-                                    SelectionChanged="Filter_Changed">
-                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_Any}" Tag="Any" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_OwesMoney}" Tag="OwesMoney" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_OwesNothing}" Tag="OwesNothing" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_HasLoans}" Tag="HasLoans" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Borrower_NoLoans}" Tag="NoLoans" />
-                                </ComboBox>
-
-                                <Button
-                                    x:Name="BtnClearFilters"
-                                    Margin="0,14,0,0"
-                                    Click="BtnClearFilters_Click"
-                                    ToolTip="{DynamicResource Str_Borrower_ClearTip}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon
-                                            Width="14"
-                                            Height="14"
-                                            Margin="0,0,5,0"
-                                            VerticalAlignment="Center"
-                                            Kind="FilterRemoveOutline" />
-                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Borrower_Clear}" />
-                                    </StackPanel>
-                                </Button>
-                            </StackPanel>
-                        </Border>
-
-                    </StackPanel>
-                </ScrollViewer>
             </Border>
 
         </Grid>

@@ -587,9 +587,6 @@ namespace CoinTrace.WPF.View
             TxtSearch.Focus();
         }
 
-        private void BtnToggleFind_Click(object sender, RoutedEventArgs e)
-            => UiMotion.FadeVisibility(FindSidebar, FindSidebar.Visibility != Visibility.Visible);
-
         // ================================================================ export
 
         private void BtnExport_Click(object sender, RoutedEventArgs e)

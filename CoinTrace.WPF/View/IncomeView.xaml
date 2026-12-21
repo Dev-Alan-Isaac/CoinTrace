@@ -94,28 +94,72 @@
                             <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Common_Export}" />
                         </StackPanel>
                     </Button>
-                    <Button
-                        x:Name="BtnToggleFind"
-                        Margin="8,0,0,0"
-                        Click="BtnToggleFind_Click"
-                        Style="{StaticResource SidebarToggleButtonStyle}"
-                        ToolTip="{DynamicResource Str_Income_ToggleTip}">
-                        <materialDesign:PackIcon Width="17" Height="17" Kind="TuneVariant" />
-                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
 
         <!--  ================= CONTENT =================  -->
         <Grid Grid.Row="1" Margin="{StaticResource PageContentMargin}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
+            <!--  ================= FILTER BAR (always visible) =================  -->
+            <Border Grid.ColumnSpan="2" Style="{StaticResource FilterBarCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <WrapPanel VerticalAlignment="Center">
+                        <Grid Margin="0,4,18,4">
+                            <TextBox Style="{StaticResource FilterSearchBox}" Tag="{DynamicResource Str_Common_Search}" x:Name="TxtSearch" TextChanged="Filter_Changed" ToolTip="{DynamicResource Str_Income_SearchTip}" />
+                            <materialDesign:PackIcon Style="{StaticResource FilterSearchIcon}" />
+                        </Grid>
+                        <StackPanel Style="{StaticResource FilterField}">
+                            <TextBlock Style="{StaticResource FilterLabel}" Text="{DynamicResource Str_Income_FilterReceived}" />
+                            <ComboBox Style="{StaticResource FilterComboBox}" x:Name="CmbPeriodFilter" SelectedIndex="3" SelectionChanged="PeriodFilter_Changed">
+                                <ComboBoxItem Content="{DynamicResource Str_Income_PeriodAny}" Tag="AnyTime" />
+                                <ComboBoxItem Content="{DynamicResource Str_Income_PeriodToday}" Tag="Today" />
+                                <ComboBoxItem Content="{DynamicResource Str_Income_PeriodLast7}" Tag="Last7Days" />
+                                <ComboBoxItem Content="{DynamicResource Str_Income_PeriodThisMonth}" Tag="ThisMonth" />
+                                <ComboBoxItem Content="{DynamicResource Str_Income_PeriodLastMonth}" Tag="LastMonth" />
+                                <ComboBoxItem Content="{DynamicResource Str_Income_PeriodThisYear}" Tag="ThisYear" />
+                                <ComboBoxItem Content="{DynamicResource Str_Common_PeriodCustom}" Tag="Custom" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource FilterField}">
+                            <TextBlock Style="{StaticResource FilterLabel}" Text="{DynamicResource Str_Income_FilterCategory}" />
+                            <ComboBox Style="{StaticResource FilterComboBox}" x:Name="CmbCategoryFilter" SelectionChanged="Filter_Changed" />
+                        </StackPanel>
+                        <StackPanel x:Name="PanelCustomRange" Margin="0,4,18,4" VerticalAlignment="Center" Orientation="Horizontal" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource FilterLabel}" Text="{DynamicResource Str_Common_RangeFrom}" />
+                            <DatePicker Width="140" Margin="0,0,14,0" x:Name="DpFilterFrom" SelectedDateChanged="Filter_Changed" Style="{StaticResource DialogDatePickerStyle}" />
+                            <TextBlock Style="{StaticResource FilterLabel}" Text="{DynamicResource Str_Common_RangeTo}" />
+                            <DatePicker Width="140" Margin="0,0,14,0" x:Name="DpFilterTo" SelectedDateChanged="Filter_Changed" Style="{StaticResource DialogDatePickerStyle}" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <Button
+                        x:Name="BtnClearFilters"
+                        Grid.Column="1" Margin="12,4,0,4" VerticalAlignment="Center"
+                        Click="BtnClearFilters_Click"
+                        ToolTip="{DynamicResource Str_Income_ClearTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" Kind="FilterRemoveOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Income_Clear}" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
             <!--  ================= INCOME LIST + SUMMARY FOOTER =================  -->
             <Border
-                Grid.Column="0"
+                Grid.Row="1" Grid.Column="0"
                 Padding="14"
                 Style="{StaticResource CardStyle}">
                 <Grid>
@@ -311,7 +355,8 @@
 
             <!--  ================= OPTIONS SIDEBAR (find + by category) =================  -->
             <Border
-                x:Name="FindSidebar"
+                x:Name="InsightsPanel"
+                Grid.Row="1"
                 Grid.Column="1"
                 Width="{StaticResource SidebarWidth}"
                 Margin="12,0,0,0"
@@ -319,48 +364,6 @@
                 Style="{StaticResource SidebarPanelStyle}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <Border Padding="12" Style="{StaticResource SidebarGroupCardStyle}">
-                            <StackPanel>
-                                <ContentControl
-                                    Content="{DynamicResource Str_Income_FindTitle}"
-                                    Style="{StaticResource SidebarGroupHeader}"
-                                    Tag="{x:Static materialDesign:PackIconKind.MagnifyScan}" />
-
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Common_Search}" />
-                                <TextBox x:Name="TxtSearch" TextChanged="Filter_Changed" ToolTip="{DynamicResource Str_Income_SearchTip}" />
-
-                                <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Income_FilterReceived}" />
-                                <ComboBox x:Name="CmbPeriodFilter" SelectedIndex="3" SelectionChanged="PeriodFilter_Changed">
-                                    <ComboBoxItem Content="{DynamicResource Str_Income_PeriodAny}" Tag="AnyTime" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Income_PeriodToday}" Tag="Today" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Income_PeriodLast7}" Tag="Last7Days" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Income_PeriodThisMonth}" Tag="ThisMonth" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Income_PeriodLastMonth}" Tag="LastMonth" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Income_PeriodThisYear}" Tag="ThisYear" />
-                                    <ComboBoxItem Content="{DynamicResource Str_Common_PeriodCustom}" Tag="Custom" />
-                                </ComboBox>
-                                <StackPanel x:Name="PanelCustomRange" Visibility="Collapsed">
-                                    <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Common_RangeFrom}" />
-                                    <DatePicker x:Name="DpFilterFrom" SelectedDateChanged="Filter_Changed" Style="{StaticResource DialogDatePickerStyle}" />
-                                    <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Common_RangeTo}" />
-                                    <DatePicker x:Name="DpFilterTo" SelectedDateChanged="Filter_Changed" Style="{StaticResource DialogDatePickerStyle}" />
-                                </StackPanel>
-
-                                <TextBlock Style="{StaticResource SidebarSubLabel}" Text="{DynamicResource Str_Income_FilterCategory}" />
-                                <ComboBox x:Name="CmbCategoryFilter" SelectionChanged="Filter_Changed" />
-
-                                <Button
-                                    x:Name="BtnClearFilters"
-                                    Margin="0,14,0,0"
-                                    Click="BtnClearFilters_Click"
-                                    ToolTip="{DynamicResource Str_Income_ClearTip}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" Kind="FilterRemoveOutline" />
-                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Income_Clear}" />
-                                    </StackPanel>
-                                </Button>
-                            </StackPanel>
-                        </Border>
 
                         <Border Padding="12" Style="{StaticResource SidebarGroupCardStyle}">
                             <StackPanel>

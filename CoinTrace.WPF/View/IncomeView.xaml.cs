@@ -112,9 +112,6 @@ namespace CoinTrace.WPF.View
             TxtSearch.Focus();
         }
 
-        private void BtnToggleFind_Click(object sender, RoutedEventArgs e)
-            => UiMotion.FadeVisibility(FindSidebar, FindSidebar.Visibility != Visibility.Visible);
-
         /// <summary>Sets a number's text and gives it a small pop when the value really changed.</summary>
         private void SetText(TextBlock label, string text)
         {

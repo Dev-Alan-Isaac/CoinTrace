@@ -709,13 +709,6 @@
         </Setter>
     </Style>
 
-    <!--  Square 40x40 icon button that opens/closes the find sidebar. Same size on every list page.  -->
-    <Style x:Key="SidebarToggleButtonStyle" BasedOn="{StaticResource NeutralIconButtonStyle}" TargetType="Button">
-        <Setter Property="Width" Value="40" />
-        <Setter Property="Height" Value="40" />
-        <Setter Property="Padding" Value="0" />
-    </Style>
-
     <!--
         Now BasedOn BaseButtonStyle (same wash/lift/spring behaviour as every
         other button) instead of its own hard-coded #EF4444 template. The
@@ -4340,5 +4333,63 @@ BorderBrush="Transparent"                        BorderThickness="1"
         <Setter Property="FontSize" Value="11" />
         <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
         <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!--
+        ================= FILTER BAR =================
+        Always-visible search and filters above a list (replaced the foldable
+        Find sidebar, 2026-12-20). Layout:
+        Border FilterBarCard > Grid (* | Auto) > WrapPanel of
+        [search Grid: TextBox FilterSearchBox + PackIcon FilterSearchIcon]
+        [StackPanel FilterField: TextBlock FilterLabel + ComboBox FilterComboBox] ...
+        and the Clear button in the Auto column. The WrapPanel wraps on a
+        narrow window, so nothing is ever hidden.
+    -->
+    <Style
+        x:Key="FilterBarCard"
+        BasedOn="{StaticResource CardStyle}"
+        TargetType="Border">
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+
+    <Style
+        x:Key="FilterSearchBox"
+        BasedOn="{StaticResource {x:Type TextBox}}"
+        TargetType="TextBox">
+        <Setter Property="Width" Value="260" />
+        <Setter Property="Padding" Value="32,0,10,0" />
+    </Style>
+
+    <Style x:Key="FilterSearchIcon" TargetType="materialDesign:PackIcon">
+        <Setter Property="Kind" Value="Magnify" />
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Margin" Value="11,0,0,0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+    </Style>
+
+    <Style x:Key="FilterField" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Margin" Value="0,4,18,4" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="FilterLabel" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,0,8,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+    </Style>
+
+    <Style
+        x:Key="FilterComboBox"
+        BasedOn="{StaticResource {x:Type ComboBox}}"
+        TargetType="ComboBox">
+        <Setter Property="MinWidth" Value="150" />
     </Style>
 </ResourceDictionary>

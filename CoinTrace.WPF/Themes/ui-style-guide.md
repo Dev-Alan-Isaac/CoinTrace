@@ -20,8 +20,8 @@ Adapted from Smart Tools (`Smart-Finder/Smart Tools.WPF/Themes/ui-style-guide.md
 
 ## Layout
 - Sizes come from tokens in `Controls.xaml`, never literals: `PageActionsMargin` (16,8,16,12), `PageContentMargin` (16,0,16,16), `SidebarWidth` (300), dialog cards `DialogWidthConfirm` (500, yes/no), `DialogWidthForm` (1100, editors), `DialogWidthWide` (1500); these are MaxWidth values: a dialog card is `HorizontalAlignment="Stretch"` with `MaxWidth` + `Margin="24,.."` so it fills a narrow window and stops at the token on a wide one.
-- The find-sidebar toggle (`BtnToggleFind`, icon `TuneVariant`) uses `SidebarToggleButtonStyle`: fixed 40x40, no local Width/Height.
-- Actions card on top, list card below, options sidebar (`SidebarWidth`, `SidebarPanelStyle` > `SidebarGroupCardStyle` > `SidebarGroupHeader`) on the right, toggled by the `TuneVariant` button.
+- **Nothing on a page folds away (2026-12-20).** Search and filters live in an always-visible **filter bar** card between the actions card and the content (`FilterBarCard` > Grid `* | Auto` > WrapPanel of the search box (`FilterSearchBox` + `FilterSearchIcon`, hint text in `Tag`) and `FilterField` pairs (`FilterLabel` + `FilterComboBox`), Clear button in the Auto column). It wraps on a narrow window instead of hiding anything. There is no sidebar toggle button any more and no remembered open/closed state.
+- Page order: actions card on top, filter bar, then the content grid (`Grid.Row="1"`). Lists take the full width. Pages with extra panels that are not filters (Expenses: budgets + by category, Income: by category, Debts: payoff planner) keep them in a fixed right column `InsightsPanel` (`SidebarWidth`, `SidebarPanelStyle` > `SidebarGroupCardStyle` > `SidebarGroupHeader`), always shown. Never add a collapsible card or a hide/show toggle for options.
 - Content cards = `CardStyle` + `CardHeader`. Empty state = `EmptyStateBadge` + bold line + muted hint + action (different text for "no data" and "no match").
 
 ## Strings
@@ -66,7 +66,7 @@ Adapted from Smart Tools (`Smart-Finder/Smart Tools.WPF/Themes/ui-style-guide.md
 - An account can be connected to one savings goal or one debt (`LinkedGoalId` / `LinkedDebtId`); the Savings and Debts money dialogs preselect that account.
 
 ## Learned on Debts
-- Same layout as Savings; the sidebar holds two cards (Find, Payoff planner) and is 320 px wide. Strings are `Str_Debt_*`.
+- Same layout as Savings; the side panel holds the Payoff planner (search and filters are in the filter bar) and is 320 px wide. Strings are `Str_Debt_*`.
 - `DebtManager` returns `DebtIssue` / `DebtEntryIssue` codes (`CheckDebt`, `CheckEntry`), plus `Matches`, `Summarize`, `BuildExport` (grid + both payoff plans).
 - `DebtPlanner.Plan.Problem` is a `PlanProblem` code and `DebtPlanner.Duration` reads `Loc`; the view turns them into text.
 - Debt status (`Open` / `DueSoon` / `PaidOff`) is computed on the model; `DueSoon` means due within 7 days.
@@ -78,7 +78,7 @@ Adapted from Smart Tools (`Smart-Finder/Smart Tools.WPF/Themes/ui-style-guide.md
 
 ## List pages: row menu and summary footer
 - Every DataGrid gets a right-click menu through `GridMenu.Attach(grid, build)` (`Themes/GridMenu.cs`). The row under the pointer is selected first. Use `GridMenu.FromButton(...)` so a menu entry presses the matching header button and inherits its enabled rules; use `GridMenu.Item(...)` when there is no button.
-- The summary of the rows shown lives in a **footer under the DataGrid** (list card row 2, `Style="{StaticResource SummaryFooterCard}"` with `SummaryStatLabel` / `SummaryStatValue`), not in the options sidebar, so it stays visible when the sidebar is collapsed.
+- The summary of the rows shown lives in a **footer under the DataGrid** (list card row 2, `Style="{StaticResource SummaryFooterCard}"` with `SummaryStatLabel` / `SummaryStatValue`), not in a side panel.
 ## Loans: Active / Completed tabs, Deposits: payment history
 - The Loans list has two tabs (SectionTabStyle, `LoanSection` in the filter, not a Find choice): *Active* = still owing, *Completed* = paid in full. Completed swaps the balance/status/end columns for **Finished** (paid-off date + an on-time chip) and sorts newest first; the footer adds on-time / paid-late counts. A loan that changes tab (paid off, or saved as paid) is followed by `SelectAndReveal`.
 - "On time" comes from the schedule, the same rule as borrower reliability: every paid instalment within `LoanSchedule.OnTimeToleranceDays` of its due date (`Loan.FinishedOnTime` / `CompletionText` / `CompletedOn`; null until a schedule exists).
@@ -87,8 +87,8 @@ Adapted from Smart Tools (`Smart-Finder/Smart Tools.WPF/Themes/ui-style-guide.md
 - **Home overview** (`HomeOverview.Build`): overdue, due this week, still owed, this month's bills; each tile opens its page. Numbers are recomputed every time Home is shown.
 - **Daily reminder** (`ReminderService.NotifyIfDue`, called from `MainWindow_Loaded`): one toast a day, counts only (no names or amounts), switch in Settings > Appearance. A day with nothing due does not use up the day.
 - **Undo after delete**: a page calls `UndoService.Offer(message, restoreAction)` after a successful delete; `MainWindow` shows the bar for 8 s. Restoring re-adds through the manager, so the record gets a new id. Done for Expenses, Income and Deposits; Borrowers/Loans/Savings/Debts/Accounts delete with side effects and are not covered yet.
-- **Ctrl+N / Ctrl+F** work on every page through `FindName` (the "new" buttons are listed in `MainWindow.NewButtonNames`; search is the control named `TxtSearch`, opening the Find sidebar first if hidden). Esc and Enter in dialogs were already handled per page.
-- **Remembered layout**: Find sidebar open/closed per page, folded sidebar sections, and the Loans tab (`AppSettingsStore`). Filters are deliberately not remembered, so a forgotten filter can't hide records.
+- **Ctrl+N / Ctrl+F** work on every page through `FindName` (the "new" buttons are listed in `MainWindow.NewButtonNames`; search is the control named `TxtSearch`, always on screen in the filter bar). Esc and Enter in dialogs were already handled per page.
+- **Remembered layout**: folded sections of the app navigation, and the Loans tab (`AppSettingsStore`). Filters are deliberately not remembered, so a forgotten filter can't hide records.
 
 ## Glass theme (third theme, 2026-11-20)
 - `Themes/Glass.xaml` has the same keys as Light/Dark but translucent surfaces (cards 15-30 % white, sidebar and inputs dark glass). `ThemeManager` swaps it like the others (`AppSettingsStore.ThemeGlass`, Settings > Appearance, the sidebar button cycles Light > Dark > Glass).
