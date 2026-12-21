@@ -1,0 +1,83 @@
+<UserControl
+    x:Class="CoinTrace.WPF.View.LoanEditorView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <UserControl.Resources>
+        <ResourceDictionary Source="Dialogs.xaml" />
+    </UserControl.Resources>
+
+    <StackPanel>
+        <TextBlock Style="{StaticResource DialogTitle}" Text="{Binding Title}" />
+        <TextBlock Style="{StaticResource DialogError}" Text="{DynamicResource Str_Loan_NeedBorrower}" Visibility="{Binding HasNoBorrowers, Converter={StaticResource VisibleWhen}}" />
+
+        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Col_Borrower}" />
+        <ComboBox x:Name="First" DisplayMemberPath="Text" ItemsSource="{Binding Borrowers}" SelectedItem="{Binding Borrower}" />
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Field_Principal}" />
+                <TextBox Text="{Binding Principal, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Field_Interest}" />
+                <TextBox Text="{Binding Interest, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+        </Grid>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Field_StartDate}" />
+                <DatePicker SelectedDate="{Binding StartDate}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Field_FirstDue}" />
+                <DatePicker SelectedDate="{Binding FirstDueDate}" />
+            </StackPanel>
+        </Grid>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Field_Frequency}" />
+                <ComboBox DisplayMemberPath="Text" ItemsSource="{Binding Frequencies}" SelectedItem="{Binding Frequency}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Visibility="{Binding IsInstalments, Converter={StaticResource VisibleWhen}}">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Field_Installments}" />
+                <TextBox Text="{Binding Installments, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Field_Notes}" />
+        <TextBox Height="60" AcceptsReturn="True" MaxLength="1000" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" />
+
+        <!--  What the borrower will pay back, worked out as you type  -->
+        <Border Margin="0,14,0,0" Padding="12,10" Background="{DynamicResource InfoBg}" CornerRadius="8" Visibility="{Binding Preview, Converter={StaticResource VisibleWhen}}">
+            <DockPanel>
+                <md:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Top" Foreground="{DynamicResource InfoFg}" Kind="CalculatorVariantOutline" />
+                <TextBlock Foreground="{DynamicResource InfoFg}" Text="{Binding Preview}" TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+
+        <TextBlock Style="{StaticResource DialogError}" Text="{Binding Error}" Visibility="{Binding Error, Converter={StaticResource VisibleWhen}}" />
+
+        <StackPanel Style="{StaticResource DialogButtons}">
+            <Button Margin="0,0,8,0" Command="{Binding CancelCommand}" Content="{DynamicResource Str_Common_Cancel}" IsCancel="True" />
+            <Button Command="{Binding SaveCommand}" Content="{DynamicResource Str_Common_Save}" IsDefault="True" Style="{StaticResource PrimaryButton}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

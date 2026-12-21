@@ -1,0 +1,188 @@
+<UserControl
+    x:Class="CoinTrace.WPF.View.BorrowersView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes">
+
+    <Grid Margin="28,24,28,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!--  ================= HEADER =================  -->
+        <DockPanel Margin="0,0,0,18">
+            <Button
+                Command="{Binding NewCommand}"
+                Content="{DynamicResource Str_Borrower_New}"
+                DockPanel.Dock="Right"
+                Style="{StaticResource IconTextPrimary}"
+                Tag="{x:Static md:PackIconKind.AccountPlusOutline}" />
+            <StackPanel>
+                <TextBlock Style="{StaticResource PageTitle}" Text="{DynamicResource Str_Nav_Borrowers}" />
+                <TextBlock Style="{StaticResource PageSubtitle}" Text="{DynamicResource Str_Nav_Borrowers_Hint}" />
+            </StackPanel>
+        </DockPanel>
+
+        <!--  ================= FILTERS (always visible) =================  -->
+        <Border Grid.Row="1" Style="{StaticResource FilterBar}">
+            <DockPanel>
+                <Button
+                    Command="{Binding ClearFiltersCommand}"
+                    Content="{DynamicResource Str_Common_Clear}"
+                    DockPanel.Dock="Right"
+                    Style="{StaticResource IconTextGhost}"
+                    Tag="{x:Static md:PackIconKind.FilterRemoveOutline}" />
+                <WrapPanel VerticalAlignment="Center">
+                    <Grid Width="280" Margin="0,0,14,0">
+                        <TextBox Style="{StaticResource SearchBox}" Tag="{DynamicResource Str_Borrower_SearchHint}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
+                        <md:PackIcon Width="16" Height="16" Margin="11,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextMuted}" IsHitTestVisible="False" Kind="Magnify" />
+                    </Grid>
+                    <RadioButton Content="{DynamicResource Str_Filter_All}" GroupName="BorrowerStatus" IsChecked="{Binding StatusFilter, Converter={StaticResource Is}, ConverterParameter=All}" Style="{StaticResource FilterChip}" />
+                    <RadioButton Content="{DynamicResource Str_BorrowerStatus_Active}" GroupName="BorrowerStatus" IsChecked="{Binding StatusFilter, Converter={StaticResource Is}, ConverterParameter=Active}" Style="{StaticResource FilterChip}" />
+                    <RadioButton Content="{DynamicResource Str_BorrowerStatus_Overdue}" GroupName="BorrowerStatus" IsChecked="{Binding StatusFilter, Converter={StaticResource Is}, ConverterParameter=Overdue}" Style="{StaticResource FilterChip}" />
+                    <RadioButton Content="{DynamicResource Str_BorrowerStatus_Settled}" GroupName="BorrowerStatus" IsChecked="{Binding StatusFilter, Converter={StaticResource Is}, ConverterParameter=Settled}" Style="{StaticResource FilterChip}" />
+                    <RadioButton Content="{DynamicResource Str_BorrowerStatus_NoLoans}" GroupName="BorrowerStatus" IsChecked="{Binding StatusFilter, Converter={StaticResource Is}, ConverterParameter=NoLoans}" Style="{StaticResource FilterChip}" />
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <!--  ================= LIST + DETAILS =================  -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="{StaticResource DetailsColumnWidth}" />
+            </Grid.ColumnDefinitions>
+
+            <Border Padding="0" Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <DataGrid
+                        Margin="1,1,1,0"
+                        ItemsSource="{Binding Rows}"
+                        SelectedItem="{Binding Selected, Mode=TwoWay}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Width="2*" Binding="{Binding Borrower.Name}" ElementStyle="{StaticResource NameCell}" Header="{DynamicResource Str_Col_Name}" />
+                            <DataGridTextColumn Width="1.2*" Binding="{Binding Borrower.Phone}" ElementStyle="{StaticResource PlainCell}" Header="{DynamicResource Str_Col_Phone}" />
+                            <DataGridTextColumn Width="70" Binding="{Binding LoanCount}" ElementStyle="{StaticResource NumberCell}" Header="{DynamicResource Str_Col_Loans}" />
+                            <DataGridTextColumn Width="130" Binding="{Binding Owed, Converter={StaticResource Money}}" ElementStyle="{StaticResource NumberCell}" Header="{DynamicResource Str_Col_Owed}" SortMemberPath="Owed" />
+                            <DataGridTemplateColumn Width="130" Header="{DynamicResource Str_Col_Status}" SortMemberPath="Status">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ContentControl Content="{Binding Status, Converter={StaticResource EnumText}, ConverterParameter=Str_BorrowerStatus_}" Style="{StaticResource Badge}" Tag="{Binding Status, Converter={StaticResource Tone}}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!--  Empty: nothing at all / nothing matches  -->
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding IsEmpty, Converter={StaticResource VisibleWhen}}">
+                        <md:PackIcon Width="44" Height="44" HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}" Kind="AccountMultiplePlusOutline" />
+                        <TextBlock Margin="0,10,0,4" HorizontalAlignment="Center" Style="{StaticResource SectionTitle}" Text="{DynamicResource Str_Borrower_EmptyTitle}" />
+                        <TextBlock HorizontalAlignment="Center" Style="{StaticResource MutedText}" Text="{DynamicResource Str_Borrower_EmptyHint}" />
+                        <Button Margin="0,14,0,0" HorizontalAlignment="Center" Command="{Binding NewCommand}" Content="{DynamicResource Str_Borrower_New}" Style="{StaticResource IconTextPrimary}" Tag="{x:Static md:PackIconKind.AccountPlusOutline}" />
+                    </StackPanel>
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasNoMatch, Converter={StaticResource VisibleWhen}}">
+                        <TextBlock HorizontalAlignment="Center" Style="{StaticResource SectionTitle}" Text="{DynamicResource Str_Common_NoMatchTitle}" />
+                        <Button Margin="0,10,0,0" HorizontalAlignment="Center" Command="{Binding ClearFiltersCommand}" Content="{DynamicResource Str_Common_Clear}" Style="{StaticResource GhostButton}" />
+                    </StackPanel>
+
+                    <!--  Summary of the rows shown  -->
+                    <Border Grid.Row="1" Padding="16,10" Background="{DynamicResource SurfaceAltBg}" BorderBrush="{DynamicResource SurfaceBorder}" BorderThickness="0,1,0,0" CornerRadius="0,0,12,12">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource StatLabel}" Text="{DynamicResource Str_Sum_Shown}" />
+                            <TextBlock Margin="6,0,24,0" FontWeight="SemiBold" Text="{Binding Rows.Count}" />
+                            <TextBlock Style="{StaticResource StatLabel}" Text="{DynamicResource Str_Col_Owed}" />
+                            <TextBlock Margin="6,0,24,0" FontWeight="SemiBold" Text="{Binding ShownOwed, Converter={StaticResource Money}}" />
+                            <TextBlock Style="{StaticResource StatLabel}" Text="{DynamicResource Str_Sum_Overdue}" />
+                            <TextBlock Margin="6,0,0,0" FontWeight="SemiBold" Foreground="{DynamicResource DangerFg}" Text="{Binding ShownOverdue, Converter={StaticResource Money}}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!--  ================= DETAILS of the selected borrower (always shown) =================  -->
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <Grid>
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource MutedText}" Text="{DynamicResource Str_Borrower_PickOne}" Visibility="{Binding Selected, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
+
+                    <DockPanel Visibility="{Binding Selected, Converter={StaticResource VisibleWhen}}">
+                        <StackPanel DockPanel.Dock="Top">
+                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding Selected.Borrower.Name}" TextTrimming="CharacterEllipsis" />
+                            <ContentControl Margin="0,6,0,0" Content="{Binding Selected.Status, Converter={StaticResource EnumText}, ConverterParameter=Str_BorrowerStatus_}" Style="{StaticResource Badge}" Tag="{Binding Selected.Status, Converter={StaticResource Tone}}" />
+
+                            <StackPanel Margin="0,14,0,0">
+                                <DockPanel Margin="0,0,0,6" Visibility="{Binding Selected.Borrower.Phone, Converter={StaticResource VisibleWhen}}">
+                                    <md:PackIcon Width="15" Height="15" Margin="0,0,8,0" Foreground="{DynamicResource TextMuted}" Kind="PhoneOutline" />
+                                    <TextBlock Text="{Binding Selected.Borrower.Phone}" TextWrapping="Wrap" />
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,6" Visibility="{Binding Selected.Borrower.Address, Converter={StaticResource VisibleWhen}}">
+                                    <md:PackIcon Width="15" Height="15" Margin="0,0,8,0" Foreground="{DynamicResource TextMuted}" Kind="MapMarkerOutline" />
+                                    <TextBlock Text="{Binding Selected.Borrower.Address}" TextWrapping="Wrap" />
+                                </DockPanel>
+                                <DockPanel Visibility="{Binding Selected.Borrower.Notes, Converter={StaticResource VisibleWhen}}">
+                                    <md:PackIcon Width="15" Height="15" Margin="0,0,8,0" Foreground="{DynamicResource TextMuted}" Kind="NoteTextOutline" />
+                                    <TextBlock Foreground="{DynamicResource TextSecondary}" Text="{Binding Selected.Borrower.Notes}" TextWrapping="Wrap" />
+                                </DockPanel>
+                            </StackPanel>
+
+                            <UniformGrid Margin="0,16,0,0" Columns="3">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="{DynamicResource Str_Detail_Lent}" />
+                                    <TextBlock FontSize="15" Style="{StaticResource StatValue}" Text="{Binding Selected.Lent, Converter={StaticResource Money}}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="{DynamicResource Str_Col_Owed}" />
+                                    <TextBlock FontSize="15" Style="{StaticResource StatValue}" Text="{Binding Selected.Owed, Converter={StaticResource Money}}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="{DynamicResource Str_Sum_Overdue}" />
+                                    <TextBlock FontSize="15" Foreground="{DynamicResource DangerFg}" Style="{StaticResource StatValue}" Text="{Binding Selected.Overdue, Converter={StaticResource Money}}" />
+                                </StackPanel>
+                            </UniformGrid>
+
+                            <WrapPanel Margin="0,16,0,0">
+                                <Button Margin="0,0,8,8" Command="{Binding NewLoanCommand}" Content="{DynamicResource Str_Loan_New}" Style="{StaticResource IconTextPrimary}" Tag="{x:Static md:PackIconKind.HandCoinOutline}" />
+                                <Button Margin="0,0,8,8" Command="{Binding EditCommand}" Content="{DynamicResource Str_Common_Edit}" Style="{StaticResource IconTextButton}" Tag="{x:Static md:PackIconKind.PencilOutline}" />
+                                <Button Margin="0,0,0,8" Command="{Binding DeleteCommand}" Content="{DynamicResource Str_Common_Delete}" Style="{StaticResource IconTextGhost}" Tag="{x:Static md:PackIconKind.DeleteOutline}" Foreground="{DynamicResource DangerFg}" />
+                            </WrapPanel>
+
+                            <TextBlock Margin="0,14,0,8" Style="{StaticResource SectionTitle}" Text="{DynamicResource Str_Nav_Loans}" />
+                        </StackPanel>
+
+                        <Grid>
+                            <TextBlock Style="{StaticResource MutedText}" Text="{DynamicResource Str_Borrower_NoLoansYet}" Visibility="{Binding SelectedLoans.Count, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding SelectedLoans}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Margin="0,0,0,6" Padding="10,8" Background="{DynamicResource SurfaceAltBg}" CornerRadius="8">
+                                                <DockPanel>
+                                                    <ContentControl Content="{Binding Standing.Status, Converter={StaticResource EnumText}, ConverterParameter=Str_LoanStatus_}" DockPanel.Dock="Right" Style="{StaticResource Badge}" Tag="{Binding Standing.Status, Converter={StaticResource Tone}}" />
+                                                    <StackPanel>
+                                                        <TextBlock FontWeight="SemiBold" Text="{Binding Loan.Id, StringFormat=L-{0:0000}}" />
+                                                        <TextBlock Style="{StaticResource MutedText}">
+                                                            <Run Text="{DynamicResource Str_Detail_Balance}" />
+                                                            <Run Text="{Binding Standing.Balance, Converter={StaticResource Money}, Mode=OneWay}" />
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
