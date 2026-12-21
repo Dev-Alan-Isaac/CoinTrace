@@ -130,6 +130,54 @@
                                 SelectionChanged="CmbLanguage_SelectionChanged" />
                         </StackPanel>
                     </Border>
+                    <!--  ============ Currency ============  -->
+                    <Border Margin="0,14,0,0" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Settings_Currency}"
+                                Style="{StaticResource CardHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.CurrencyUsd}" />
+                            <TextBlock
+                                Margin="0,4,0,14"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextSecondary}"
+                                Text="{DynamicResource Str_Settings_CurrencyIntro}"
+                                TextWrapping="Wrap" />
+                            <ComboBox
+                                x:Name="CmbCurrency"
+                                MaxWidth="240"
+                                HorizontalAlignment="Left"
+                                SelectionChanged="CmbCurrency_SelectionChanged" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ Units ============  -->
+                    <Border Margin="0,14,0,0" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Settings_Units}"
+                                Style="{StaticResource CardHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Ruler}" />
+                            <TextBlock
+                                Margin="0,4,0,14"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextSecondary}"
+                                Text="{DynamicResource Str_Settings_UnitsIntro}"
+                                TextWrapping="Wrap" />
+                            <RadioButton
+                                x:Name="RdoMetric"
+                                Checked="Units_Checked"
+                                Content="{DynamicResource Str_Settings_UnitsMetric}"
+                                GroupName="UnitSystem" />
+                            <RadioButton
+                                x:Name="RdoImperial"
+                                Margin="0,8,0,0"
+                                Checked="Units_Checked"
+                                Content="{DynamicResource Str_Settings_UnitsImperial}"
+                                GroupName="UnitSystem" />
+                        </StackPanel>
+                    </Border>
+
                     <!--  ============ Reminders ============  -->
                     <Border Margin="0,14,0,0" Style="{StaticResource CardStyle}">
                         <StackPanel>

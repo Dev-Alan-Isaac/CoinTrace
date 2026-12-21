@@ -219,6 +219,9 @@ public partial class MainWindow : Window
     private void NavButton_Click(object sender, RoutedEventArgs e)
         => OpenPage(_pages.First(p => ReferenceEquals(p.Button, sender)));
 
+    /// <summary>Opens a page by its title key (for example "Str_Nav_Debts"), the same as clicking it.</summary>
+    public void OpenPage(string titleKey) => OpenPage(_pages.First(p => p.TitleKey == titleKey));
+
     private void OpenPage(PageEntry page)
     {
         page.Button.IsChecked = true;

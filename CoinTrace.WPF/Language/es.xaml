@@ -41,6 +41,11 @@
     <system:String x:Key="Str_Calc_Scientific">Científica</system:String>
     <system:String x:Key="Str_Calc_Error">Error</system:String>
     <system:String x:Key="Str_Nav_LoanCalculator">Calculadora de préstamos</system:String>
+    <system:String x:Key="Str_Loan_Personal">Personal</system:String>
+    <system:String x:Key="Str_Loan_Vehicle">Vehículo</system:String>
+    <system:String x:Key="Str_Loan_Home">Vivienda</system:String>
+    <system:String x:Key="Str_Loan_Other">Otro</system:String>
+    <system:String x:Key="Str_Loan_LendThis">Prestar esto</system:String>
     <system:String x:Key="Str_Nav_Settings">Ajustes</system:String>
     <system:String x:Key="Str_Shell_LockNow">Bloquear ahora</system:String>
     <system:String x:Key="Str_Common_Cancel">Cancelar</system:String>
@@ -63,6 +68,12 @@
     <system:String x:Key="Str_Settings_RemindersTest">Enviar una notificación de prueba</system:String>
     <system:String x:Key="Str_Settings_RemindersTestBody">Este es un recordatorio de prueba de Coin Trace.</system:String>
     <system:String x:Key="Str_Settings_RemindersBlocked">Windows no la mostró. Revisa que las notificaciones de Coin Trace estén activas en la Configuración de Windows y que la Asistencia de concentración esté apagada.</system:String>
+    <system:String x:Key="Str_Settings_Currency">Moneda</system:String>
+    <system:String x:Key="Str_Settings_CurrencyIntro">La moneda que se usa para el dinero en la aplicación. Por ahora solo cambia el símbolo y el código; los montos no se convierten.</system:String>
+    <system:String x:Key="Str_Settings_Units">Unidades</system:String>
+    <system:String x:Key="Str_Settings_UnitsIntro">El sistema de medidas que se usa donde la aplicación muestre distancias, pesos o temperaturas.</system:String>
+    <system:String x:Key="Str_Settings_UnitsMetric">Métrico (km, kg, °C)</system:String>
+    <system:String x:Key="Str_Settings_UnitsImperial">Imperial (mi, lb, °F)</system:String>
     <system:String x:Key="Str_Settings_NavSecurity">Seguridad</system:String>
     <system:String x:Key="Str_Settings_Password">Contraseña</system:String>
     <system:String x:Key="Str_Settings_PasswordIntro">Una contraseña evita que otras personas entren a Coin Trace. La contraseña no se guarda: solo se guarda en esta PC un hash con sal (PBKDF2-SHA512, 600.000 rondas). Si la olvidas, no se puede recuperar.</system:String>

@@ -41,6 +41,11 @@
     <system:String x:Key="Str_Calc_Scientific">Scientific</system:String>
     <system:String x:Key="Str_Calc_Error">Error</system:String>
     <system:String x:Key="Str_Nav_LoanCalculator">Loan calculator</system:String>
+    <system:String x:Key="Str_Loan_Personal">Personal</system:String>
+    <system:String x:Key="Str_Loan_Vehicle">Vehicle</system:String>
+    <system:String x:Key="Str_Loan_Home">Home</system:String>
+    <system:String x:Key="Str_Loan_Other">Other</system:String>
+    <system:String x:Key="Str_Loan_LendThis">Lend this</system:String>
     <system:String x:Key="Str_Nav_Settings">Settings</system:String>
     <system:String x:Key="Str_Shell_LockNow">Lock now</system:String>
     <system:String x:Key="Str_Common_Cancel">Cancel</system:String>
@@ -63,6 +68,12 @@
     <system:String x:Key="Str_Settings_RemindersTest">Send a test notification</system:String>
     <system:String x:Key="Str_Settings_RemindersTestBody">This is a test reminder from Coin Trace.</system:String>
     <system:String x:Key="Str_Settings_RemindersBlocked">Windows did not show it. Check that notifications are on for Coin Trace in Windows Settings and that Focus assist is off.</system:String>
+    <system:String x:Key="Str_Settings_Currency">Currency</system:String>
+    <system:String x:Key="Str_Settings_CurrencyIntro">The currency used for money in the app. It only sets the symbol and code for now; amounts are not converted.</system:String>
+    <system:String x:Key="Str_Settings_Units">Units</system:String>
+    <system:String x:Key="Str_Settings_UnitsIntro">The measuring system used where the app shows distances, weights or temperatures.</system:String>
+    <system:String x:Key="Str_Settings_UnitsMetric">Metric (km, kg, °C)</system:String>
+    <system:String x:Key="Str_Settings_UnitsImperial">Imperial (mi, lb, °F)</system:String>
     <system:String x:Key="Str_Settings_NavSecurity">Security</system:String>
     <system:String x:Key="Str_Settings_Password">Password</system:String>
     <system:String x:Key="Str_Settings_PasswordIntro">A password keeps other people out of Coin Trace. The password itself is never saved: only a salted hash of it (PBKDF2-SHA512, 600,000 rounds) is kept on this PC. If you forget it, it can't be recovered.</system:String>

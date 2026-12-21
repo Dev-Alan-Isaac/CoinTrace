@@ -61,6 +61,13 @@ public partial class SettingsView : UserControl
 
         ChkReminders.IsChecked = Reminders.Enabled;
 
+        CmbCurrency.Items.Clear();
+        foreach (var (code, symbol) in Preferences.Currencies)
+            CmbCurrency.Items.Add(new ComboBoxItem { Tag = code, Content = $"{code}  ({symbol})" });
+        CmbCurrency.SelectedIndex = Math.Max(0, Preferences.Currencies.Select(c => c.Code).ToList().IndexOf(Preferences.Currency));
+        RdoMetric.IsChecked = Preferences.Units == Preferences.Metric;
+        RdoImperial.IsChecked = Preferences.Units == Preferences.Imperial;
+
         var l = AppLock.Instance;
         bool has = l.HasPassword;
 
@@ -81,6 +88,22 @@ public partial class SettingsView : UserControl
         ChkLockMinimize.IsChecked = l.LockOnMinimize;
         ChkLockSession.IsChecked = l.LockOnSessionLock;
         _loading = false;
+    }
+
+    // =================================================================
+    //  Currency and units (nothing uses them yet: the pages read them when they need them)
+    // =================================================================
+
+    private void CmbCurrency_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || CmbCurrency.SelectedItem is not ComboBoxItem { Tag: string code }) return;
+        Preferences.Currency = code;
+    }
+
+    private void Units_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        Preferences.Units = RdoImperial.IsChecked == true ? Preferences.Imperial : Preferences.Metric;
     }
 
     // =================================================================
