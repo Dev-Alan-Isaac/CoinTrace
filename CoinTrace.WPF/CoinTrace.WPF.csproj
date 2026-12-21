@@ -7,12 +7,18 @@
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<UseWPF>true</UseWPF>
+		<UseWindowsForms>true</UseWindowsForms>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
 		<AssemblyName>CoinTrace.WPF</AssemblyName>
 		<AssemblyTitle>Coin Trace</AssemblyTitle>
 		<Product>Coin Trace</Product>
 		<ApplicationIcon>Images\money_icon_transparent.ico</ApplicationIcon>
 	</PropertyGroup>
+
+	<ItemGroup>
+		<Using Remove="System.Windows.Forms" />
+		<Using Remove="System.Drawing" />
+	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="MaterialDesignThemes" Version="5.3.2" />

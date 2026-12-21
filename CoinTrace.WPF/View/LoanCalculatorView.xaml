@@ -9,57 +9,99 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <!--  Loan types  -->
-        <StackPanel Margin="0,4,0,14" Orientation="Horizontal">
+        <Border Margin="0,4,0,14" VerticalAlignment="Top" Style="{StaticResource SegmentTrackStyle}">
+            <StackPanel Orientation="Horizontal">
             <RadioButton
                 x:Name="TabPersonal"
-                Margin="0,0,6,0"
                 Checked="Tab_Checked"
                 Content="{DynamicResource Str_Loan_Personal}"
                 GroupName="LoanType"
+                    Style="{StaticResource SegmentTabStyle}"
                 IsChecked="True" />
             <RadioButton
                 x:Name="TabVehicle"
-                Margin="0,0,6,0"
                 Checked="Tab_Checked"
                 Content="{DynamicResource Str_Loan_Vehicle}"
-                GroupName="LoanType" />
+                GroupName="LoanType"
+                    Style="{StaticResource SegmentTabStyle}" />
             <RadioButton
                 x:Name="TabHome"
-                Margin="0,0,6,0"
                 Checked="Tab_Checked"
                 Content="{DynamicResource Str_Loan_Home}"
-                GroupName="LoanType" />
+                GroupName="LoanType"
+                    Style="{StaticResource SegmentTabStyle}" />
             <RadioButton
                 x:Name="TabOther"
                 Checked="Tab_Checked"
                 Content="{DynamicResource Str_Loan_Other}"
-                GroupName="LoanType" />
+                GroupName="LoanType"
+                    Style="{StaticResource SegmentTabStyle}" />
         </StackPanel>
-
-        <!--  The selected type  -->
-        <Border Grid.Row="1" VerticalAlignment="Top" Style="{StaticResource CardStyle}">
-            <ContentControl
-                x:Name="TypeHeader"
-                Content="{DynamicResource Str_Loan_Personal}"
-                Style="{StaticResource CardHeader}"
-                Tag="{x:Static materialDesign:PackIconKind.AccountOutline}" />
         </Border>
 
-        <Button
-            Grid.Row="2"
-            Height="36"
-            Margin="0,14,0,0"
-            HorizontalAlignment="Right"
-            Click="BtnLendThis_Click"
-            Style="{StaticResource AccentPrimaryButtonStyle}">
-            <StackPanel Orientation="Horizontal">
-                <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="HandCoinOutline" />
-                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Loan_LendThis}" />
-            </StackPanel>
-        </Button>
+        <!--  The selected type, with the Lend this button at the top right of the card  -->
+        <Border Grid.Row="1" VerticalAlignment="Top" Style="{StaticResource CardStyle}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ContentControl
+                    x:Name="TypeHeader"
+                    VerticalAlignment="Center"
+                    Content="{DynamicResource Str_Loan_Personal}"
+                    Style="{StaticResource CardHeader}"
+                    Tag="{x:Static materialDesign:PackIconKind.AccountOutline}" />
+                <StackPanel
+                    Grid.Column="1"
+                    Margin="12,0,0,0"
+                    VerticalAlignment="Top"
+                    Orientation="Horizontal">
+                    <!--  Save the result somewhere else in the app (nothing is stored yet: each choice only opens that page)  -->
+                    <Button
+                        x:Name="BtnSaveIn"
+                        Height="36"
+                        Margin="0,0,8,0"
+                        Click="BtnSaveIn_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="ContentSaveOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Loan_SaveIn}" />
+                            <materialDesign:PackIcon Width="16" Height="16" Margin="6,0,0,0" VerticalAlignment="Center" Kind="ChevronDown" />
+                        </StackPanel>
+                        <Button.ContextMenu>
+                            <ContextMenu x:Name="SaveInMenu" Placement="Bottom">
+                                <MenuItem Click="SaveInGoals_Click" Header="{DynamicResource Str_Nav_Goals}">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Width="18" Height="18" Kind="BullseyeArrow" />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Click="SaveInExpenses_Click" Header="{DynamicResource Str_Nav_Expenses}">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Width="18" Height="18" Kind="CartOutline" />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Click="SaveInDebts_Click" Header="{DynamicResource Str_Nav_Debts}">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Width="18" Height="18" Kind="CreditCardClockOutline" />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                    <Button
+                        Height="36"
+                        Click="BtnLendThis_Click"
+                        Style="{StaticResource AccentPrimaryButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="HandCoinOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Loan_LendThis}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
     </Grid>
 </UserControl>

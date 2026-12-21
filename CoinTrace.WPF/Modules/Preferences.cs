@@ -14,7 +14,7 @@ public static class Preferences
     public const string Metric = "metric", Imperial = "imperial";
 
     /// <summary>The currencies offered: ISO code and the region whose symbol is shown for it.</summary>
-    public static readonly IReadOnlyList<(string Code, string Symbol)> Currencies = new (string Code, string Region)[]
+    private static readonly (string Code, string Symbol)[] BuiltIn = new (string Code, string Region)[]
     {
         ("USD", "en-US"), ("EUR", "es-ES"), ("MXN", "es-MX"), ("GBP", "en-GB"), ("CAD", "en-CA"),
         ("COP", "es-CO"), ("ARS", "es-AR"), ("CLP", "es-CL"), ("PEN", "es-PE"), ("BRL", "pt-BR"),
@@ -25,6 +25,42 @@ public static class Preferences
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CoinTrace", "preferences.json");
 
     private static string? _currency, _units;
+    private static List<(string Code, string Symbol)> _custom = [];
+
+    /// <summary>Every currency offered: the built-in ones, then the ones you added.</summary>
+    public static IReadOnlyList<(string Code, string Symbol)> Currencies
+    {
+        get { _ = Currency; return [.. BuiltIn, .. _custom]; }
+    }
+
+    public static bool IsCustom(string code) => _custom.Any(c => c.Code == code);
+
+    /// <summary>
+    /// Adds a currency the list does not have. Returns null when it was added (and chosen), or the key of the text that says what is wrong.
+    /// </summary>
+    public static string? AddCurrency(string code, string symbol)
+    {
+        code = code.Trim().ToUpperInvariant();
+        symbol = symbol.Trim();
+        if (code.Length is < 3 or > 5 || !code.All(c => c is >= 'A' and <= 'Z')) return "Str_Currency_BadCode";
+        if (symbol.Length is < 1 or > 5) return "Str_Currency_BadSymbol";
+        if (Currencies.Any(c => c.Code == code)) return "Str_Currency_Exists";
+        _custom.Add((code, symbol));
+        _currency = code;
+        Save();
+        return null;
+    }
+
+    /// <summary>Removes a currency you added. If it was the chosen one, the Windows region's currency comes back.</summary>
+    public static void RemoveCurrency(string code)
+    {
+        if (_custom.RemoveAll(c => c.Code == code) == 0) return;
+        if (_currency == code) _currency = RegionCurrency();
+        Save();
+    }
+
+    private static string RegionCurrency()
+        => Currencies.Any(c => c.Code == RegionInfo.CurrentRegion.ISOCurrencySymbol) ? RegionInfo.CurrentRegion.ISOCurrencySymbol : "USD";
 
     public static event EventHandler? Changed;
 
@@ -64,6 +100,15 @@ public static class Preferences
                 using var doc = JsonDocument.Parse(File.ReadAllText(SettingsFile));
                 currency = doc.RootElement.TryGetProperty("Currency", out var c) ? c.GetString() : null;
                 units = doc.RootElement.TryGetProperty("Units", out var u) ? u.GetString() : null;
+                if (doc.RootElement.TryGetProperty("Custom", out var list) && list.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var item in list.EnumerateArray())
+                    {
+                        string? code = item.TryGetProperty("Code", out var cc) ? cc.GetString() : null;
+                        string? symbol = item.TryGetProperty("Symbol", out var ss) ? ss.GetString() : null;
+                        if (!string.IsNullOrEmpty(code) && !string.IsNullOrEmpty(symbol) && BuiltIn.All(b => b.Code != code)) _custom.Add((code, symbol));
+                    }
+                }
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
@@ -72,8 +117,8 @@ public static class Preferences
         }
 
         var region = RegionInfo.CurrentRegion;
-        if (Currencies.All(c => c.Code != currency))
-            currency = Currencies.Any(c => c.Code == region.ISOCurrencySymbol) ? region.ISOCurrencySymbol : "USD";
+        if (BuiltIn.All(c => c.Code != currency) && _custom.All(c => c.Code != currency))
+            currency = BuiltIn.Any(c => c.Code == region.ISOCurrencySymbol) ? region.ISOCurrencySymbol : "USD";
         _units = units is Metric or Imperial ? units : (region.IsMetric ? Metric : Imperial);
         return currency!;
     }
@@ -83,7 +128,7 @@ public static class Preferences
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile)!);
-            File.WriteAllText(SettingsFile, JsonSerializer.Serialize(new { Currency = _currency, Units = _units }));
+            File.WriteAllText(SettingsFile, JsonSerializer.Serialize(new { Currency = _currency, Units = _units, Custom = _custom.Select(c => new { c.Code, c.Symbol }) }));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

@@ -30,9 +30,10 @@ public partial class SettingsView : UserControl
 
     private void Section_Checked(object sender, RoutedEventArgs e)
     {
-        if (GeneralSection == null || SecuritySection == null) return;   // fires while the page is being built
+        if (GeneralSection == null || SecuritySection == null || BackupSection == null) return;   // fires while the page is being built
         GeneralSection.Visibility = BtnNavGeneral.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SecuritySection.Visibility = BtnNavSecurity.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        BackupSection.Visibility = BtnNavBackup.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>Each language is shown with its own name, so it can be found even when the app is in a language you can't read.</summary>
@@ -60,11 +61,14 @@ public partial class SettingsView : UserControl
             CmbAutoLock.Items.Add(new ComboBoxItem { Tag = m, Content = m == 0 ? Loc.T("Str_Settings_Never") : Loc.F("Str_Settings_Minutes", m) });
 
         ChkReminders.IsChecked = Reminders.Enabled;
+        ChkMinimizeTray.IsChecked = TrayManager.MinimizeToTray;
+        ChkCloseTray.IsChecked = TrayManager.CloseToTray;
 
         CmbCurrency.Items.Clear();
         foreach (var (code, symbol) in Preferences.Currencies)
             CmbCurrency.Items.Add(new ComboBoxItem { Tag = code, Content = $"{code}  ({symbol})" });
         CmbCurrency.SelectedIndex = Math.Max(0, Preferences.Currencies.Select(c => c.Code).ToList().IndexOf(Preferences.Currency));
+        BtnRemoveCurrency.Visibility = Preferences.IsCustom(Preferences.Currency) ? Visibility.Visible : Visibility.Collapsed;
         RdoMetric.IsChecked = Preferences.Units == Preferences.Metric;
         RdoImperial.IsChecked = Preferences.Units == Preferences.Imperial;
 
@@ -98,6 +102,37 @@ public partial class SettingsView : UserControl
     {
         if (_loading || CmbCurrency.SelectedItem is not ComboBoxItem { Tag: string code }) return;
         Preferences.Currency = code;
+        BtnRemoveCurrency.Visibility = Preferences.IsCustom(code) ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void BtnAddCurrency_Click(object sender, RoutedEventArgs e)
+    {
+        TxtNewCode.Clear();
+        TxtNewSymbol.Clear();
+        TxtCurrencyError.Visibility = Visibility.Collapsed;
+        NewCurrencyPanel.Visibility = Visibility.Visible;
+        TxtNewCode.Focus();
+    }
+
+    private void BtnCancelCurrency_Click(object sender, RoutedEventArgs e) => NewCurrencyPanel.Visibility = Visibility.Collapsed;
+
+    private void BtnSaveCurrency_Click(object sender, RoutedEventArgs e)
+    {
+        string? problem = Preferences.AddCurrency(TxtNewCode.Text, TxtNewSymbol.Text);
+        if (problem != null)
+        {
+            TxtCurrencyError.Text = Loc.T(problem);
+            TxtCurrencyError.Visibility = Visibility.Visible;
+            return;
+        }
+        NewCurrencyPanel.Visibility = Visibility.Collapsed;
+        Load();   // the list now has the new currency, and it is the chosen one
+    }
+
+    private void BtnRemoveCurrency_Click(object sender, RoutedEventArgs e)
+    {
+        Preferences.RemoveCurrency(Preferences.Currency);
+        Load();
     }
 
     private void Units_Checked(object sender, RoutedEventArgs e)
@@ -105,6 +140,14 @@ public partial class SettingsView : UserControl
         if (_loading) return;
         Preferences.Units = RdoImperial.IsChecked == true ? Preferences.Imperial : Preferences.Metric;
     }
+
+    // =================================================================
+    //  System tray
+    // =================================================================
+
+    private void ChkMinimizeTray_Click(object sender, RoutedEventArgs e) => TrayManager.MinimizeToTray = ChkMinimizeTray.IsChecked == true;
+
+    private void ChkCloseTray_Click(object sender, RoutedEventArgs e) => TrayManager.CloseToTray = ChkCloseTray.IsChecked == true;
 
     // =================================================================
     //  Reminders

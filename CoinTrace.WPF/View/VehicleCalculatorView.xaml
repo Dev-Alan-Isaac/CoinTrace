@@ -1,0 +1,41 @@
+<UserControl
+    x:Class="CoinTrace.WPF.View.VehicleCalculatorView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  VehicleCalculatorView: tabs only. The calculator itself comes after the layout is decided.  -->
+    <Grid Margin="16,8,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Margin="0,4,0,14" VerticalAlignment="Top" Style="{StaticResource SegmentTrackStyle}">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton
+                    x:Name="TabTrip"
+                    Checked="Tab_Checked"
+                    Content="{DynamicResource Str_Veh_Trip}"
+                    GroupName="VehicleCalculatorViewTabs"
+                    IsChecked="True"
+                    Style="{StaticResource SegmentTabStyle}" />
+                <RadioButton
+                    x:Name="TabFuel"
+                    Checked="Tab_Checked"
+                    Content="{DynamicResource Str_Veh_Fuel}"
+                    GroupName="VehicleCalculatorViewTabs"
+                    Style="{StaticResource SegmentTabStyle}" />
+                <RadioButton
+                    x:Name="TabOwnership"
+                    Checked="Tab_Checked"
+                    Content="{DynamicResource Str_Veh_Ownership}"
+                    GroupName="VehicleCalculatorViewTabs"
+                    Style="{StaticResource SegmentTabStyle}" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" VerticalAlignment="Top" Style="{StaticResource CardStyle}">
+            <ContentControl x:Name="TypeHeader" Style="{StaticResource CardHeader}" />
+        </Border>
+    </Grid>
+</UserControl>

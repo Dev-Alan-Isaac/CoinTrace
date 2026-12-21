@@ -65,20 +65,23 @@
             Style="{StaticResource CardStyle}">
             <StackPanel>
                 <!--  Basic / Scientific on the same calculator  -->
-                <StackPanel Margin="0,0,0,12" Orientation="Horizontal">
-                    <RadioButton
-                        x:Name="BtnBasic"
-                        Margin="0,0,6,0"
-                        Checked="Mode_Checked"
-                        Content="{DynamicResource Str_Calc_Basic}"
-                        GroupName="CalcMode"
-                        IsChecked="True" />
-                    <RadioButton
-                        x:Name="BtnScientific"
-                        Checked="Mode_Checked"
-                        Content="{DynamicResource Str_Calc_Scientific}"
-                        GroupName="CalcMode" />
-                </StackPanel>
+                <Border Margin="0,0,0,12" Style="{StaticResource SegmentTrackStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton
+                            x:Name="BtnBasic"
+                            Checked="Mode_Checked"
+                            Content="{DynamicResource Str_Calc_Basic}"
+                            GroupName="CalcMode"
+                            IsChecked="True"
+                            Style="{StaticResource SegmentTabStyle}" />
+                        <RadioButton
+                            x:Name="BtnScientific"
+                            Checked="Mode_Checked"
+                            Content="{DynamicResource Str_Calc_Scientific}"
+                            GroupName="CalcMode"
+                            Style="{StaticResource SegmentTabStyle}" />
+                    </StackPanel>
+                </Border>
 
                 <!--  Display: what you typed (small) and the result (big, shrinks to fit)  -->
                 <Border

@@ -12,7 +12,7 @@ public partial class MainWindow : Window
     private const string MemorialWord = "toxy";
 
     /// <summary>A page you can open from the sidebar, the title bar or the search. A null Create is the empty Home.</summary>
-    private sealed record PageEntry(string TitleKey, PackIconKind Icon, RadioButton Button, Func<UIElement?> Create);
+    private sealed record PageEntry(string TitleKey, PackIconKind Icon, RadioButton? Button, Func<UIElement?> Create);
 
     /// <summary>One line in the search suggestions.</summary>
     private sealed record SearchHit(PageEntry Page, string Name)
@@ -38,7 +38,11 @@ public partial class MainWindow : Window
             new("Str_Nav_Goals", PackIconKind.BullseyeArrow, BtnGoals, () => new GoalsView()),
             new("Str_Nav_Calculator", PackIconKind.CalculatorVariantOutline, BtnCalculator, () => new CalculatorView()),
             new("Str_Nav_LoanCalculator", PackIconKind.BankTransfer, BtnLoanCalculator, () => new LoanCalculatorView()),
+            new("Str_Nav_VehicleCalculator", PackIconKind.CarOutline, BtnVehicleCalculator, () => new VehicleCalculatorView()),
+            new("Str_Nav_HouseholdCalculator", PackIconKind.HomeLightningBolt, BtnHouseholdCalculator, () => new HouseholdCalculatorView()),
+            new("Str_Nav_ConstructionCalculator", PackIconKind.HammerWrench, BtnConstructionCalculator, () => new ConstructionCalculatorView()),
             new("Str_Nav_Debts", PackIconKind.CreditCardClockOutline, BtnDebts, () => new DebtsView()),
+            new("Str_Shell_Contact", PackIconKind.EmailOutline, null, () => new ContactDeveloperView()),
             new("Str_Nav_Settings", PackIconKind.CogOutline, BtnSettings, () => new SettingsView()),
         ];
         ThemeManager.ThemeChanged += (_, _) => UpdateThemeToggleIcon();
@@ -61,12 +65,21 @@ public partial class MainWindow : Window
 
     private void BtnWinClose_Click(object sender, RoutedEventArgs e) => Close();
 
+    /// <summary>With "keep running when closed" the close button only hides the window to the tray.</summary>
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        if (TrayManager.OnClosing(this)) e.Cancel = true;
+        base.OnClosing(e);
+    }
+
     /// <summary>
     /// A maximized WindowChrome window overflows the screen by its resize frame, so pull the content back in
     /// by the same amount, and swap the maximize/restore glyph.
     /// </summary>
     private void Window_StateChanged(object? sender, EventArgs e)
     {
+        TrayManager.RememberState(this);
+        if (WindowState == WindowState.Minimized) TrayManager.OnMinimized(this);
         bool maximized = WindowState == WindowState.Maximized;
         RootGrid.Margin = maximized ? SystemParameters.WindowResizeBorderThickness : new Thickness(0);
         BtnWinMaximize.Content = maximized ? "\uE923" : "\uE922";
@@ -78,7 +91,7 @@ public partial class MainWindow : Window
     /// </summary>
     private void TitleBar_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        const double sideReserve = 300;   // what the window buttons and their neighbours need on the right
+        const double sideReserve = 330;   // what the window buttons and their neighbours need on the right
         double width = Math.Max(44, Math.Min(360, TitleBar.ActualWidth - 2 * sideReserve - 16));
         SearchBox.Width = width;
         SearchKeyChip.Visibility = width >= 300 ? Visibility.Visible : Visibility.Collapsed;
@@ -224,7 +237,8 @@ public partial class MainWindow : Window
 
     private void OpenPage(PageEntry page)
     {
-        page.Button.IsChecked = true;
+        // a page without a sidebar/title button (Contact) leaves every button unchecked
+        foreach (var p in _pages) if (p.Button != null) p.Button.IsChecked = ReferenceEquals(p, page);
         MainContentArea.Content = page.Create();
         IconActiveTool.Kind = page.Icon;
         TxtBreadcrumbActive.SetResourceReference(TextBlock.TextProperty, page.TitleKey);
@@ -233,6 +247,8 @@ public partial class MainWindow : Window
     // =================================================================
     //  Lock
     // =================================================================
+
+    private void BtnContactDeveloper_Click(object sender, RoutedEventArgs e) => OpenPage("Str_Shell_Contact");
 
     private void BtnLock_Click(object sender, RoutedEventArgs e) => AppLock.Instance.Lock();
 
@@ -248,6 +264,7 @@ public partial class MainWindow : Window
         BtnHome.IsEnabled = !l.IsLocked;
         BtnBorrowers.IsEnabled = !l.IsLocked;
         BtnLent.IsEnabled = !l.IsLocked;
+        BtnContactDeveloper.IsEnabled = !l.IsLocked;
         BtnReports.IsEnabled = !l.IsLocked;
         BtnDeposits.IsEnabled = !l.IsLocked;
         BtnExpenses.IsEnabled = !l.IsLocked;
@@ -257,6 +274,9 @@ public partial class MainWindow : Window
         BtnDebts.IsEnabled = !l.IsLocked;
         BtnCalculator.IsEnabled = !l.IsLocked;
         BtnLoanCalculator.IsEnabled = !l.IsLocked;
+        BtnVehicleCalculator.IsEnabled = !l.IsLocked;
+        BtnHouseholdCalculator.IsEnabled = !l.IsLocked;
+        BtnConstructionCalculator.IsEnabled = !l.IsLocked;
         BtnSettings.IsEnabled = !l.IsLocked;
         BtnLock.IsEnabled = !l.IsLocked;
         if (l.IsLocked && !wasLocked)

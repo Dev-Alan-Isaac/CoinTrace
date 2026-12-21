@@ -9,6 +9,7 @@
                 <!--  Theme (swapped by ThemeManager), shared control styles, language (swapped by ThemeManager)  -->
                 <ResourceDictionary Source="Themes/Light.xaml" />
                 <ResourceDictionary Source="Themes/Controls.xaml" />
+                <ResourceDictionary Source="Themes/Radios.xaml" />
                 <ResourceDictionary Source="Language/en.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

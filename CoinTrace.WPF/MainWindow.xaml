@@ -7,7 +7,7 @@
     Title="{DynamicResource Str_App_Title}"
     Width="1100"
     Height="700"
-    MinWidth="640"
+    MinWidth="720"
     MinHeight="420"
     Background="{DynamicResource ContentBg}"
     FontFamily="{DynamicResource AppFont}"
@@ -468,6 +468,16 @@
                         Kind="LockOutline" />
                 </Button>
                 <Button
+                    x:Name="BtnContactDeveloper"
+                    Click="BtnContactDeveloper_Click"
+                    Style="{StaticResource TitleIconButtonStyle}"
+                    ToolTip="{DynamicResource Str_Main_ContactDeveloper}">
+                    <materialDesign:PackIcon
+                        Width="18"
+                        Height="18"
+                        Kind="EmailOutline" />
+                </Button>
+                <Button
                     x:Name="BtnThemeToggle"
                     Click="BtnThemeToggle_Click"
                     Style="{StaticResource TitleIconButtonStyle}"
@@ -798,6 +808,63 @@
                                 FontSize="14"
                                 FontWeight="SemiBold"
                                 Text="{DynamicResource Str_Nav_LoanCalculator}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton
+                        x:Name="BtnVehicleCalculator"
+                        Click="NavButton_Click"
+                        GroupName="MainNav"
+                        Style="{StaticResource SideNavItemStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="20"
+                                Height="20"
+                                VerticalAlignment="Center"
+                                Kind="CarOutline" />
+                            <TextBlock
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Text="{DynamicResource Str_Nav_VehicleCalculator}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton
+                        x:Name="BtnHouseholdCalculator"
+                        Click="NavButton_Click"
+                        GroupName="MainNav"
+                        Style="{StaticResource SideNavItemStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="20"
+                                Height="20"
+                                VerticalAlignment="Center"
+                                Kind="HomeLightningBolt" />
+                            <TextBlock
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Text="{DynamicResource Str_Nav_HouseholdCalculator}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton
+                        x:Name="BtnConstructionCalculator"
+                        Click="NavButton_Click"
+                        GroupName="MainNav"
+                        Style="{StaticResource SideNavItemStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="20"
+                                Height="20"
+                                VerticalAlignment="Center"
+                                Kind="HammerWrench" />
+                            <TextBlock
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Text="{DynamicResource Str_Nav_ConstructionCalculator}" />
                         </StackPanel>
                     </RadioButton>
                 </StackPanel>
