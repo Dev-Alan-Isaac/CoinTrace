@@ -375,6 +375,14 @@ public static class ReportBuilder
         var m = Of(month, today);
         var months = Dashboard.WorthOverTime(data, m.First, Preferences.Currency);
         var now = months[^1];
+        var own = months.Select(w => w.Own).ToList();
+        var owe = months.Select(w => w.Owe).ToList();
+        decimal max = RoundUp(own.Concat(owe).Max());
+        var chart = new ReportChart(ChartKind.Columns, months.Select(w => w.Month.ToString("MMM yy", Ci)).ToList(),
+        [
+            new(Loc.T("Str_Dash_YouOwn"), ChartColor.First, own, own.Select(v => Money(v)).ToList()),
+            new(Loc.T("Str_Dash_YouOwe"), ChartColor.Second, owe, owe.Select(v => Money(v)).ToList()),
+        ], max, Money(max), Money(max / 2), Money(0));
         return new(Loc.T("Str_Dash_NetWorth"), Period(m),
         [
             new(Loc.T("Str_Dash_NetWorth"),
@@ -389,7 +397,7 @@ public static class ReportBuilder
                 Table("Str_Dash_MonthByMonth",
                     [("Str_Report_Month", false), ("Str_Dash_YouOwn", true), ("Str_Dash_YouOwe", true), ("Str_Dash_NetWorth", true)],
                     months.Reverse().Select(w => new[] { w.Month.ToString("MMMM yyyy", Ci), Money(w.Own), Money(w.Owe), Money(w.Net) })),
-            ]),
+            ], chart),
         ]);
     }
 

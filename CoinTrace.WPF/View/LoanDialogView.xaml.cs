@@ -72,6 +72,24 @@ public partial class LoanDialogView : UserControl
         }, System.Windows.Threading.DispatcherPriority.Input);
     }
 
+    /// <summary>Fills a new loan from the calculator; the borrower is still picked on the card. One payment = paid in full on <paramref name="end"/>.</summary>
+    public void Prefill(string name, decimal amount, decimal interest, DateOnly start, DateOnly end, int installments)
+    {
+        TxtName.Text = name.Length > LoanStore.MaxNameLength ? name[..LoanStore.MaxNameLength] : name;
+        TxtAmount.Text = amount.ToString("0.##", CultureInfo.CurrentCulture);
+        TxtInterest.Text = interest.ToString("0.##", CultureInfo.CurrentCulture);
+        DpStart.SelectedDate = start.ToDateTime(TimeOnly.MinValue);
+        DpEnd.SelectedDate = end.ToDateTime(TimeOnly.MinValue);
+        if (installments > 1)
+        {
+            RdoInstallments.IsChecked = true;
+            var chip = new[] { Chip1, Chip3, Chip6, Chip12, Chip15 }.FirstOrDefault(c => (string)c.Tag == installments.ToString(CultureInfo.InvariantCulture));
+            if (chip != null) chip.IsChecked = true;
+            else { ChipCustom.IsChecked = true; TxtMonths.Text = installments.ToString(CultureInfo.CurrentCulture); }
+        }
+        ApplyPlan();
+    }
+
     private static bool TryNumber(string text, out decimal value)
         => decimal.TryParse(text.Trim(), NumberStyles.Number, CultureInfo.CurrentCulture, out value);
 

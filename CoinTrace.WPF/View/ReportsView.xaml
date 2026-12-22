@@ -45,23 +45,30 @@
             Padding="12,10"
             Style="{StaticResource CardStyle}">
             <Grid>
-                <Button
-                    x:Name="BtnPrint"
-                    Height="36"
-                    HorizontalAlignment="Left"
-                    Click="BtnPrint_Click"
-                    Style="{StaticResource AccentPrimaryButtonStyle}"
-                    ToolTip="{DynamicResource Str_Report_PrintTip}">
-                    <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon
-                            Width="17"
-                            Height="17"
-                            Margin="0,0,8,0"
-                            VerticalAlignment="Center"
-                            Kind="PrinterOutline" />
-                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Report_Print}" />
-                    </StackPanel>
-                </Button>
+                <StackPanel HorizontalAlignment="Left" Orientation="Horizontal">
+                    <Button
+                        x:Name="BtnPdf"
+                        Height="36"
+                        Margin="0,0,8,0"
+                        Click="BtnPdf_Click"
+                        Style="{StaticResource AccentPrimaryButtonStyle}"
+                        ToolTip="{DynamicResource Str_Report_PdfTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FilePdfBox" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Report_Pdf}" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="BtnPrint"
+                        Height="36"
+                        Click="BtnPrint_Click"
+                        ToolTip="{DynamicResource Str_Report_PrintTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="PrinterOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Report_Print}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
                 <ComboBox
                     x:Name="CmbMonth"
                     Width="200"

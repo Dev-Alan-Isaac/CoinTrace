@@ -42,66 +42,211 @@
         </StackPanel>
         </Border>
 
-        <!--  The selected type, with the Lend this button at the top right of the card  -->
-        <Border Grid.Row="1" VerticalAlignment="Top" Style="{StaticResource CardStyle}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <ContentControl
-                    x:Name="TypeHeader"
-                    VerticalAlignment="Center"
-                    Content="{DynamicResource Str_Loan_Personal}"
-                    Style="{StaticResource CardHeader}"
-                    Tag="{x:Static materialDesign:PackIconKind.AccountOutline}" />
-                <StackPanel
-                    Grid.Column="1"
-                    Margin="12,0,0,0"
-                    VerticalAlignment="Top"
-                    Orientation="Horizontal">
-                    <!--  Save the result somewhere else in the app (nothing is stored yet: each choice only opens that page)  -->
-                    <Button
-                        x:Name="BtnSaveIn"
-                        Height="36"
-                        Margin="0,0,8,0"
-                        Click="BtnSaveIn_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="ContentSaveOutline" />
-                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Loan_SaveIn}" />
-                            <materialDesign:PackIcon Width="16" Height="16" Margin="6,0,0,0" VerticalAlignment="Center" Kind="ChevronDown" />
+        <!--  Fields on the left; the result and every payment on the right  -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="360" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource CardStyle}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,6,0">
+                        <ContentControl
+                            x:Name="TypeHeader"
+                            Content="{DynamicResource Str_Loan_Personal}"
+                            Style="{StaticResource CardHeader}"
+                            Tag="{x:Static materialDesign:PackIconKind.AccountOutline}" />
+                        <TextBlock x:Name="TxtHint" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                        <TextBlock Margin="0,10,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Quote_Name}" />
+                        <TextBox x:Name="TxtName" TextChanged="Field_Changed" />
+                        <TextBlock x:Name="LblPrice" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtPrice" TextChanged="Field_Changed" />
+                        <StackPanel x:Name="DownPanel">
+                            <TextBlock x:Name="LblDown" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtDown" TextChanged="Field_Changed" />
                         </StackPanel>
-                        <Button.ContextMenu>
-                            <ContextMenu x:Name="SaveInMenu" Placement="Bottom">
-                                <MenuItem Click="SaveInGoals_Click" Header="{DynamicResource Str_Nav_Goals}">
-                                    <MenuItem.Icon>
-                                        <materialDesign:PackIcon Width="18" Height="18" Kind="BullseyeArrow" />
-                                    </MenuItem.Icon>
-                                </MenuItem>
-                                <MenuItem Click="SaveInExpenses_Click" Header="{DynamicResource Str_Nav_Expenses}">
-                                    <MenuItem.Icon>
-                                        <materialDesign:PackIcon Width="18" Height="18" Kind="CartOutline" />
-                                    </MenuItem.Icon>
-                                </MenuItem>
-                                <MenuItem Click="SaveInDebts_Click" Header="{DynamicResource Str_Nav_Debts}">
-                                    <MenuItem.Icon>
-                                        <materialDesign:PackIcon Width="18" Height="18" Kind="CreditCardClockOutline" />
-                                    </MenuItem.Icon>
-                                </MenuItem>
-                            </ContextMenu>
-                        </Button.ContextMenu>
-                    </Button>
-                    <Button
-                        Height="36"
-                        Click="BtnLendThis_Click"
-                        Style="{StaticResource AccentPrimaryButtonStyle}">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="HandCoinOutline" />
-                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Loan_LendThis}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="1.4*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Margin="0,10,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Quote_Rate}" />
+                                <TextBox x:Name="TxtRate" TextChanged="Field_Changed" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Margin="0,10,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Quote_RateKind}" />
+                                <ComboBox x:Name="CmbRate" SelectionChanged="Choice_Changed" />
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel x:Name="PlanPanel">
+                            <TextBlock Margin="0,10,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Quote_Plan}" />
+                            <ComboBox x:Name="CmbPlan" SelectionChanged="Choice_Changed" />
                         </StackPanel>
-                    </Button>
-                </StackPanel>
+                        <TextBlock x:Name="LblTerm" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtTerm" TextChanged="Field_Changed" />
+                        <TextBlock Margin="0,10,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Quote_Start}" />
+                        <DatePicker x:Name="DpStart" SelectedDateChanged="Choice_Changed" />
+                        <StackPanel x:Name="ExtrasPanel">
+                            <TextBlock Margin="0,16,0,0" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_Quote_Optional}" />
+                            <TextBlock x:Name="LblLife" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtLife" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblInsurance" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtInsurance" TextChanged="Field_Changed" />
+                            <StackPanel x:Name="FeesPanel">
+                                <TextBlock x:Name="LblFees" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtFees" TextChanged="Field_Changed" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Margin="0,0,0,12" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,10">
+                                            <StackPanel
+                                                DockPanel.Dock="Right"
+                                                Margin="12,0,0,0"
+                                                VerticalAlignment="Top"
+                                                Orientation="Horizontal">
+                                                <!--  Save the result somewhere else in the app (nothing is stored yet: each choice only opens that page)  -->
+                                                <Button
+                                                    x:Name="BtnSaveIn"
+                                                    Height="36"
+                                                    Margin="0,0,8,0"
+                                                    Click="BtnSaveIn_Click">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="ContentSaveOutline" />
+                                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Loan_SaveIn}" />
+                                                        <materialDesign:PackIcon Width="16" Height="16" Margin="6,0,0,0" VerticalAlignment="Center" Kind="ChevronDown" />
+                                                    </StackPanel>
+                                                    <Button.ContextMenu>
+                                                        <ContextMenu x:Name="SaveInMenu" Placement="Bottom">
+                                                            <MenuItem Click="SaveInGoals_Click" Header="{DynamicResource Str_Nav_Goals}">
+                                                                <MenuItem.Icon>
+                                                                    <materialDesign:PackIcon Width="18" Height="18" Kind="BullseyeArrow" />
+                                                                </MenuItem.Icon>
+                                                            </MenuItem>
+                                                            <MenuItem Click="SaveInExpenses_Click" Header="{DynamicResource Str_Nav_Expenses}">
+                                                                <MenuItem.Icon>
+                                                                    <materialDesign:PackIcon Width="18" Height="18" Kind="CartOutline" />
+                                                                </MenuItem.Icon>
+                                                            </MenuItem>
+                                                            <MenuItem Click="SaveInDebts_Click" Header="{DynamicResource Str_Nav_Debts}">
+                                                                <MenuItem.Icon>
+                                                                    <materialDesign:PackIcon Width="18" Height="18" Kind="CreditCardClockOutline" />
+                                                                </MenuItem.Icon>
+                                                            </MenuItem>
+                                                        </ContextMenu>
+                                                    </Button.ContextMenu>
+                                                </Button>
+                                                <Button
+                                                    Height="36"
+                                                    x:Name="BtnLend" Click="BtnLendThis_Click"
+                                                    Style="{StaticResource AccentPrimaryButtonStyle}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="HandCoinOutline" />
+                                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Loan_LendThis}" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </StackPanel>
+                            <TextBlock x:Name="TxtProblem" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource StatusErrorFg}" TextWrapping="Wrap" />
+                        </DockPanel>
+                        <UniformGrid Columns="3">
+                            <StackPanel Margin="0,0,14,8">
+                                <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Quote_Payment}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="SumPayment" Margin="0,2,0,0" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="NotePayment" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,14,8">
+                                <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Quote_Borrowed}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="SumBorrowed" Margin="0,2,0,0" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="NoteBorrowed" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,14,8">
+                                <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Quote_Interest}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="SumInterest" Margin="0,2,0,0" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource StatusWarningFg}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="NoteInterest" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,14,8">
+                                <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Quote_Insurance}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="SumInsurance" Margin="0,2,0,0" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="NoteInsurance" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,14,8">
+                                <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Quote_Total}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="SumTotal" Margin="0,2,0,0" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource StatusErrorFg}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="NoteTotal" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,14,8">
+                                <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Quote_Time}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="SumTime" Margin="0,2,0,0" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="NoteTime" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Padding="6" Style="{StaticResource CardStyle}">
+                    <DataGrid
+                        x:Name="GridRows"
+                        AutoGenerateColumns="False"
+                        CanUserSortColumns="False"
+                        IsReadOnly="True"
+                        SelectionMode="Single"
+                        SelectionUnit="FullRow">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn x:Name="ColNumber" Width="60" Binding="{Binding Number}" Header="{DynamicResource Str_Quote_Number}" />
+                            <DataGridTextColumn x:Name="ColDue" Width="*" Binding="{Binding Due}" Header="{DynamicResource Str_Quote_Due}" />
+                            <DataGridTextColumn x:Name="ColPayment" Width="*" Binding="{Binding Payment}" Header="{DynamicResource Str_Quote_Payment}">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style BasedOn="{StaticResource EllipsisCellTextStyle}" TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Right" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn x:Name="ColPrincipal" Width="*" Binding="{Binding Principal}" Header="{DynamicResource Str_Quote_Principal}">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style BasedOn="{StaticResource EllipsisCellTextStyle}" TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Right" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn x:Name="ColInterest" Width="*" Binding="{Binding Interest}" Header="{DynamicResource Str_Quote_Interest}">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style BasedOn="{StaticResource EllipsisCellTextStyle}" TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Right" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn x:Name="ColInsurance" Width="*" Binding="{Binding Insurance}" Header="{DynamicResource Str_Quote_Insurance}">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style BasedOn="{StaticResource EllipsisCellTextStyle}" TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Right" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn x:Name="ColBalance" Width="*" Binding="{Binding Balance}" Header="{DynamicResource Str_Quote_Balance}">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style BasedOn="{StaticResource EllipsisCellTextStyle}" TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Right" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
             </Grid>
-        </Border>
+        </Grid>
     </Grid>
 </UserControl>

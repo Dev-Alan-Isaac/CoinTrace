@@ -72,8 +72,8 @@ public partial class LoanDetailsView : UserControl
     private void BtnReceipt_Click(object sender, RoutedEventArgs e)
     {
         if (((FrameworkElement)sender).DataContext is not PaymentRow row) return;
-        var doc = PaymentReceipt.Build(_loan, row.Payment, _payments, _borrower);
-        bool printed = PaymentReceipt.Print(doc, $"Coin Trace - {Loc.T("Str_Receipt_Title")} {row.Id}");
-        TxtProblem.Text = printed ? "" : Loc.T("Str_Report_PrintFailed");
+        var lines = PaymentReceipt.Lines(_loan, row.Payment, _payments, _borrower);
+        bool saved = ReportPdf.AskAndSave($"{Loc.T("Str_Receipt_Title")} {row.Id}", path => ReportPdf.SaveReceipt($"{row.Id}", lines, path));
+        TxtProblem.Text = saved ? "" : Loc.T("Str_Report_PdfFailed");
     }
 }

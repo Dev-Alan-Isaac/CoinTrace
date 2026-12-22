@@ -117,6 +117,17 @@ public partial class ReportsView : UserControl
         if (IsLoaded && !_loading) Show();
     }
 
+    private void BtnPdf_Click(object sender, RoutedEventArgs e)
+    {
+        var report = Make();
+        if (!ReportPdf.AskAndSave($"Coin Trace - {report.Title} - {report.Period}", path => ReportPdf.Save(report, path, Notice())))
+            Tell("Str_Report_Pdf", "Str_Report_PdfFailed");
+    }
+
+    private static void Tell(string titleKey, string textKey)
+        => ((MainWindow)Application.Current.MainWindow).ShowModalCard(close
+            => new ConfirmDialogView(Loc.T(titleKey), Loc.T(textKey), Loc.T("Str_Common_Ok"), danger: false, () => { }, close));
+
     private void BtnPrint_Click(object sender, RoutedEventArgs e)
     {
         var report = Make();
@@ -133,8 +144,7 @@ public partial class ReportsView : UserControl
         }
         catch (Exception ex) when (ex is PrintSystemException or System.IO.IOException or InvalidOperationException or System.Runtime.InteropServices.COMException)
         {
-            var window = (MainWindow)Application.Current.MainWindow;
-            window.ShowModalCard(close => new ConfirmDialogView(Loc.T("Str_Report_Print"), Loc.T("Str_Report_PrintFailed"), Loc.T("Str_Common_Ok"), danger: false, () => { }, close));
+            Tell("Str_Report_Print", "Str_Report_PrintFailed");
         }
     }
 }

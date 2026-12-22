@@ -3,7 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!--  VehicleCalculatorView: tabs only. The calculator itself comes after the layout is decided.  -->
+    <!--  Vehicle calculator: what a trip costs, the real mileage from a fill-up, and what owning the car costs.  -->
     <Grid Margin="16,8,16,16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -34,8 +34,90 @@
             </StackPanel>
         </Border>
 
-        <Border Grid.Row="1" VerticalAlignment="Top" Style="{StaticResource CardStyle}">
-            <ContentControl x:Name="TypeHeader" Style="{StaticResource CardHeader}" />
-        </Border>
+        <!--  Fields on the left, the result on the right  -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="360" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource CardStyle}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,6,0">
+                        <ContentControl x:Name="TypeHeader" Style="{StaticResource CardHeader}" />
+                        <TextBlock x:Name="TxtHint" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                        <StackPanel x:Name="TripPanel">
+                            <TextBlock x:Name="LblDistance" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtDistance" TextChanged="Field_Changed" />
+                            <CheckBox x:Name="ChkRound" Margin="0,10,0,0" Checked="Check_Changed" Content="{DynamicResource Str_Veh_RoundTrip}" Unchecked="Check_Changed" />
+                            <TextBlock x:Name="LblTripMileage" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtTripMileage" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblTripPrice" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtTripPrice" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblTolls" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtTolls" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblTripOther" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtTripOther" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblPeople" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtPeople" TextChanged="Field_Changed" />
+                        </StackPanel>
+                        <StackPanel x:Name="FuelPanel" Visibility="Collapsed">
+                            <TextBlock x:Name="LblKm" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtKm" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblLitres" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtLitres" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblFuelPrice" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtFuelPrice" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblKmMonth" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtKmMonth" TextChanged="Field_Changed" />
+                        </StackPanel>
+                        <StackPanel x:Name="OwnPanel" Visibility="Collapsed">
+                            <TextBlock x:Name="LblLoan" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtLoan" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblInsurance" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtInsurance" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblTaxes" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtTaxes" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblMaintenance" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtMaintenance" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblTyres" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtTyres" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblParking" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtParking" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblKmYear" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtKmYear" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblOwnMileage" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtOwnMileage" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblOwnPrice" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtOwnPrice" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblValue" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtValue" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblLaterValue" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtLaterValue" TextChanged="Field_Changed" />
+                            <TextBlock x:Name="LblYears" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtYears" TextChanged="Field_Changed" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock x:Name="TxtEmpty" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Veh_Empty}" TextWrapping="Wrap" />
+                            <UniformGrid x:Name="Stats" Columns="3" />
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="BreakdownCard" Margin="0,12,0,0" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_Veh_Breakdown}" />
+                            <StackPanel x:Name="Breakdown" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
     </Grid>
 </UserControl>

@@ -34,6 +34,16 @@ public partial class DebtDialogView : UserControl
         Loaded += (_, _) => Dispatcher.BeginInvoke(() => { Keyboard.Focus(TxtName); TxtName.SelectAll(); }, System.Windows.Threading.DispatcherPriority.Input);
     }
 
+    /// <summary>Fills a new debt from the calculator; nothing is saved until Save.</summary>
+    public void Prefill(string name, decimal amount, decimal interest, DateOnly nextDue, string category)
+    {
+        TxtName.Text = name;
+        TxtAmount.Text = amount.ToString("0.##", CultureInfo.CurrentCulture);
+        TxtInterest.Text = interest.ToString("0.##", CultureInfo.CurrentCulture);
+        DpDue.SelectedDate = nextDue.ToDateTime(TimeOnly.MinValue);
+        CategoryPicker.Fill(CmbCategory, DebtCategories.Items(), category);
+    }
+
     private static bool Number(TextBox box, out decimal value)
     {
         value = 0;

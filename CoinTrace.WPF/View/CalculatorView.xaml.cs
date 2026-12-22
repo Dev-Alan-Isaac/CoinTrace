@@ -17,6 +17,7 @@ public partial class CalculatorView : UserControl
     {
         InitializeComponent();
         BuildKeys();
+        ShowHistory();
         Loaded += (_, _) => Focus();
         ThemeManager.LanguageChanged += OnLanguageChanged;
         Unloaded += (_, _) => ThemeManager.LanguageChanged -= OnLanguageChanged;
@@ -70,7 +71,9 @@ public partial class CalculatorView : UserControl
     private void Mode_Checked(object sender, RoutedEventArgs e)
     {
         if (SciKeys == null) return;   // fires while the page is being built
-        SciKeys.Visibility = BtnScientific.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        bool scientific = BtnScientific.IsChecked == true;
+        SciKeys.Visibility = scientific ? Visibility.Visible : Visibility.Collapsed;
+        SciColumn.Width = scientific ? new GridLength(3, GridUnitType.Star) : new GridLength(0);
         Focus();
     }
 
@@ -198,6 +201,8 @@ public partial class CalculatorView : UserControl
             _keys.Add(answer);
             _justEvaluated = true;
             TxtMain.Text = answer.Replace('-', '−');
+            CalcHistory.Instance.Add(typed, answer);
+            ShowHistory();
         }
         catch (Exception ex) when (ex is FormatException or ArithmeticException)
         {
@@ -206,6 +211,49 @@ public partial class CalculatorView : UserControl
             _keys.Clear();
             _justEvaluated = false;
         }
+    }
+
+    // =================================================================
+    //  History
+    // =================================================================
+
+    private void ShowHistory()
+    {
+        HistoryRows.Children.Clear();
+        foreach (var entry in CalcHistory.Instance.All)
+        {
+            var typed = new TextBlock { Text = entry.Expression + " =", FontSize = 13, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right };
+            typed.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+            var answer = new TextBlock { Text = entry.Answer.Replace('-', '−'), FontSize = 20, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right };
+            answer.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            var text = new StackPanel();
+            text.Children.Add(typed);
+            text.Children.Add(answer);
+            var row = new Button { Content = text, Style = (Style)FindResource("HistoryRowStyle") };
+            row.Click += (_, _) => Recall(entry);
+            HistoryRows.Children.Add(row);
+        }
+        bool any = HistoryRows.Children.Count > 0;
+        TxtNoHistory.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
+        BtnClearHistory.IsEnabled = any;
+    }
+
+    /// <summary>Puts an earlier answer back on the display, to carry on from it.</summary>
+    private void Recall(CalcEntry entry)
+    {
+        _keys.Clear();
+        _keys.Add(entry.Answer);
+        _justEvaluated = true;
+        TxtPreview.Text = entry.Expression + " =";
+        TxtMain.Text = entry.Answer.Replace('-', '−');
+        Focus();
+    }
+
+    private void BtnClearHistory_Click(object sender, RoutedEventArgs e)
+    {
+        CalcHistory.Instance.Clear();
+        ShowHistory();
+        Focus();
     }
 
     /// <summary>Shows what was typed, and (small, above) the answer so far when it already makes sense.</summary>
