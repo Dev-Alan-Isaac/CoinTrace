@@ -37,6 +37,8 @@ public sealed class BackupService : IDisposable
         ("debts.json", "Str_Data_Debt_One", "Str_Data_Debt_Many"),
         ("categories.json", "Str_Data_Category_One", "Str_Data_Category_Many"),
         ("accounttypes.json", "Str_Data_Type_One", "Str_Data_Type_Many"),
+        ("construction.json", "Str_Data_Build_One", "Str_Data_Build_Many"),
+        ("constructionprices.json", "Str_Data_BuildPrice_One", "Str_Data_BuildPrice_Many"),
     ];
 
     public static readonly int[] KeepCountChoices = [5, 10, 20, 50, 100];

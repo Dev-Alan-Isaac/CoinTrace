@@ -10,10 +10,20 @@ namespace CoinTrace.WPF.View;
 public partial class VehicleCalculatorView : UserControl
 {
     private bool _ready;
+    private readonly bool _imperial;   // miles and US gallons; the maths stays in km and litres
 
-    public VehicleCalculatorView()
+    private decimal KmPer => _imperial ? Units.KmPerMile : 1;          // km in one typed distance
+    private decimal LitresPer => _imperial ? Units.LitresPerGallon : 1; // litres in one typed volume
+    private string DistanceUnit => _imperial ? "mi" : "km";
+    private string VolumeUnit => _imperial ? "gal" : "L";
+    private string MileageUnit => _imperial ? "mpg" : "km/L";
+
+    public VehicleCalculatorView() : this(Units.IsImperial) { }
+
+    public VehicleCalculatorView(bool imperial)
     {
         InitializeComponent();
+        _imperial = imperial;
         string symbol = Preferences.CurrencySymbol;
         foreach (var (label, key) in new[]
         {
@@ -23,12 +33,17 @@ public partial class VehicleCalculatorView : UserControl
             (LblTyres, "TyresField"), (LblParking, "ParkingField"), (LblKmYear, "KmYear"), (LblOwnMileage, "Mileage"), (LblOwnPrice, "Price"),
             (LblValue, "Value"), (LblLaterValue, "LaterValue"), (LblYears, "Years"),
         })
-            label.Text = Loc.F($"Str_Veh_{key}", symbol);
+            label.Text = Loc.F(Key(key), symbol);
         TxtPeople.Text = "1";
         TxtYears.Text = "3";
         _ready = true;
         ApplyTab();
     }
+
+    /// <summary>The text for a key, in miles and gallons when there is one for it.</summary>
+    private string Key(string name)
+        => _imperial && name is "Distance" or "Mileage" or "Price" or "Km" or "Litres" or "KmMonth" or "KmYear" or "PerKm" or "LitresPer100" or "LitresNeeded" or "HintFuel"
+            ? $"Str_Veh_{name}Imp" : $"Str_Veh_{name}";
 
     private void Tab_Checked(object sender, RoutedEventArgs e)
     {
@@ -42,7 +57,7 @@ public partial class VehicleCalculatorView : UserControl
             : ("Str_Veh_Trip", PackIconKind.MapMarkerDistance, "Str_Veh_HintTrip");
         TypeHeader.SetResourceReference(ContentControl.ContentProperty, titleKey);
         TypeHeader.Tag = icon;
-        TxtHint.SetResourceReference(TextBlock.TextProperty, hintKey);
+        TxtHint.SetResourceReference(TextBlock.TextProperty, hintKey == "Str_Veh_HintFuel" ? Key("HintFuel") : hintKey);
         TripPanel.Visibility = TabTrip.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         FuelPanel.Visibility = TabFuel.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         OwnPanel.Visibility = TabOwnership.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -65,6 +80,15 @@ public partial class VehicleCalculatorView : UserControl
 
     private static int Whole(TextBox box) => int.TryParse(box.Text.Trim(), NumberStyles.None, CultureInfo.CurrentCulture, out int v) ? v : 0;
 
+    // what was typed, in km, litres, km per litre and price per litre; a bad entry stays -1
+    private decimal Km(TextBox box) => Number(box) is var v && v < 0 ? -1 : v * KmPer;
+
+    private decimal Litres(TextBox box) => Number(box) is var v && v < 0 ? -1 : v * LitresPer;
+
+    private decimal KmPerLitre(TextBox box) => Number(box) is var v && v < 0 ? -1 : v * KmPer / LitresPer;
+
+    private decimal PricePerLitre(TextBox box) => Number(box) is var v && v < 0 ? -1 : v / LitresPer;
+
     private static string Money(decimal v) => Preferences.CurrencySymbol + v.ToString("N2", CultureInfo.CurrentUICulture);
 
     private static string Plain(decimal v) => v.ToString("#,0.##", CultureInfo.CurrentUICulture);
@@ -82,26 +106,27 @@ public partial class VehicleCalculatorView : UserControl
 
     private void ShowTrip()
     {
-        var trip = VehicleCost.ForTrip(Number(TxtDistance), ChkRound.IsChecked == true, Number(TxtTripMileage), Number(TxtTripPrice),
+        var trip = VehicleCost.ForTrip(Km(TxtDistance), ChkRound.IsChecked == true, KmPerLitre(TxtTripMileage), PricePerLitre(TxtTripPrice),
             Number(TxtTolls), Number(TxtTripOther), Whole(TxtPeople));
         if (trip == null) return;
         Stat("Str_Veh_TripTotal", Money(trip.Total), "AccentColor");
         Stat("Str_Veh_PerPerson", Money(trip.PerPerson));
-        Stat("Str_Veh_PerKm", Money(trip.PerKm));
-        Stat("Str_Veh_DistanceTotal", Plain(trip.Distance) + " km");
-        Stat("Str_Veh_LitresNeeded", Plain(trip.Litres) + " L");
+        Stat(Key("PerKm"), Money(trip.Total * KmPer / trip.Distance));
+        Stat("Str_Veh_DistanceTotal", $"{Plain(trip.Distance / KmPer)} {DistanceUnit}");
+        Stat(Key("LitresNeeded"), $"{Plain(trip.Litres / LitresPer)} {VolumeUnit}");
         Stat("Str_Veh_FuelCost", Money(trip.Fuel), "StatusWarningFg");
         Share([("Str_Veh_FuelCost", trip.Fuel), ("Str_Veh_TollsName", trip.Tolls), ("Str_Veh_OtherName", trip.Other)], trip.Total);
     }
 
     private void ShowFuel()
     {
-        var m = VehicleCost.ForFuel(Number(TxtKm), Number(TxtLitres), Number(TxtFuelPrice), Number(TxtKmMonth));
+        var m = VehicleCost.ForFuel(Km(TxtKm), Litres(TxtLitres), PricePerLitre(TxtFuelPrice), Km(TxtKmMonth));
         if (m == null) return;
-        Stat("Str_Veh_KmPerLitre", Plain(m.KmPerLitre) + " km/L", "AccentColor");
-        Stat("Str_Veh_LitresPer100", Plain(m.LitresPer100) + " L");
+        decimal mileage = Number(TxtKm) / Number(TxtLitres);   // in the typed units
+        Stat("Str_Veh_KmPerLitre", $"{Plain(mileage)} {MileageUnit}", "AccentColor");
+        Stat(Key("LitresPer100"), $"{Plain(100 / mileage)} {VolumeUnit}");
         Stat("Str_Veh_FillCost", Money(m.Paid), "StatusWarningFg");
-        Stat("Str_Veh_PerKm", Money(m.PerKm));
+        Stat(Key("PerKm"), Money(m.Paid / Number(TxtKm)));
         if (m.PerMonth is { } month)
         {
             Stat("Str_Veh_FuelMonth", Money(month));
@@ -112,11 +137,11 @@ public partial class VehicleCalculatorView : UserControl
     private void ShowOwnership()
     {
         var o = VehicleCost.ForOwnership(Number(TxtLoan), Number(TxtInsurance), Number(TxtTaxes), Number(TxtMaintenance), Number(TxtTyres),
-            Number(TxtParking), Number(TxtKmYear), Number(TxtOwnMileage), Number(TxtOwnPrice), Number(TxtValue), Number(TxtLaterValue), Whole(TxtYears));
+            Number(TxtParking), Km(TxtKmYear), KmPerLitre(TxtOwnMileage), PricePerLitre(TxtOwnPrice), Number(TxtValue), Number(TxtLaterValue), Whole(TxtYears));
         if (o == null) return;
         Stat("Str_Veh_PerMonth", Money(o.PerMonth), "AccentColor");
         Stat("Str_Veh_PerYear", Money(o.PerYear), "StatusErrorFg");
-        Stat("Str_Veh_PerKm", o.PerKm is { } km ? Money(km) : "—");
+        Stat(Key("PerKm"), o.PerKm != null ? Money(o.PerYear / Number(TxtKmYear)) : "—");
         Share(o.Costs.Select(c => (c.NameKey, c.PerYear)).ToList(), o.PerYear);
     }
 

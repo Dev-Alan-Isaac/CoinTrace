@@ -3,7 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!--  HouseholdCalculatorView: tabs only. The calculator itself comes after the layout is decided.  -->
+    <!--  Household bills: electricity, water or other, charged by blocks, with a limit above which the subsidy is lost.  -->
     <Grid Margin="16,8,16,16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -34,8 +34,193 @@
             </StackPanel>
         </Border>
 
-        <Border Grid.Row="1" VerticalAlignment="Top" Style="{StaticResource CardStyle}">
-            <ContentControl x:Name="TypeHeader" Style="{StaticResource CardHeader}" />
-        </Border>
+        <!--  Rates and use on the left, the bill on the right  -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="380" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource CardStyle}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,6,0">
+                        <ContentControl x:Name="TypeHeader" Style="{StaticResource CardHeader}" />
+                        <TextBlock x:Name="TxtHint" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                        <StackPanel x:Name="PresetPanel">
+                            <TextBlock x:Name="LblPreset" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Home_Preset}" />
+                            <ComboBox x:Name="CmbPreset" SelectionChanged="Choice_Changed" />
+                        </StackPanel>
+                        <TextBlock x:Name="LblCurrency" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Home_Currency}" />
+                        <ComboBox x:Name="CmbCurrency" SelectionChanged="Choice_Changed" />
+                        <TextBlock Margin="0,18,0,0" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_Home_YourUse}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="LblUnits" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtUnits" TextChanged="Field_Changed" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock x:Name="LblPeriod" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Home_Period}" />
+                                <ComboBox x:Name="CmbPeriod" SelectionChanged="Choice_Changed" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock x:Name="LblAverage" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtAverage" TextChanged="Field_Changed" />
+                        <TextBlock Margin="0,18,0,0" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_Home_Blocks}" />
+                        <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Home_BlocksHint}" TextWrapping="Wrap" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="LblSize1" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtSize1" TextChanged="Field_Changed" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock x:Name="LblPrice1" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtPrice1" TextChanged="Field_Changed" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="LblSize2" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtSize2" TextChanged="Field_Changed" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock x:Name="LblPrice2" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtPrice2" TextChanged="Field_Changed" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="LblSize3" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtSize3" TextChanged="Field_Changed" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock x:Name="LblPrice3" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtPrice3" TextChanged="Field_Changed" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="LblSize4" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtSize4" TextChanged="Field_Changed" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock x:Name="LblPrice4" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtPrice4" TextChanged="Field_Changed" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Margin="0,18,0,0" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_Home_LimitTitle}" />
+                        <TextBlock x:Name="LblLimit" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtLimitField" TextChanged="Field_Changed" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="LblHighPrice" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtHighPrice" TextChanged="Field_Changed" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock x:Name="LblHighFixed" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtHighFixed" TextChanged="Field_Changed" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Margin="0,18,0,0" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_Home_Charges}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="LblFixed" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtFixed" TextChanged="Field_Changed" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock x:Name="LblMinimum" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtMinimum" TextChanged="Field_Changed" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="LblSurcharge" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtSurcharge" TextChanged="Field_Changed" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock x:Name="LblTax" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtTax" TextChanged="Field_Changed" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock x:Name="LblOtherFees" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtOtherFees" TextChanged="Field_Changed" />
+                        <TextBlock Margin="0,18,0,0" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_Home_Second}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="LblSecond" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Home_SecondCurrency}" />
+                                <ComboBox x:Name="CmbSecond" SelectionChanged="Choice_Changed" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock x:Name="LblExchange" Margin="0,10,0,4" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtExchange" TextChanged="Field_Changed" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock x:Name="TxtEmpty" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Home_Empty}" TextWrapping="Wrap" />
+                            <TextBlock x:Name="TxtLimit" Margin="0,0,0,10" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <UniformGrid x:Name="Stats" Columns="3" />
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="DetailCard" Margin="0,12,0,0" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_Home_Detail}" />
+                            <StackPanel x:Name="Detail" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
     </Grid>
 </UserControl>
