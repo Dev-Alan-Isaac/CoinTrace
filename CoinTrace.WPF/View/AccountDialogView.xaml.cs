@@ -13,7 +13,7 @@ namespace CoinTrace.WPF.View;
 /// </summary>
 public partial class AccountDialogView : UserControl
 {
-    public delegate string? SaveAccount(string name, AccountType type, string currency, decimal opening, string bank, string last4);
+    public delegate string? SaveAccount(string name, string type, string currency, decimal opening, string bank, string last4);
 
     private readonly SaveAccount _save;
     private readonly Action _close;
@@ -24,14 +24,14 @@ public partial class AccountDialogView : UserControl
         _save = save;
         _close = close;
 
-        foreach (var t in Enum.GetValues<AccountType>())
-            CmbType.Items.Add(new ComboBoxItem { Tag = t, Content = TypeText(t) });
         foreach (var (code, symbol) in Preferences.Currencies)
             CmbCurrency.Items.Add(new ComboBoxItem { Tag = code, Content = $"{code}  ({symbol})" });
 
         TxtTitle.Text = Loc.T(existing == null ? "Str_Account_NewTitle" : "Str_Account_EditTitle");
         TxtName.Text = existing?.Name ?? "";
-        CmbType.SelectedIndex = (int)(existing?.Type ?? AccountType.Bank);
+        var types = AccountTypeStore.Instance.Items();
+        CategoryPicker.Fill(CmbType, types, existing?.Type ?? "Bank");
+        if (CmbType.SelectedIndex < 0) CmbType.SelectedIndex = 0;   // "Bank" was deleted
         string currency = existing?.Currency ?? Preferences.Currency;
         CmbCurrency.SelectedItem = CmbCurrency.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == currency);
         TxtOpening.Text = (existing?.OpeningBalance ?? 0).ToString("0.##", CultureInfo.CurrentCulture);
@@ -42,7 +42,14 @@ public partial class AccountDialogView : UserControl
         Loaded += (_, _) => Dispatcher.BeginInvoke(() => { Keyboard.Focus(TxtName); TxtName.SelectAll(); }, System.Windows.Threading.DispatcherPriority.Input);
     }
 
-    public static string TypeText(AccountType t) => Loc.T($"Str_Account_Type_{t}");
+    private bool IsCash => CategoryPicker.Selected(CmbType) == "Cash";
+
+    private void Type_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (BankRow == null) return;
+        BankRow.Visibility = IsCash ? Visibility.Collapsed : Visibility.Visible;
+        Field_Changed(sender, e);
+    }
 
     private void Field_Changed(object sender, RoutedEventArgs e)
     {
@@ -51,13 +58,13 @@ public partial class AccountDialogView : UserControl
 
     private void BtnSave_Click(object sender, RoutedEventArgs e)
     {
-        var type = CmbType.SelectedItem is ComboBoxItem { Tag: AccountType t } ? t : AccountType.Bank;
+        string type = CategoryPicker.Selected(CmbType);
         string currency = CmbCurrency.SelectedItem is ComboBoxItem { Tag: string c } ? c : "";
         decimal opening = 0;
         string? problem = TxtOpening.Text.Trim().Length > 0 && !decimal.TryParse(TxtOpening.Text.Trim(), NumberStyles.Number, CultureInfo.CurrentCulture, out opening)
             ? "Str_Account_OpeningInvalid"
             : null;
-        problem ??= _save(TxtName.Text, type, currency, opening, TxtBank.Text, TxtLast4.Text);
+        problem ??= _save(TxtName.Text, type, currency, opening, IsCash ? "" : TxtBank.Text, IsCash ? "" : TxtLast4.Text);
         if (problem == null)
         {
             _close();

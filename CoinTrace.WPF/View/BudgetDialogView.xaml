@@ -28,12 +28,13 @@
                 Margin="0,12,0,4"
                 Style="{StaticResource FieldLabel}"
                 Text="{DynamicResource Str_Budget_Category}" />
-            <TextBox
-                x:Name="TxtCategory"
-                MaxLength="50"
-                TextChanged="Field_Changed" />
-            <!--  The categories already used, then the usual ones: a click fills the box  -->
-            <WrapPanel x:Name="CategoryChips" Margin="0,8,0,0" />
+            <ComboBox x:Name="CmbCategory" SelectionChanged="Category_Changed" />
+            <TextBlock
+                Margin="0,6,0,0"
+                FontSize="12"
+                Foreground="{DynamicResource TextSecondary}"
+                Text="{DynamicResource Str_Cat_Hint}"
+                TextWrapping="Wrap" />
 
             <TextBlock
                 x:Name="LblAmount"

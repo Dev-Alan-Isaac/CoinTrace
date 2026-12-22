@@ -30,8 +30,10 @@ public partial class SettingsView : UserControl
 
     private void Section_Checked(object sender, RoutedEventArgs e)
     {
-        if (GeneralSection == null || SecuritySection == null || BackupSection == null) return;   // fires while the page is being built
+        if (GeneralSection == null || CategoriesSection == null || TypesSection == null || SecuritySection == null || BackupSection == null) return;   // fires while the page is being built
         GeneralSection.Visibility = BtnNavGeneral.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        CategoriesSection.Visibility = BtnNavCategories.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        TypesSection.Visibility = BtnNavTypes.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SecuritySection.Visibility = BtnNavSecurity.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         BackupSection.Visibility = BtnNavBackup.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }

@@ -15,9 +15,6 @@ public partial class BudgetDialogView : UserControl
 {
     public delegate string? SaveBudget(string category, decimal amount, DateOnly? month, string notes);
 
-    private static readonly string[] DefaultCategories =
-        ["Str_Expense_Cat_Rent", "Str_Expense_Cat_Utilities", "Str_Expense_Cat_Food", "Str_Expense_Cat_Transport", "Str_Expense_Cat_Health", "Str_Expense_Cat_Education", "Str_Expense_Cat_Entertainment", "Str_Expense_Cat_Other"];
-
     private readonly SaveBudget _save;
     private readonly Action _close;
 
@@ -38,26 +35,17 @@ public partial class BudgetDialogView : UserControl
         TxtTitle.Text = Loc.T(existing == null ? "Str_Budget_NewTitle" : "Str_Budget_EditTitle");
         IdRow.Visibility = existing == null ? Visibility.Collapsed : Visibility.Visible;
         TxtId.Text = existing?.Id ?? "";
-        TxtCategory.Text = existing?.Category ?? presetCategory;
+        CategoryPicker.Fill(CmbCategory, CategoryStore.Instance.Items(), existing?.Category ?? presetCategory);
         TxtAmount.Text = existing != null ? existing.Amount.ToString("0.##", CultureInfo.CurrentCulture)
             : presetAmount > 0 ? Math.Ceiling(presetAmount).ToString("0.##", CultureInfo.CurrentCulture) : "";
         TxtNotes.Text = existing?.Notes ?? "";
 
-        var chips = ExpenseStore.Instance.Categories().Concat(DefaultCategories.Select(Loc.T))
-            .Distinct(StringComparer.CurrentCultureIgnoreCase).Take(10).ToList();
-        foreach (string name in chips)
-        {
-            var chip = new Button { Content = name, Height = 26, Padding = new Thickness(10, 0, 10, 0), Margin = new Thickness(0, 0, 6, 6), FontSize = 12, Focusable = false };
-            chip.Click += (_, _) => { TxtCategory.Text = name; TxtCategory.CaretIndex = name.Length; TxtAmount.Focus(); };
-            CategoryChips.Children.Add(chip);
-        }
-
         BtnCancel.Click += (_, _) => _close();
         Loaded += (_, _) => Dispatcher.BeginInvoke(() =>
         {
-            var box = presetCategory.Length > 0 ? TxtAmount : TxtCategory;
-            Keyboard.Focus(box);
-            box.SelectAll();
+            if (presetCategory.Length == 0) { Keyboard.Focus(CmbCategory); return; }
+            Keyboard.Focus(TxtAmount);
+            TxtAmount.SelectAll();
         }, System.Windows.Threading.DispatcherPriority.Input);
     }
 
@@ -66,12 +54,14 @@ public partial class BudgetDialogView : UserControl
         if (TxtError != null) TxtError.Visibility = Visibility.Collapsed;
     }
 
+    private void Category_Changed(object sender, SelectionChangedEventArgs e) => Field_Changed(sender, e);
+
     private void BtnSave_Click(object sender, RoutedEventArgs e)
     {
         string? problem = null;
         if (!decimal.TryParse(TxtAmount.Text.Trim(), NumberStyles.Number, CultureInfo.CurrentCulture, out decimal amount)) problem = "Str_Budget_AmountInvalid";
         var period = CmbPeriod.SelectedItem is ComboBoxItem { Tag: DateOnly m } ? m : (DateOnly?)null;
-        problem ??= _save(TxtCategory.Text, amount, period, TxtNotes.Text);
+        problem ??= _save(CategoryPicker.Selected(CmbCategory), amount, period, TxtNotes.Text);
         if (problem == null)
         {
             _close();

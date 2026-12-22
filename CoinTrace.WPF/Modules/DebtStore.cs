@@ -22,7 +22,10 @@ public sealed class DebtStore
         Converters = { new JsonStringEnumConverter() },
     };
 
-    public static DebtStore Instance { get; } = new();
+    // made on first use only: a plain initializer would also load the real files whenever anything else of this class is used (tests)
+    private static readonly Lazy<DebtStore> _instance = new(() => new DebtStore());
+
+    public static DebtStore Instance => _instance.Value;
 
     private readonly string _path;
     private readonly BackupService _backups;

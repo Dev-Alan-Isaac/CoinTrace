@@ -18,7 +18,10 @@ public sealed class BudgetStore
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
-    public static BudgetStore Instance { get; } = new();
+    // made on first use only: a plain initializer would also load the real files whenever anything else of this class is used (tests)
+    private static readonly Lazy<BudgetStore> _instance = new(() => new BudgetStore());
+
+    public static BudgetStore Instance => _instance.Value;
 
     private readonly string _path;
     private readonly BackupService _backups;
@@ -62,6 +65,26 @@ public sealed class BudgetStore
     {
         var mine = budgets.Where(b => string.Equals(b.Category, category, StringComparison.CurrentCultureIgnoreCase) && b.AppliesTo(month)).ToList();
         return mine.FirstOrDefault(b => b.Month != null) ?? mine.FirstOrDefault();
+    }
+
+    /// <summary>A category was renamed in Settings: every budget of the old name takes the new one.</summary>
+    public string? RenameCategory(string from, string to)
+    {
+        lock (_gate)
+        {
+            if (CanChange() is { } no) return no;
+            var mine = _items.Where(b => string.Equals(b.Category, from, StringComparison.CurrentCultureIgnoreCase)).ToList();
+            if (mine.Count == 0) return null;
+            var old = mine.Select(b => b.Category).ToList();
+            foreach (var b in mine) b.Category = to;
+            if (Save() is { } problem)
+            {
+                for (int i = 0; i < mine.Count; i++) mine[i].Category = old[i];
+                return problem;
+            }
+        }
+        Changed?.Invoke(this, EventArgs.Empty);
+        return null;
     }
 
     public void Reload()

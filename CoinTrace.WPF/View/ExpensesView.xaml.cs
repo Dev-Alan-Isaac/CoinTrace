@@ -20,7 +20,7 @@ public partial class ExpensesView : UserControl
     private static ExpenseStore Store => ExpenseStore.Instance;
 
     /// <summary>One line of the grid.</summary>
-    private sealed record Row(Expense Expense, DateOnly Today)
+    private sealed record Row(Expense Expense, DateOnly Today, PackIconKind CategoryIcon, string CategoryColor)
     {
         public string Id => Expense.Id;
         public string Category => Expense.Category;
@@ -89,8 +89,12 @@ public partial class ExpensesView : UserControl
         var today = DateOnly.FromDateTime(DateTime.Today);
 
         _rows.Clear();
+        var looks = CategoryStore.Instance.Items().ToDictionary(c => c.Id, StringComparer.CurrentCultureIgnoreCase);
         foreach (var e in Store.All.OrderBy(e => e.DueDate).ThenBy(e => e.Id))
-            _rows.Add(new Row(e, today));
+        {
+            var look = looks.GetValueOrDefault(e.Category);
+            _rows.Add(new Row(e, today, CategoryPicker.Kind(look?.Icon ?? ""), PickColors.Or(look?.Color, e.Category)));
+        }
 
         BuildFilters(today);
         _view.Refresh();

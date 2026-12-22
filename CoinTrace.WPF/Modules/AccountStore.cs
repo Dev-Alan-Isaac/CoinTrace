@@ -24,7 +24,10 @@ public sealed class AccountStore
         Converters = { new JsonStringEnumConverter() },
     };
 
-    public static AccountStore Instance { get; } = new();
+    // made on first use only: a plain initializer would also load the real files whenever anything else of this class is used (tests)
+    private static readonly Lazy<AccountStore> _instance = new(() => new AccountStore());
+
+    public static AccountStore Instance => _instance.Value;
 
     private readonly BackupService _backups;
     private readonly string _folder;
@@ -101,7 +104,7 @@ public sealed class AccountStore
 
     // ============================================================ accounts
 
-    public string? Add(string name, AccountType type, string currency, decimal opening, string bank, string last4, out Account? created)
+    public string? Add(string name, string type, string currency, decimal opening, string bank, string last4, out Account? created)
     {
         created = null;
         var linked = _linkedIds();
@@ -123,7 +126,7 @@ public sealed class AccountStore
         return null;
     }
 
-    public string? Update(string id, string name, AccountType type, string currency, decimal opening, string bank, string last4)
+    public string? Update(string id, string name, string type, string currency, decimal opening, string bank, string last4)
     {
         var linked = _linkedIds();
         lock (_gate)
@@ -252,10 +255,10 @@ public sealed class AccountStore
 
     private static decimal Money(decimal v) => Math.Round(v, 2, MidpointRounding.AwayFromZero);
 
-    private static void Fill(Account a, string name, AccountType type, string currency, decimal opening, string bank, string last4)
+    private static void Fill(Account a, string name, string type, string currency, decimal opening, string bank, string last4)
     {
         a.Name = name.Trim();
-        a.Type = type;
+        a.Type = string.IsNullOrWhiteSpace(type) ? "Bank" : type;
         a.Currency = currency;
         a.OpeningBalance = Money(opening);
         a.Bank = (bank ?? "").Trim();

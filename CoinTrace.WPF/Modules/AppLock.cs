@@ -43,7 +43,10 @@ public sealed class AppLock
     private readonly string _filePath;
 
     /// <summary>The app's lock. Declared after <see cref="DefaultPath"/> and <see cref="AutoLockChoices"/> on purpose: static fields are filled in the order they are written, and the constructor needs both.</summary>
-    public static AppLock Instance { get; } = new(DefaultPath);
+    // made on first use only: a plain initializer would also load the real files whenever anything else of this class is used (tests)
+    private static readonly Lazy<AppLock> _instance = new(() => new AppLock(DefaultPath));
+
+    public static AppLock Instance => _instance.Value;
 
     private readonly Data _data;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };

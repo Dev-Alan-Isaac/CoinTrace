@@ -22,7 +22,10 @@ public sealed class GoalStore
         Converters = { new JsonStringEnumConverter() },
     };
 
-    public static GoalStore Instance { get; } = new();
+    // made on first use only: a plain initializer would also load the real files whenever anything else of this class is used (tests)
+    private static readonly Lazy<GoalStore> _instance = new(() => new GoalStore());
+
+    public static GoalStore Instance => _instance.Value;
 
     private readonly string _path;
     private readonly BackupService _backups;

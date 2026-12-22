@@ -304,7 +304,6 @@
     <system:String x:Key="Str_Expense_Recovered">expenses.json was damaged, so it was replaced with the newest good backup ({0}). The damaged file was kept as {1} in the data folder.</system:String>
     <system:String x:Key="Str_Expense_RecoveredNew">expenses.json was damaged and no backup could replace it, so a new empty list was started. The damaged file was kept as {0} in the data folder.</system:String>
     <system:String x:Key="Str_Expense_Cat_Rent">Rent</system:String>
-    <system:String x:Key="Str_Expense_Cat_Utilities">Utilities</system:String>
     <system:String x:Key="Str_Expense_Cat_Food">Food</system:String>
     <system:String x:Key="Str_Expense_Cat_Transport">Transport</system:String>
     <system:String x:Key="Str_Expense_Cat_Health">Health</system:String>
@@ -764,4 +763,71 @@
     <system:String x:Key="Str_Report_ByStatus">Loans by status</system:String>
     <system:String x:Key="Str_Report_Loans">Loans</system:String>
     <system:String x:Key="Str_Report_StillOwed">Still owed</system:String>
+
+    <!--  Loan details and receipt  -->
+    <system:String x:Key="Str_Details_Open">Details</system:String>
+    <system:String x:Key="Str_Details_Schedule">Payment schedule</system:String>
+    <system:String x:Key="Str_Details_History">Payment history</system:String>
+    <system:String x:Key="Str_Details_Due">Due date</system:String>
+    <system:String x:Key="Str_Details_Receipt">Receipt PDF</system:String>
+    <system:String x:Key="Str_Details_Close">Close</system:String>
+    <system:String x:Key="Str_Details_NoPayments">No payments recorded yet.</system:String>
+    <system:String x:Key="Str_Details_Before">Also {0} already paid before payments were recorded (no date, so no receipt).</system:String>
+    <system:String x:Key="Str_Details_State_Pending">Pending</system:String>
+    <system:String x:Key="Str_Details_State_Partial">Partly paid</system:String>
+    <system:String x:Key="Str_Details_State_Overdue">Overdue</system:String>
+    <system:String x:Key="Str_Details_State_Paid">Paid</system:String>
+    <system:String x:Key="Str_Receipt_Title">Payment receipt</system:String>
+    <system:String x:Key="Str_Receipt_From">Received from</system:String>
+    <system:String x:Key="Str_Receipt_Amount">Amount received</system:String>
+    <system:String x:Key="Str_Receipt_PaidSoFar">Paid so far</system:String>
+    <system:String x:Key="Str_Receipt_Owes">Still owed</system:String>
+    <system:String x:Key="Str_Receipt_Signature">Signature</system:String>
+
+    <!--  Categories  -->
+    <system:String x:Key="Str_Settings_NavCategories">Categories</system:String>
+    <system:String x:Key="Str_Cat_Intro">The items of the expense category list. Renaming one also renames it in your expenses and budgets; one in use cannot be deleted.</system:String>
+    <system:String x:Key="Str_Cat_Hint">Add or change categories in Settings &gt; Categories.</system:String>
+    <system:String x:Key="Str_Cat_New">New category</system:String>
+    <system:String x:Key="Str_Cat_Editing">Editing "{0}"</system:String>
+    <system:String x:Key="Str_Cat_Add">Add</system:String>
+    <system:String x:Key="Str_Cat_Edit">Edit</system:String>
+    <system:String x:Key="Str_Cat_Delete">Delete</system:String>
+    <system:String x:Key="Str_Cat_Icon">Icon</system:String>
+    <system:String x:Key="Str_Cat_Used">used {0}×</system:String>
+    <system:String x:Key="Str_Cat_NameRequired">Write a name.</system:String>
+    <system:String x:Key="Str_Cat_NameTooLong">The name is too long.</system:String>
+    <system:String x:Key="Str_Cat_Duplicate">There is already a category with that name.</system:String>
+    <system:String x:Key="Str_Cat_InUse">Expenses or budgets use this category.</system:String>
+    <system:String x:Key="Str_Cat_Unreadable">The categories, expenses or budgets cannot be read, so nothing was changed.</system:String>
+    <system:String x:Key="Str_Cat_SaveFailed">The categories could not be saved.</system:String>
+    <system:String x:Key="Str_Data_Category_One">{0} category</system:String>
+    <system:String x:Key="Str_Data_Category_Many">{0} categories</system:String>
+    <system:String x:Key="Str_Expense_Cat_Wifi">Wifi</system:String>
+    <system:String x:Key="Str_Expense_Cat_CreditCard">Credit card</system:String>
+    <system:String x:Key="Str_Expense_Cat_Electricity">Electricity</system:String>
+    <system:String x:Key="Str_Expense_Cat_Water">Water</system:String>
+    <system:String x:Key="Str_Expense_Cat_Phone">Phone</system:String>
+    <system:String x:Key="Str_Expense_Cat_Insurance">Insurance</system:String>
+    <system:String x:Key="Str_Expense_Cat_Subscriptions">Subscriptions</system:String>
+
+    <!--  Account types  -->
+    <system:String x:Key="Str_Settings_NavAccountTypes">Account types</system:String>
+    <system:String x:Key="Str_Type_Intro">The items of the account type list, each with its icon. A type used by an account cannot be deleted.</system:String>
+    <system:String x:Key="Str_Type_New">New type</system:String>
+    <system:String x:Key="Str_Type_Duplicate">There is already a type with that name.</system:String>
+    <system:String x:Key="Str_Type_InUse">An account uses this type.</system:String>
+    <system:String x:Key="Str_Type_Last">There must be at least one type.</system:String>
+    <system:String x:Key="Str_Type_Unreadable">The account types or the accounts cannot be read, so nothing was changed.</system:String>
+    <system:String x:Key="Str_Type_SaveFailed">The account types could not be saved.</system:String>
+    <system:String x:Key="Str_Data_Type_One">{0} account type</system:String>
+    <system:String x:Key="Str_Data_Type_Many">{0} account types</system:String>
+
+    <!--  Buttons on each account row  -->
+    <system:String x:Key="Str_Account_RowMoney">In / Out</system:String>
+    <system:String x:Key="Str_Account_RowMoneyTip">Money into or out of this account</system:String>
+    <system:String x:Key="Str_Account_RowTransfer">Transfer</system:String>
+    <system:String x:Key="Str_Account_RowTransferTip">Move money from this account to another</system:String>
+    <system:String x:Key="Str_Cat_Color">Color</system:String>
+    <system:String x:Key="Str_Cat_Unused">Not used</system:String>
 </ResourceDictionary>

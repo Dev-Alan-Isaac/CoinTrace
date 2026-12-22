@@ -17,7 +17,10 @@ public sealed class DepositStore
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
-    public static DepositStore Instance { get; } = new();
+    // made on first use only: a plain initializer would also load the real files whenever anything else of this class is used (tests)
+    private static readonly Lazy<DepositStore> _instance = new(() => new DepositStore());
+
+    public static DepositStore Instance => _instance.Value;
 
     private readonly string _path;
     private readonly Func<string, Loan?> _findLoan;

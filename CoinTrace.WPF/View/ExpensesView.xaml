@@ -187,16 +187,35 @@
                 SelectionMode="Single"
                 SelectionUnit="FullRow">
                 <DataGrid.Columns>
-                    <DataGridTextColumn
-                        Width="90"
-                        Binding="{Binding Id}"
-                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
-                        Header="{DynamicResource Str_Expense_Id}" />
-                    <DataGridTextColumn
-                        Width="1.5*"
-                        Binding="{Binding Category}"
-                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
-                        Header="{DynamicResource Str_Expense_Category}" />
+                    <DataGridTemplateColumn
+                        Width="1.6*"
+                        Header="{DynamicResource Str_Expense_Category}"
+                        SortMemberPath="Category">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,4" VerticalAlignment="Center">
+                                    <Grid Width="34" Height="34" Margin="0,0,10,0">
+                                        <Border Background="{Binding CategoryColor}" CornerRadius="9" Opacity="0.18" />
+                                        <materialDesign:PackIcon
+                                            Width="19"
+                                            Height="19"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Foreground="{Binding CategoryColor}"
+                                            Kind="{Binding CategoryIcon}" />
+                                    </Grid>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding Category}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{DynamicResource TextSecondary}"
+                                            Text="{Binding Id}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn
                         Width="110"
                         Binding="{Binding DueText}"

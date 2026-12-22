@@ -211,21 +211,35 @@
                 SelectionMode="Single"
                 SelectionUnit="FullRow">
                 <DataGrid.Columns>
-                    <DataGridTextColumn
-                        Width="90"
-                        Binding="{Binding Id}"
-                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
-                        Header="{DynamicResource Str_Expense_Id}" />
-                    <DataGridTextColumn
-                        Width="1.5*"
-                        Binding="{Binding Name}"
-                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
-                        Header="{DynamicResource Str_Account_Name}" />
-                    <DataGridTextColumn
-                        Width="130"
-                        Binding="{Binding TypeText}"
-                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
-                        Header="{DynamicResource Str_Account_Type}" />
+                    <DataGridTemplateColumn
+                        Width="1.6*"
+                        Header="{DynamicResource Str_Account_Name}"
+                        SortMemberPath="Name">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,4" VerticalAlignment="Center">
+                                    <Grid Width="34" Height="34" Margin="0,0,10,0">
+                                        <Border Background="{Binding TypeColor}" CornerRadius="9" Opacity="0.18" />
+                                        <materialDesign:PackIcon
+                                            Width="19"
+                                            Height="19"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Foreground="{Binding TypeColor}"
+                                            Kind="{Binding TypeIcon}" />
+                                    </Grid>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{DynamicResource TextSecondary}"
+                                            Text="{Binding Subtitle}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn
                         Width="*"
                         Binding="{Binding Bank}"
@@ -248,9 +262,34 @@
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTemplateColumn Width="120" CanUserSort="False" Header="">
+                    <DataGridTemplateColumn Width="340" CanUserSort="False" Header="">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
+                                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                                    <Button
+                                        Height="28"
+                                        Margin="0,0,6,0"
+                                        Padding="8,0"
+                                        Click="BtnRowMoney_Click"
+                                        Focusable="False"
+                                        ToolTip="{DynamicResource Str_Account_RowMoneyTip}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center" Kind="PlusMinusVariant" />
+                                            <TextBlock VerticalAlignment="Center" FontSize="12" Text="{DynamicResource Str_Account_RowMoney}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button
+                                        Height="28"
+                                        Margin="0,0,6,0"
+                                        Padding="8,0"
+                                        Click="BtnRowTransfer_Click"
+                                        Focusable="False"
+                                        ToolTip="{DynamicResource Str_Account_RowTransferTip}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center" Kind="SwapHorizontal" />
+                                            <TextBlock VerticalAlignment="Center" FontSize="12" Text="{DynamicResource Str_Account_RowTransfer}" />
+                                        </StackPanel>
+                                    </Button>
                                 <Button
                                     Height="28"
                                     Padding="10,0"
@@ -268,6 +307,7 @@
                                         <TextBlock VerticalAlignment="Center" FontSize="12" Text="{DynamicResource Str_Account_TabHistory}" />
                                     </StackPanel>
                                 </Button>
+                                </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>

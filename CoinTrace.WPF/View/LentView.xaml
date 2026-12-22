@@ -141,6 +141,21 @@
                         </StackPanel>
                     </Button>
                     <Button
+                        x:Name="BtnDetails"
+                        Height="36"
+                        Margin="0,0,8,0"
+                        Click="BtnDetails_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="17"
+                                Height="17"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center"
+                                Kind="TextBoxSearchOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Details_Open}" />
+                        </StackPanel>
+                    </Button>
+                    <Button
                         x:Name="BtnEdit"
                         Height="36"
                         Margin="0,0,8,0"
@@ -218,11 +233,23 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn
+                    <DataGridTemplateColumn
                         Width="1.5*"
-                        Binding="{Binding BorrowerName}"
-                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
-                        Header="{DynamicResource Str_Loan_Borrower}" />
+                        Header="{DynamicResource Str_Loan_Borrower}"
+                        SortMemberPath="BorrowerName">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,3" VerticalAlignment="Center">
+                                    <TextBlock FontWeight="SemiBold" Text="{Binding BorrowerName}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        FontSize="11"
+                                        Foreground="{DynamicResource TextSecondary}"
+                                        Text="{Binding BorrowerId}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTemplateColumn
                         Width="110"
                         Header="{DynamicResource Str_Loan_Priority}"

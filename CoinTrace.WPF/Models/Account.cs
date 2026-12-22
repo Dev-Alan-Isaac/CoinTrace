@@ -1,14 +1,5 @@
 namespace CoinTrace.WPF.Models;
 
-public enum AccountType
-{
-    Bank,
-    Cash,
-    CreditCard,
-    Savings,
-    Wallet,
-}
-
 /// <summary>A place where money is, as it is stored in accounts.json. The balance is not stored: it is worked out from everything that moved money (see AccountLedger).</summary>
 public sealed class Account
 {
@@ -17,7 +8,8 @@ public sealed class Account
 
     public string Name { get; set; } = "";
 
-    public AccountType Type { get; set; } = AccountType.Bank;
+    /// <summary>The <see cref="CoinTrace.WPF.Modules.AccountType.Key"/> of its type ("Bank", "Cash"... for the built-in ones).</summary>
+    public string Type { get; set; } = "Bank";
 
     /// <summary>ISO code of the currency of this account, for example "USD".</summary>
     public string Currency { get; set; } = "";

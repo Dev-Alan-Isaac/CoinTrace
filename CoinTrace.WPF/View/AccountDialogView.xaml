@@ -26,7 +26,7 @@
                 </StackPanel>
                 <StackPanel Grid.Column="2">
                     <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Account_Type}" />
-                    <ComboBox x:Name="CmbType" />
+                    <ComboBox x:Name="CmbType" SelectionChanged="Type_Changed" />
                 </StackPanel>
             </Grid>
 
@@ -46,7 +46,8 @@
                 </StackPanel>
             </Grid>
 
-            <Grid Margin="0,12,0,0">
+            <!--  Cash has no bank and no number: hidden for it  -->
+            <Grid x:Name="BankRow" Margin="0,12,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="12" />

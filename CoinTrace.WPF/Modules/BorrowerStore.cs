@@ -26,8 +26,12 @@ public sealed class BorrowerStore
         Converters = { new JsonStringEnumConverter() },
     };
 
-    public static BorrowerStore Instance { get; } = new();
+    // made on first use only: a plain initializer would also load the real files whenever anything else of this class is used (tests)
+    private static readonly Lazy<BorrowerStore> _instance = new(() => new BorrowerStore());
 
+    public static BorrowerStore Instance => _instance.Value;
+
+    private readonly Func<string, int> _loanCount;
     private readonly string _path;
     private readonly BackupService _backups;
     private readonly object _gate = new();
@@ -42,13 +46,15 @@ public sealed class BorrowerStore
     /// <summary>A borrower was added, changed or removed, or the list was loaded again (for example after a restore). May come from another thread.</summary>
     public event EventHandler? Changed;
 
-    public BorrowerStore() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CoinTrace"), BackupService.Instance)
+    public BorrowerStore() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CoinTrace"), BackupService.Instance,
+        id => LoanStore.Instance.StatsFor(id).Loans)
     {
         BackupService.Instance.Restored += (_, _) => Reload();   // a restored backup replaces borrowers.json
     }
 
-    public BorrowerStore(string dataFolder, BackupService? backups = null)
+    public BorrowerStore(string dataFolder, BackupService? backups = null, Func<string, int>? loanCount = null)
     {
+        _loanCount = loanCount ?? (_ => 0);
         _backups = backups ?? new BackupService(dataFolder);
         _path = Path.Combine(dataFolder, FileName);
         Load();
@@ -136,7 +142,7 @@ public sealed class BorrowerStore
             if (problem != null) return problem;
             var item = _items.FirstOrDefault(b => b.Id == id);
             if (item == null) return "Str_Borrower_NotFound";
-            if (StatsFor(id).Loans > 0) return "Str_Borrower_HasLoans";
+            if (_loanCount(id) > 0) return "Str_Borrower_HasLoans";
 
             int index = _items.IndexOf(item);
             _items.RemoveAt(index);

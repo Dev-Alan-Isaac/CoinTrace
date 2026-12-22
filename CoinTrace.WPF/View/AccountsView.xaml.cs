@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Modules;
+using MaterialDesignThemes.Wpf;
 
 namespace CoinTrace.WPF.View;
 
@@ -18,11 +19,11 @@ public partial class AccountsView : UserControl
 {
     private static AccountStore Store => AccountStore.Instance;
 
-    private sealed record AccountRow(Account Account, decimal Balance)
+    private sealed record AccountRow(Account Account, decimal Balance, string TypeText, PackIconKind TypeIcon, string TypeColor)
     {
         public string Id => Account.Id;
         public string Name => Account.Name;
-        public string TypeText => AccountDialogView.TypeText(Account.Type);
+        public string Subtitle => $"{Id} · {TypeText}";
         public string Bank => Account.Bank;
         public string Last4Text => Account.Last4.Length == 0 ? "" : "•••• " + Account.Last4;
         public string Currency => Account.Currency;
@@ -102,7 +103,11 @@ public partial class AccountsView : UserControl
         var byId = accounts.ToDictionary(a => a.Id);
 
         _accounts.Clear();
-        _accounts.AddRange(accounts.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).Select(a => new AccountRow(a, balances[a.Id])));
+        var types = AccountTypeStore.Instance.Items().ToDictionary(t => t.Id);
+        _accounts.AddRange(accounts.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).Select(a =>
+            types.TryGetValue(a.Type, out var type)
+                ? new AccountRow(a, balances[a.Id], type.Name, CategoryPicker.Kind(type.Icon), type.Color)
+                : new AccountRow(a, balances[a.Id], a.Type, PackIconKind.TagOutline, PickColors.Or(null, a.Type))));
 
         // newest first; Order keeps the ledger's order inside one day, so the balance column reads right
         _history.Clear();
@@ -317,6 +322,19 @@ public partial class AccountsView : UserControl
             if (delete() is { } problem)
                 Window.ShowModalCard(c => new ConfirmDialogView(Loc.T("Str_Expense_CannotDelete"), Loc.T(problem), Loc.T("Str_Common_Ok"), danger: false, () => { }, c));
         }, close));
+
+    // ---- money in or out (chosen in the card) and transfer, straight from a row
+
+    private void BtnRowMoney_Click(object sender, RoutedEventArgs e) => RowMovement(sender, MovementKind.In);
+
+    private void BtnRowTransfer_Click(object sender, RoutedEventArgs e) => RowMovement(sender, MovementKind.Transfer);
+
+    private void RowMovement(object sender, MovementKind kind)
+    {
+        if (Store.LoadError != null || ((FrameworkElement)sender).DataContext is not AccountRow row) return;
+        GridAccounts.SelectedItem = row;
+        Window.ShowModalCard(close => new MovementDialogView(null, row.Id, close, kind));
+    }
 
     private void BtnRowHistory_Click(object sender, RoutedEventArgs e)
     {

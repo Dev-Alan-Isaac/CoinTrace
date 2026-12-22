@@ -23,7 +23,10 @@ public sealed class ExpenseStore
         Converters = { new JsonStringEnumConverter() },
     };
 
-    public static ExpenseStore Instance { get; } = new();
+    // made on first use only: a plain initializer would also load the real files whenever anything else of this class is used (tests)
+    private static readonly Lazy<ExpenseStore> _instance = new(() => new ExpenseStore());
+
+    public static ExpenseStore Instance => _instance.Value;
 
     private readonly string _path;
     private readonly BackupService _backups;
@@ -64,13 +67,24 @@ public sealed class ExpenseStore
         lock (_gate) return _items.FirstOrDefault(e => e.Id == id) is { } e ? Copy(e) : null;
     }
 
-    /// <summary>The categories already used, most used first (for the suggestions in the card).</summary>
-    public IReadOnlyList<string> Categories()
+    /// <summary>A category was renamed in Settings: every expense of the old name takes the new one.</summary>
+    public string? RenameCategory(string from, string to)
     {
         lock (_gate)
-            return _items.GroupBy(e => e.Category, StringComparer.CurrentCultureIgnoreCase)
-                .OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase)
-                .Select(g => g.First().Category).ToList();
+        {
+            if (CanChange() is { } no) return no;
+            var mine = _items.Where(e => string.Equals(e.Category, from, StringComparison.CurrentCultureIgnoreCase)).ToList();
+            if (mine.Count == 0) return null;
+            var old = mine.Select(e => e.Category).ToList();
+            foreach (var e in mine) e.Category = to;
+            if (Save() is { } problem)
+            {
+                for (int i = 0; i < mine.Count; i++) mine[i].Category = old[i];
+                return problem;
+            }
+        }
+        Changed?.Invoke(this, EventArgs.Empty);
+        return null;
     }
 
     public void Reload()

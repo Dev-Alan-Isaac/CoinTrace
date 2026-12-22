@@ -9,7 +9,8 @@ using CoinTrace.WPF.Modules;
 namespace CoinTrace.WPF.View;
 
 /// <summary>
-/// The Lent page: the loans with create (New), read (grid and summary), update (Edit, or double-click) and delete (Del).
+/// The Lent page: the loans with create (New), read (grid and summary), update (Edit) and delete (Del).
+/// Double-click or Enter opens the details of a loan.
 /// The tabs keep the loans that are still being paid apart from the ones already paid.
 /// </summary>
 public partial class LentView : UserControl
@@ -20,6 +21,7 @@ public partial class LentView : UserControl
     private sealed record Row(Loan Loan, string BorrowerName, DateOnly Today)
     {
         public string Id => Loan.Id;
+        public string BorrowerId => Loan.BorrowerId;
         public string Name => Loan.Name.Length > 0 ? Loan.Name : "—";
         public LoanPriority Priority => Loan.Priority;
         public string PriorityText => Loc.T($"Str_Loan_Priority_{Loan.Priority}");
@@ -147,6 +149,7 @@ public partial class LentView : UserControl
 
         bool canChange = Store.LoadError == null;
         bool selected = Grid.SelectedItem is Row;
+        BtnDetails.IsEnabled = selected;
         BtnEdit.IsEnabled = canChange && selected;
         BtnDelete.IsEnabled = canChange && selected;
         BtnNew.IsEnabled = canChange;
@@ -183,6 +186,17 @@ public partial class LentView : UserControl
         }, close));
 
     private void BtnEdit_Click(object sender, RoutedEventArgs e) => EditSelected();
+
+    private void BtnDetails_Click(object sender, RoutedEventArgs e) => ShowDetails();
+
+    private void ShowDetails()
+    {
+        if (Grid.SelectedItem is not Row row || Store.Get(row.Id) is not { } loan) return;
+        Window.ShowModalCard(close => new LoanDetailsView(loan, row.BorrowerName, DepositStore.Instance.All,
+            () => { close(); QuickDeposit(row); },
+            () => { close(); Grid.SelectedItem = _rows.FirstOrDefault(r => r.Id == loan.Id); EditSelected(); },
+            close));
+    }
 
     private void EditSelected()
     {
@@ -250,7 +264,7 @@ public partial class LentView : UserControl
 
     private void Grid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (e.OriginalSource is DependencyObject d && FindRow(d) != null && !IsInButton(d)) EditSelected();
+        if (e.OriginalSource is DependencyObject d && FindRow(d) != null && !IsInButton(d)) ShowDetails();
     }
 
     private static bool IsInButton(DependencyObject d)
@@ -269,7 +283,7 @@ public partial class LentView : UserControl
     {
         if (Keyboard.FocusedElement is TextBox || Keyboard.FocusedElement is ComboBox) return;
         if (e.Key == Key.Delete) { DeleteSelected(); e.Handled = true; }
-        else if (e.Key == Key.Enter) { EditSelected(); e.Handled = true; }
+        else if (e.Key == Key.Enter) { ShowDetails(); e.Handled = true; }
         else if (e.Key == Key.D && Keyboard.Modifiers == ModifierKeys.Control && Grid.SelectedItem is Row picked) { QuickDeposit(picked); e.Handled = true; }
         else if (e.Key == Key.N && Keyboard.Modifiers == ModifierKeys.Control) { BtnNew_Click(this, new RoutedEventArgs()); e.Handled = true; }
     }

@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Threading;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Modules;
+using MaterialDesignThemes.Wpf;
 
 namespace CoinTrace.WPF.View;
 
@@ -21,6 +22,8 @@ public partial class BudgetsView : UserControl
     /// <summary>One line of the grid: a category in the chosen month, with its budget when it has one.</summary>
     private sealed record Row(Budget? Budget, string Category, DateOnly Month, decimal Spent)
     {
+        public PackIconKind CategoryIcon { get; init; } = PackIconKind.TagOutline;
+        public string CategoryColor { get; init; } = "";
         public string Id => Budget?.Id ?? "—";
         public string Notes => Budget?.Notes.ReplaceLineEndings(" ") ?? "";
         public decimal Amount => Budget?.Amount ?? 0;
@@ -121,6 +124,12 @@ public partial class BudgetsView : UserControl
         }
         foreach (var (key, s) in spent)
             if (!seen.Contains(key)) _rows.Add(new Row(null, s.Name, month, s.Total));
+        var looks = CategoryStore.Instance.Items().ToDictionary(c => c.Id, StringComparer.CurrentCultureIgnoreCase);
+        for (int i = 0; i < _rows.Count; i++)
+        {
+            var look = looks.GetValueOrDefault(_rows[i].Category);
+            _rows[i] = _rows[i] with { CategoryIcon = CategoryPicker.Kind(look?.Icon ?? ""), CategoryColor = PickColors.Or(look?.Color, _rows[i].Category) };
+        }
         _rows.Sort((a, b) => a.State == BudgetState.NoBudget != (b.State == BudgetState.NoBudget)
             ? (a.State == BudgetState.NoBudget).CompareTo(b.State == BudgetState.NoBudget)
             : string.Compare(a.Category, b.Category, StringComparison.CurrentCultureIgnoreCase));

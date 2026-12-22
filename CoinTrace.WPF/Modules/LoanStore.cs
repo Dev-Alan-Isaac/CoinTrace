@@ -25,7 +25,10 @@ public sealed class LoanStore
         Converters = { new JsonStringEnumConverter() },
     };
 
-    public static LoanStore Instance { get; } = new();
+    // made on first use only: a plain initializer would also load the real files whenever anything else of this class is used (tests)
+    private static readonly Lazy<LoanStore> _instance = new(() => new LoanStore());
+
+    public static LoanStore Instance => _instance.Value;
 
     private readonly string _path;
     private readonly Func<string, Borrower?> _findBorrower;

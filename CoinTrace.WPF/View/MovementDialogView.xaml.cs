@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Modules;
@@ -14,7 +15,7 @@ public partial class MovementDialogView : UserControl
     private readonly Action _close;
     private readonly IReadOnlyList<Account> _accounts = AccountStore.Instance.All;
 
-    public MovementDialogView(AccountMovement? existing, string? presetAccountId, Action close)
+    public MovementDialogView(AccountMovement? existing, string? presetAccountId, Action close, MovementKind presetKind = MovementKind.In)
     {
         InitializeComponent();
         _existing = existing;
@@ -22,14 +23,17 @@ public partial class MovementDialogView : UserControl
 
         foreach (var k in Enum.GetValues<MovementKind>())
             CmbKind.Items.Add(new ComboBoxItem { Tag = k, Content = Loc.T($"Str_Movement_Kind_{k}") });
-        foreach (var a in _accounts.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase))
-        {
-            CmbAccount.Items.Add(new ComboBoxItem { Tag = a.Id, Content = $"{a.Name}  ({a.Currency})" });
-            CmbTo.Items.Add(new ComboBoxItem { Tag = a.Id, Content = $"{a.Name}  ({a.Currency})" });
-        }
+        var balances = AccountLedger.CurrentBalances();   // null when they cannot be worked out: no amounts then
+        var choices = _accounts.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(a => new AccountChoice(a.Id, $"{a.Name}  ({a.Currency})",
+                balances != null && balances.TryGetValue(a.Id, out var has) ? (has < 0 ? "-" : "") + Preferences.SymbolOf(a.Currency) + Math.Abs(has).ToString("N2", CultureInfo.CurrentUICulture) : ""))
+            .ToList();
+        var row = ChoiceTemplate();
+        CmbAccount.ItemTemplate = CmbTo.ItemTemplate = row;
+        CmbAccount.ItemsSource = CmbTo.ItemsSource = choices;
 
         TxtTitle.Text = Loc.T(existing == null ? "Str_Movement_NewTitle" : "Str_Movement_EditTitle");
-        CmbKind.SelectedIndex = (int)(existing?.Kind ?? MovementKind.In);
+        CmbKind.SelectedIndex = (int)(existing?.Kind ?? presetKind);
         Choose(CmbAccount, existing?.AccountId ?? presetAccountId ?? (_accounts.Count == 1 ? _accounts[0].Id : null));
         Choose(CmbTo, existing?.ToAccountId);
         DpDate.DisplayDateEnd = DateTime.Today;
@@ -43,12 +47,34 @@ public partial class MovementDialogView : UserControl
         Loaded += (_, _) => Dispatcher.BeginInvoke(() => Keyboard.Focus(TxtAmount), System.Windows.Threading.DispatcherPriority.Input);
     }
 
+    private sealed record AccountChoice(string Id, string Name, string Balance);
+
+    /// <summary>The name on the left and what the account has on the right, in one line and lined up from one account to the next.</summary>
+    private static DataTemplate ChoiceTemplate()
+    {
+        static FrameworkElementFactory Cell(string path, double width, TextAlignment align)
+        {
+            var text = new FrameworkElementFactory(typeof(TextBlock));
+            text.SetBinding(TextBlock.TextProperty, new Binding(path));
+            text.SetValue(FrameworkElement.WidthProperty, width);
+            text.SetValue(TextBlock.TextAlignmentProperty, align);
+            text.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
+            text.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+            return text;
+        }
+        var row = new FrameworkElementFactory(typeof(StackPanel));
+        row.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);
+        row.AppendChild(Cell(nameof(AccountChoice.Name), 260, TextAlignment.Left));
+        row.AppendChild(Cell(nameof(AccountChoice.Balance), 140, TextAlignment.Right));
+        return new DataTemplate { VisualTree = row };
+    }
+
     private static void Choose(ComboBox box, string? id)
-        => box.SelectedItem = box.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == id);
+        => box.SelectedItem = box.Items.Cast<AccountChoice>().FirstOrDefault(i => i.Id == id);
 
     private MovementKind Kind => CmbKind.SelectedItem is ComboBoxItem { Tag: MovementKind k } ? k : MovementKind.In;
 
-    private Account? Picked(ComboBox box) => box.SelectedItem is ComboBoxItem { Tag: string id } ? _accounts.FirstOrDefault(a => a.Id == id) : null;
+    private Account? Picked(ComboBox box) => box.SelectedItem is AccountChoice { Id: var id } ? _accounts.FirstOrDefault(a => a.Id == id) : null;
 
     /// <summary>A transfer shows the destination, and the amount received when the two currencies differ.</summary>
     private void Apply()

@@ -84,6 +84,42 @@
                     </StackPanel>
                 </RadioButton>
                 <RadioButton
+                    x:Name="BtnNavCategories"
+                    Checked="Section_Checked"
+                    GroupName="SettingsNav"
+                    Style="{StaticResource NavButtonStyle}"
+                    ToolTip="{DynamicResource Str_Settings_NavCategories}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon
+                            Width="18"
+                            Height="18"
+                            VerticalAlignment="Center"
+                            Kind="ShapeOutline" />
+                        <TextBlock
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center"
+                            Text="{DynamicResource Str_Settings_NavCategories}" />
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton
+                    x:Name="BtnNavTypes"
+                    Checked="Section_Checked"
+                    GroupName="SettingsNav"
+                    Style="{StaticResource NavButtonStyle}"
+                    ToolTip="{DynamicResource Str_Settings_NavAccountTypes}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon
+                            Width="18"
+                            Height="18"
+                            VerticalAlignment="Center"
+                            Kind="BankOutline" />
+                        <TextBlock
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center"
+                            Text="{DynamicResource Str_Settings_NavAccountTypes}" />
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton
                     x:Name="BtnNavSecurity"
                     Checked="Section_Checked"
                     GroupName="SettingsNav"
@@ -127,6 +163,9 @@
                 HorizontalScrollBarVisibility="Disabled"
                 VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="0,4,8,16">
+
+                <views:PickListPanel x:Name="CategoriesSection" Visibility="Collapsed" />
+                <views:PickListPanel x:Name="TypesSection" List="AccountTypes" Visibility="Collapsed" />
 
                 <StackPanel x:Name="GeneralSection">
                     <!--  ============ Language ============  -->

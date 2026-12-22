@@ -17,21 +17,13 @@
             <TextBlock Margin="0,12,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Movement_Kind}" />
             <ComboBox x:Name="CmbKind" SelectionChanged="Choice_Changed" />
 
-            <Grid Margin="0,12,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="12" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <StackPanel>
-                    <TextBlock x:Name="LblAccount" Margin="0,0,0,4" Style="{StaticResource FieldLabel}" />
-                    <ComboBox x:Name="CmbAccount" SelectionChanged="Choice_Changed" />
-                </StackPanel>
-                <StackPanel x:Name="ToPanel" Grid.Column="2">
-                    <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Movement_To}" />
-                    <ComboBox x:Name="CmbTo" SelectionChanged="Choice_Changed" />
-                </StackPanel>
-            </Grid>
+            <!--  Full width, so each account fits with what it has  -->
+            <TextBlock x:Name="LblAccount" Margin="0,12,0,4" Style="{StaticResource FieldLabel}" />
+            <ComboBox x:Name="CmbAccount" SelectionChanged="Choice_Changed" />
+            <StackPanel x:Name="ToPanel" Margin="0,12,0,0">
+                <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Movement_To}" />
+                <ComboBox x:Name="CmbTo" SelectionChanged="Choice_Changed" />
+            </StackPanel>
 
             <Grid Margin="0,12,0,0">
                 <Grid.ColumnDefinitions>

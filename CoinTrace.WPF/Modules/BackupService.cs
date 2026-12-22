@@ -35,6 +35,8 @@ public sealed class BackupService : IDisposable
         ("movements.json", "Str_Data_Movement_One", "Str_Data_Movement_Many"),
         ("goals.json", "Str_Data_Goal_One", "Str_Data_Goal_Many"),
         ("debts.json", "Str_Data_Debt_One", "Str_Data_Debt_Many"),
+        ("categories.json", "Str_Data_Category_One", "Str_Data_Category_Many"),
+        ("accounttypes.json", "Str_Data_Type_One", "Str_Data_Type_Many"),
     ];
 
     public static readonly int[] KeepCountChoices = [5, 10, 20, 50, 100];
@@ -86,7 +88,10 @@ public sealed class BackupService : IDisposable
         public int KeepDays { get; set; }
     }
 
-    public static BackupService Instance { get; } = new();
+    // made on first use only: a plain initializer would also load the real files whenever anything else of this class is used (tests)
+    private static readonly Lazy<BackupService> _instance = new(() => new BackupService());
+
+    public static BackupService Instance => _instance.Value;
 
     public string DataFolder { get; }
     public string BackupFolder => Path.Combine(DataFolder, "Backup");

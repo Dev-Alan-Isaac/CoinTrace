@@ -304,7 +304,6 @@
     <system:String x:Key="Str_Expense_Recovered">expenses.json estaba dañado, así que se reemplazó con el respaldo bueno más reciente ({0}). El archivo dañado se conservó como {1} en la carpeta de datos.</system:String>
     <system:String x:Key="Str_Expense_RecoveredNew">expenses.json estaba dañado y ningún respaldo pudo reemplazarlo, así que se empezó una lista nueva y vacía. El archivo dañado se conservó como {0} en la carpeta de datos.</system:String>
     <system:String x:Key="Str_Expense_Cat_Rent">Renta</system:String>
-    <system:String x:Key="Str_Expense_Cat_Utilities">Servicios</system:String>
     <system:String x:Key="Str_Expense_Cat_Food">Comida</system:String>
     <system:String x:Key="Str_Expense_Cat_Transport">Transporte</system:String>
     <system:String x:Key="Str_Expense_Cat_Health">Salud</system:String>
@@ -764,4 +763,71 @@
     <system:String x:Key="Str_Report_ByStatus">Préstamos por estado</system:String>
     <system:String x:Key="Str_Report_Loans">Préstamos</system:String>
     <system:String x:Key="Str_Report_StillOwed">Por cobrar</system:String>
+
+    <!--  Loan details and receipt  -->
+    <system:String x:Key="Str_Details_Open">Detalles</system:String>
+    <system:String x:Key="Str_Details_Schedule">Calendario de pagos</system:String>
+    <system:String x:Key="Str_Details_History">Historial de pagos</system:String>
+    <system:String x:Key="Str_Details_Due">Vence</system:String>
+    <system:String x:Key="Str_Details_Receipt">Recibo PDF</system:String>
+    <system:String x:Key="Str_Details_Close">Cerrar</system:String>
+    <system:String x:Key="Str_Details_NoPayments">Todavía no hay pagos registrados.</system:String>
+    <system:String x:Key="Str_Details_Before">Además, {0} pagado antes de registrar pagos (sin fecha, por eso no tiene recibo).</system:String>
+    <system:String x:Key="Str_Details_State_Pending">Pendiente</system:String>
+    <system:String x:Key="Str_Details_State_Partial">Pagado en parte</system:String>
+    <system:String x:Key="Str_Details_State_Overdue">Vencido</system:String>
+    <system:String x:Key="Str_Details_State_Paid">Pagado</system:String>
+    <system:String x:Key="Str_Receipt_Title">Recibo de pago</system:String>
+    <system:String x:Key="Str_Receipt_From">Recibido de</system:String>
+    <system:String x:Key="Str_Receipt_Amount">Cantidad recibida</system:String>
+    <system:String x:Key="Str_Receipt_PaidSoFar">Pagado hasta ahora</system:String>
+    <system:String x:Key="Str_Receipt_Owes">Saldo pendiente</system:String>
+    <system:String x:Key="Str_Receipt_Signature">Firma</system:String>
+
+    <!--  Categories  -->
+    <system:String x:Key="Str_Settings_NavCategories">Categorías</system:String>
+    <system:String x:Key="Str_Cat_Intro">Los elementos de la lista de categorías de gastos. Al renombrar una, también cambia en tus gastos y presupuestos; una en uso no se puede borrar.</system:String>
+    <system:String x:Key="Str_Cat_Hint">Agrega o cambia categorías en Ajustes &gt; Categorías.</system:String>
+    <system:String x:Key="Str_Cat_New">Nueva categoría</system:String>
+    <system:String x:Key="Str_Cat_Editing">Editando "{0}"</system:String>
+    <system:String x:Key="Str_Cat_Add">Agregar</system:String>
+    <system:String x:Key="Str_Cat_Edit">Editar</system:String>
+    <system:String x:Key="Str_Cat_Delete">Eliminar</system:String>
+    <system:String x:Key="Str_Cat_Icon">Icono</system:String>
+    <system:String x:Key="Str_Cat_Used">usada {0}×</system:String>
+    <system:String x:Key="Str_Cat_NameRequired">Escribe un nombre.</system:String>
+    <system:String x:Key="Str_Cat_NameTooLong">El nombre es demasiado largo.</system:String>
+    <system:String x:Key="Str_Cat_Duplicate">Ya existe una categoría con ese nombre.</system:String>
+    <system:String x:Key="Str_Cat_InUse">Hay gastos o presupuestos con esta categoría.</system:String>
+    <system:String x:Key="Str_Cat_Unreadable">No se pueden leer las categorías, los gastos o los presupuestos, así que no se cambió nada.</system:String>
+    <system:String x:Key="Str_Cat_SaveFailed">No se pudieron guardar las categorías.</system:String>
+    <system:String x:Key="Str_Data_Category_One">{0} categoría</system:String>
+    <system:String x:Key="Str_Data_Category_Many">{0} categorías</system:String>
+    <system:String x:Key="Str_Expense_Cat_Wifi">Wifi</system:String>
+    <system:String x:Key="Str_Expense_Cat_CreditCard">Tarjeta de crédito</system:String>
+    <system:String x:Key="Str_Expense_Cat_Electricity">Electricidad</system:String>
+    <system:String x:Key="Str_Expense_Cat_Water">Agua</system:String>
+    <system:String x:Key="Str_Expense_Cat_Phone">Teléfono</system:String>
+    <system:String x:Key="Str_Expense_Cat_Insurance">Seguro</system:String>
+    <system:String x:Key="Str_Expense_Cat_Subscriptions">Suscripciones</system:String>
+
+    <!--  Account types  -->
+    <system:String x:Key="Str_Settings_NavAccountTypes">Tipos de cuenta</system:String>
+    <system:String x:Key="Str_Type_Intro">Los elementos de la lista de tipos de cuenta, cada uno con su icono. Un tipo usado por una cuenta no se puede borrar.</system:String>
+    <system:String x:Key="Str_Type_New">Nuevo tipo</system:String>
+    <system:String x:Key="Str_Type_Duplicate">Ya existe un tipo con ese nombre.</system:String>
+    <system:String x:Key="Str_Type_InUse">Hay una cuenta de este tipo.</system:String>
+    <system:String x:Key="Str_Type_Last">Debe quedar al menos un tipo.</system:String>
+    <system:String x:Key="Str_Type_Unreadable">No se pueden leer los tipos de cuenta o las cuentas, así que no se cambió nada.</system:String>
+    <system:String x:Key="Str_Type_SaveFailed">No se pudieron guardar los tipos de cuenta.</system:String>
+    <system:String x:Key="Str_Data_Type_One">{0} tipo de cuenta</system:String>
+    <system:String x:Key="Str_Data_Type_Many">{0} tipos de cuenta</system:String>
+
+    <!--  Buttons on each account row  -->
+    <system:String x:Key="Str_Account_RowMoney">Entrada / Salida</system:String>
+    <system:String x:Key="Str_Account_RowMoneyTip">Dinero que entra o sale de esta cuenta</system:String>
+    <system:String x:Key="Str_Account_RowTransfer">Transferir</system:String>
+    <system:String x:Key="Str_Account_RowTransferTip">Pasar dinero de esta cuenta a otra</system:String>
+    <system:String x:Key="Str_Cat_Color">Color</system:String>
+    <system:String x:Key="Str_Cat_Unused">Sin usar</system:String>
 </ResourceDictionary>

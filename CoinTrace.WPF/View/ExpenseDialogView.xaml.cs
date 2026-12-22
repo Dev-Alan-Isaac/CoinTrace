@@ -15,10 +15,6 @@ public partial class ExpenseDialogView : UserControl
 {
     public delegate string? SaveExpense(string category, decimal amount, DateOnly due, ExpenseRepeat repeat, ExpenseStatus status, string notes, string accountId);
 
-    /// <summary>The usual categories offered after the ones already used (keys of the texts).</summary>
-    private static readonly string[] DefaultCategories =
-        ["Str_Expense_Cat_Rent", "Str_Expense_Cat_Utilities", "Str_Expense_Cat_Food", "Str_Expense_Cat_Transport", "Str_Expense_Cat_Health", "Str_Expense_Cat_Education", "Str_Expense_Cat_Entertainment", "Str_Expense_Cat_Other"];
-
     private readonly SaveExpense _save;
     private readonly Action _close;
 
@@ -37,7 +33,7 @@ public partial class ExpenseDialogView : UserControl
         TxtTitle.Text = Loc.T(existing == null ? "Str_Expense_NewTitle" : "Str_Expense_EditTitle");
         IdRow.Visibility = existing == null ? Visibility.Collapsed : Visibility.Visible;
         TxtId.Text = existing?.Id ?? "";
-        TxtCategory.Text = existing?.Category ?? "";
+        CategoryPicker.Fill(CmbCategory, CategoryStore.Instance.Items(), existing?.Category);
         TxtAmount.Text = existing == null ? "" : existing.Amount.ToString("0.##", CultureInfo.CurrentCulture);
         TxtNotes.Text = existing?.Notes ?? "";
         DpDue.SelectedDate = (existing?.DueDate ?? DateOnly.FromDateTime(DateTime.Today)).ToDateTime(TimeOnly.MinValue);
@@ -46,17 +42,8 @@ public partial class ExpenseDialogView : UserControl
 
         AccountPicker.Fill(CmbAccount, existing?.AccountId);
 
-        var chips = ExpenseStore.Instance.Categories().Concat(DefaultCategories.Select(Loc.T))
-            .Distinct(StringComparer.CurrentCultureIgnoreCase).Take(10).ToList();
-        foreach (string name in chips)
-        {
-            var chip = new Button { Content = name, Height = 26, Padding = new Thickness(10, 0, 10, 0), Margin = new Thickness(0, 0, 6, 6), FontSize = 12, Focusable = false };
-            chip.Click += (_, _) => { TxtCategory.Text = name; TxtCategory.CaretIndex = name.Length; TxtAmount.Focus(); };
-            CategoryChips.Children.Add(chip);
-        }
-
         BtnCancel.Click += (_, _) => _close();
-        Loaded += (_, _) => Dispatcher.BeginInvoke(() => { Keyboard.Focus(TxtCategory); TxtCategory.SelectAll(); }, System.Windows.Threading.DispatcherPriority.Input);
+        Loaded += (_, _) => Dispatcher.BeginInvoke(() => { Keyboard.Focus(CmbCategory); }, System.Windows.Threading.DispatcherPriority.Input);
     }
 
     public static string RepeatText(ExpenseRepeat r) => Loc.T($"Str_Expense_Repeat_{r}");
@@ -78,7 +65,7 @@ public partial class ExpenseDialogView : UserControl
         else due = DateOnly.FromDateTime(picked);
         var repeat = CmbRepeat.SelectedItem is ComboBoxItem { Tag: ExpenseRepeat r } ? r : ExpenseRepeat.None;
         var status = CmbStatus.SelectedItem is ComboBoxItem { Tag: ExpenseStatus s } ? s : ExpenseStatus.Pending;
-        problem ??= _save(TxtCategory.Text, amount, due, repeat, status, TxtNotes.Text, AccountPicker.Selected(CmbAccount));
+        problem ??= _save(CategoryPicker.Selected(CmbCategory), amount, due, repeat, status, TxtNotes.Text, AccountPicker.Selected(CmbAccount));
         if (problem == null)
         {
             _close();
