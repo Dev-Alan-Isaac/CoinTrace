@@ -62,6 +62,8 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="12" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <StackPanel>
                     <TextBlock
@@ -76,6 +78,10 @@
                         Style="{StaticResource FieldLabel}"
                         Text="{DynamicResource Str_Expense_Status}" />
                     <ComboBox x:Name="CmbStatus" />
+                </StackPanel>
+                <StackPanel Grid.Column="4">
+                    <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Account_Label}" />
+                    <ComboBox x:Name="CmbAccount" />
                 </StackPanel>
             </Grid>
             <TextBlock

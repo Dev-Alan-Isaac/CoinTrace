@@ -39,6 +39,9 @@ public sealed class Loan
 
     public LoanPriority Priority { get; set; } = LoanPriority.Medium;
 
+    /// <summary>The <see cref="Account.Id"/> the money was lent from, or empty when none was chosen.</summary>
+    public string AccountId { get; set; } = "";
+
     /// <summary>What was lent.</summary>
     public decimal Amount { get; set; }
 
@@ -126,6 +129,9 @@ public sealed class Deposit
 
     /// <summary>The <see cref="Loan.Id"/> this payment is for.</summary>
     public string LoanId { get; set; } = "";
+
+    /// <summary>The <see cref="Account.Id"/> the money went into, or empty when none was chosen.</summary>
+    public string AccountId { get; set; } = "";
 
     /// <summary>The day it was paid.</summary>
     public DateOnly Date { get; set; }

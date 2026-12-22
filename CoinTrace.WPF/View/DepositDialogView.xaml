@@ -64,6 +64,9 @@
                 </StackPanel>
             </Grid>
 
+            <TextBlock Margin="0,12,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Account_Label}" />
+            <ComboBox x:Name="CmbAccount" SelectionChanged="Loan_Changed" />
+
             <TextBlock
                 Margin="0,12,0,4"
                 Style="{StaticResource FieldLabel}"

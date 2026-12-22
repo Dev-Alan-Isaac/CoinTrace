@@ -1,0 +1,101 @@
+<UserControl
+    x:Class="CoinTrace.WPF.View.AccountDialogView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Border
+        Width="520"
+        Padding="24,22"
+        Style="{StaticResource CardStyle}">
+        <StackPanel>
+            <TextBlock
+                x:Name="TxtTitle"
+                FontSize="17"
+                FontWeight="SemiBold"
+                Foreground="{DynamicResource TextPrimary}" />
+
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Account_Name}" />
+                    <TextBox x:Name="TxtName" MaxLength="50" TextChanged="Field_Changed" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Account_Type}" />
+                    <ComboBox x:Name="CmbType" />
+                </StackPanel>
+            </Grid>
+
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Account_Currency}" />
+                    <ComboBox x:Name="CmbCurrency" SelectionChanged="Field_Changed" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Account_Opening}" />
+                    <TextBox x:Name="TxtOpening" TextChanged="Field_Changed" />
+                </StackPanel>
+            </Grid>
+
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Account_BankField}" />
+                    <TextBox x:Name="TxtBank" MaxLength="50" TextChanged="Field_Changed" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Account_Last4}" />
+                    <TextBox x:Name="TxtLast4" MaxLength="4" TextChanged="Field_Changed" />
+                </StackPanel>
+            </Grid>
+            <TextBlock
+                Margin="0,8,0,0"
+                FontSize="12"
+                Foreground="{DynamicResource TextSecondary}"
+                Text="{DynamicResource Str_Account_OpeningHint}"
+                TextWrapping="Wrap" />
+
+            <TextBlock
+                x:Name="TxtError"
+                Margin="0,12,0,0"
+                FontWeight="SemiBold"
+                Foreground="{DynamicResource StatusErrorFg}"
+                TextWrapping="Wrap"
+                Visibility="Collapsed" />
+
+            <StackPanel
+                Margin="0,20,0,0"
+                HorizontalAlignment="Right"
+                Orientation="Horizontal">
+                <Button
+                    x:Name="BtnCancel"
+                    Height="36"
+                    MinWidth="90"
+                    Margin="0,0,8,0"
+                    Content="{DynamicResource Str_Common_Cancel}"
+                    IsCancel="True" />
+                <Button
+                    x:Name="BtnSave"
+                    Height="36"
+                    MinWidth="90"
+                    Click="BtnSave_Click"
+                    Content="{DynamicResource Str_Common_Save}"
+                    IsDefault="True"
+                    Style="{StaticResource AccentPrimaryButtonStyle}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

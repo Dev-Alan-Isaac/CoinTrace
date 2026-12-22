@@ -31,6 +31,7 @@ public sealed class LoanStore
     private readonly Func<string, Borrower?> _findBorrower;
     private readonly Func<string, (decimal Sum, DateOnly? Last)> _depositsOf;
     private readonly BackupService _backups;
+    private readonly Func<string, bool> _canLink;
     private readonly object _gate = new();
     private List<Loan> _items = [];
 
@@ -42,15 +43,16 @@ public sealed class LoanStore
     /// <summary>A loan was added, changed or removed, or the list was loaded again. May come from another thread.</summary>
     public event EventHandler? Changed;
 
-    public LoanStore() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CoinTrace"), id => BorrowerStore.Instance.Get(id), id => DepositStore.Instance.SumFor(id), BackupService.Instance)
+    public LoanStore() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CoinTrace"), id => BorrowerStore.Instance.Get(id), id => DepositStore.Instance.SumFor(id), BackupService.Instance, id => AccountStore.Instance.CanLink(id, Preferences.Currency))
     {
         BackupService.Instance.Restored += (_, _) => Reload();
         DepositStore.Instance.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);   // the paid amounts come from the deposits
         BorrowerStore.Instance.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);   // names and statuses shown with the loans
     }
 
-    public LoanStore(string dataFolder, Func<string, Borrower?> findBorrower, Func<string, (decimal Sum, DateOnly? Last)>? depositsOf = null, BackupService? backups = null)
+    public LoanStore(string dataFolder, Func<string, Borrower?> findBorrower, Func<string, (decimal Sum, DateOnly? Last)>? depositsOf = null, BackupService? backups = null, Func<string, bool>? canLink = null)
     {
+        _canLink = canLink ?? (_ => true);
         _backups = backups ?? new BackupService(dataFolder);
         _depositsOf = depositsOf ?? (_ => (0m, null));
         _path = Path.Combine(dataFolder, FileName);
@@ -87,18 +89,19 @@ public sealed class LoanStore
 
     // ============================================================ create
 
-    public string? Add(string name, string borrowerId, LoanPriority priority, decimal amount, decimal interest, decimal paid, DateOnly start, DateOnly end, int installments, out Loan? created)
+    public string? Add(string name, string borrowerId, LoanPriority priority, decimal amount, decimal interest, decimal paid, DateOnly start, DateOnly end, int installments, out Loan? created, string accountId = "")
     {
         created = null;
         end = EffectiveEnd(start, end, installments);
         lock (_gate)
         {
-            string? problem = CanChange() ?? CheckName(name) ?? CheckInstallments(installments) ?? Validate(amount, interest, paid, 0, start, end) ?? CheckBorrower(borrowerId, mustBeLendable: true);
+            string? problem = CanChange() ?? CheckName(name) ?? CheckInstallments(installments) ?? Validate(amount, interest, paid, 0, start, end) ?? CheckBorrower(borrowerId, mustBeLendable: true) ?? CheckAccount(accountId, "");
             if (problem != null) return problem;
 
             var now = DateTime.Now;
             var loan = new Loan { Id = NextId(), BorrowerId = borrowerId, Created = now, Updated = now };
             Fill(loan, name, borrowerId, priority, amount, interest, paid, start, end, installments);
+            loan.AccountId = accountId;
             _items.Add(loan);
             problem = Save();
             if (problem != null) { _items.Remove(loan); return problem; }
@@ -110,7 +113,7 @@ public sealed class LoanStore
 
     // ============================================================ update
 
-    public string? Update(string id, string name, string borrowerId, LoanPriority priority, decimal amount, decimal interest, decimal paid, DateOnly start, DateOnly end, int installments)
+    public string? Update(string id, string name, string borrowerId, LoanPriority priority, decimal amount, decimal interest, decimal paid, DateOnly start, DateOnly end, int installments, string? accountId = null)
     {
         end = EffectiveEnd(start, end, installments);
         lock (_gate)
@@ -120,11 +123,12 @@ public sealed class LoanStore
             string? problem = CanChange() ?? CheckName(name) ?? CheckInstallments(installments) ?? Validate(amount, interest, paid, _depositsOf(id).Sum, start, end);
             if (problem != null) return problem;
             // a loan that stays with its borrower may be edited even if the borrower was blocked since; moving it to someone else needs a lendable one
-            problem = CheckBorrower(borrowerId, mustBeLendable: borrowerId != item.BorrowerId);
+            problem = CheckBorrower(borrowerId, mustBeLendable: borrowerId != item.BorrowerId) ?? CheckAccount(accountId, item.AccountId);
             if (problem != null) return problem;
 
             var before = Copy(item);
             Fill(item, name, borrowerId, priority, amount, interest, paid, start, end, installments);
+            item.AccountId = accountId ?? item.AccountId;
             item.Updated = DateTime.Now;
             problem = Save();
             if (problem != null)
@@ -162,6 +166,9 @@ public sealed class LoanStore
     // ============================================================ rules
 
     private string? CanChange() => LoadError != null ? "Str_Loan_Unreadable" : null;
+
+    private string? CheckAccount(string? accountId, string current)
+        => string.IsNullOrEmpty(accountId) || accountId == current || _canLink(accountId) ? null : "Str_Account_NotLinkable";
 
     private string? CheckBorrower(string borrowerId, bool mustBeLendable)
     {
@@ -229,7 +236,7 @@ public sealed class LoanStore
 
     private static Loan Copy(Loan l) => new()
     {
-        Id = l.Id, Name = l.Name, BorrowerId = l.BorrowerId, Priority = l.Priority, Amount = l.Amount, InterestPercent = l.InterestPercent,
+        Id = l.Id, AccountId = l.AccountId, Name = l.Name, BorrowerId = l.BorrowerId, Priority = l.Priority, Amount = l.Amount, InterestPercent = l.InterestPercent,
         Paid = l.Paid, Installments = l.Installments, Start = l.Start, End = l.End, PaidOn = l.PaidOn, Created = l.Created, Updated = l.Updated,
     };
 

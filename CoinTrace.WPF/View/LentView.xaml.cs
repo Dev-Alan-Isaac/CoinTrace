@@ -175,9 +175,9 @@ public partial class LentView : UserControl
     private static MainWindow Window => (MainWindow)Application.Current.MainWindow;
 
     private void BtnNew_Click(object sender, RoutedEventArgs e)
-        => Window.ShowModalCard(close => new LoanDialogView(null, (name, borrower, priority, amount, interest, paid, start, end, installments) =>
+        => Window.ShowModalCard(close => new LoanDialogView(null, (name, borrower, priority, amount, interest, paid, start, end, installments, account) =>
         {
-            string? problem = Store.Add(name, borrower, priority, amount, interest, paid, start, end, installments, out var created);
+            string? problem = Store.Add(name, borrower, priority, amount, interest, paid, start, end, installments, out var created, account);
             if (problem == null && created != null) Select(created.Id);
             return problem;
         }, close));
@@ -189,8 +189,8 @@ public partial class LentView : UserControl
         if (Store.LoadError != null || Grid.SelectedItem is not Row row) return;
         var loan = Store.Get(row.Id);
         if (loan == null) return;
-        Window.ShowModalCard(close => new LoanDialogView(loan, (name, borrower, priority, amount, interest, paid, start, end, installments)
-            => Store.Update(loan.Id, name, borrower, priority, amount, interest, paid, start, end, installments), close));
+        Window.ShowModalCard(close => new LoanDialogView(loan, (name, borrower, priority, amount, interest, paid, start, end, installments, account)
+            => Store.Update(loan.Id, name, borrower, priority, amount, interest, paid, start, end, installments, account), close));
     }
 
     // ---- quick deposit: record a payment on a loan without going to the Deposits page
@@ -211,7 +211,7 @@ public partial class LentView : UserControl
         }
         Grid.SelectedItem = row;
         Window.ShowModalCard(close => new DepositDialogView(null,
-            (loan, date, amount, note) => DepositStore.Instance.Add(loan, date, amount, note, out _), close, row.Id));
+            (loan, date, amount, note, account) => DepositStore.Instance.Add(loan, date, amount, note, out _, account), close, row.Id));
     }
 
     private void BtnDelete_Click(object sender, RoutedEventArgs e) => DeleteSelected();

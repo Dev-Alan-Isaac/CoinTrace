@@ -81,6 +81,18 @@ public partial class SettingsView : UserControl
             CmbLentRemRepeat.Items.Add(new ComboBoxItem { Tag = r, Content = r == 0 ? Loc.T("Str_Settings_LentRemOnce") : r == 1 ? Loc.T("Str_Settings_LentRemDaily") : Loc.F("Str_Settings_LentRemEvery", r) });
         CmbLentRemRepeat.SelectedIndex = Math.Max(0, Array.IndexOf(LoanReminders.RepeatChoices, LoanReminders.RepeatEvery));
 
+        ChkGoalRem.IsChecked = GoalReminders.Enabled;
+        GoalRemOptions.IsEnabled = GoalReminders.Enabled;
+        GoalRemOptions.Opacity = GoalReminders.Enabled ? 1 : 0.5;
+        CmbGoalRemBefore.Items.Clear();
+        foreach (int d in GoalReminders.DaysBeforeChoices)
+            CmbGoalRemBefore.Items.Add(new ComboBoxItem { Tag = d, Content = d == 0 ? Loc.T("Str_Settings_LentRemSameDay") : Loc.F("Str_Settings_LentRemDays", d) });
+        CmbGoalRemBefore.SelectedIndex = Math.Max(0, Array.IndexOf(GoalReminders.DaysBeforeChoices, GoalReminders.DaysBefore));
+        CmbGoalRemRepeat.Items.Clear();
+        foreach (int r in GoalReminders.RepeatChoices)
+            CmbGoalRemRepeat.Items.Add(new ComboBoxItem { Tag = r, Content = r == 0 ? Loc.T("Str_Settings_LentRemOnce") : r == 1 ? Loc.T("Str_Settings_LentRemDaily") : Loc.F("Str_Settings_LentRemEvery", r) });
+        CmbGoalRemRepeat.SelectedIndex = Math.Max(0, Array.IndexOf(GoalReminders.RepeatChoices, GoalReminders.RepeatEvery));
+
         ChkReminders.IsChecked = Reminders.Enabled;
         ChkMinimizeTray.IsChecked = TrayManager.MinimizeToTray;
         ChkCloseTray.IsChecked = TrayManager.CloseToTray;
@@ -250,6 +262,31 @@ public partial class SettingsView : UserControl
         int count = await Task.Run(() => LoanReminders.Check(force: true));
         TxtLentRemResult.Text = count == 0 ? Loc.T("Str_Settings_LentRemNone") : Loc.F("Str_Settings_LentRemSent", count);
         TxtLentRemResult.Visibility = Visibility.Visible;
+    }
+
+    private void ChkGoalRem_Click(object sender, RoutedEventArgs e)
+    {
+        GoalReminders.Enabled = ChkGoalRem.IsChecked == true;
+        GoalRemOptions.IsEnabled = GoalReminders.Enabled;
+        GoalRemOptions.Opacity = GoalReminders.Enabled ? 1 : 0.5;
+    }
+
+    private void CmbGoalRemBefore_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loading && CmbGoalRemBefore.SelectedItem is ComboBoxItem { Tag: int d }) GoalReminders.DaysBefore = d;
+    }
+
+    private void CmbGoalRemRepeat_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loading && CmbGoalRemRepeat.SelectedItem is ComboBoxItem { Tag: int r }) GoalReminders.RepeatEvery = r;
+    }
+
+    /// <summary>Shows now whatever would be reminded today, even what was already reminded, and says how many there were.</summary>
+    private async void BtnGoalRemNow_Click(object sender, RoutedEventArgs e)
+    {
+        int count = await Task.Run(() => GoalReminders.Check(force: true));
+        TxtGoalRemResult.Text = count == 0 ? Loc.T("Str_Settings_GoalRemNone") : Loc.F("Str_Settings_GoalRemSent", count);
+        TxtGoalRemResult.Visibility = Visibility.Visible;
     }
 
     // =================================================================

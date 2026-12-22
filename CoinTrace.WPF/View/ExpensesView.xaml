@@ -158,23 +158,6 @@
                             <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Expense_Delete}" />
                         </StackPanel>
                     </Button>
-                    <Button
-                        x:Name="BtnPay"
-                        Height="36"
-                        Margin="16,0,0,0"
-                        Click="BtnPay_Click"
-                        Style="{StaticResource AccentPrimaryButtonStyle}"
-                        ToolTip="{DynamicResource Str_Expense_PayTip}">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon
-                                Width="17"
-                                Height="17"
-                                Margin="0,0,8,0"
-                                VerticalAlignment="Center"
-                                Kind="CheckCircleOutline" />
-                            <TextBlock x:Name="TxtPayButton" VerticalAlignment="Center" Text="{DynamicResource Str_Expense_MarkPaid}" />
-                        </StackPanel>
-                    </Button>
                 </StackPanel>
             </Grid>
         </Border>

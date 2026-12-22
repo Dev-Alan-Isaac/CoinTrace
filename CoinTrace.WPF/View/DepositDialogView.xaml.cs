@@ -13,7 +13,7 @@ namespace CoinTrace.WPF.View;
 /// </summary>
 public partial class DepositDialogView : UserControl
 {
-    public delegate string? SaveDeposit(string loanId, DateOnly date, decimal amount, string note);
+    public delegate string? SaveDeposit(string loanId, DateOnly date, decimal amount, string note, string accountId);
 
     private readonly SaveDeposit _save;
     private readonly Action _close;
@@ -58,6 +58,7 @@ public partial class DepositDialogView : UserControl
         }
         CmbLoan.IsEnabled = existing == null;
         ShowLoanInfo();
+        AccountPicker.Fill(CmbAccount, existing?.AccountId);
 
         BtnCancel.Click += (_, _) => _close();
         Loaded += (_, _) => Dispatcher.BeginInvoke(() => 
@@ -106,7 +107,7 @@ public partial class DepositDialogView : UserControl
         if (!decimal.TryParse(TxtAmount.Text.Trim(), NumberStyles.Number, CultureInfo.CurrentCulture, out amount)) problem = "Str_Deposit_AmountInvalid";
         else if (DpDate.SelectedDate is not { } picked) problem = "Str_Deposit_DateInvalid";
         else date = DateOnly.FromDateTime(picked);
-        problem ??= _save(SelectedLoanId, date, amount, TxtNote.Text);
+        problem ??= _save(SelectedLoanId, date, amount, TxtNote.Text, AccountPicker.Selected(CmbAccount));
         if (problem == null)
         {
             _close();

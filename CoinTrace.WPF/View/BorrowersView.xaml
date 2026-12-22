@@ -244,6 +244,13 @@
                         <DataGridTextColumn.ElementStyle>
                             <Style BasedOn="{StaticResource EllipsisCellTextStyle}" TargetType="TextBlock">
                                 <Setter Property="HorizontalAlignment" Value="Right" />
+                                <Setter Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Balance}" Value="0">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
@@ -400,7 +407,7 @@
                             Margin="0,2,0,0"
                             FontSize="20"
                             FontWeight="SemiBold"
-                            Foreground="{DynamicResource TextPrimary}"
+                            Foreground="{DynamicResource StatusWarningFg}"
                             TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                     <StackPanel Margin="14,0,0,0">

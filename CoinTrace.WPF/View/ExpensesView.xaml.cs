@@ -12,7 +12,7 @@ namespace CoinTrace.WPF.View;
 
 /// <summary>
 /// The Expenses page: what you have to pay, with create (New), read (grid and summary), update (Edit, or double-click), delete (Del) and mark as paid
-/// (the button on each row, the button in the toolbar, or Ctrl+P). The month filter picks the month the summary adds up, so it can be compared with
+/// (the button on each row, or Ctrl+P). The month filter picks the month the summary adds up, so it can be compared with
 /// the budget of that month (the Budgets page will read the same categories).
 /// </summary>
 public partial class ExpensesView : UserControl
@@ -176,8 +176,6 @@ public partial class ExpensesView : UserControl
         BtnEdit.IsEnabled = canChange && selected != null;
         BtnDelete.IsEnabled = canChange && selected != null;
         BtnNew.IsEnabled = canChange;
-        BtnPay.IsEnabled = canChange && selected != null;
-        TxtPayButton.Text = Loc.T(selected?.IsPaid == true ? "Str_Expense_Undo" : "Str_Expense_MarkPaid");
     }
 
     /// <summary>Adds up the month chosen in the filter (every month when "All months"): how many, the total, what is paid, pending and overdue, and the biggest category.</summary>
@@ -208,9 +206,9 @@ public partial class ExpensesView : UserControl
     private static MainWindow Window => (MainWindow)Application.Current.MainWindow;
 
     private void BtnNew_Click(object sender, RoutedEventArgs e)
-        => Window.ShowModalCard(close => new ExpenseDialogView(null, (category, amount, due, repeat, status, notes) =>
+        => Window.ShowModalCard(close => new ExpenseDialogView(null, (category, amount, due, repeat, status, notes, account) =>
         {
-            string? problem = Store.Add(category, amount, due, repeat, status, notes, out var created);
+            string? problem = Store.Add(category, amount, due, repeat, status, notes, out var created, account);
             if (problem == null && created != null) Select(created.Id);
             return problem;
         }, close));
@@ -222,8 +220,8 @@ public partial class ExpensesView : UserControl
         if (Store.LoadError != null || Grid.SelectedItem is not Row row) return;
         var expense = Store.Get(row.Id);
         if (expense == null) return;
-        Window.ShowModalCard(close => new ExpenseDialogView(expense, (category, amount, due, repeat, status, notes)
-            => Store.Update(expense.Id, category, amount, due, repeat, status, notes), close));
+        Window.ShowModalCard(close => new ExpenseDialogView(expense, (category, amount, due, repeat, status, notes, account)
+            => Store.Update(expense.Id, category, amount, due, repeat, status, notes, account), close));
     }
 
     private void BtnDelete_Click(object sender, RoutedEventArgs e) => DeleteSelected();
@@ -247,8 +245,6 @@ public partial class ExpensesView : UserControl
     // =================================================================
     //  Mark as paid (one click)
     // =================================================================
-
-    private void BtnPay_Click(object sender, RoutedEventArgs e) => TogglePaid(Grid.SelectedItem as Row);
 
     private void BtnRowPay_Click(object sender, RoutedEventArgs e) => TogglePaid(((FrameworkElement)sender).DataContext as Row);
 

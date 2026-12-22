@@ -1,8 +1,78 @@
 <UserControl
     x:Class="CoinTrace.WPF.View.ReportsView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
 
-    <!--  Monthly reports page: empty on purpose, the contents come step by step.  -->
-    <Grid />
+    <!--  Monthly reports: Personal and Lent, on screen and on paper (or PDF through the Windows PDF printer).  -->
+    <Grid Margin="16,8,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border
+            Margin="0,4,0,10"
+            Padding="6,6,6,0"
+            Style="{StaticResource CardStyle}">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton
+                    x:Name="TabPersonal"
+                    Checked="Tab_Checked"
+                    Content="{DynamicResource Str_Report_Personal}"
+                    GroupName="ReportKind"
+                    IsChecked="True"
+                    Style="{StaticResource UnderlineTabStyle}" />
+                <RadioButton
+                    x:Name="TabLent"
+                    Checked="Tab_Checked"
+                    Content="{DynamicResource Str_Report_Lent}"
+                    GroupName="ReportKind"
+                    Style="{StaticResource UnderlineTabStyle}" />
+            </StackPanel>
+        </Border>
+
+        <Border
+            Grid.Row="1"
+            Margin="0,0,0,12"
+            Padding="12,10"
+            Style="{StaticResource CardStyle}">
+            <Grid>
+                <Button
+                    x:Name="BtnPrint"
+                    Height="36"
+                    HorizontalAlignment="Left"
+                    Click="BtnPrint_Click"
+                    Style="{StaticResource AccentPrimaryButtonStyle}"
+                    ToolTip="{DynamicResource Str_Report_PrintTip}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon
+                            Width="17"
+                            Height="17"
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Center"
+                            Kind="PrinterOutline" />
+                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Report_Print}" />
+                    </StackPanel>
+                </Button>
+                <ComboBox
+                    x:Name="CmbMonth"
+                    Width="200"
+                    Height="36"
+                    HorizontalAlignment="Right"
+                    SelectionChanged="CmbMonth_SelectionChanged" />
+            </Grid>
+        </Border>
+
+        <Border
+            Grid.Row="2"
+            Padding="6"
+            Style="{StaticResource CardStyle}">
+            <FlowDocumentScrollViewer
+                x:Name="Viewer"
+                IsToolBarVisible="False"
+                VerticalScrollBarVisibility="Auto" />
+        </Border>
+    </Grid>
 </UserControl>

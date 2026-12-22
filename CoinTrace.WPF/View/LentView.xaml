@@ -201,16 +201,23 @@
                 SelectionMode="Single"
                 SelectionUnit="FullRow">
                 <DataGrid.Columns>
-                    <DataGridTextColumn
-                        Width="90"
-                        Binding="{Binding Id}"
-                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
-                        Header="{DynamicResource Str_Loan_Id}" />
-                    <DataGridTextColumn
+                    <DataGridTemplateColumn
                         Width="2*"
-                        Binding="{Binding Name}"
-                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
-                        Header="{DynamicResource Str_Loan_Name}" />
+                        Header="{DynamicResource Str_Loan_Name}"
+                        SortMemberPath="Name">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,3" VerticalAlignment="Center">
+                                    <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        FontSize="11"
+                                        Foreground="{DynamicResource TextSecondary}"
+                                        Text="{Binding Id}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn
                         Width="1.5*"
                         Binding="{Binding BorrowerName}"
@@ -295,6 +302,13 @@
                         <DataGridTextColumn.ElementStyle>
                             <Style BasedOn="{StaticResource EllipsisCellTextStyle}" TargetType="TextBlock">
                                 <Setter Property="HorizontalAlignment" Value="Right" />
+                                <Setter Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Paid}" Value="0">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
@@ -306,6 +320,13 @@
                         <DataGridTextColumn.ElementStyle>
                             <Style BasedOn="{StaticResource EllipsisCellTextStyle}" TargetType="TextBlock">
                                 <Setter Property="HorizontalAlignment" Value="Right" />
+                                <Setter Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Outstanding}" Value="0">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
@@ -352,6 +373,10 @@
                                         Text="{Binding StateText}" />
                                 </Border>
                                 <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding State}" Value="{x:Static models:LoanState.Active}">
+                                        <Setter TargetName="Pill" Property="Background" Value="{DynamicResource StatusWarningBg}" />
+                                        <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
+                                    </DataTrigger>
                                     <DataTrigger Binding="{Binding State}" Value="{x:Static models:LoanState.Paid}">
                                         <Setter TargetName="Pill" Property="Background" Value="{DynamicResource StatusSuccessBg}" />
                                         <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
@@ -489,7 +514,7 @@
                             Margin="0,2,0,0"
                             FontSize="20"
                             FontWeight="SemiBold"
-                            Foreground="{DynamicResource TextPrimary}"
+                            Foreground="{DynamicResource StatusSuccessFg}"
                             TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                     <StackPanel Margin="14,0,0,0">
@@ -504,7 +529,7 @@
                             Margin="0,2,0,0"
                             FontSize="20"
                             FontWeight="SemiBold"
-                            Foreground="{DynamicResource TextPrimary}"
+                            Foreground="{DynamicResource StatusWarningFg}"
                             TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                     <StackPanel Margin="14,0,0,0">

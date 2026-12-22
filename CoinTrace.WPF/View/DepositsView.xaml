@@ -185,16 +185,23 @@
                         ElementStyle="{StaticResource EllipsisCellTextStyle}"
                         Header="{DynamicResource Str_Deposit_Date}"
                         SortMemberPath="Date" />
-                    <DataGridTextColumn
-                        Width="90"
-                        Binding="{Binding LoanId}"
-                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
-                        Header="{DynamicResource Str_Deposit_Loan}" />
-                    <DataGridTextColumn
+                    <DataGridTemplateColumn
                         Width="2*"
-                        Binding="{Binding LoanName}"
-                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
-                        Header="{DynamicResource Str_Loan_Name}" />
+                        Header="{DynamicResource Str_Loan_Name}"
+                        SortMemberPath="LoanName">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,3" VerticalAlignment="Center">
+                                    <TextBlock FontWeight="SemiBold" Text="{Binding LoanName}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        FontSize="11"
+                                        Foreground="{DynamicResource TextSecondary}"
+                                        Text="{Binding LoanId}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn
                         Width="1.5*"
                         Binding="{Binding BorrowerName}"
@@ -208,6 +215,8 @@
                         <DataGridTextColumn.ElementStyle>
                             <Style BasedOn="{StaticResource EllipsisCellTextStyle}" TargetType="TextBlock">
                                 <Setter Property="HorizontalAlignment" Value="Right" />
+                                <Setter Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>

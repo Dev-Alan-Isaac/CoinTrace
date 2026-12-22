@@ -13,7 +13,7 @@ namespace CoinTrace.WPF.View;
 /// </summary>
 public partial class ExpenseDialogView : UserControl
 {
-    public delegate string? SaveExpense(string category, decimal amount, DateOnly due, ExpenseRepeat repeat, ExpenseStatus status, string notes);
+    public delegate string? SaveExpense(string category, decimal amount, DateOnly due, ExpenseRepeat repeat, ExpenseStatus status, string notes, string accountId);
 
     /// <summary>The usual categories offered after the ones already used (keys of the texts).</summary>
     private static readonly string[] DefaultCategories =
@@ -43,6 +43,8 @@ public partial class ExpenseDialogView : UserControl
         DpDue.SelectedDate = (existing?.DueDate ?? DateOnly.FromDateTime(DateTime.Today)).ToDateTime(TimeOnly.MinValue);
         CmbRepeat.SelectedIndex = (int)(existing?.Repeat ?? ExpenseRepeat.None);
         CmbStatus.SelectedIndex = (int)(existing?.Status ?? ExpenseStatus.Pending);
+
+        AccountPicker.Fill(CmbAccount, existing?.AccountId);
 
         var chips = ExpenseStore.Instance.Categories().Concat(DefaultCategories.Select(Loc.T))
             .Distinct(StringComparer.CurrentCultureIgnoreCase).Take(10).ToList();
@@ -76,7 +78,7 @@ public partial class ExpenseDialogView : UserControl
         else due = DateOnly.FromDateTime(picked);
         var repeat = CmbRepeat.SelectedItem is ComboBoxItem { Tag: ExpenseRepeat r } ? r : ExpenseRepeat.None;
         var status = CmbStatus.SelectedItem is ComboBoxItem { Tag: ExpenseStatus s } ? s : ExpenseStatus.Pending;
-        problem ??= _save(TxtCategory.Text, amount, due, repeat, status, TxtNotes.Text);
+        problem ??= _save(TxtCategory.Text, amount, due, repeat, status, TxtNotes.Text, AccountPicker.Selected(CmbAccount));
         if (problem == null)
         {
             _close();

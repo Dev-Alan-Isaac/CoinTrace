@@ -22,6 +22,7 @@ public sealed class DepositStore
     private readonly string _path;
     private readonly Func<string, Loan?> _findLoan;
     private readonly BackupService _backups;
+    private readonly Func<string, bool> _canLink;
     private readonly object _gate = new();
     private List<Deposit> _items = [];
 
@@ -33,13 +34,14 @@ public sealed class DepositStore
     /// <summary>A deposit was added, changed or removed, or the list was loaded again. May come from another thread.</summary>
     public event EventHandler? Changed;
 
-    public DepositStore() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CoinTrace"), id => LoanStore.Instance.Get(id), BackupService.Instance)
+    public DepositStore() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CoinTrace"), id => LoanStore.Instance.Get(id), BackupService.Instance, id => AccountStore.Instance.CanLink(id, Preferences.Currency))
     {
         BackupService.Instance.Restored += (_, _) => Reload();
     }
 
-    public DepositStore(string dataFolder, Func<string, Loan?> findLoan, BackupService? backups = null)
+    public DepositStore(string dataFolder, Func<string, Loan?> findLoan, BackupService? backups = null, Func<string, bool>? canLink = null)
     {
+        _canLink = canLink ?? (_ => true);
         _backups = backups ?? new BackupService(dataFolder);
         _path = Path.Combine(dataFolder, FileName);
         _findLoan = findLoan;
@@ -76,16 +78,16 @@ public sealed class DepositStore
 
     // ============================================================ create
 
-    public string? Add(string loanId, DateOnly date, decimal amount, string note, out Deposit? created)
+    public string? Add(string loanId, DateOnly date, decimal amount, string note, out Deposit? created, string accountId = "")
     {
         created = null;
         lock (_gate)
         {
-            string? problem = CanChange() ?? Validate(loanId, date, amount, note, ignore: null);
+            string? problem = CanChange() ?? Validate(loanId, date, amount, note, ignore: null) ?? CheckAccount(accountId, "");
             if (problem != null) return problem;
 
             var now = DateTime.Now;
-            var deposit = new Deposit { Id = NextId(), LoanId = loanId, Created = now, Updated = now };
+            var deposit = new Deposit { Id = NextId(), LoanId = loanId, AccountId = accountId, Created = now, Updated = now };
             Fill(deposit, date, amount, note);
             _items.Add(deposit);
             problem = Save();
@@ -98,17 +100,18 @@ public sealed class DepositStore
 
     // ============================================================ update (the loan stays the same)
 
-    public string? Update(string id, DateOnly date, decimal amount, string note)
+    public string? Update(string id, DateOnly date, decimal amount, string note, string? accountId = null)
     {
         lock (_gate)
         {
             var item = _items.FirstOrDefault(d => d.Id == id);
             if (item == null) return CanChange() ?? "Str_Deposit_NotFound";
-            string? problem = CanChange() ?? Validate(item.LoanId, date, amount, note, ignore: item);
+            string? problem = CanChange() ?? Validate(item.LoanId, date, amount, note, ignore: item) ?? CheckAccount(accountId, item.AccountId);
             if (problem != null) return problem;
 
             var before = Copy(item);
             Fill(item, date, amount, note);
+            item.AccountId = accountId ?? item.AccountId;
             item.Updated = DateTime.Now;
             problem = Save();
             if (problem != null) { _items[_items.IndexOf(item)] = before; return problem; }
@@ -138,6 +141,9 @@ public sealed class DepositStore
     }
 
     // ============================================================ rules
+
+    private string? CheckAccount(string? accountId, string current)
+        => string.IsNullOrEmpty(accountId) || accountId == current || _canLink(accountId) ? null : "Str_Account_NotLinkable";
 
     private string? CanChange() => LoadError != null ? "Str_Deposit_Unreadable" : null;
 
@@ -172,7 +178,7 @@ public sealed class DepositStore
 
     private static Deposit Copy(Deposit d) => new()
     {
-        Id = d.Id, LoanId = d.LoanId, Date = d.Date, Amount = d.Amount, Note = d.Note, Created = d.Created, Updated = d.Updated,
+        Id = d.Id, LoanId = d.LoanId, AccountId = d.AccountId, Date = d.Date, Amount = d.Amount, Note = d.Note, Created = d.Created, Updated = d.Updated,
     };
 
     // ============================================================ disk

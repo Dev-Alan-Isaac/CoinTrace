@@ -143,9 +143,9 @@ public partial class DepositsView : UserControl
     private static MainWindow Window => (MainWindow)Application.Current.MainWindow;
 
     private void BtnNew_Click(object sender, RoutedEventArgs e)
-        => Window.ShowModalCard(close => new DepositDialogView(null, (loan, date, amount, note) =>
+        => Window.ShowModalCard(close => new DepositDialogView(null, (loan, date, amount, note, account) =>
         {
-            string? problem = Store.Add(loan, date, amount, note, out var created);
+            string? problem = Store.Add(loan, date, amount, note, out var created, account);
             if (problem == null && created != null) Select(created.Id);
             return problem;
         }, close));
@@ -157,8 +157,8 @@ public partial class DepositsView : UserControl
         if (Store.LoadError != null || Grid.SelectedItem is not Row row) return;
         var deposit = Store.Get(row.Id);
         if (deposit == null) return;
-        Window.ShowModalCard(close => new DepositDialogView(deposit, (_, date, amount, note)
-            => Store.Update(deposit.Id, date, amount, note), close));
+        Window.ShowModalCard(close => new DepositDialogView(deposit, (_, date, amount, note, account)
+            => Store.Update(deposit.Id, date, amount, note, account), close));
     }
 
     private void BtnDelete_Click(object sender, RoutedEventArgs e) => DeleteSelected();

@@ -58,6 +58,7 @@ public static class Preferences
     public static string? RemoveCurrency(string code)
     {
         if (code == Currency) return "Str_Currency_InUse";
+        if (AccountStore.Instance.All.Any(a => a.Currency == code)) return "Str_Currency_UsedByAccount";
         if (_custom.RemoveAll(c => c.Code == code) == 0) return "Str_Currency_NotFound";
         Save();
         return null;
@@ -92,7 +93,10 @@ public static class Preferences
         }
     }
 
-    public static string CurrencySymbol => Currencies.First(c => c.Code == Currency).Symbol;
+    public static string CurrencySymbol => SymbolOf(Currency);
+
+    /// <summary>The symbol of a currency, or its code when the list no longer has it.</summary>
+    public static string SymbolOf(string code) => Currencies.FirstOrDefault(c => c.Code == code).Symbol ?? code;
 
     private static string Load()
     {

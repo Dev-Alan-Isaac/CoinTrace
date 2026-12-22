@@ -14,11 +14,13 @@ public partial class App : Application
         SessionEnding += (_, _) => TrayManager.Exiting = true;   // Windows is shutting down: do not hide to the tray
         TrayManager.Start();
         LoanReminders.Start();   // reminds about lent payments that are due or overdue
+        GoalReminders.Start();   // and about goals that are near their date or behind
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
         LoanReminders.Stop();
+        GoalReminders.Stop();
         BackupService.Instance.Dispose();
         TrayManager.Dispose();
         base.OnExit(e);

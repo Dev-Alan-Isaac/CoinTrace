@@ -27,6 +27,7 @@ public sealed class ExpenseStore
 
     private readonly string _path;
     private readonly BackupService _backups;
+    private readonly Func<string, bool> _canLink;
     private readonly object _gate = new();
     private List<Expense> _items = [];
 
@@ -38,13 +39,14 @@ public sealed class ExpenseStore
     /// <summary>An expense was added, changed or removed, or the list was loaded again. May come from another thread.</summary>
     public event EventHandler? Changed;
 
-    public ExpenseStore() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CoinTrace"), BackupService.Instance)
+    public ExpenseStore() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CoinTrace"), BackupService.Instance, id => AccountStore.Instance.CanLink(id, Preferences.Currency))
     {
         BackupService.Instance.Restored += (_, _) => Reload();
     }
 
-    public ExpenseStore(string dataFolder, BackupService? backups = null)
+    public ExpenseStore(string dataFolder, BackupService? backups = null, Func<string, bool>? canLink = null)
     {
+        _canLink = canLink ?? (_ => true);
         _backups = backups ?? new BackupService(dataFolder);
         _path = Path.Combine(dataFolder, FileName);
         Load();
@@ -79,16 +81,16 @@ public sealed class ExpenseStore
 
     // ============================================================ create
 
-    public string? Add(string category, decimal amount, DateOnly due, ExpenseRepeat repeat, ExpenseStatus status, string notes, out Expense? created)
+    public string? Add(string category, decimal amount, DateOnly due, ExpenseRepeat repeat, ExpenseStatus status, string notes, out Expense? created, string accountId = "")
     {
         created = null;
         lock (_gate)
         {
-            string? problem = CanChange() ?? Validate(category, amount, due, notes);
+            string? problem = CanChange() ?? Validate(category, amount, due, notes) ?? CheckAccount(accountId, "");
             if (problem != null) return problem;
 
             var now = DateTime.Now;
-            var item = new Expense { Id = NextId(), Created = now, Updated = now, AnchorDay = due.Day };
+            var item = new Expense { Id = NextId(), Created = now, Updated = now, AnchorDay = due.Day, AccountId = accountId };
             Fill(item, category, amount, due, repeat, notes);
             var added = new List<Expense> { item };
             if (status == ExpenseStatus.Paid) added.AddRange(MarkPaidCore(item, itemInList: false));
@@ -104,18 +106,19 @@ public sealed class ExpenseStore
 
     // ============================================================ update
 
-    public string? Update(string id, string category, decimal amount, DateOnly due, ExpenseRepeat repeat, ExpenseStatus status, string notes)
+    public string? Update(string id, string category, decimal amount, DateOnly due, ExpenseRepeat repeat, ExpenseStatus status, string notes, string? accountId = null)
     {
         lock (_gate)
         {
             var item = _items.FirstOrDefault(e => e.Id == id);
             if (item == null) return CanChange() ?? "Str_Expense_NotFound";
-            string? problem = CanChange() ?? Validate(category, amount, due, notes);
+            string? problem = CanChange() ?? Validate(category, amount, due, notes) ?? CheckAccount(accountId, item.AccountId);
             if (problem != null) return problem;
 
             var before = Copy(item);
             int countBefore = _items.Count;
             Fill(item, category, amount, due, repeat, notes);
+            item.AccountId = accountId ?? item.AccountId;   // before the status, so the next one of a series gets it too
             if (due != before.DueDate && repeat != ExpenseRepeat.None) item.AnchorDay = due.Day;   // moved to another day: the series follows it
             _items.AddRange(ApplyStatus(item, status));
             problem = Save();
@@ -180,6 +183,9 @@ public sealed class ExpenseStore
 
     // ============================================================ rules
 
+    private string? CheckAccount(string? accountId, string current)
+        => string.IsNullOrEmpty(accountId) || accountId == current || _canLink(accountId) ? null : "Str_Account_NotLinkable";
+
     private string? CanChange() => LoadError != null ? "Str_Expense_Unreadable" : null;
 
     private static string? Validate(string category, decimal amount, DateOnly due, string notes)
@@ -221,7 +227,7 @@ public sealed class ExpenseStore
         var now = DateTime.Now;
         var next = new Expense
         {
-            Id = NextId(extra: itemInList ? 0 : 1), Category = item.Category, Amount = item.Amount, DueDate = due, Repeat = item.Repeat,
+            Id = NextId(extra: itemInList ? 0 : 1), AccountId = item.AccountId, Category = item.Category, Amount = item.Amount, DueDate = due, Repeat = item.Repeat,
             Status = ExpenseStatus.Pending, Notes = item.Notes, AnchorDay = item.AnchorDay > 0 ? item.AnchorDay : item.DueDate.Day, Created = now, Updated = now,
         };
         return [next];
@@ -238,7 +244,7 @@ public sealed class ExpenseStore
 
     private static Expense Copy(Expense e) => new()
     {
-        Id = e.Id, Category = e.Category, Amount = e.Amount, DueDate = e.DueDate, Repeat = e.Repeat, Status = e.Status, PaidOn = e.PaidOn,
+        Id = e.Id, AccountId = e.AccountId, Category = e.Category, Amount = e.Amount, DueDate = e.DueDate, Repeat = e.Repeat, Status = e.Status, PaidOn = e.PaidOn,
         Notes = e.Notes, AnchorDay = e.AnchorDay, Renewed = e.Renewed, Created = e.Created, Updated = e.Updated,
     };
 

@@ -13,7 +13,7 @@ namespace CoinTrace.WPF.View;
 /// </summary>
 public partial class LoanDialogView : UserControl
 {
-    public delegate string? SaveLoan(string name, string borrowerId, LoanPriority priority, decimal amount, decimal interest, decimal paid, DateOnly start, DateOnly end, int installments);
+    public delegate string? SaveLoan(string name, string borrowerId, LoanPriority priority, decimal amount, decimal interest, decimal paid, DateOnly start, DateOnly end, int installments, string accountId);
 
     private readonly SaveLoan _save;
     private readonly Action _close;
@@ -62,6 +62,7 @@ public partial class LoanDialogView : UserControl
             Chip6.IsChecked = true;
         }
         ApplyPlan();
+        AccountPicker.Fill(CmbAccount, existing?.AccountId);
 
         BtnCancel.Click += (_, _) => _close();
         Loaded += (_, _) => Dispatcher.BeginInvoke(() =>
@@ -144,7 +145,7 @@ public partial class LoanDialogView : UserControl
     private void BtnSave_Click(object sender, RoutedEventArgs e)
     {
         string? problem = Read(out string borrower, out var priority, out decimal amount, out decimal interest, out decimal paid, out var start, out var end, out int installments)
-            ?? _save(TxtName.Text, borrower, priority, amount, interest, paid, start, end, installments);
+            ?? _save(TxtName.Text, borrower, priority, amount, interest, paid, start, end, installments, AccountPicker.Selected(CmbAccount));
         if (problem == null)
         {
             _close();

@@ -46,6 +46,9 @@ public sealed class Expense
     /// <summary>The day it was marked as paid.</summary>
     public DateOnly? PaidOn { get; set; }
 
+    /// <summary>The <see cref="Account.Id"/> the money is paid from, or empty when none was chosen.</summary>
+    public string AccountId { get; set; } = "";
+
     public string Notes { get; set; } = "";
 
     /// <summary>The day of the month the series started on, so a monthly expense of the 31st comes back on the 28th in February and the 31st again after.</summary>

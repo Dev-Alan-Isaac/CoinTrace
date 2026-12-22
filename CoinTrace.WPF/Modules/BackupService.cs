@@ -32,6 +32,7 @@ public sealed class BackupService : IDisposable
         ("expenses.json", "Str_Data_Expense_One", "Str_Data_Expense_Many"),
         ("budgets.json", "Str_Data_Budget_One", "Str_Data_Budget_Many"),
         ("accounts.json", "Str_Data_Account_One", "Str_Data_Account_Many"),
+        ("movements.json", "Str_Data_Movement_One", "Str_Data_Movement_Many"),
         ("goals.json", "Str_Data_Goal_One", "Str_Data_Goal_Many"),
         ("debts.json", "Str_Data_Debt_One", "Str_Data_Debt_Many"),
     ];
