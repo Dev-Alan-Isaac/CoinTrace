@@ -22,9 +22,38 @@ public sealed class Account
     /// <summary>The last four digits, or empty. A full account or card number is never stored.</summary>
     public string Last4 { get; set; } = "";
 
+    /// <summary>Money that arrives regularly (salary...), or null. Each payday waits to be confirmed by the user.</summary>
+    public Payday? Payday { get; set; }
+
     public DateTime Created { get; set; }
 
     public DateTime Updated { get; set; }
+}
+
+public enum PayRepeat
+{
+    TwiceMonth,
+    Weekly,
+    EveryTwoWeeks,
+    Monthly,
+}
+
+public sealed class Payday
+{
+    public PayRepeat Repeat { get; set; }
+
+    public decimal Amount { get; set; }
+
+    /// <summary>No payday is before this. Weekly and every two weeks count from it; monthly uses its day.</summary>
+    public DateOnly Start { get; set; }
+
+    /// <summary>Only twice a month: its two days (1 to 31; a day the month lacks is its last day).</summary>
+    public int Day1 { get; set; }
+
+    public int Day2 { get; set; }
+
+    /// <summary>The last payday confirmed or skipped (its calendar date), or null.</summary>
+    public DateOnly? Handled { get; set; }
 }
 
 public enum MovementKind

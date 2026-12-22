@@ -23,6 +23,9 @@ public sealed class Goal
 
     public string Notes { get; set; } = "";
 
+    /// <summary>One of <see cref="CoinTrace.WPF.Modules.GoalIcons"/>; empty shows the plain one.</summary>
+    public string Icon { get; set; } = "";
+
     /// <summary>The day the goal started following this account, and what the account had then: the line "behind" is measured against.</summary>
     public DateOnly Start { get; set; }
 

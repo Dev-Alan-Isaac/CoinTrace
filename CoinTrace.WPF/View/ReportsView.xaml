@@ -25,6 +25,12 @@
                     IsChecked="True"
                     Style="{StaticResource UnderlineTabStyle}" />
                 <RadioButton
+                    x:Name="TabWorth"
+                    Checked="Tab_Checked"
+                    Content="{DynamicResource Str_Dash_NetWorthTab}"
+                    GroupName="ReportKind"
+                    Style="{StaticResource UnderlineTabStyle}" />
+                <RadioButton
                     x:Name="TabLent"
                     Checked="Tab_Checked"
                     Content="{DynamicResource Str_Report_Lent}"
@@ -65,14 +71,20 @@
             </Grid>
         </Border>
 
-        <Border
+        <ScrollViewer
+            x:Name="Scroller"
             Grid.Row="2"
-            Padding="6"
-            Style="{StaticResource CardStyle}">
-            <FlowDocumentScrollViewer
-                x:Name="Viewer"
-                IsToolBarVisible="False"
-                VerticalScrollBarVisibility="Auto" />
-        </Border>
+            VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock
+                    x:Name="TxtNotice"
+                    Margin="0,0,0,10"
+                    FontWeight="SemiBold"
+                    Foreground="{DynamicResource StatusErrorFg}"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
+                <ContentControl x:Name="Board" Focusable="False" />
+            </StackPanel>
+        </ScrollViewer>
     </Grid>
 </UserControl>

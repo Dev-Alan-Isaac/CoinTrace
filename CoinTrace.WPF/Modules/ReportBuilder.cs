@@ -366,6 +366,33 @@ public static class ReportBuilder
         ], chart);
     }
 
+    // =================================================================
+    //  Net worth
+    // =================================================================
+
+    public static Report NetWorth(ReportData data, DateOnly month, DateOnly today)
+    {
+        var m = Of(month, today);
+        var months = Dashboard.WorthOverTime(data, m.First, Preferences.Currency);
+        var now = months[^1];
+        return new(Loc.T("Str_Dash_NetWorth"), Period(m),
+        [
+            new(Loc.T("Str_Dash_NetWorth"),
+            [
+                Stat("Str_Dash_TotalOwn", Money(now.Own)), Stat("Str_Dash_TotalOwe", Money(now.Owe)), Stat("Str_Dash_NetWorth", Money(now.Net)),
+            ],
+            [
+                Table("Str_Dash_Own", [("Str_Dash_What", false), ("Str_Expense_Amount", true)],
+                    [[Loc.T("Str_Nav_Accounts"), Money(now.Accounts)], [Loc.T("Str_Dash_LentOut"), Money(now.LentOut)]]),
+                Table("Str_Dash_Owe", [("Str_Dash_What", false), ("Str_Expense_Amount", true)],
+                    [[Loc.T("Str_Nav_Debts"), Money(now.Debts)], [Loc.T("Str_Dash_Overdrawn"), Money(now.Overdrawn)]]),
+                Table("Str_Dash_MonthByMonth",
+                    [("Str_Report_Month", false), ("Str_Dash_YouOwn", true), ("Str_Dash_YouOwe", true), ("Str_Dash_NetWorth", true)],
+                    months.Reverse().Select(w => new[] { w.Month.ToString("MMMM yyyy", Ci), Money(w.Own), Money(w.Owe), Money(w.Net) })),
+            ]),
+        ]);
+    }
+
     /// <summary>The months that can be picked: this one and every past month with something in it, newest first.</summary>
     public static IReadOnlyList<DateOnly> Months(ReportData data, DateOnly today)
     {

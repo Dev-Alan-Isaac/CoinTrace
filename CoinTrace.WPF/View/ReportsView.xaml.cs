@@ -7,7 +7,7 @@ using CoinTrace.WPF.Modules;
 
 namespace CoinTrace.WPF.View;
 
-/// <summary>The monthly reports: Personal (accounts, expenses and budgets, debts, goals) and Lent. What is on screen can be printed or saved as PDF.</summary>
+/// <summary>The monthly reports: Personal, Net worth and Lent, as cards and charts on screen; Print / PDF gives the detailed tables.</summary>
 public partial class ReportsView : UserControl
 {
     private bool _loading;
@@ -33,6 +33,7 @@ public partial class ReportsView : UserControl
             AccountStore.Instance.Changed += OnChanged;
             DebtStore.Instance.Changed += OnChanged;
             GoalStore.Instance.Changed += OnChanged;
+            CategoryStore.Instance.Changed += OnChanged;
             Preferences.Changed += OnChanged;
             ThemeManager.LanguageChanged += OnChanged;
             ThemeManager.ThemeChanged += OnChanged;   // the chart colours are picked for the theme
@@ -45,6 +46,7 @@ public partial class ReportsView : UserControl
             AccountStore.Instance.Changed -= OnChanged;
             DebtStore.Instance.Changed -= OnChanged;
             GoalStore.Instance.Changed -= OnChanged;
+            CategoryStore.Instance.Changed -= OnChanged;
             Preferences.Changed -= OnChanged;
             ThemeManager.LanguageChanged -= OnChanged;
             ThemeManager.ThemeChanged -= OnChanged;
@@ -83,14 +85,26 @@ public partial class ReportsView : UserControl
     private Report Make()
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
-        return TabLent.IsChecked == true ? ReportBuilder.Lent(Data(), SelectedMonth, today) : ReportBuilder.Personal(Data(), SelectedMonth, today);
+        return TabLent.IsChecked == true ? ReportBuilder.Lent(Data(), SelectedMonth, today)
+            : TabWorth.IsChecked == true ? ReportBuilder.NetWorth(Data(), SelectedMonth, today)
+            : ReportBuilder.Personal(Data(), SelectedMonth, today);
     }
 
     private void Show()
     {
-        var doc = ReportDocument.Build(Make(), forPrint: false, Notice());
-        doc.PagePadding = new Thickness(18);
-        Viewer.Document = doc;
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var month = SelectedMonth;
+        var data = Data();
+        var last = new DateOnly(month.Year, month.Month, 1).AddMonths(1).AddDays(-1);
+        Board.Content = TabLent.IsChecked == true ? DashboardPanels.Lent(Dashboard.ForLent(data, month, today), month)
+            : TabWorth.IsChecked == true ? DashboardPanels.NetWorth(Dashboard.WorthOverTime(data, month, Preferences.Currency), last < today ? last : today)
+            : DashboardPanels.Personal(Dashboard.ForPersonal(data, month, today, Preferences.Currency), month, today, CategoryStore.Instance.Items());
+
+        var notice = Notice();
+        if (notice == null && data.Accounts.Any(a => a.Currency != Preferences.Currency))
+            notice = Loc.F("Str_Dash_OtherCurrencies", Preferences.Currency);
+        TxtNotice.Text = notice ?? "";
+        TxtNotice.Visibility = notice == null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void Tab_Checked(object sender, RoutedEventArgs e)

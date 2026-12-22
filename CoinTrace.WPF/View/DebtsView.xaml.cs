@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Modules;
+using MaterialDesignThemes.Wpf;
 
 namespace CoinTrace.WPF.View;
 
@@ -20,6 +21,11 @@ public partial class DebtsView : UserControl
     private sealed record DebtRow(Debt Debt, DebtState State)
     {
         public string Name => Debt.Name;
+        public string Subtitle => $"{Debt.Id} · {DebtCategories.NameOf(Debt.Category)}";
+        public PackIconKind CategoryIcon => CategoryPicker.Kind(DebtCategories.Of(Debt.Category).Icon);
+        public string CategoryColor => DebtCategories.Of(Debt.Category).Color;
+        public double Percent => Debt.TotalToPay <= 0 ? 0 : (double)Math.Min(100, Debt.TotalPaid * 100 / Debt.TotalToPay);
+        public string PercentText => Math.Floor(Percent).ToString("0", CultureInfo.CurrentUICulture) + "%";   // never "100%" while something is owed
         public decimal Amount => Debt.Amount;
         public string AmountText => Money(Amount);
         public decimal Interest => Debt.InterestPercent;

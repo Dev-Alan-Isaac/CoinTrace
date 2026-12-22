@@ -24,6 +24,9 @@ public sealed class Debt
 
     public string Name { get; set; } = "";
 
+    /// <summary>One of <see cref="CoinTrace.WPF.Modules.DebtCategories"/>; empty shows "Other".</summary>
+    public string Category { get; set; } = "";
+
     /// <summary>What was borrowed.</summary>
     public decimal Amount { get; set; }
 

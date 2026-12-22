@@ -146,11 +146,41 @@
                 SelectionMode="Single"
                 SelectionUnit="FullRow">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Width="1.5*" Binding="{Binding Name}" ElementStyle="{StaticResource EllipsisCellTextStyle}" Header="{DynamicResource Str_Goal_Name}" />
+                    <DataGridTemplateColumn
+                        Width="1.5*"
+                        Header="{DynamicResource Str_Goal_Name}"
+                        SortMemberPath="Name">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,4" VerticalAlignment="Center">
+                                    <Grid Width="34" Height="34" Margin="0,0,10,0">
+                                        <Border Background="{Binding CategoryColor}" CornerRadius="9" Opacity="0.18" />
+                                        <materialDesign:PackIcon
+                                            Width="19"
+                                            Height="19"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Foreground="{Binding CategoryColor}"
+                                            Kind="{Binding CategoryIcon}" />
+                                    </Grid>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{DynamicResource TextSecondary}"
+                                            Text="{Binding Subtitle}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn Width="120" Binding="{Binding AmountText}" Header="{DynamicResource Str_Debt_Borrowed}" SortMemberPath="Amount">
                         <DataGridTextColumn.ElementStyle>
                             <Style BasedOn="{StaticResource EllipsisCellTextStyle}" TargetType="TextBlock">
                                 <Setter Property="HorizontalAlignment" Value="Right" />
+                                <Setter Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
@@ -161,17 +191,26 @@
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Width="120" Binding="{Binding PaidText}" Header="{DynamicResource Str_Debt_AlreadyPaid}" SortMemberPath="Paid">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style BasedOn="{StaticResource EllipsisCellTextStyle}" TargetType="TextBlock">
-                                <Setter Property="HorizontalAlignment" Value="Right" />
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
+                    <!--  What has been paid, and how far that is towards paying it off  -->
+                    <DataGridTemplateColumn Width="170" Header="{DynamicResource Str_Debt_AlreadyPaid}" SortMemberPath="Percent">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,4" VerticalAlignment="Center">
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock DockPanel.Dock="Right" FontSize="11" Foreground="{DynamicResource TextSecondary}" Text="{Binding PercentText}" VerticalAlignment="Bottom" />
+                                        <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource StatusInfoFg}" Text="{Binding PaidText}" />
+                                    </DockPanel>
+                                    <ProgressBar Foreground="{DynamicResource StatusInfoFg}" Style="{StaticResource MeterBarStyle}" Value="{Binding Percent, Mode=OneWay}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn Width="120" Binding="{Binding BalanceText}" Header="{DynamicResource Str_Debt_Balance}" SortMemberPath="Balance">
                         <DataGridTextColumn.ElementStyle>
                             <Style BasedOn="{StaticResource EllipsisCellTextStyle}" TargetType="TextBlock">
                                 <Setter Property="HorizontalAlignment" Value="Right" />
+                                <Setter Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
@@ -271,15 +310,15 @@
                     </StackPanel>
                     <StackPanel Margin="14,0,0,0">
                         <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Debt_SumTotal}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock x:Name="SumTotal" Margin="0,2,0,0" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="SumTotal" Margin="0,2,0,0" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource StatusErrorFg}" TextWrapping="Wrap" />
                     </StackPanel>
                     <StackPanel Margin="14,0,0,0">
                         <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Debt_AlreadyPaid}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock x:Name="SumPaid" Margin="0,2,0,0" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="SumPaid" Margin="0,2,0,0" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource StatusInfoFg}" TextWrapping="Wrap" />
                     </StackPanel>
                     <StackPanel Margin="14,0,0,0">
                         <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Debt_Balance}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock x:Name="SumBalance" Margin="0,2,0,0" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="SumBalance" Margin="0,2,0,0" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource StatusWarningFg}" TextWrapping="Wrap" />
                     </StackPanel>
                     <StackPanel Margin="14,0,0,0">
                         <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Debt_NextDue}" TextTrimming="CharacterEllipsis" />

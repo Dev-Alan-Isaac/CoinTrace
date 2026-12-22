@@ -87,6 +87,7 @@ public partial class MovementDialogView : UserControl
         ReceivedPanel.Visibility = exchange ? Visibility.Visible : Visibility.Collapsed;
         LblAccount.Text = Loc.T(transfer ? "Str_Movement_From" : "Str_Movement_Account");
         LblAmount.Text = Loc.F("Str_Expense_AmountField", from == null ? Preferences.CurrencySymbol : Preferences.SymbolOf(from.Currency));
+        LblNote.Text = Loc.T(Kind == MovementKind.Out ? "Str_Movement_Why" : "Str_Deposit_Note");   // taking money out must say why
         if (exchange) LblReceived.Text = Loc.F("Str_Movement_Received", Preferences.SymbolOf(to!.Currency));
     }
 

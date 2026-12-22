@@ -7,6 +7,7 @@
         Width="520"
         Padding="24,22"
         Style="{StaticResource CardStyle}">
+        <ScrollViewer MaxHeight="720" VerticalScrollBarVisibility="Auto">
         <StackPanel>
             <TextBlock
                 x:Name="TxtTitle"
@@ -15,6 +16,39 @@
                 Foreground="{DynamicResource TextPrimary}" />
             <TextBlock Margin="0,12,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Goal_Name}" />
             <TextBox x:Name="TxtName" MaxLength="100" TextChanged="Field_Changed" />
+            <TextBlock Margin="0,12,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Cat_Icon}" />
+            <ListBox
+                x:Name="LstIcons"
+                Background="Transparent"
+                BorderThickness="0"
+                ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Cursor" Value="Hand" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Bd" Width="36" Height="36" Margin="0,0,4,4" Background="{DynamicResource RowBg}" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="8">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                    </Style>
+                </ListBox.ItemContainerStyle>
+            </ListBox>
             <Grid Margin="0,12,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -88,5 +122,6 @@
                     Style="{StaticResource AccentPrimaryButtonStyle}" />
             </StackPanel>
         </StackPanel>
+        </ScrollViewer>
     </Border>
 </UserControl>

@@ -104,19 +104,20 @@ public sealed class AccountStore
 
     // ============================================================ accounts
 
-    public string? Add(string name, string type, string currency, decimal opening, string bank, string last4, out Account? created)
+    public string? Add(string name, string type, string currency, decimal opening, string bank, string last4, out Account? created, Payday? payday = null)
     {
         created = null;
         var linked = _linkedIds();
         lock (_gate)
         {
-            string? problem = CanChange() ?? Validate(name, currency, opening, bank, last4, existing: null);
+            string? problem = CanChange() ?? Validate(name, currency, opening, bank, last4, existing: null) ?? Validate(payday);
             if (problem != null) return problem;
 
             var now = DateTime.Now;
             // a number still named by some record is never given to a new account, or it would inherit that history
             var account = new Account { Id = NextId("AC-", _accounts.Select(a => a.Id).Concat(linked ?? [])), Created = now, Updated = now };
             Fill(account, name, type, currency, opening, bank, last4);
+            account.Payday = Clean(payday, handled: null);
             _accounts.Add(account);
             problem = Save(AccountsFile, _accounts);
             if (problem != null) { _accounts.Remove(account); return problem; }
@@ -126,20 +127,22 @@ public sealed class AccountStore
         return null;
     }
 
-    public string? Update(string id, string name, string type, string currency, decimal opening, string bank, string last4)
+    /// <remarks><paramref name="payday"/> replaces the one it has (null removes it); what was already confirmed stays confirmed.</remarks>
+    public string? Update(string id, string name, string type, string currency, decimal opening, string bank, string last4, Payday? payday = null)
     {
         var linked = _linkedIds();
         lock (_gate)
         {
             var item = _accounts.FirstOrDefault(a => a.Id == id);
             if (item == null) return CanChange() ?? "Str_Account_NotFound";
-            string? problem = CanChange() ?? Validate(name, currency, opening, bank, last4, item);
+            string? problem = CanChange() ?? Validate(name, currency, opening, bank, last4, item) ?? Validate(payday);
             if (problem == null && currency != item.Currency)
                 problem = linked == null ? "Str_Account_CannotCheck" : IsUsed(id, linked) ? "Str_Account_CurrencyInUse" : null;
             if (problem != null) return problem;
 
             var before = Copy(item);
             Fill(item, name, type, currency, opening, bank, last4);
+            item.Payday = Clean(payday, item.Payday?.Handled);
             item.Updated = DateTime.Now;
             problem = Save(AccountsFile, _accounts);
             if (problem != null) { _accounts[_accounts.IndexOf(item)] = before; return problem; }
@@ -186,6 +189,7 @@ public sealed class AccountStore
             bool exchange = to != null && from != null && to.Currency != from.Currency;
             if (problem == null && exchange && (toAmount <= 0 || toAmount > LoanStore.MaxAmount)) problem = "Str_Movement_ToAmountInvalid";
             if (problem == null && (date.Year < 2000 || date > DateOnly.FromDateTime(DateTime.Today))) problem = "Str_Movement_DateInvalid";
+            if (problem == null && kind == MovementKind.Out && string.IsNullOrWhiteSpace(note)) problem = "Str_Movement_WhyRequired";
             if (problem == null && (note ?? "").Trim().Length > MaxNoteLength) problem = "Str_Movement_NoteTooLong";
             if (problem != null) return problem;
 
@@ -227,6 +231,65 @@ public sealed class AccountStore
         Changed?.Invoke(this, EventArgs.Empty);
         return null;
     }
+
+    // ============================================================ paydays
+
+    /// <summary>Puts the money of the oldest pending payday into the account (<paramref name="amount"/> may differ from the usual one).</summary>
+    public string? ConfirmPayday(string id, decimal amount, string note = "", DateOnly? today = null)
+    {
+        if (NextPending(id, today) is not { } day) return CanChange() ?? "Str_Pay_NothingPending";
+        // the movement first: if the payday could not then be marked, it is taken out again
+        var before = Movements.Select(m => m.Id).ToHashSet();
+        string? problem = SaveMovement(null, MovementKind.In, id, "", day.Paid, amount, 0, note);
+        if (problem != null) return problem;
+        problem = MarkHandled(id, day.Date);
+        if (problem != null)
+            foreach (var added in Movements.Where(m => !before.Contains(m.Id)))
+                DeleteMovement(added.Id);
+        return problem;
+    }
+
+    /// <summary>Forgets the oldest pending payday: no money is added.</summary>
+    public string? SkipPayday(string id, DateOnly? today = null)
+        => NextPending(id, today) is { } day ? MarkHandled(id, day.Date) : CanChange() ?? "Str_Pay_NothingPending";
+
+    private PaySchedule.Day? NextPending(string id, DateOnly? today)
+    {
+        if (LoadError != null || Get(id)?.Payday is not { } payday) return null;
+        var pending = PaySchedule.Pending(payday, today ?? DateOnly.FromDateTime(DateTime.Today));
+        return pending.Count > 0 ? pending[0] : null;
+    }
+
+    private string? MarkHandled(string id, DateOnly date)
+    {
+        lock (_gate)
+        {
+            var item = _accounts.FirstOrDefault(a => a.Id == id);
+            if (item?.Payday == null) return "Str_Account_NotFound";
+            var before = item.Payday.Handled;
+            item.Payday.Handled = date;
+            string? problem = Save(AccountsFile, _accounts);
+            if (problem != null) { item.Payday.Handled = before; return problem; }
+        }
+        Changed?.Invoke(this, EventArgs.Empty);
+        return null;
+    }
+
+    private static string? Validate(Payday? p)
+    {
+        if (p == null) return null;
+        if (p.Amount <= 0 || p.Amount > LoanStore.MaxAmount) return "Str_Pay_AmountInvalid";
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        if (p.Start < today.AddYears(-1) || p.Start > today.AddYears(1)) return "Str_Pay_StartInvalid";
+        if (p.Repeat == PayRepeat.TwiceMonth && (p.Day1 is < 1 or > 31 || p.Day2 is < 1 or > 31 || p.Day1 == p.Day2)) return "Str_Pay_DaysInvalid";
+        return null;
+    }
+
+    private static Payday? Clean(Payday? p, DateOnly? handled) => p == null ? null : new Payday
+    {
+        Repeat = p.Repeat, Amount = Money(p.Amount), Start = p.Start, Handled = handled,
+        Day1 = p.Repeat == PayRepeat.TwiceMonth ? p.Day1 : 0, Day2 = p.Repeat == PayRepeat.TwiceMonth ? p.Day2 : 0,
+    };
 
     // ============================================================ rules
 
@@ -275,7 +338,7 @@ public sealed class AccountStore
     private static Account Copy(Account a) => new()
     {
         Id = a.Id, Name = a.Name, Type = a.Type, Currency = a.Currency, OpeningBalance = a.OpeningBalance, Bank = a.Bank, Last4 = a.Last4,
-        Created = a.Created, Updated = a.Updated,
+        Created = a.Created, Updated = a.Updated, Payday = a.Payday == null ? null : Clean(a.Payday, a.Payday.Handled),
     };
 
     private static AccountMovement Copy(AccountMovement m) => new()

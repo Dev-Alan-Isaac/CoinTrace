@@ -2,8 +2,10 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Modules;
+using MaterialDesignThemes.Wpf;
 
 namespace CoinTrace.WPF.View;
 
@@ -32,6 +34,14 @@ public partial class GoalDialogView : UserControl
         DpDate.SelectedDate = existing?.TargetDate?.ToDateTime(TimeOnly.MinValue);
         string currency = existing?.Currency ?? Preferences.Currency;
         CmbCurrency.SelectedItem = CmbCurrency.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == currency);
+
+        foreach (var (icon, color) in GoalIcons.All)
+            LstIcons.Items.Add(new ListBoxItem
+            {
+                Tag = icon,
+                Content = new PackIcon { Kind = CategoryPicker.Kind(icon), Width = 19, Height = 19, Foreground = (Brush)new BrushConverter().ConvertFromString(color)! },
+            });
+        LstIcons.SelectedItem = LstIcons.Items.Cast<ListBoxItem>().First(i => (string)i.Tag == GoalIcons.Of(existing?.Icon).Icon);
 
         BtnCancel.Click += (_, _) => _close();
         Loaded += (_, _) => Dispatcher.BeginInvoke(() => { Keyboard.Focus(TxtName); TxtName.SelectAll(); }, System.Windows.Threading.DispatcherPriority.Input);
@@ -68,7 +78,8 @@ public partial class GoalDialogView : UserControl
         var priority = CmbPriority.SelectedItem is ComboBoxItem { Tag: LoanPriority p } ? p : LoanPriority.Medium;
         DateOnly? date = DpDate.SelectedDate is { } d ? DateOnly.FromDateTime(d) : null;
         string? problem = decimal.TryParse(TxtTarget.Text.Trim(), NumberStyles.Number, CultureInfo.CurrentCulture, out decimal target)
-            ? GoalStore.Instance.Save(_existing?.Id, TxtName.Text, target, Currency, AccountId, priority, date, TxtNotes.Text)
+            ? GoalStore.Instance.Save(_existing?.Id, TxtName.Text, target, Currency, AccountId, priority, date, TxtNotes.Text,
+                (LstIcons.SelectedItem as ListBoxItem)?.Tag as string ?? GoalIcons.Plain)
             : "Str_Goal_TargetInvalid";
         if (problem == null)
         {

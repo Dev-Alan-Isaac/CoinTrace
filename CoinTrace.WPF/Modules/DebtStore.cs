@@ -77,7 +77,8 @@ public sealed class DebtStore
     // ============================================================ debts
 
     /// <summary>Adds a debt (<paramref name="id"/> is null) or changes one.</summary>
-    public string? Save(string? id, string name, decimal amount, decimal interest, decimal paid, DateOnly nextDue)
+    public string? Save(string? id, string name, decimal amount, decimal interest, decimal paid, DateOnly nextDue,
+        string? category = null)   // null keeps the one it has
     {
         lock (_gate)
         {
@@ -97,6 +98,7 @@ public sealed class DebtStore
             var now = DateTime.Now;
             var next = item == null ? new Debt { Id = NextId("DB-", _items.Select(d => d.Id)), Created = now } : Copy(item);
             next.Name = n;
+            next.Category = category ?? next.Category;
             next.Amount = Money(amount);
             next.InterestPercent = Money(interest);
             next.Paid = Money(paid);
@@ -233,7 +235,7 @@ public sealed class DebtStore
 
     private static Debt Copy(Debt d) => new()
     {
-        Id = d.Id, Name = d.Name, Amount = d.Amount, InterestPercent = d.InterestPercent, Paid = d.Paid, NextDue = d.NextDue, AnchorDay = d.AnchorDay,
+        Id = d.Id, Name = d.Name, Category = d.Category, Amount = d.Amount, InterestPercent = d.InterestPercent, Paid = d.Paid, NextDue = d.NextDue, AnchorDay = d.AnchorDay,
         Created = d.Created, Updated = d.Updated,
         Payments = d.Payments.Select(p => new DebtPayment
         {

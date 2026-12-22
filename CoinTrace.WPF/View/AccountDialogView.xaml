@@ -7,6 +7,7 @@
         Width="520"
         Padding="24,22"
         Style="{StaticResource CardStyle}">
+        <ScrollViewer MaxHeight="720" VerticalScrollBarVisibility="Auto">
         <StackPanel>
             <TextBlock
                 x:Name="TxtTitle"
@@ -69,6 +70,53 @@
                 Text="{DynamicResource Str_Account_OpeningHint}"
                 TextWrapping="Wrap" />
 
+            <CheckBox
+                x:Name="ChkPayday"
+                Margin="0,16,0,0"
+                Checked="Payday_Changed"
+                Content="{DynamicResource Str_Pay_Enable}"
+                Unchecked="Payday_Changed" />
+            <StackPanel x:Name="PaydayPanel" Visibility="Collapsed">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Pay_Repeat}" />
+                        <ComboBox x:Name="CmbRepeat" SelectionChanged="Payday_Changed" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Pay_Amount}" />
+                        <TextBox x:Name="TxtPayAmount" TextChanged="Field_Changed" />
+                    </StackPanel>
+                </Grid>
+                <Grid x:Name="DaysRow" Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Pay_Day1}" />
+                        <ComboBox x:Name="CmbDay1" SelectionChanged="Payday_Changed" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Pay_Day2}" />
+                        <ComboBox x:Name="CmbDay2" SelectionChanged="Payday_Changed" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock Margin="0,12,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Pay_Start}" />
+                <DatePicker x:Name="DpStart" SelectedDateChanged="Payday_Changed" />
+                <TextBlock
+                    Margin="0,8,0,0"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextSecondary}"
+                    Text="{DynamicResource Str_Pay_Hint}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+
             <TextBlock
                 x:Name="TxtError"
                 Margin="0,12,0,0"
@@ -98,5 +146,6 @@
                     Style="{StaticResource AccentPrimaryButtonStyle}" />
             </StackPanel>
         </StackPanel>
+        </ScrollViewer>
     </Border>
 </UserControl>

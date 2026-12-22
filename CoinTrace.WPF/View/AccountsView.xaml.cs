@@ -122,8 +122,55 @@ public partial class AccountsView : UserControl
         GridHistory.SelectedItem = keepEntry == null ? null : _history.FirstOrDefault(r => r.Entry.SourceId == keepEntry.SourceId && r.Entry.Kind == keepEntry.Kind);
 
         ShowNotice();
+        ShowPaydays(accounts);
         _loading = false;
         UpdateState();
+    }
+
+    /// <summary>One line for each account with a payday that has arrived: the amount (editable), Confirm and Skip.</summary>
+    private void ShowPaydays(IReadOnlyList<Account> accounts)
+    {
+        PaydayRows.Children.Clear();
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        foreach (var account in accounts.Where(a => a.Payday != null).OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase))
+        {
+            var pending = PaySchedule.Pending(account.Payday!, today);
+            if (pending.Count == 0) continue;
+
+            var text = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+            text.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            text.Text = Loc.F("Str_Pay_Line", account.Name, pending[0].Paid.ToString("d", CultureInfo.CurrentCulture))
+                + (pending.Count > 1 ? "  " + Loc.F("Str_Pay_More", pending.Count - 1) : "");
+
+            var symbol = new TextBlock { Text = Preferences.SymbolOf(account.Currency), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 6, 0) };
+            symbol.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+            var amount = new TextBox { Width = 120, Text = account.Payday!.Amount.ToString("0.##", CultureInfo.CurrentCulture), VerticalAlignment = VerticalAlignment.Center };
+
+            var confirm = new Button { Content = Loc.T("Str_Pay_Confirm"), Height = 30, Padding = new Thickness(12, 0, 12, 0), Margin = new Thickness(8, 0, 0, 0) };
+            confirm.SetResourceReference(StyleProperty, "AccentPrimaryButtonStyle");
+            confirm.Click += (_, _) =>
+            {
+                decimal.TryParse(amount.Text.Trim(), NumberStyles.Number, CultureInfo.CurrentCulture, out decimal value);   // 0 is refused by the store
+                Report(Store.ConfirmPayday(account.Id, value, Loc.T("Str_Pay_Note")));
+            };
+            var skip = new Button { Content = Loc.T("Str_Pay_Skip"), Height = 30, Padding = new Thickness(12, 0, 12, 0), Margin = new Thickness(8, 0, 0, 0) };
+            skip.Click += (_, _) => Report(Store.SkipPayday(account.Id));
+
+            var actions = new StackPanel { Orientation = Orientation.Horizontal };
+            foreach (UIElement part in new UIElement[] { symbol, amount, confirm, skip }) actions.Children.Add(part);
+            DockPanel.SetDock(actions, Dock.Right);
+            var row = new DockPanel { Margin = new Thickness(0, 6, 0, 0) };
+            row.Children.Add(actions);
+            row.Children.Add(text);
+            PaydayRows.Children.Add(row);
+        }
+        PaydayCard.Visibility = PaydayRows.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        void Report(string? problem)
+        {
+            TxtPayError.Text = problem == null ? "" : Loc.T(problem);
+            TxtPayError.Visibility = problem == null ? Visibility.Collapsed : Visibility.Visible;
+        }
     }
 
     /// <summary>A file was damaged and replaced, or something this page adds up cannot be read (the balances would be wrong).</summary>
@@ -272,8 +319,8 @@ public partial class AccountsView : UserControl
     private static MainWindow Window => (MainWindow)Application.Current.MainWindow;
 
     private void BtnNew_Click(object sender, RoutedEventArgs e)
-        => Window.ShowModalCard(close => new AccountDialogView(null, (name, type, currency, opening, bank, last4)
-            => Store.Add(name, type, currency, opening, bank, last4, out _), close));
+        => Window.ShowModalCard(close => new AccountDialogView(null, (name, type, currency, opening, bank, last4, payday)
+            => Store.Add(name, type, currency, opening, bank, last4, out _, payday), close));
 
     private void BtnMove_Click(object sender, RoutedEventArgs e)
     {
@@ -294,8 +341,8 @@ public partial class AccountsView : UserControl
         }
         else if (GridAccounts.SelectedItem is AccountRow row && Store.Get(row.Id) is { } account)
         {
-            Window.ShowModalCard(close => new AccountDialogView(account, (name, type, currency, opening, bank, last4)
-                => Store.Update(account.Id, name, type, currency, opening, bank, last4), close));
+            Window.ShowModalCard(close => new AccountDialogView(account, (name, type, currency, opening, bank, last4, payday)
+                => Store.Update(account.Id, name, type, currency, opening, bank, last4, payday), close));
         }
     }
 

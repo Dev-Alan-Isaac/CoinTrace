@@ -186,9 +186,9 @@
             </Grid>
         </Border>
 
+        <StackPanel Grid.Row="2">
         <Border
             x:Name="UnreadableBanner"
-            Grid.Row="2"
             Margin="0,0,0,12"
             Padding="12,9"
             Background="{DynamicResource StatusWarningBg}"
@@ -200,6 +200,25 @@
                 Foreground="{DynamicResource StatusWarningFg}"
                 TextWrapping="Wrap" />
         </Border>
+
+        <!--  Paydays that have arrived: nothing is added until confirmed  -->
+        <Border
+            x:Name="PaydayCard"
+            Margin="0,0,0,12"
+            Padding="14,10,14,12"
+            Style="{StaticResource CardStyle}"
+            Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_Pay_Pending}" />
+                <StackPanel x:Name="PaydayRows" />
+                <TextBlock
+                    x:Name="TxtPayError"
+                    Margin="0,8,0,0"
+                    Foreground="{DynamicResource StatusErrorFg}"
+                    Visibility="Collapsed" />
+            </StackPanel>
+        </Border>
+        </StackPanel>
 
         <Grid Grid.Row="3">
             <DataGrid
@@ -334,11 +353,33 @@
                         Binding="{Binding Account}"
                         ElementStyle="{StaticResource EllipsisCellTextStyle}"
                         Header="{DynamicResource Str_Movement_Account}" />
-                    <DataGridTextColumn
-                        Width="130"
-                        Binding="{Binding KindText}"
-                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
-                        Header="{DynamicResource Str_Account_Type}" />
+                    <!--  Green arrow up: money came in. Red arrow down: it was taken out.  -->
+                    <DataGridTemplateColumn
+                        Width="150"
+                        Header="{DynamicResource Str_Account_Type}"
+                        SortMemberPath="KindText">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <DockPanel VerticalAlignment="Center">
+                                    <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,6,0" VerticalAlignment="Center">
+                                        <materialDesign:PackIcon.Style>
+                                            <Style TargetType="materialDesign:PackIcon">
+                                                <Setter Property="Kind" Value="ArrowUpBold" />
+                                                <Setter Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsOut}" Value="True">
+                                                        <Setter Property="Kind" Value="ArrowDownBold" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </materialDesign:PackIcon.Style>
+                                    </materialDesign:PackIcon>
+                                    <TextBlock VerticalAlignment="Center" Text="{Binding KindText}" TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn
                         Width="2*"
                         Binding="{Binding Details}"

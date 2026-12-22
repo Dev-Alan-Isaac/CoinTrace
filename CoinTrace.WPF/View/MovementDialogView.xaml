@@ -46,7 +46,7 @@
                 <TextBox x:Name="TxtReceived" TextChanged="Field_Changed" />
             </StackPanel>
 
-            <TextBlock Margin="0,12,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Deposit_Note}" />
+            <TextBlock x:Name="LblNote" Margin="0,12,0,4" Style="{StaticResource FieldLabel}" />
             <TextBox
                 x:Name="TxtNote"
                 Height="70"

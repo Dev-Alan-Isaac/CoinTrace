@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using CoinTrace.WPF.Models;
 using CoinTrace.WPF.Modules;
+using MaterialDesignThemes.Wpf;
 
 namespace CoinTrace.WPF.View;
 
@@ -17,6 +18,9 @@ public partial class GoalsView : UserControl
     private sealed record Row(Goal Goal, GoalStatus Status, string Account)
     {
         public string Name => Goal.Name;
+        public string Id => Goal.Id;
+        public PackIconKind Icon => CategoryPicker.Kind(GoalIcons.Of(Goal.Icon).Icon);
+        public string IconColor => GoalIcons.Of(Goal.Icon).Color;
         public LoanPriority Priority => Goal.Priority;
         public string PriorityText => Loc.T($"Str_Loan_Priority_{Priority}");
         public decimal Saved => Status.Saved;

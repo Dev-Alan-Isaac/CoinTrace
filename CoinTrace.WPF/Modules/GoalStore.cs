@@ -81,7 +81,8 @@ public sealed class GoalStore
     // ============================================================ create, update, delete
 
     /// <summary>Adds a goal (<paramref name="id"/> is null) or changes one.</summary>
-    public string? Save(string? id, string name, decimal target, string currency, string accountId, LoanPriority priority, DateOnly? targetDate, string notes)
+    public string? Save(string? id, string name, decimal target, string currency, string accountId, LoanPriority priority, DateOnly? targetDate, string notes,
+        string? icon = null)   // null keeps the one it has
     {
         // read before the lock: the balance comes from other stores
         decimal? balance = string.IsNullOrEmpty(accountId) ? null : _balanceOf(accountId);
@@ -114,6 +115,7 @@ public sealed class GoalStore
             next.Priority = priority;
             next.TargetDate = targetDate;
             next.Notes = note;
+            next.Icon = icon ?? next.Icon;
             next.Updated = now;
             if (newAccount)
             {
@@ -165,7 +167,7 @@ public sealed class GoalStore
     private static Goal Copy(Goal g) => new()
     {
         Id = g.Id, Name = g.Name, Target = g.Target, Currency = g.Currency, AccountId = g.AccountId, Priority = g.Priority,
-        TargetDate = g.TargetDate, Notes = g.Notes, Start = g.Start, StartBalance = g.StartBalance, Created = g.Created, Updated = g.Updated,
+        TargetDate = g.TargetDate, Notes = g.Notes, Icon = g.Icon, Start = g.Start, StartBalance = g.StartBalance, Created = g.Created, Updated = g.Updated,
     };
 
     // ============================================================ disk

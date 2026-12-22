@@ -117,7 +117,35 @@
                 SelectionMode="Single"
                 SelectionUnit="FullRow">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Width="1.5*" Binding="{Binding Name}" ElementStyle="{StaticResource EllipsisCellTextStyle}" Header="{DynamicResource Str_Goal_Name}" />
+                    <DataGridTemplateColumn
+                        Width="1.5*"
+                        Header="{DynamicResource Str_Goal_Name}"
+                        SortMemberPath="Name">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,4" VerticalAlignment="Center">
+                                    <Grid Width="34" Height="34" Margin="0,0,10,0">
+                                        <Border Background="{Binding IconColor}" CornerRadius="9" Opacity="0.18" />
+                                        <materialDesign:PackIcon
+                                            Width="19"
+                                            Height="19"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Foreground="{Binding IconColor}"
+                                            Kind="{Binding Icon}" />
+                                    </Grid>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{DynamicResource TextSecondary}"
+                                            Text="{Binding Id}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn Width="*" Binding="{Binding Account}" ElementStyle="{StaticResource EllipsisCellTextStyle}" Header="{DynamicResource Str_Movement_Account}" />
                     <DataGridTextColumn Width="90" Binding="{Binding PriorityText}" ElementStyle="{StaticResource EllipsisCellTextStyle}" Header="{DynamicResource Str_Loan_Priority}" SortMemberPath="Priority" />
                     <DataGridTextColumn Width="120" Binding="{Binding SavedText}" Header="{DynamicResource Str_Goal_Saved}" SortMemberPath="Saved">

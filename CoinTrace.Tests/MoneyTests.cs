@@ -4,12 +4,20 @@ namespace CoinTrace.Tests;
 public class AccountTests : SandboxTest
 {
     [TestMethod]
+    public void TakingMoneyOutNeedsAReason()
+    {
+        var account = S.Account();
+        Assert.AreEqual("Str_Movement_WhyRequired", S.Accounts.SaveMovement(null, MovementKind.Out, account.Id, "", Sandbox.Today, 5, 0, "  "));
+        Assert.IsNull(S.Accounts.SaveMovement(null, MovementKind.Out, account.Id, "", Sandbox.Today, 5, 0, "Taxi"));
+    }
+
+    [TestMethod]
     public void MoneyInOutAndTransfer()
     {
         var bank = S.Account("Bank", 1000);
         var cash = S.Account("Cash", 0, type: "Cash");
         Assert.IsNull(S.Accounts.SaveMovement(null, MovementKind.In, bank.Id, "", Today, 500, 0, ""));
-        Assert.IsNull(S.Accounts.SaveMovement(null, MovementKind.Out, bank.Id, "", Today, 100, 0, ""));
+        Assert.IsNull(S.Accounts.SaveMovement(null, MovementKind.Out, bank.Id, "", Today, 100, 0, "Groceries"));
         Assert.IsNull(S.Accounts.SaveMovement(null, MovementKind.Transfer, bank.Id, cash.Id, Today, 300, 0, ""));
         Assert.AreEqual(1100m, S.Balance(bank.Id));
         Assert.AreEqual(300m, S.Balance(cash.Id));

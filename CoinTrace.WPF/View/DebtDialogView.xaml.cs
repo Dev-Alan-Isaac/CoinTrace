@@ -28,6 +28,7 @@ public partial class DebtDialogView : UserControl
         TxtPaid.Text = (existing?.Paid ?? 0).ToString("0.##", CultureInfo.CurrentCulture);
         DpDue.SelectedDate = (existing?.NextDue ?? DateOnly.FromDateTime(DateTime.Today).AddMonths(1)).ToDateTime(TimeOnly.MinValue);
         Preview();
+        CategoryPicker.Fill(CmbCategory, DebtCategories.Items(), DebtCategories.Of(existing?.Category).Key);
 
         BtnCancel.Click += (_, _) => _close();
         Loaded += (_, _) => Dispatcher.BeginInvoke(() => { Keyboard.Focus(TxtName); TxtName.SelectAll(); }, System.Windows.Threading.DispatcherPriority.Input);
@@ -69,7 +70,7 @@ public partial class DebtDialogView : UserControl
         else if (!Number(TxtInterest, out decimal interest)) problem = "Str_Debt_InterestInvalid";
         else if (!Number(TxtPaid, out decimal paid)) problem = "Str_Debt_PaidInvalid";
         else if (DpDue.SelectedDate is not { } due) problem = "Str_Debt_DateInvalid";
-        else problem = DebtStore.Instance.Save(_existing?.Id, TxtName.Text, amount, interest, paid, DateOnly.FromDateTime(due));
+        else problem = DebtStore.Instance.Save(_existing?.Id, TxtName.Text, amount, interest, paid, DateOnly.FromDateTime(due), CategoryPicker.Selected(CmbCategory));
         if (problem == null)
         {
             _close();
