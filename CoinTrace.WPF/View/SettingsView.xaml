@@ -371,6 +371,69 @@
                                 Visibility="Collapsed" />
                         </StackPanel>
                     </Border>
+                    <!--  ============ Lent reminders ============  -->
+                    <Border Margin="0,14,0,0" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Settings_LentRem}"
+                                Style="{StaticResource CardHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.BellAlertOutline}" />
+                            <TextBlock
+                                Margin="0,4,0,14"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextSecondary}"
+                                Text="{DynamicResource Str_Settings_LentRemIntro}"
+                                TextWrapping="Wrap" />
+                            <CheckBox
+                                x:Name="ChkLentRem"
+                                Click="ChkLentRem_Click"
+                                Content="{DynamicResource Str_Settings_LentRemOn}" />
+                            <StackPanel x:Name="LentRemOptions" Margin="0,14,0,0">
+                                <TextBlock
+                                    Margin="0,0,0,4"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_Settings_LentRemBefore}" />
+                                <ComboBox
+                                    x:Name="CmbLentRemBefore"
+                                    MaxWidth="320"
+                                    HorizontalAlignment="Left"
+                                    SelectionChanged="CmbLentRemBefore_SelectionChanged" />
+                                <TextBlock
+                                    Margin="0,14,0,4"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_Settings_LentRemRepeat}" />
+                                <ComboBox
+                                    x:Name="CmbLentRemRepeat"
+                                    MaxWidth="320"
+                                    HorizontalAlignment="Left"
+                                    SelectionChanged="CmbLentRemRepeat_SelectionChanged" />
+                                <TextBlock
+                                    Margin="0,10,0,0"
+                                    FontSize="12"
+                                    Foreground="{DynamicResource TextSecondary}"
+                                    Text="{DynamicResource Str_Settings_LentRemHint}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button
+                                Height="36"
+                                Margin="0,14,0,0"
+                                HorizontalAlignment="Left"
+                                Click="BtnLentRemNow_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="BellRingOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Settings_LentRemNow}" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock
+                                x:Name="TxtLentRemResult"
+                                Margin="0,10,0,0"
+                                FontSize="12"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextSecondary}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
                 <views:BackupPanel x:Name="BackupSection" Visibility="Collapsed" />

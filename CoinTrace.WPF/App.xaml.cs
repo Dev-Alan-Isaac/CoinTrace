@@ -13,10 +13,12 @@ public partial class App : Application
         BackupService.Instance.StartWatching();   // the automatic backup follows the data files
         SessionEnding += (_, _) => TrayManager.Exiting = true;   // Windows is shutting down: do not hide to the tray
         TrayManager.Start();
+        LoanReminders.Start();   // reminds about lent payments that are due or overdue
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
+        LoanReminders.Stop();
         BackupService.Instance.Dispose();
         TrayManager.Dispose();
         base.OnExit(e);

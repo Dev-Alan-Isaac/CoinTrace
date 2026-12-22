@@ -69,6 +69,18 @@ public partial class SettingsView : UserControl
             CmbScoreBehind.Items.Add(new ComboBoxItem { Tag = b, Content = Loc.F("Str_Settings_ScoreBehindItem", b) });
         CmbScoreBehind.SelectedIndex = Math.Max(0, Array.IndexOf(ScoreSettings.BehindChoices, ScoreSettings.Behind));
 
+        ChkLentRem.IsChecked = LoanReminders.Enabled;
+        LentRemOptions.IsEnabled = LoanReminders.Enabled;
+        LentRemOptions.Opacity = LoanReminders.Enabled ? 1 : 0.5;
+        CmbLentRemBefore.Items.Clear();
+        foreach (int d in LoanReminders.DaysBeforeChoices)
+            CmbLentRemBefore.Items.Add(new ComboBoxItem { Tag = d, Content = d == 0 ? Loc.T("Str_Settings_LentRemSameDay") : Loc.F("Str_Settings_LentRemDays", d) });
+        CmbLentRemBefore.SelectedIndex = Math.Max(0, Array.IndexOf(LoanReminders.DaysBeforeChoices, LoanReminders.DaysBefore));
+        CmbLentRemRepeat.Items.Clear();
+        foreach (int r in LoanReminders.RepeatChoices)
+            CmbLentRemRepeat.Items.Add(new ComboBoxItem { Tag = r, Content = r == 0 ? Loc.T("Str_Settings_LentRemOnce") : r == 1 ? Loc.T("Str_Settings_LentRemDaily") : Loc.F("Str_Settings_LentRemEvery", r) });
+        CmbLentRemRepeat.SelectedIndex = Math.Max(0, Array.IndexOf(LoanReminders.RepeatChoices, LoanReminders.RepeatEvery));
+
         ChkReminders.IsChecked = Reminders.Enabled;
         ChkMinimizeTray.IsChecked = TrayManager.MinimizeToTray;
         ChkCloseTray.IsChecked = TrayManager.CloseToTray;
@@ -209,6 +221,35 @@ public partial class SettingsView : UserControl
         bool shown = Reminders.Show(Loc.T("Str_App_Title"), Loc.T("Str_Settings_RemindersTestBody"));
         TxtReminderResult.Text = Loc.T("Str_Settings_RemindersBlocked");
         TxtReminderResult.Visibility = shown ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    // =================================================================
+    //  Lent reminders
+    // =================================================================
+
+    private void ChkLentRem_Click(object sender, RoutedEventArgs e)
+    {
+        LoanReminders.Enabled = ChkLentRem.IsChecked == true;
+        LentRemOptions.IsEnabled = LoanReminders.Enabled;
+        LentRemOptions.Opacity = LoanReminders.Enabled ? 1 : 0.5;
+    }
+
+    private void CmbLentRemBefore_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loading && CmbLentRemBefore.SelectedItem is ComboBoxItem { Tag: int d }) LoanReminders.DaysBefore = d;
+    }
+
+    private void CmbLentRemRepeat_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loading && CmbLentRemRepeat.SelectedItem is ComboBoxItem { Tag: int r }) LoanReminders.RepeatEvery = r;
+    }
+
+    /// <summary>Shows now whatever would be reminded today, even what was already reminded, and says how many there were.</summary>
+    private async void BtnLentRemNow_Click(object sender, RoutedEventArgs e)
+    {
+        int count = await Task.Run(() => LoanReminders.Check(force: true));
+        TxtLentRemResult.Text = count == 0 ? Loc.T("Str_Settings_LentRemNone") : Loc.F("Str_Settings_LentRemSent", count);
+        TxtLentRemResult.Visibility = Visibility.Visible;
     }
 
     // =================================================================
