@@ -1207,4 +1207,30 @@
     <system:String x:Key="Str_Build_Item_window">Ventanas</system:String>
     <system:String x:Key="Str_Build_Item_windowwide">Ventanas grandes</system:String>
     <system:String x:Key="Str_Build_Item_windowtall">Ventanas de piso a techo</system:String>
+    <system:String x:Key="Str_Build_Stairs">Escalera</system:String>
+    <system:String x:Key="Str_Build_Width">Ancho ({0})</system:String>
+    <system:String x:Key="Str_Build_StairsTile">Loseta en los escalones</system:String>
+    <system:String x:Key="Str_Build_StairsPlaster">Aplanado por debajo</system:String>
+    <system:String x:Key="Str_Build_StairsPaint">Pintura por debajo</system:String>
+    <system:String x:Key="Str_Build_HintStairs">Haz clic donde empieza el tramo (primer escalón) y luego hacia donde sube.</system:String>
+    <system:String x:Key="Str_Build_OneStep">Un escalón</system:String>
+    <system:String x:Key="Str_Build_Footprint">Huella</system:String>
+    <system:String x:Key="Str_Build_Counter">Contrahuella</system:String>
+    <system:String x:Key="Str_Build_AllSteps">× {0} = {1}</system:String>
+    <system:String x:Key="Str_Build_TreadField">Huella ({0})</system:String>
+    <system:String x:Key="Str_Build_RiserField">Contrahuella ({0})</system:String>
+    <system:String x:Key="Str_Build_HowManySteps">Cuántos escalones así</system:String>
+    <system:String x:Key="Str_Build_HowManyBreaks">Cuántos descansos</system:String>
+    <system:String x:Key="Str_Build_StartDrawing">Empezar a dibujar</system:String>
+    <system:String x:Key="Str_Build_TooFewSteps">Usa al menos un escalón más que los descansos.</system:String>
+    <system:String x:Key="Str_Build_Piece">Escalera: parte {0} de {1}</system:String>
+    <system:String x:Key="Str_Build_DrawFlight">Tramo de {0} escalones: clic en el inicio y luego hacia donde sube.</system:String>
+    <system:String x:Key="Str_Build_DrawBreak">Descanso: clic en cada esquina de su forma y luego en la primera (o Enter).</system:String>
+    <system:String x:Key="Str_Build_FlightTitle">Tramo: {0} escalones, {1} de largo</system:String>
+    <system:String x:Key="Str_Build_BreakTitle">Descanso: {0}</system:String>
+    <system:String x:Key="Str_Build_FlightAreas">Huellas {0} · contrahuellas {1}</system:String>
+    <system:String x:Key="Str_Build_FootAt">Empieza a la altura ({0})</system:String>
+    <system:String x:Key="Str_Build_BreakAt">Altura del descanso ({0})</system:String>
+    <system:String x:Key="Str_Build_StairsSteep">Escalón incómodo: lo cómodo es huella de 25 cm o más y contrahuella de 18 cm o menos.</system:String>
+    <system:String x:Key="Str_Build_StairAreas">Escalera: huellas {0} · contrahuellas {1} · descansos {2}</system:String>
 </ResourceDictionary>

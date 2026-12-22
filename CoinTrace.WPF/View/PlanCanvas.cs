@@ -6,7 +6,7 @@ using CoinTrace.WPF.Modules;
 
 namespace CoinTrace.WPF.View;
 
-public enum PlanTool { Select, Wall, Room, Floor }
+public enum PlanTool { Select, Wall, Room, Floor, Stairs, Landing }
 
 /// <summary>
 /// The flat drawing of a project, seen from above (from the 3D Modeler of Smart Tools): draw walls, rooms and floors, pick and drag them, pan with
@@ -123,9 +123,9 @@ public sealed class PlanCanvas : FrameworkElement
         foreach (var e in _elements.Reverse())
             for (int k = 0; k < e.Points.Count; k++)
                 if (Construction.Distance(e.Points[k], p) <= reach) return (e, k);
-        foreach (var e in _elements.Where(e => e.Kind == ElementKind.Wall).Reverse())
+        foreach (var e in _elements.Where(e => !IsShape(e)).Reverse())
             if (Construction.Segments(e).Any(s => ToSegment(p, s.A, s.B) <= Math.Max(reach, e.Thickness / 2))) return (e, -1);
-        foreach (var e in _elements.Where(e => e.Kind == ElementKind.Floor).Reverse())
+        foreach (var e in _elements.Where(IsShape).OrderBy(e => e.Kind == ElementKind.Floor ? 1 : 0).ThenByDescending(e => e.Base))
             if (Inside(p, e.Points)) return (e, -1);
         return null;
     }
@@ -175,12 +175,12 @@ public sealed class PlanCanvas : FrameworkElement
             return;
         }
 
-        if (e.ClickCount > 1 && _tool is PlanTool.Wall or PlanTool.Floor)
+        if (e.ClickCount > 1 && _tool is PlanTool.Wall or PlanTool.Floor or PlanTool.Landing)
         {
             Finish(false);
             return;
         }
-        if (_tool is PlanTool.Wall or PlanTool.Floor && _drawing.Count >= 3 && (ToScreen(_drawing[0]) - at).Length <= Reach * 1.3)
+        if (_tool is PlanTool.Wall or PlanTool.Floor or PlanTool.Landing && _drawing.Count >= 3 && (ToScreen(_drawing[0]) - at).Length <= Reach * 1.3)
         {
             Finish(true);
             return;
@@ -189,6 +189,7 @@ public sealed class PlanCanvas : FrameworkElement
         if (_drawing.Count > 0 && Construction.Distance(_drawing[^1], point) < 1e-6) return;
         _drawing.Add(point);
         if (_tool == PlanTool.Room && _drawing.Count == 2) FinishRoom();
+        else if (_tool == PlanTool.Stairs && _drawing.Count == 2) Finish(false);   // foot and direction
         InvalidateVisual();
     }
 
@@ -238,7 +239,7 @@ public sealed class PlanCanvas : FrameworkElement
         var preview = _dragPreview;
         _dragOriginal = _dragPreview = null;
         ReleaseMouseCapture();
-        if (preview != null && Construction.Sanitize(preview) is { } safe && !(safe.Kind == ElementKind.Floor && Construction.Crosses(safe.Points)))
+        if (preview != null && Construction.Sanitize(preview) is { } safe && !(IsShape(safe) && Construction.Crosses(safe.Points)))
             Changed?.Invoke(_elements.Select(x => x.Id == safe.Id ? safe : x).ToList());
         InvalidateVisual();
     }
@@ -287,8 +288,8 @@ public sealed class PlanCanvas : FrameworkElement
 
     private void Finish(bool closed)
     {
-        var kind = _tool == PlanTool.Floor ? ElementKind.Floor : ElementKind.Wall;
-        if (kind == ElementKind.Floor && (_drawing.Count < 3 || Construction.Crosses(_drawing)))
+        var kind = _tool switch { PlanTool.Floor => ElementKind.Floor, PlanTool.Landing => ElementKind.Landing, PlanTool.Stairs => ElementKind.Stairs, _ => ElementKind.Wall };
+        if (kind is ElementKind.Floor or ElementKind.Landing && (_drawing.Count < 3 || Construction.Crosses(_drawing)))
         {
             Status?.Invoke(Loc.T("Str_Build_BadFloor"));
             return;
@@ -362,22 +363,23 @@ public sealed class PlanCanvas : FrameworkElement
             dc.DrawLine(thin, new(0, Math.Round(ToScreen(new(0, z)).Y) + 0.5), new(ActualWidth, Math.Round(ToScreen(new(0, z)).Y) + 0.5));
         Write(dc, $"▦ {count:0} {(Imperial ? "ft" : "m")}", new(10, 8), faint);
 
-        foreach (var item in _elements.OrderBy(e => e.Kind == ElementKind.Floor ? 0 : 1))
+        foreach (var item in _elements.OrderBy(e => e.Kind == ElementKind.Floor ? 0 : e.Kind == ElementKind.Wall ? 1 : 2 + e.Base))
         {
             var shown = _dragPreview?.Id == item.Id ? _dragPreview : item;
             bool picked = item.Id == SelectedId;
             var geometry = new StreamGeometry();
             using (var g = geometry.Open())
             {
-                g.BeginFigure(ToScreen(shown.Points[0]), shown.Kind == ElementKind.Floor, shown.Closed);
+                g.BeginFigure(ToScreen(shown.Points[0]), IsShape(shown), shown.Closed);
                 g.PolyLineTo(shown.Points.Skip(1).Select(ToScreen).ToList(), true, false);
             }
-            if (shown.Kind == ElementKind.Floor)
+            if (IsShape(shown))
             {
                 dc.DrawGeometry(new SolidColorBrush(Color.FromArgb(55, 90, 140, 220)), new Pen(picked ? accent : faint, picked ? 2 : 1), geometry);
                 var middle = new PlanPoint(shown.Points.Average(p => p.X), shown.Points.Average(p => p.Z));
-                Tag(dc, Measured(Construction.Area(shown.Points), "m²"), ToScreen(middle), text, back);
+                Tag(dc, (shown.Kind == ElementKind.Landing ? "■ " : "") + Measured(Construction.Area(shown.Points), "m²"), ToScreen(middle), text, back);
             }
+            else if (shown.Kind == ElementKind.Stairs) Flight(dc, Construction.Sanitize(shown) ?? shown, picked ? accent : text, text, back);
             else
             {
                 var pen = new Pen(picked ? accent : text, Math.Max(3, shown.Thickness / _metresPerPixel))
@@ -402,6 +404,13 @@ public sealed class PlanCanvas : FrameworkElement
             if (_tool != PlanTool.Select && _hover is { } only) dc.DrawEllipse(accent, null, ToScreen(only), 3.5, 3.5);
             return;
         }
+        if (_tool == PlanTool.Stairs)
+        {
+            if (_hover is { } towards && Construction.Sanitize(Template(ElementKind.Stairs) with { Points = [_drawing[0], towards] }) is { } flight)
+                Flight(dc, flight, accent, text, back);
+            dc.DrawEllipse(accent, null, ToScreen(_drawing[0]), 4, 4);
+            return;
+        }
         var path = _drawing.ToList();
         if (_hover is { } hover)
         {
@@ -415,6 +424,28 @@ public sealed class PlanCanvas : FrameworkElement
             Length(dc, path[i], path[i + 1], text, back);
         }
         dc.DrawEllipse(null, new Pen(accent, 2), ToScreen(_drawing[0]), 6, 6);
+    }
+
+    private static bool IsShape(Element e) => e.Kind is ElementKind.Floor or ElementKind.Landing;
+
+    /// <summary>The treads as lines across, and an arrow with the number of steps at the top.</summary>
+    private void Flight(DrawingContext dc, Element e, Brush edge, Brush text, Brush back)
+    {
+        PlanPoint a = e.Points[0], b = e.Points[1];
+        double length = Construction.Distance(a, b);
+        if (length < 1e-6) return;
+        double ux = (b.X - a.X) / length, uz = (b.Z - a.Z) / length, half = e.Thickness / 2;
+        Point At(double d, double side) => ToScreen(new(a.X + ux * d - uz * side, a.Z + uz * d + ux * side));
+        var pen = new Pen(edge, 1.2);
+        var geometry = new StreamGeometry();
+        using (var g = geometry.Open())
+        {
+            g.BeginFigure(At(0, half), true, true);
+            g.PolyLineTo([At(length, half), At(length, -half), At(0, -half)], true, false);
+        }
+        dc.DrawGeometry(new SolidColorBrush(Color.FromArgb(60, 160, 160, 160)), pen, geometry);
+        for (int i = 1; i < e.Steps; i++) dc.DrawLine(pen, At(i * e.Tread, half), At(i * e.Tread, -half));
+        Tag(dc, $"▲ {e.Steps}", ToScreen(b), text, back);
     }
 
     private void Length(DrawingContext dc, PlanPoint a, PlanPoint b, Brush text, Brush back)

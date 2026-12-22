@@ -1207,4 +1207,30 @@
     <system:String x:Key="Str_Build_Item_window">Windows</system:String>
     <system:String x:Key="Str_Build_Item_windowwide">Large windows</system:String>
     <system:String x:Key="Str_Build_Item_windowtall">Floor-to-ceiling windows</system:String>
+    <system:String x:Key="Str_Build_Stairs">Stairs</system:String>
+    <system:String x:Key="Str_Build_Width">Width ({0})</system:String>
+    <system:String x:Key="Str_Build_StairsTile">Tile on the steps</system:String>
+    <system:String x:Key="Str_Build_StairsPlaster">Plaster underneath</system:String>
+    <system:String x:Key="Str_Build_StairsPaint">Paint underneath</system:String>
+    <system:String x:Key="Str_Build_HintStairs">Click where the flight starts (the bottom step), then towards where it goes up.</system:String>
+    <system:String x:Key="Str_Build_OneStep">One step</system:String>
+    <system:String x:Key="Str_Build_Footprint">Tread (footprint)</system:String>
+    <system:String x:Key="Str_Build_Counter">Riser (counter)</system:String>
+    <system:String x:Key="Str_Build_AllSteps">× {0} = {1}</system:String>
+    <system:String x:Key="Str_Build_TreadField">Tread / footprint ({0})</system:String>
+    <system:String x:Key="Str_Build_RiserField">Riser / counter ({0})</system:String>
+    <system:String x:Key="Str_Build_HowManySteps">How many steps like this</system:String>
+    <system:String x:Key="Str_Build_HowManyBreaks">How many breaks (landings)</system:String>
+    <system:String x:Key="Str_Build_StartDrawing">Start drawing</system:String>
+    <system:String x:Key="Str_Build_TooFewSteps">Use at least one step more than the breaks.</system:String>
+    <system:String x:Key="Str_Build_Piece">Stairs: piece {0} of {1}</system:String>
+    <system:String x:Key="Str_Build_DrawFlight">Flight of {0} steps: click its start, then the direction it goes up.</system:String>
+    <system:String x:Key="Str_Build_DrawBreak">Break: click each corner of its shape, then the first one (or Enter).</system:String>
+    <system:String x:Key="Str_Build_FlightTitle">Flight: {0} steps, {1} long</system:String>
+    <system:String x:Key="Str_Build_BreakTitle">Break: {0}</system:String>
+    <system:String x:Key="Str_Build_FlightAreas">Treads {0} · risers {1}</system:String>
+    <system:String x:Key="Str_Build_FootAt">Starts at height ({0})</system:String>
+    <system:String x:Key="Str_Build_BreakAt">Break height ({0})</system:String>
+    <system:String x:Key="Str_Build_StairsSteep">Steep step: a comfortable one has a tread of 25 cm or more and a riser of 18 cm or less.</system:String>
+    <system:String x:Key="Str_Build_StairAreas">Stairs: treads {0} · risers {1} · breaks {2}</system:String>
 </ResourceDictionary>

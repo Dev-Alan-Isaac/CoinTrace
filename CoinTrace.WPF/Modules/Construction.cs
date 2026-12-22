@@ -1,6 +1,6 @@
 namespace CoinTrace.WPF.Modules;
 
-public enum ElementKind { Wall, Floor }
+public enum ElementKind { Wall, Floor, Stairs, Landing }
 
 /// <summary>A point of the plan, in metres: X to the right, Z down the page.</summary>
 public readonly record struct PlanPoint(double X, double Z);
@@ -11,7 +11,7 @@ public readonly record struct PlanPoint(double X, double Z);
 /// <see cref="Tile"/> are how many faces get that finish (walls 0-2, floors 0-1).
 /// </summary>
 public sealed record Element(string Id, ElementKind Kind, IReadOnlyList<PlanPoint> Points, bool Closed, double Height, double Thickness,
-    string Core, int Plaster, int Paint, int Tile, int Doors = 0, int Windows = 0, int Wide = 0, int Tall = 0);
+    string Core, int Plaster, int Paint, int Tile, int Doors = 0, int Windows = 0, int Wide = 0, int Tall = 0, double Tread = 0, double Riser = 0, int Steps = 0, double Base = 0);
 
 /// <summary>The openings a wall gets with one choice.</summary>
 public sealed record OpeningPreset(string Key, int Doors, int Windows, int Wide, int Tall);
@@ -107,7 +107,8 @@ public static class Construction
     /// <summary>A wall's one face without its doors and windows, or a floor's surface, in m².</summary>
     public static double NetArea(Element e)
     {
-        if (e.Kind == ElementKind.Floor) return Area(e.Points);
+        if (e.Kind is ElementKind.Floor or ElementKind.Landing) return Area(e.Points);
+        if (e.Kind == ElementKind.Stairs) return Stairs.Treads(e) + Stairs.Risers(e);
         double window = Math.Min(WindowHeight, e.Height);
         double openings = e.Doors * DoorWidth * Math.Min(DoorHeight, e.Height) + (e.Windows * WindowWidth + e.Wide * WideWidth) * window
             + e.Tall * TallWidth * e.Height;
@@ -140,27 +141,41 @@ public static class Construction
             if (points.Count == 0 || Distance(points[^1], q) > 1e-6) points.Add(q);
             if (points.Count >= MaxPoints) break;
         }
-        bool floor = e.Kind == ElementKind.Floor;
+        bool floor = e.Kind is ElementKind.Floor or ElementKind.Landing, stairs = e.Kind == ElementKind.Stairs;
         if (points.Count < (floor ? 3 : 2)) return null;
-        static double Safe(double v, double min, double max, double fallback) => double.IsFinite(v) ? Math.Clamp(v, min, max) : fallback;
-        int faces = floor ? 1 : 2;
+        static double Safe(double v, double min, double max, double fallback) => double.IsFinite(v) && v > 0 ? Math.Clamp(v, min, max) : fallback;
+        int faces = floor || stairs ? 1 : 2;
         string core = e.Core ?? "";
-        bool known = floor ? core == "concrete" : core is "brick" or "chb" or "drywall";
-        return e with
+        bool known = floor || stairs ? core == "concrete" : core is "brick" or "chb" or "drywall";
+        e = e with
         {
             Points = points,
-            Closed = floor || (e.Closed && points.Count >= 3),
+            Closed = floor || (!stairs && e.Closed && points.Count >= 3),
             Height = Safe(e.Height, 0.01, MaxHeight, floor ? 0.1 : 2.4),
-            Thickness = Safe(e.Thickness, 0.01, MaxThickness, 0.15),
+            Thickness = Safe(e.Thickness, stairs ? 0.3 : 0.01, stairs ? 5 : MaxThickness, stairs ? 1 : 0.15),
             Core = known ? core : "",
             Plaster = Math.Clamp(e.Plaster, 0, faces),
             Paint = Math.Clamp(e.Paint, 0, faces),
             Tile = Math.Clamp(e.Tile, 0, faces),
-            Doors = floor ? 0 : Math.Clamp(e.Doors, 0, 100),
-            Windows = floor ? 0 : Math.Clamp(e.Windows, 0, 100),
-            Wide = floor ? 0 : Math.Clamp(e.Wide, 0, 100),
-            Tall = floor ? 0 : Math.Clamp(e.Tall, 0, 100),
+            Doors = floor || stairs ? 0 : Math.Clamp(e.Doors, 0, 100),
+            Windows = floor || stairs ? 0 : Math.Clamp(e.Windows, 0, 100),
+            Wide = floor || stairs ? 0 : Math.Clamp(e.Wide, 0, 100),
+            Tall = floor || stairs ? 0 : Math.Clamp(e.Tall, 0, 100),
+            Base = double.IsFinite(e.Base) ? Math.Clamp(e.Base, 0, MaxHeight) : 0,
         };
+        if (!stairs) return e with { Tread = 0, Riser = 0, Steps = 0 };
+
+        // a flight runs from its first point towards its second, exactly as long as its treads
+        e = e with
+        {
+            Tread = Safe(e.Tread, 0.1, 1, 0.28),
+            Riser = Safe(e.Riser, 0.05, 0.4, 0.18),
+            Steps = Math.Clamp(e.Steps > 0 ? e.Steps : (int)Math.Ceiling(e.Height / Stairs.MaxRiser), 1, Stairs.MaxSteps),
+        };
+        PlanPoint from = points[0], towards = points[1];
+        double length = Distance(from, towards), run = Stairs.Run(e);
+        var to = new PlanPoint(from.X + (towards.X - from.X) / length * run, from.Z + (towards.Z - from.Z) / length * run);
+        return e with { Points = [from, to], Height = e.Steps * e.Riser };
     }
 
     /// <summary>How much of each work the elements ask for (m², concrete in m³).</summary>
@@ -169,6 +184,15 @@ public static class Construction
         var total = Works.ToDictionary(w => w, _ => 0m);
         foreach (var e in elements)
         {
+            if (e.Kind == ElementKind.Stairs)
+            {
+                // tile goes on treads and risers; plaster and paint underneath
+                if (e.Core == "concrete") total["concrete"] += (decimal)Stairs.Concrete(e);
+                total["tile"] += (decimal)NetArea(e) * e.Tile;
+                total["plaster"] += (decimal)Stairs.Under(e) * e.Plaster;
+                total["paint"] += (decimal)Stairs.Under(e) * e.Paint;
+                continue;
+            }
             decimal area = (decimal)NetArea(e);
             if (e.Core.Length > 0) total[e.Core] += e.Core == "concrete" ? area * (decimal)e.Height : area;
             total["plaster"] += area * e.Plaster;
@@ -206,7 +230,7 @@ public static class Construction
         foreach (var (where, kind) in new[] { ("floor", ElementKind.Floor), ("wall", ElementKind.Wall) })
         {
             var tile = TileOf(where, setting);
-            var (tiles, boxes) = tile.For(elements.Where(e => e.Kind == kind).Sum(e => (decimal)NetArea(e) * e.Tile));
+            var (tiles, boxes) = tile.For(elements.Where(e => e.Kind == kind || (where == "floor" && e.Kind is ElementKind.Stairs or ElementKind.Landing)).Sum(e => (decimal)NetArea(e) * e.Tile));
             if (boxes > 0) materials.Add(new($"{where}tile", "box", boxes, tile.BoxPrice, tiles));
         }
         // doors and windows are bought whole, one price each, with no waste

@@ -12,6 +12,12 @@ public partial class ConstructionCalculatorView : UserControl
     private readonly Stack<IReadOnlyList<Element>> _undo = new();
     private Project _project = null!;
     private bool _ready;
+
+    // the stairs being set up and drawn: one step, how many, and the pieces still to draw
+    private (double Tread, double Riser, double Width, int Steps, int Breaks) _step = (0.28, 0.18, 1, 14, 1);
+    private readonly Queue<(ElementKind Kind, int Steps)> _pieces = new();
+    private int _pieceCount;
+    private double _height;
     private readonly bool _imperial;   // pages are made anew each time they are opened, so a change in Settings is picked up
 
     public ConstructionCalculatorView() : this(ConstructionStore.Instance, Units.IsImperial) { }
@@ -23,7 +29,7 @@ public partial class ConstructionCalculatorView : UserControl
         _imperial = imperial;
         Plan.Imperial = imperial;
         Plan.Template = NewElement;
-        Plan.Changed += Apply;
+        Plan.Changed += Drawn;
         Plan.SelectionChanged += ShowSelected;
         Plan.Status += text => TxtHint.Text = text;
         Loaded += (_, _) => _store.Reloaded += OnReloaded;
@@ -38,9 +44,118 @@ public partial class ConstructionCalculatorView : UserControl
 
     private string Amount(double value, string metric) => $"{((decimal)value * In(metric).Factor).ToString("0.##", CultureInfo.CurrentUICulture)} {In(metric).Unit}";
 
-    private static Element NewElement(ElementKind kind) => kind == ElementKind.Floor
-        ? new(Guid.NewGuid().ToString("N"), kind, [], true, 0.1, 0.15, "concrete", 0, 0, 1)
-        : new(Guid.NewGuid().ToString("N"), kind, [], false, 2.4, 0.15, "chb", 2, 2, 0);
+    private Element NewElement(ElementKind kind)
+    {
+        string id = Guid.NewGuid().ToString("N");
+        return kind switch
+        {
+            ElementKind.Stairs => new(id, kind, [], false, 1, _step.Width, "concrete", 1, 0, 1,
+                Tread: _step.Tread, Riser: _step.Riser, Steps: _pieces.Count > 0 ? _pieces.Peek().Steps : _step.Steps, Base: _height),
+            ElementKind.Landing => new(id, kind, [], true, Stairs.Slab, 0.15, "concrete", 1, 0, 1, Base: _height),
+            ElementKind.Floor => new(id, kind, [], true, 0.1, 0.15, "concrete", 0, 0, 1),
+            _ => new(id, kind, [], false, 2.4, 0.15, "chb", 2, 2, 0),
+        };
+    }
+
+    // ============================================================ stairs, piece by piece
+
+    /// <summary>A change made on the drawing. While stairs are being drawn, a new piece moves on to the next one.</summary>
+    private void Drawn(IReadOnlyList<Element> elements)
+    {
+        bool added = elements.Count > _project.Elements.Count;
+        Apply(elements);
+        if (!added || _pieces.Count == 0 || _project.Elements.Count != elements.Count) return;
+        _height = Stairs.Top(_project.Elements[^1]);
+        _pieces.Dequeue();
+        // not while the drawing is still handling this click
+        Dispatcher.BeginInvoke(NextPiece);
+    }
+
+    private void NextPiece()
+    {
+        if (_pieces.Count == 0)
+        {
+            ToolSelect.IsChecked = true;
+            return;
+        }
+        Plan.Tool = _pieces.Peek().Kind == ElementKind.Stairs ? PlanTool.Stairs : PlanTool.Landing;
+        Plan.Focus();
+        ShowSelected();
+        ShowHint();
+    }
+
+    private void StartStairs()
+    {
+        if (_step.Steps < _step.Breaks + 1)
+        {
+            TxtHint.Text = Loc.T("Str_Build_TooFewSteps");
+            return;
+        }
+        _pieces.Clear();
+        int flights = _step.Breaks + 1;
+        for (int i = 0; i < flights; i++)
+        {
+            _pieces.Enqueue((ElementKind.Stairs, _step.Steps / flights + (i < _step.Steps % flights ? 1 : 0)));
+            if (i < _step.Breaks) _pieces.Enqueue((ElementKind.Landing, 0));
+        }
+        _pieceCount = _pieces.Count;
+        _height = 0;
+        NextPiece();
+    }
+
+    /// <summary>The card where one step is described, before drawing.</summary>
+    private void ShowSetup()
+    {
+        var (heightUnit, heightFactor) = _imperial ? ("ft", (double)Units.FeetPerMetre) : ("m", 1d);
+        var (stepUnit, stepFactor) = _imperial ? ("in", (double)Units.InchesPerMetre) : ("cm", 100d);
+        if (_pieces.Count > 0)
+        {
+            var (kind, steps) = _pieces.Peek();
+            TxtSelected.Text = Loc.F("Str_Build_Piece", _pieceCount - _pieces.Count + 1, _pieceCount);
+            Info(kind == ElementKind.Stairs ? Loc.F("Str_Build_DrawFlight", steps) : Loc.T("Str_Build_DrawBreak"), "TextPrimary");
+            return;
+        }
+        TxtSelected.Text = Loc.T("Str_Build_OneStep");
+        var area = new StackPanel();
+        void Areas()
+        {
+            area.Children.Clear();
+            var step = NewElement(ElementKind.Stairs) with { Steps = 1 };
+            double one = Stairs.Treads(step), counter = Stairs.Risers(step);
+            Row(area, Loc.T("Str_Build_Footprint"), Amount(one, "m²"), Loc.F("Str_Build_AllSteps", _step.Steps, Amount(one * _step.Steps, "m²")), strong: false);
+            Row(area, Loc.T("Str_Build_Counter"), Amount(counter, "m²"), Loc.F("Str_Build_AllSteps", _step.Steps, Amount(counter * _step.Steps, "m²")), strong: false);
+        }
+        void Field(string label, double value, Action<double> take)
+        {
+            Label(label);
+            var box = new TextBox { Text = value.ToString("0.##", CultureInfo.CurrentCulture) };
+            box.TextChanged += (_, _) =>
+            {
+                if (!double.TryParse(box.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out double v) || v < 0) return;
+                take(v);
+                Areas();
+            };
+            Properties.Children.Add(box);
+        }
+        Field(Loc.F("Str_Build_TreadField", stepUnit), _step.Tread * stepFactor, v => _step.Tread = Math.Clamp(v / stepFactor, 0.1, 1));
+        Field(Loc.F("Str_Build_RiserField", stepUnit), _step.Riser * stepFactor, v => _step.Riser = Math.Clamp(v / stepFactor, 0.05, 0.4));
+        Field(Loc.F("Str_Build_Width", heightUnit), _step.Width * heightFactor, v => _step.Width = Math.Clamp(v / heightFactor, 0.3, 5));
+        Properties.Children.Add(area);
+        Field(Loc.T("Str_Build_HowManySteps"), _step.Steps, v => _step.Steps = (int)Math.Clamp(v, 1, Stairs.MaxSteps));
+        Field(Loc.T("Str_Build_HowManyBreaks"), _step.Breaks, v => _step.Breaks = (int)Math.Min(v, 10));
+        Areas();
+        var start = new Button { Content = Loc.T("Str_Build_StartDrawing"), Margin = new Thickness(0, 14, 0, 0) };
+        start.SetResourceReference(StyleProperty, "AccentPrimaryButtonStyle");
+        start.Click += (_, _) => StartStairs();
+        Properties.Children.Add(start);
+    }
+
+    private void Info(string text, string brush)
+    {
+        var line = new TextBlock { Text = text, FontSize = 12, Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap };
+        line.SetResourceReference(TextBlock.ForegroundProperty, brush);
+        Properties.Children.Add(line);
+    }
 
     private static Project Empty(string name) => new(Guid.NewGuid().ToString("N"), name, []);
 
@@ -50,6 +165,7 @@ public partial class ConstructionCalculatorView : UserControl
     {
         _project = _store.Projects.FirstOrDefault(p => p.Id == id) ?? _store.Projects.FirstOrDefault() ?? Empty(Loc.T("Str_Build_FirstProject"));
         _undo.Clear();
+        _pieces.Clear();
         ShowProjects();
         Plan.Load(_project.Elements, fit: true);
         Stage.Show(_project.Elements, frame: true);
@@ -139,6 +255,7 @@ public partial class ConstructionCalculatorView : UserControl
     {
         if (_undo.Count == 0 || !Save(_project with { Elements = _undo.Peek() })) return;
         _undo.Pop();
+        if (_pieces.Count > 0) ToolSelect.IsChecked = true;   // the stairs being drawn are dropped
         BtnUndo.IsEnabled = _undo.Count > 0;
         Refresh();
     }
@@ -158,8 +275,11 @@ public partial class ConstructionCalculatorView : UserControl
     private void Tool_Checked(object sender, RoutedEventArgs e)
     {
         if (!_ready) return;
+        _pieces.Clear();
+        // stairs are drawn only after the step has been described
         Plan.Tool = sender == ToolWall ? PlanTool.Wall : sender == ToolRoom ? PlanTool.Room : sender == ToolFloor ? PlanTool.Floor : PlanTool.Select;
         Plan.Focus();
+        ShowSelected();
         ShowHint();
     }
 
@@ -171,6 +291,8 @@ public partial class ConstructionCalculatorView : UserControl
                     PlanTool.Wall => "Str_Build_HintWall",
                     PlanTool.Room => "Str_Build_HintRoom",
                     PlanTool.Floor => "Str_Build_HintFloor",
+                    PlanTool.Stairs => "Str_Build_HintStairs",
+                    PlanTool.Landing => "Str_Build_HintFloor",
                     _ => "Str_Build_HintSelect",
                 });
 
@@ -180,8 +302,16 @@ public partial class ConstructionCalculatorView : UserControl
     {
         Properties.Children.Clear();
         var element = _project.Elements.FirstOrDefault(e => e.Id == Plan.SelectedId);
-        SelectedCard.Visibility = element == null ? Visibility.Collapsed : Visibility.Visible;
+        bool setup = element == null && ToolStairs.IsChecked == true;
+        SelectedCard.Visibility = element == null && !setup ? Visibility.Collapsed : Visibility.Visible;
+        if (setup) ShowSetup();
         if (element == null) return;
+
+        if (element.Kind is ElementKind.Stairs or ElementKind.Landing)
+        {
+            ShowStairs(element);
+            return;
+        }
 
         bool wall = element.Kind == ElementKind.Wall;
         TxtSelected.Text = wall
@@ -192,11 +322,7 @@ public partial class ConstructionCalculatorView : UserControl
         var (heightUnit, heightFactor) = _imperial ? ("ft", (double)Units.FeetPerMetre) : ("m", 1d);
         var (thinUnit, thinFactor) = _imperial ? ("in", (double)Units.InchesPerMetre) : ("m", 1d);
 
-        void Change(Element next)
-        {
-            if (Construction.Sanitize(next) is { } safe && safe != element)
-                Apply(_project.Elements.Select(x => x.Id == safe.Id ? safe : x).ToList());
-        }
+        void Change(Element next) => Replace(element, next);
 
         if (wall)
         {
@@ -233,6 +359,44 @@ public partial class ConstructionCalculatorView : UserControl
             Measure(Loc.F("Str_Build_WideWindows", Size(Construction.WideWidth, Construction.WindowHeight)), element.Wide, v => Change(element with { Wide = (int)Math.Min(v, 100) }));
             Measure(Loc.F("Str_Build_TallWindows", Amount(Construction.TallWidth, "m")), element.Tall, v => Change(element with { Tall = (int)Math.Min(v, 100) }));
         }
+        DeleteButton();
+    }
+
+    private void Replace(Element element, Element next)
+    {
+        if (Construction.Sanitize(next) is { } safe && safe != element)
+            Apply(_project.Elements.Select(x => x.Id == safe.Id ? safe : x).ToList());
+    }
+
+    /// <summary>A flight or a break.</summary>
+    private void ShowStairs(Element element)
+    {
+        var (heightUnit, heightFactor) = _imperial ? ("ft", (double)Units.FeetPerMetre) : ("m", 1d);
+        var (stepUnit, stepFactor) = _imperial ? ("in", (double)Units.InchesPerMetre) : ("cm", 100d);
+        bool flight = element.Kind == ElementKind.Stairs;
+        TxtSelected.Text = flight
+            ? Loc.F("Str_Build_FlightTitle", element.Steps, Amount(Stairs.Run(element), "m"))
+            : Loc.F("Str_Build_BreakTitle", Amount(Construction.Area(element.Points), "m²"));
+        if (flight)
+        {
+            Info(Loc.F("Str_Build_FlightAreas", Amount(Stairs.Treads(element), "m²"), Amount(Stairs.Risers(element), "m²")), "TextPrimary");
+            if (element.Tread < Stairs.MinTread - 0.001 || element.Riser > Stairs.MaxRiser + 0.001) Info(Loc.T("Str_Build_StairsSteep"), "StatusWarningFg");
+            Measure(Loc.T("Str_Build_HowManySteps"), element.Steps, v => Replace(element, element with { Steps = (int)Math.Clamp(v, 1, Stairs.MaxSteps) }));
+            Measure(Loc.F("Str_Build_TreadField", stepUnit), element.Tread * stepFactor, v => Replace(element, element with { Tread = v / stepFactor }));
+            Measure(Loc.F("Str_Build_RiserField", stepUnit), element.Riser * stepFactor, v => Replace(element, element with { Riser = v / stepFactor }));
+            Measure(Loc.F("Str_Build_Width", heightUnit), element.Thickness * heightFactor, v => Replace(element, element with { Thickness = v / heightFactor }));
+        }
+        Measure(Loc.F(flight ? "Str_Build_FootAt" : "Str_Build_BreakAt", heightUnit), element.Base * heightFactor, v => Replace(element, element with { Base = v / heightFactor }));
+        Choice("Str_Build_Material", element.Core, [("concrete", "Str_Build_Work_concrete"), ("", "Str_Build_None")], v => Replace(element, element with { Core = v }));
+        (string, string)[] yes = [("0", "Str_Build_None"), ("1", "Str_Build_Yes")];
+        Choice("Str_Build_StairsTile", element.Tile.ToString(), yes, v => Replace(element, element with { Tile = int.Parse(v) }));
+        Choice("Str_Build_StairsPlaster", element.Plaster.ToString(), yes, v => Replace(element, element with { Plaster = int.Parse(v) }));
+        Choice("Str_Build_StairsPaint", element.Paint.ToString(), yes, v => Replace(element, element with { Paint = int.Parse(v) }));
+        DeleteButton();
+    }
+
+    private void DeleteButton()
+    {
         var delete = new Button { Content = Loc.T("Str_Build_Delete"), Margin = new Thickness(0, 14, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
         delete.SetResourceReference(StyleProperty, "DangerButtonStyle");
         delete.Click += (_, _) => Plan.Delete();
@@ -285,6 +449,10 @@ public partial class ConstructionCalculatorView : UserControl
         var estimate = Construction.Estimate(_project.Elements, _store.Setting);
         TxtTotal.Text = Money(estimate.Total);
         TxtAreas.Text = Loc.F("Str_Build_Areas", Amount((double)estimate.WallArea, "m²"), Amount((double)estimate.FloorArea, "m²"));
+        var flights = _project.Elements.Where(e => e.Kind == ElementKind.Stairs).ToList();
+        if (flights.Count > 0)
+            TxtAreas.Text += "\n" + Loc.F("Str_Build_StairAreas", Amount(flights.Sum(Stairs.Treads), "m²"), Amount(flights.Sum(Stairs.Risers), "m²"),
+                Amount(_project.Elements.Where(e => e.Kind == ElementKind.Landing).Sum(Construction.NetArea), "m²"));
         TxtWarning.Text = estimate.Unpriced > 0 ? Loc.F("Str_Build_Unpriced", estimate.Unpriced) : "";
         TxtWarning.Visibility = estimate.Unpriced > 0 ? Visibility.Visible : Visibility.Collapsed;
         Budget.Children.Clear();

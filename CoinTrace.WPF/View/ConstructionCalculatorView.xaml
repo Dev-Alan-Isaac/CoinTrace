@@ -25,6 +25,7 @@
                     <RadioButton x:Name="ToolWall" Checked="Tool_Checked" Content="{DynamicResource Str_Build_Wall}" GroupName="ConstructionTools" Style="{StaticResource SegmentTabStyle}" />
                     <RadioButton x:Name="ToolRoom" Checked="Tool_Checked" Content="{DynamicResource Str_Build_Room}" GroupName="ConstructionTools" Style="{StaticResource SegmentTabStyle}" />
                     <RadioButton x:Name="ToolFloor" Checked="Tool_Checked" Content="{DynamicResource Str_Build_Floor}" GroupName="ConstructionTools" Style="{StaticResource SegmentTabStyle}" />
+                    <RadioButton x:Name="ToolStairs" Checked="Tool_Checked" Content="{DynamicResource Str_Build_Stairs}" GroupName="ConstructionTools" Style="{StaticResource SegmentTabStyle}" />
                 </StackPanel>
             </Border>
             <Button x:Name="BtnUndo" Margin="12,0,0,0" Click="Undo_Click" Content="{DynamicResource Str_Build_Undo}" />

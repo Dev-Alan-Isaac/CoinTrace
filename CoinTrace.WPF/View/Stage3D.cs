@@ -53,6 +53,8 @@ public sealed class Stage3D : Border
         foreach (var e in elements)
         {
             if (e.Kind == ElementKind.Floor) group.Children.Add(Slab(e));
+            else if (e.Kind == ElementKind.Landing) group.Children.Add(Prism(e.Points, Math.Max(0, e.Base - Stairs.Slab), Math.Max(0.02, e.Base), Look(e)));
+            else if (e.Kind == ElementKind.Stairs) Flight(group, e);
             else Wall(group, e);
         }
         _scene.Content = group;
@@ -98,6 +100,15 @@ public sealed class Stage3D : Border
                 group.Children.Add(Box(a, b, from, from + width, opening.Bottom, Math.Min(e.Height, opening.Bottom + opening.Height), e.Thickness + 0.04, opening.Color));
                 break;
             }
+        }
+    }
+
+    private static void Flight(Model3DGroup group, Element e)
+    {
+        for (int i = 0; i < e.Steps; i++)
+        {
+            double top = e.Base + (i + 1) * e.Riser;
+            group.Children.Add(Box(e.Points[0], e.Points[1], i * e.Tread, (i + 1) * e.Tread, Math.Max(0, top - e.Riser - Stairs.Slab), top, e.Thickness, Look(e)));
         }
     }
 

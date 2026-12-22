@@ -83,6 +83,30 @@ public class ConstructionTests : SandboxTest
         Assert.IsFalse(lines.Any(n => n.Item == "window"));
     }
 
+    private static Element Flight(int steps) => new("s", ElementKind.Stairs, [new(0, 0), new(1, 0)], false, 1, 1.2, "concrete", 0, 0, 1,
+        Tread: 0.3, Riser: 0.17, Steps: steps);
+
+    [TestMethod]
+    public void AFlightIsAsLongAsItsTreadsAndCountsBothFacesOfAStep()
+    {
+        var flight = Construction.Sanitize(Flight(10))!;
+        Assert.AreEqual(3, flight.Points[1].X, 1e-9);
+        Assert.AreEqual(3.6, Stairs.Treads(flight), 1e-9);
+        Assert.AreEqual(2.04, Stairs.Risers(flight), 1e-9);
+        Assert.AreEqual(1.7, Stairs.Top(flight), 1e-9);
+        Assert.AreEqual(5.64, Construction.NetArea(flight), 1e-9);
+    }
+
+    [TestMethod]
+    public void ABreakOfAnyShapeIsCountedAndTiled()
+    {
+        var landing = new Element("l", ElementKind.Landing, [new(0, 0), new(2, 0), new(2, 1), new(1, 2), new(0, 2)], true, 0.12, 0.15, "concrete", 0, 0, 1, Base: 1.7);
+        var work = Construction.WorkQuantities([landing]);
+        Assert.AreEqual(3.5m, work["tile"]);
+        Assert.AreEqual(0.42m, work["concrete"]);
+        Assert.IsNotNull(Construction.Estimate([landing], _ => null).Materials.SingleOrDefault(n => n.Item == "floortile"));
+    }
+
     [TestMethod]
     public void ImperialOnlyChangesWhatIsShown()
     {
