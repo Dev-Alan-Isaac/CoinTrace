@@ -105,7 +105,6 @@ public sealed class DebtStore
             if (item == null || nextDue != item.NextDue) next.AnchorDay = nextDue.Day;
             next.NextDue = nextDue;
             next.Updated = now;
-            if (next.TotalPaid > next.TotalToPay) return "Str_Debt_PaidTooMuch";
 
             int index = item == null ? _items.Count : _items.IndexOf(item);
             if (item == null) _items.Add(next); else _items[index] = next;
@@ -154,7 +153,6 @@ public sealed class DebtStore
             string n = (note ?? "").Trim();
             string? problem = CanChange();
             if (problem == null && (amount <= 0 || amount > LoanStore.MaxAmount)) problem = "Str_Debt_PaymentInvalid";
-            if (problem == null && Money(amount) > item.Balance + (old?.Amount ?? 0)) problem = "Str_Debt_PaymentTooMuch";
             if (problem == null && (date.Year < 2000 || date > DateOnly.FromDateTime(DateTime.Today))) problem = "Str_Debt_PaymentDateInvalid";
             if (problem == null && n.Length > MaxNoteLength) problem = "Str_Debt_NoteTooLong";
             if (problem == null && accountId.Length > 0 && accountId != old?.AccountId && !_canLink(accountId)) problem = "Str_Account_NotLinkable";

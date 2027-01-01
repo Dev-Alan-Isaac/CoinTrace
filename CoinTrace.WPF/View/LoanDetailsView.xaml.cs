@@ -44,7 +44,7 @@ public partial class LoanDetailsView : UserControl
         TxtName.Text = loan.Name.Length > 0 ? loan.Name : "—";
         TxtSub.Text = $"{loan.Id}  ·  {borrowerName}";
         var state = loan.StateOn(today);
-        TxtState.Text = Loc.T($"Str_Loan_State_{state}");
+        TxtState.Text = Loc.T($"Str_Loan_State_{state}") + (loan.Extra > 0 ? "  ·  " + Loc.F("Str_Details_Extra", Money(loan.Extra)) : "");
         TxtState.SetResourceReference(TextBlock.ForegroundProperty,
             state == LoanState.Paid ? "StatusSuccessFg" : state == LoanState.Overdue ? "StatusErrorFg" : "StatusWarningFg");
         TxtTotal.Text = Money(loan.TotalToPay);

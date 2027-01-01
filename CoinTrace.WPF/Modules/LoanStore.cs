@@ -98,7 +98,7 @@ public sealed class LoanStore
         end = EffectiveEnd(start, end, installments);
         lock (_gate)
         {
-            string? problem = CanChange() ?? CheckName(name) ?? CheckInstallments(installments) ?? Validate(amount, interest, paid, 0, start, end) ?? CheckBorrower(borrowerId, mustBeLendable: true) ?? CheckAccount(accountId, "");
+            string? problem = CanChange() ?? CheckName(name) ?? CheckInstallments(installments) ?? Validate(amount, interest, paid, start, end) ?? CheckBorrower(borrowerId, mustBeLendable: true) ?? CheckAccount(accountId, "");
             if (problem != null) return problem;
 
             var now = DateTime.Now;
@@ -123,7 +123,7 @@ public sealed class LoanStore
         {
             var item = _items.FirstOrDefault(l => l.Id == id);
             if (item == null) return CanChange() ?? "Str_Loan_NotFound";
-            string? problem = CanChange() ?? CheckName(name) ?? CheckInstallments(installments) ?? Validate(amount, interest, paid, _depositsOf(id).Sum, start, end);
+            string? problem = CanChange() ?? CheckName(name) ?? CheckInstallments(installments) ?? Validate(amount, interest, paid, start, end);
             if (problem != null) return problem;
             // a loan that stays with its borrower may be edited even if the borrower was blocked since; moving it to someone else needs a lendable one
             problem = CheckBorrower(borrowerId, mustBeLendable: borrowerId != item.BorrowerId) ?? CheckAccount(accountId, item.AccountId);
@@ -194,14 +194,12 @@ public sealed class LoanStore
         return n.Length == 0 ? "Str_Loan_NameRequired" : n.Length > MaxNameLength ? "Str_Loan_NameTooLong" : null;
     }
 
-    private static string? Validate(decimal amount, decimal interest, decimal paid, decimal deposited, DateOnly start, DateOnly end)
+    private static string? Validate(decimal amount, decimal interest, decimal paid, DateOnly start, DateOnly end)
     {
         if (amount <= 0 || amount > MaxAmount) return "Str_Loan_AmountInvalid";
         if (interest < 0 || interest > MaxInterest) return "Str_Loan_InterestInvalid";
         if (end < start) return "Str_Loan_DatesInvalid";
         if (paid < 0) return "Str_Loan_PaidInvalid";
-        decimal total = Math.Round(amount * (1 + interest / 100m), 2, MidpointRounding.AwayFromZero);
-        if (paid + deposited > total) return "Str_Loan_PaidTooMuch";
         return null;
     }
 

@@ -102,7 +102,6 @@ public static class Dashboard
     public static Lent ForLent(ReportData data, DateOnly month, DateOnly today)
     {
         month = FirstOf(month);
-        var loans = data.Loans.ToDictionary(l => l.Id);
         var people = data.Borrowers.ToDictionary(b => b.Id);
         decimal PaidOn(Loan l) => l.Paid + data.Deposits.Where(d => d.LoanId == l.Id).Sum(d => d.Amount);
         var now = data.Loans.Select(l => (Loan: l, Paid: PaidOn(l), Owes: Math.Max(0, l.TotalToPay - PaidOn(l)))).ToList();
@@ -111,8 +110,9 @@ public static class Dashboard
 
         var given = data.Loans.Where(l => In(l.Start, month)).ToList();
         var received = data.Deposits.Where(d => In(d.Date, month)).ToList();
-        // of each deposit, the share that is interest is the share of interest in what the loan has to pay
-        decimal interest = received.Sum(d => loans.TryGetValue(d.LoanId, out var l) && l.TotalToPay > 0 ? d.Amount * l.Interest / l.TotalToPay : 0);
+        // of what was collected this month, the share that is interest is the share of interest in what the loan has to pay; money paid over that total is not interest
+        decimal Counted(Loan l, DateOnly until) => Math.Min(l.TotalToPay, l.Paid + data.Deposits.Where(d => d.LoanId == l.Id && d.Date <= until).Sum(d => d.Amount));
+        decimal interest = data.Loans.Where(l => l.TotalToPay > 0).Sum(l => (Counted(l, LastOf(month)) - Counted(l, month.AddDays(-1))) * l.Interest / l.TotalToPay);
 
         return new(given.Sum(l => l.Amount), given.Count, received.Sum(d => d.Amount), received.Count, Math.Round(interest, 2),
             open.Sum(x => x.Owes), open.Count, late.Sum(x => x.Owes), late.Count,

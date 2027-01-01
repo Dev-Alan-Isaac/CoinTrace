@@ -48,14 +48,16 @@ public partial class PaymentDialogView : UserControl
             TxtInfo.Text = Loc.T("Str_Debt_Required");
             return;
         }
-        string owed = Preferences.CurrencySymbol + (debt.Balance + (_existing?.Amount ?? 0)).ToString("N2", CultureInfo.CurrentUICulture);
-        TxtInfo.Text = Loc.F("Str_Debt_PayInfo", owed, debt.NextDue.ToString("d", CultureInfo.CurrentUICulture));
+        string Money(decimal v) => Preferences.CurrencySymbol + v.ToString("N2", CultureInfo.CurrentUICulture);
+        decimal owed = Math.Max(0, debt.TotalToPay - debt.TotalPaid + (_existing?.Amount ?? 0));
+        TxtInfo.Text = Loc.F("Str_Debt_PayInfo", Money(owed), debt.NextDue.ToString("d", CultureInfo.CurrentUICulture));
+        if (decimal.TryParse(TxtAmount.Text.Trim(), NumberStyles.Number, CultureInfo.CurrentCulture, out decimal amount) && amount > owed)
+            TxtInfo.Text += "\n" + Loc.F("Str_Deposit_Extra", Money(amount - owed));
     }
 
     private void Debt_Changed(object sender, SelectionChangedEventArgs e)
     {
         Field_Changed(sender, e);
-        ShowInfo();
     }
 
     private void Account_Changed(object sender, SelectionChangedEventArgs e) => Field_Changed(sender, e);
@@ -63,6 +65,7 @@ public partial class PaymentDialogView : UserControl
     private void Field_Changed(object sender, RoutedEventArgs e)
     {
         if (TxtError != null) TxtError.Visibility = Visibility.Collapsed;
+        ShowInfo();
     }
 
     private void Date_Changed(object? sender, SelectionChangedEventArgs e) => Field_Changed(this, e);

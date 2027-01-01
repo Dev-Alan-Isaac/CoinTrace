@@ -75,6 +75,17 @@ public class AccountTests : SandboxTest
 public class DebtTests : SandboxTest
 {
     [TestMethod]
+    public void MoreThanWhatIsOwedCanBePaid()
+    {
+        Assert.IsNull(S.Debts.Save(null, "Car", 100, 0, 0, Today));
+        string id = S.Debts.All[0].Id;
+        Assert.IsNull(S.Debts.SavePayment(id, null, Today, 130, "", ""));
+        Assert.AreEqual(0m, S.Debts.Get(id)!.Balance);
+        Assert.AreEqual(130m, S.Debts.Get(id)!.TotalPaid);
+        Assert.AreEqual(DebtState.Paid, S.Debts.Get(id)!.StateOn(Today));
+    }
+
+    [TestMethod]
     public void PaymentsMoveTheNextDueAndCanBeUndone()
     {
         var due = Today.AddDays(5);

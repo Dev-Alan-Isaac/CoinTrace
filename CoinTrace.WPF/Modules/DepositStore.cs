@@ -8,7 +8,7 @@ namespace CoinTrace.WPF.Modules;
 /// The deposits (payments received on loans): create, read, update, delete. They live in %AppData%\CoinTrace\deposits.json, a file the backup watches.
 /// Same rules as <see cref="LoanStore"/>: an unreadable file is never overwritten, and the methods that change something return null when it worked,
 /// or the key of the text that says what is wrong.
-/// A deposit belongs to one loan (that never changes) and cannot be more than what the loan still owes, nor dated before the loan started or in the future.
+/// A deposit belongs to one loan (that never changes) and may be more than what the loan still owes (the rest is extra), but not dated before the loan started or in the future.
 /// </summary>
 public sealed class DepositStore
 {
@@ -86,7 +86,7 @@ public sealed class DepositStore
         created = null;
         lock (_gate)
         {
-            string? problem = CanChange() ?? Validate(loanId, date, amount, note, ignore: null) ?? CheckAccount(accountId, "");
+            string? problem = CanChange() ?? Validate(loanId, date, amount, note) ?? CheckAccount(accountId, "");
             if (problem != null) return problem;
 
             var now = DateTime.Now;
@@ -109,7 +109,7 @@ public sealed class DepositStore
         {
             var item = _items.FirstOrDefault(d => d.Id == id);
             if (item == null) return CanChange() ?? "Str_Deposit_NotFound";
-            string? problem = CanChange() ?? Validate(item.LoanId, date, amount, note, ignore: item) ?? CheckAccount(accountId, item.AccountId);
+            string? problem = CanChange() ?? Validate(item.LoanId, date, amount, note) ?? CheckAccount(accountId, item.AccountId);
             if (problem != null) return problem;
 
             var before = Copy(item);
@@ -150,17 +150,13 @@ public sealed class DepositStore
 
     private string? CanChange() => LoadError != null ? "Str_Deposit_Unreadable" : null;
 
-    /// <param name="ignore">The deposit being edited: its own amount does not count against what the loan owes.</param>
-    private string? Validate(string loanId, DateOnly date, decimal amount, string note, Deposit? ignore)
+    private string? Validate(string loanId, DateOnly date, decimal amount, string note)
     {
         var loan = string.IsNullOrEmpty(loanId) ? null : _findLoan(loanId);
         if (loan == null) return "Str_Deposit_LoanRequired";
         if (amount <= 0 || amount > LoanStore.MaxAmount) return "Str_Deposit_AmountInvalid";
         if (date < loan.Start || date > DateOnly.FromDateTime(DateTime.Today)) return "Str_Deposit_DateInvalid";
         if ((note ?? "").Trim().Length > MaxNoteLength) return "Str_Deposit_NoteTooLong";
-        // the loan's Outstanding already has this deposit taken out, so give it back when editing
-        decimal available = loan.Outstanding + (ignore?.Amount ?? 0);
-        if (Math.Round(amount, 2, MidpointRounding.AwayFromZero) > available) return "Str_Deposit_AmountTooMuch";
         return null;
     }
 

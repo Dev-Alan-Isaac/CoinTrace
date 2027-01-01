@@ -102,6 +102,10 @@ public sealed class Loan
     [JsonIgnore]
     public decimal Outstanding => Math.Max(0, TotalToPay - TotalPaid);
 
+    /// <summary>What was paid over the total to pay.</summary>
+    [JsonIgnore]
+    public decimal Extra => Math.Max(0, TotalPaid - TotalToPay);
+
     public LoanState StateOn(DateOnly today) => Outstanding <= 0 ? LoanState.Paid : End < today ? LoanState.Overdue : LoanState.Active;
 }
 

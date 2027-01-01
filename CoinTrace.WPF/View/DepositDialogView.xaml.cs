@@ -75,12 +75,12 @@ public partial class DepositDialogView : UserControl
     private void Loan_Changed(object sender, SelectionChangedEventArgs e)
     {
         Field_Changed(sender, e);
-        ShowLoanInfo();
     }
 
     private void Field_Changed(object sender, RoutedEventArgs e)
     {
         if (TxtError != null) TxtError.Visibility = Visibility.Collapsed;
+        ShowLoanInfo();
     }
 
     private void Date_Changed(object? sender, SelectionChangedEventArgs e) => Field_Changed(this, e);
@@ -95,8 +95,10 @@ public partial class DepositDialogView : UserControl
             return;
         }
         string who = BorrowerStore.Instance.Get(loan.BorrowerId)?.Name ?? loan.BorrowerId;
-        decimal owes = loan.Outstanding + (_existing?.Amount ?? 0);
+        decimal owes = Math.Max(0, loan.TotalToPay - loan.TotalPaid + (_existing?.Amount ?? 0));
         TxtLoanInfo.Text = Loc.F("Str_Deposit_LoanInfo", who, Money(loan.TotalToPay), Money(owes));
+        if (decimal.TryParse(TxtAmount.Text.Trim(), NumberStyles.Number, CultureInfo.CurrentCulture, out decimal amount) && amount > owes)
+            TxtLoanInfo.Text += "\n" + Loc.F("Str_Deposit_Extra", Money(amount - owes));
     }
 
     private void BtnSave_Click(object sender, RoutedEventArgs e)

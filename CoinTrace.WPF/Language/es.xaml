@@ -175,7 +175,6 @@
     <system:String x:Key="Str_Loan_InterestInvalid">El interés debe ser un número de 0 a {1}.</system:String>
     <system:String x:Key="Str_Loan_DatesInvalid">Elige las dos fechas; la fecha de fin no puede ser anterior a la de inicio.</system:String>
     <system:String x:Key="Str_Loan_PaidInvalid">Lo pagado debe ser un número, 0 o más.</system:String>
-    <system:String x:Key="Str_Loan_PaidTooMuch">Lo pagado es más que el total a pagar.</system:String>
     <system:String x:Key="Str_Loan_NotFound">Ese préstamo ya no existe.</system:String>
     <system:String x:Key="Str_Loan_SaveFailed">No se pudo guardar el cambio. Revisa que otro programa no esté bloqueando la carpeta de datos.</system:String>
     <system:String x:Key="Str_Deposit_FilterHint">Filtrar por ID, préstamo, nombre, prestatario o nota…</system:String>
@@ -210,7 +209,8 @@
     <system:String x:Key="Str_Deposit_CannotDelete">No se pudo borrar</system:String>
     <system:String x:Key="Str_Deposit_LoanRequired">Elige el préstamo al que corresponde este pago.</system:String>
     <system:String x:Key="Str_Deposit_AmountInvalid">El monto debe ser un número mayor que 0 (hasta {0}).</system:String>
-    <system:String x:Key="Str_Deposit_AmountTooMuch">El monto es mayor que lo que el préstamo aún debe.</system:String>
+    <system:String x:Key="Str_Deposit_Extra">{0} más de lo que se debe. Se guarda como extra.</system:String>
+    <system:String x:Key="Str_Details_Extra">{0} de más</system:String>
     <system:String x:Key="Str_Deposit_DateInvalid">Elige una fecha que no sea anterior al inicio del préstamo ni futura.</system:String>
     <system:String x:Key="Str_Deposit_NoteTooLong">La nota puede tener como máximo {1} caracteres.</system:String>
     <system:String x:Key="Str_Deposit_NotFound">Ese depósito ya no existe.</system:String>
@@ -764,11 +764,9 @@
     <system:String x:Key="Str_Debt_AmountInvalid">La cantidad debe ser un número mayor que 0 (hasta 1.000.000.000).</system:String>
     <system:String x:Key="Str_Debt_InterestInvalid">El interés debe ser un número de 0 a 1.000.</system:String>
     <system:String x:Key="Str_Debt_PaidInvalid">Lo ya pagado debe ser un número, 0 o más.</system:String>
-    <system:String x:Key="Str_Debt_PaidTooMuch">Lo pagado no puede ser más que el total con interés.</system:String>
     <system:String x:Key="Str_Debt_DateInvalid">Elige una fecha de próximo pago entre los años 2000 y 2100.</system:String>
     <system:String x:Key="Str_Debt_Required">Elige la deuda de este pago.</system:String>
     <system:String x:Key="Str_Debt_PaymentInvalid">La cantidad debe ser un número mayor que 0.</system:String>
-    <system:String x:Key="Str_Debt_PaymentTooMuch">La cantidad es mayor de lo que aún debes.</system:String>
     <system:String x:Key="Str_Debt_PaymentDateInvalid">Elige una fecha que no sea futura.</system:String>
     <system:String x:Key="Str_Debt_NoteTooLong">La nota puede tener 500 caracteres como máximo.</system:String>
     <system:String x:Key="Str_Debt_PaymentNotFound">Ese pago ya no existe.</system:String>

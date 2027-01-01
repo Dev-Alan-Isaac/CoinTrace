@@ -65,10 +65,35 @@ public class LoanAndDepositTests : SandboxTest
     }
 
     [TestMethod]
+    public void MoreThanWhatIsOwedCanBePaid()
+    {
+        var loan = S.Loan(S.Borrower().Id, start: Today);   // 1,200 to pay, 200 of it interest
+        Assert.IsNull(S.Deposits.Add(loan.Id, Today, 1500, "", out var deposit));
+        var paid = S.Loans.Get(loan.Id)!;
+        Assert.AreEqual(0m, paid.Outstanding);
+        Assert.AreEqual(300m, paid.Extra);
+        Assert.AreEqual(LoanState.Paid, paid.StateOn(Today));
+        Assert.IsTrue(LoanSchedule.Of(paid, Today).All(i => i.State == InstalmentState.Paid && i.Paid == i.Amount));
+
+        var data = new ReportData(S.Borrowers.All, S.Loans.All, S.Deposits.All, [], [], [], [], [], []);
+        var month = Dashboard.ForLent(data, Today, Today);
+        Assert.AreEqual(1500m, month.Collected);
+        Assert.AreEqual(200m, month.InterestEarned, "the extra is not interest");
+        Assert.AreEqual(0m, month.Outstanding);
+
+        Assert.IsNull(S.Deposits.Update(deposit!.Id, Today, 1600, ""));
+        Assert.AreEqual(400m, S.Loans.Get(loan.Id)!.Extra);
+        Assert.IsNull(S.Deposits.Update(deposit.Id, Today, 1000, ""));   // corrected down: it owes again
+        Assert.AreEqual(200m, S.Loans.Get(loan.Id)!.Outstanding);
+        Assert.AreEqual(0m, S.Loans.Get(loan.Id)!.Extra);
+        Assert.IsNull(S.Loans.Add("x", loan.BorrowerId, LoanPriority.Low, 10, 0, 15, Today, Today.AddMonths(1), 1, out var before));   // typed on the loan itself
+        Assert.AreEqual(5m, before!.Extra);
+    }
+
+    [TestMethod]
     public void DepositRules()
     {
         var loan = S.Loan(S.Borrower().Id);
-        Assert.IsNotNull(S.Deposits.Add(loan.Id, Today, 1201, "", out _), "more than owed");
         Assert.IsNotNull(S.Deposits.Add(loan.Id, Today.AddDays(1), 10, "", out _), "in the future");
         Assert.IsNotNull(S.Deposits.Add(loan.Id, loan.Start.AddDays(-1), 10, "", out _), "before the loan");
         S.Deposits.Add(loan.Id, Today, 10, "", out _);

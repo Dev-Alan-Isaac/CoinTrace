@@ -108,7 +108,7 @@ public partial class DebtsView : UserControl
         {
             decimal owed = d.TotalToPay - d.Paid;
             foreach (var p in d.Payments.OrderBy(p => p.Date).ThenBy(p => p.Created))
-                lines.Add((d, p, owed -= p.Amount));
+                lines.Add((d, p, Math.Max(0, owed -= p.Amount)));
         }
         _payments.Clear();
         _payments.AddRange(lines.OrderByDescending(x => x.Payment.Date).ThenByDescending(x => x.Payment.Created)
