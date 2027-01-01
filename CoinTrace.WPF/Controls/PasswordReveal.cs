@@ -8,7 +8,6 @@ using Panel = System.Windows.Controls.Panel;
 using Control = System.Windows.Controls.Control;
 using Cursors = System.Windows.Input.Cursors;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
-using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using TextBox = System.Windows.Controls.TextBox;
 using VerticalAlignment = System.Windows.VerticalAlignment;
 
@@ -111,14 +110,7 @@ namespace CoinTrace.WPF.Controls
                 text.Focus();
                 text.CaretIndex = text.Text.Length;
             };
-            // Enter in the text field does what Enter in the password box does for the caller.
-            text.PreviewKeyDown += (_, e) =>
-            {
-                if (e.Key != Key.Enter || PresentationSource.FromVisual(box) is not { } source) return;
-                var enter = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Enter) { RoutedEvent = Keyboard.KeyDownEvent };
-                box.RaiseEvent(enter);
-                e.Handled = true;
-            };
+            // Enter is left alone in the text field, so it presses the default button as it does in the password box.
             grid.Unloaded += (_, _) => { if (shown) Show(false); };
             // a lock screen or dialog that is hidden again must not come back showing a password
             grid.IsVisibleChanged += (_, e) => { if (e.NewValue is false && shown) Show(false); };
