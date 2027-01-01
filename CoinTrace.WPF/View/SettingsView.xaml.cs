@@ -97,6 +97,7 @@ public partial class SettingsView : UserControl
 
         ChkUpdates.IsChecked = UpdateSettings.Enabled;
         TxtUpdateResult.Text = Loc.F("Str_Settings_UpdateCurrent", UpdateCheck.CurrentVersion);
+        LoadInstall();
         ChkReminders.IsChecked = Reminders.Enabled;
         ChkMinimizeTray.IsChecked = TrayManager.MinimizeToTray;
         ChkCloseTray.IsChecked = TrayManager.CloseToTray;
@@ -213,6 +214,40 @@ public partial class SettingsView : UserControl
             _ => Loc.T("Str_Settings_UpdateFailed"),
         };
         BtnCheckUpdates.IsEnabled = true;
+    }
+
+    // =================================================================
+    //  Installation
+    // =================================================================
+
+    private void LoadInstall()
+    {
+        string? installed = AppInstaller.InstalledVersion();
+        bool canInstall = AppInstaller.IsReleaseCopy && installed == null, canUpdate = AppInstaller.CanUpdateInstalled;
+        TxtInstallState.Text =
+            AppInstaller.IsInstalledCopy ? Loc.T("Str_Settings_InstallThis")
+            : installed != null ? Loc.F("Str_Settings_InstallOther", installed, UpdateCheck.CurrentVersion)
+            : Loc.T(canInstall ? "Str_Settings_InstallNone" : "Str_Settings_InstallDev");
+        BtnInstall.Content = Loc.T(canUpdate ? "Str_InstallUpdate_Yes" : "Str_Install_Yes");
+        BtnInstall.Visibility = canInstall || canUpdate ? Visibility.Visible : Visibility.Collapsed;
+        BtnUninstall.Visibility = AppInstaller.IsInstalledCopy ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Installs this copy (or updates the older installed one), then closes and opens the installed copy.</summary>
+    private void BtnInstall_Click(object sender, RoutedEventArgs e)
+    {
+        var window = AppInstaller.InstalledVersion() is { } installed
+            ? InstallWindow.ForUpdate(installed, UpdateCheck.CurrentVersion, atStart: false)
+            : InstallWindow.ForInstall(atStart: false);
+        window.Owner = Window;
+        window.ShowDialog();
+        if (window.InstalledExe is { } exe) ((App)Application.Current).ExitAndThen(() => AppInstaller.Launch(exe));
+        else LoadInstall();
+    }
+
+    private void BtnUninstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (InstallWindow.ConfirmUninstall(Window)) ((App)Application.Current).ExitAndThen(AppInstaller.Uninstall);
     }
 
     // =================================================================

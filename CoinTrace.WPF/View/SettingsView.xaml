@@ -367,6 +367,36 @@
                         </StackPanel>
                     </Border>
 
+                    <!--  ============ Installation ============  -->
+                    <Border Margin="0,14,0,0" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Settings_Install}"
+                                Style="{StaticResource CardHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.MonitorArrowDownVariant}" />
+                            <TextBlock
+                                x:Name="TxtInstallState"
+                                Margin="0,4,0,0"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextSecondary}"
+                                TextWrapping="Wrap" />
+                            <Button
+                                x:Name="BtnInstall"
+                                Height="36"
+                                Margin="0,14,0,0"
+                                HorizontalAlignment="Left"
+                                Click="BtnInstall_Click" />
+                            <Button
+                                x:Name="BtnUninstall"
+                                Height="36"
+                                Margin="0,14,0,0"
+                                HorizontalAlignment="Left"
+                                Click="BtnUninstall_Click"
+                                Content="{DynamicResource Str_Uninstall_Yes}"
+                                Style="{StaticResource DangerButtonStyle}" />
+                        </StackPanel>
+                    </Border>
+
                     <!--  ============ Borrower score ============  -->
                     <Border Margin="0,14,0,0" Style="{StaticResource CardStyle}">
                         <StackPanel>

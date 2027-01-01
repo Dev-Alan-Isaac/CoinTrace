@@ -11,6 +11,7 @@ public static class UpdateSettings
         public bool Enabled { get; set; } = true;
         public DateTime? LastCheckUtc { get; set; }
         public string? SkippedVersion { get; set; }
+        public string? DeclinedInstall { get; set; }
     }
 
     private static readonly string SettingsFile = Path.Combine(
@@ -31,6 +32,13 @@ public static class UpdateSettings
     {
         get => D.LastCheckUtc;
         set { D.LastCheckUtc = value; Save(); }
+    }
+
+    /// <summary>The start-up question answered with "Just run this copy" ("install", or "installed>running" for an update), so it is not asked again.</summary>
+    public static string? DeclinedInstall
+    {
+        get => D.DeclinedInstall;
+        set { D.DeclinedInstall = value; Save(); }
     }
 
     /// <summary>A version the user chose to skip: its prompt is not shown again by itself (a newer one is).</summary>

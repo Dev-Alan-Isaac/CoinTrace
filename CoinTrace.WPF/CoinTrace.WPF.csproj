@@ -12,7 +12,7 @@
 		<AssemblyName>CoinTrace.WPF</AssemblyName>
 		<AssemblyTitle>Coin Trace</AssemblyTitle>
 		<Product>Coin Trace</Product>
-		<Version>1.1.0</Version>
+		<Version>1.2.0</Version>
 		<ApplicationIcon>Images\money_icon_transparent.ico</ApplicationIcon>
 	</PropertyGroup>
 
@@ -46,5 +46,13 @@
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</Content>
 	</ItemGroup>
+
+	<!--  Publishing writes the list of the app's own files: the installer (Modules\AppInstaller) copies exactly these.  -->
+	<Target Name="WriteInstallList" AfterTargets="Publish">
+		<ItemGroup>
+			<_InstallFile Include="$(PublishDir)**\*" Exclude="$(PublishDir)**\*.pdb;$(PublishDir)install-files.txt" />
+		</ItemGroup>
+		<WriteLinesToFile File="$(PublishDir)install-files.txt" Lines="@(_InstallFile->'%(RecursiveDir)%(Filename)%(Extension)')" Overwrite="true" />
+	</Target>
 
 </Project>
