@@ -1,0 +1,90 @@
+<UserControl
+    x:Class="CoinTrace.WPF.View.UpdateDialogView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+
+    <!--  "A new version is available", as in Smart Tools. Shown in the window's modal layer.  -->
+    <Border
+        Width="500"
+        Padding="24,22"
+        Style="{StaticResource CardStyle}">
+        <StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <materialDesign:PackIcon
+                    Width="30"
+                    Height="30"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource AccentColor}"
+                    Kind="Github" />
+                <TextBlock
+                    Margin="12,0,0,0"
+                    VerticalAlignment="Center"
+                    FontSize="18"
+                    FontWeight="SemiBold"
+                    Foreground="{DynamicResource TextPrimary}"
+                    Text="{DynamicResource Str_Update_Heading}" />
+            </StackPanel>
+            <TextBlock
+                x:Name="TxtVersions"
+                Margin="0,10,0,0"
+                FontSize="13"
+                Foreground="{DynamicResource TextPrimary}"
+                TextWrapping="Wrap" />
+            <StackPanel x:Name="NotesPanel" Margin="0,14,0,0">
+                <TextBlock
+                    x:Name="TxtReleaseName"
+                    Margin="0,0,0,6"
+                    FontSize="13"
+                    FontWeight="SemiBold"
+                    Foreground="{DynamicResource TextPrimary}"
+                    TextTrimming="CharacterEllipsis" />
+                <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                    <TextBlock
+                        x:Name="TxtNotes"
+                        FontSize="12.5"
+                        Foreground="{DynamicResource TextSecondary}"
+                        TextWrapping="Wrap" />
+                </ScrollViewer>
+            </StackPanel>
+            <TextBlock
+                x:Name="TxtError"
+                Margin="0,10,0,0"
+                FontWeight="SemiBold"
+                Foreground="{DynamicResource StatusErrorFg}"
+                Text="{DynamicResource Str_Contact_NoBrowser}"
+                TextWrapping="Wrap"
+                Visibility="Collapsed" />
+            <StackPanel
+                Margin="0,20,0,0"
+                HorizontalAlignment="Right"
+                Orientation="Horizontal">
+                <Button
+                    x:Name="BtnSkip"
+                    Height="36"
+                    Content="{DynamicResource Str_Update_Skip}" />
+                <Button
+                    x:Name="BtnLater"
+                    Height="36"
+                    Margin="8,0,0,0"
+                    Content="{DynamicResource Str_Update_Later}" />
+                <Button
+                    x:Name="BtnOpen"
+                    Height="36"
+                    Margin="8,0,0,0"
+                    IsDefault="True"
+                    Style="{StaticResource AccentPrimaryButtonStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon
+                            Width="17"
+                            Height="17"
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Center"
+                            Kind="OpenInNew" />
+                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Update_Open}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

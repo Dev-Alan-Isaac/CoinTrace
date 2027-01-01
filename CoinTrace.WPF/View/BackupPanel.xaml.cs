@@ -51,6 +51,7 @@ public partial class BackupPanel : UserControl
         foreach (int d in KeepDaysChoices) CmbKeepDays.Items.Add(new ComboBoxItem { Tag = d, Content = d == 0 ? Loc.T("Str_Backup_Forever") : Loc.F("Str_Backup_Days", d) });
         CmbKeepDays.SelectedIndex = Math.Max(0, Array.IndexOf(KeepDaysChoices, Backups.KeepDays));
         _loading = false;
+        LoadSheet();
 
         var backups = Backups.GetBackups();
         List.ItemsSource = backups.Select(b => new Row(b, When(b.Created), KindText(b.Kind), SizeText(b.SizeBytes), b.Summary)).ToList();
@@ -94,6 +95,106 @@ public partial class BackupPanel : UserControl
     {
         if (_loading || CmbKeepDays.SelectedItem is not ComboBoxItem { Tag: int d }) return;
         Backups.KeepDays = d;
+    }
+
+    // =================================================================
+    //  Spreadsheet in the cloud
+    // =================================================================
+
+    private void LoadSheet()
+    {
+        string? path = Backups.SheetPath;
+        TxtSheetFile.Text = path ?? Loc.T("Str_Sheet_None");
+        TxtSheetUpdated.Text = Backups.SheetUpdated is { } t ? Loc.F("Str_Sheet_Updated", When(t)) : "";
+        TxtSheetUpdated.Visibility = path != null && Backups.SheetUpdated != null ? Visibility.Visible : Visibility.Collapsed;
+        BtnSheetUpdate.Visibility = BtnSheetRestore.Visibility = BtnSheetStop.Visibility = ChkSheetAuto.Visibility = path != null ? Visibility.Visible : Visibility.Collapsed;
+        ChkSheetAuto.IsChecked = Backups.SheetAuto;
+        if (path != null && Backups.SheetProblem is { } problem) ShowSheetResult(Loc.T(problem), ok: false);
+    }
+
+    private void ShowSheetResult(string text, bool ok)
+    {
+        TxtSheetResult.Text = text;
+        TxtSheetResult.SetResourceReference(TextBlock.ForegroundProperty, ok ? "StatusSuccessFg" : "StatusErrorFg");
+        TxtSheetResult.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>Off the screen's thread: a file that is only in the cloud is downloaded first, which can take a while.</summary>
+    private async Task<T> OnSheet<T>(Func<T> work)
+    {
+        SheetButtons.IsEnabled = false;
+        try { return await Task.Run(work); }
+        finally { SheetButtons.IsEnabled = true; }
+    }
+
+    private void ChkSheetAuto_Click(object sender, RoutedEventArgs e) => Backups.SheetAuto = ChkSheetAuto.IsChecked == true;
+
+    private async void BtnSheetChoose_Click(object sender, RoutedEventArgs e)
+    {
+        string? current = Backups.SheetPath;
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = Loc.T("Str_Sheet_Choose"),
+            Filter = "Excel (*.xlsx)|*.xlsx",
+            DefaultExt = ".xlsx",
+            FileName = current != null ? Path.GetFileName(current) : "CoinTrace.xlsx",
+            InitialDirectory = current != null ? Path.GetDirectoryName(current) : Environment.GetEnvironmentVariable("OneDrive") ?? "",
+            OverwritePrompt = false,   // choosing a file replaces nothing; "Update now" asks when it would
+        };
+        if (dialog.ShowDialog(Window) != true) return;
+        var content = await OnSheet(() => Backups.ConnectSheet(dialog.FileName));
+        LoadSheet();
+        switch (content)
+        {
+            case SheetContent.Nothing: await UpdateSheet(replaceOther: false); break;
+            case SheetContent.OtherBackup: ShowSheetResult(Loc.T("Str_Sheet_HasBackup"), ok: true); break;
+            case SheetContent.Foreign: ShowSheetResult(Loc.T("Str_Sheet_HasOther"), ok: false); break;
+            default: ShowSheetResult(Loc.T("Str_Sheet_InUse"), ok: false); break;
+        }
+    }
+
+    private async void BtnSheetUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        var content = await OnSheet(Backups.InspectSheet);
+        if (content is SheetContent.OtherBackup or SheetContent.Foreign)
+            Window.ShowModalCard(close => new ConfirmDialogView(
+                Loc.T("Str_Sheet_ReplaceTitle"),
+                Loc.T(content == SheetContent.Foreign ? "Str_Sheet_ReplaceOther" : "Str_Sheet_ReplaceBackup"),
+                Loc.T("Str_Sheet_Replace"), danger: true, async () => await UpdateSheet(replaceOther: true), close));
+        else
+            await UpdateSheet(replaceOther: false);
+    }
+
+    private async Task UpdateSheet(bool replaceOther)
+    {
+        string? problem = await OnSheet(() => Backups.UpdateSheet(replaceOther));
+        ShowSheetResult(Loc.T(problem ?? "Str_Sheet_Done"), ok: problem == null);
+    }
+
+    private async void BtnSheetRestore_Click(object sender, RoutedEventArgs e)
+    {
+        if (await OnSheet(Backups.ReadSheet) is not { } info)
+        {
+            ShowSheetResult(Loc.T("Str_Sheet_NoBackup"), ok: false);
+            return;
+        }
+        Window.ShowModalCard(close => new ConfirmDialogView(
+            Loc.T("Str_Backup_RestoreTitle"),
+            Loc.F("Str_Backup_RestoreText", When(info.Created), info.Summary),
+            Loc.T("Str_Backup_Restore"), danger: true,
+            () =>
+            {
+                string? problem = Backups.RestoreSheet();
+                LoadSheet();
+                ShowSheetResult(Loc.T(problem ?? "Str_Backup_Restored"), ok: problem == null);
+            }, close));
+    }
+
+    private void BtnSheetStop_Click(object sender, RoutedEventArgs e)
+    {
+        Backups.DisconnectSheet();
+        LoadSheet();
+        ShowSheetResult(Loc.T("Str_Sheet_Stopped"), ok: true);
     }
 
     // =================================================================

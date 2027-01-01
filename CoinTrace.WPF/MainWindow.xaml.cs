@@ -52,6 +52,24 @@ public partial class MainWindow : Window
         AppLock.Instance.Changed += (_, _) => UpdateLockUi();
         AppLock.Instance.Attach(this);
         UpdateLockUi();   // with a password set the app starts locked
+        ContentRendered += (_, _) => CheckForUpdatesAtStart();
+    }
+
+    // =================================================================
+    //  New version
+    // =================================================================
+
+    /// <summary>A card may be shown by itself now: the window is on screen, not locked, and no other card is open.</summary>
+    public bool CanShowPrompt =>
+        IsVisible && WindowState != WindowState.Minimized && !AppLock.Instance.IsLocked && ModalHost.Visibility != Visibility.Visible;
+
+    /// <summary>At most once a day, asks GitHub for a newer version. Waits until the app is unlocked and on screen, so the question is never missed.</summary>
+    private async void CheckForUpdatesAtStart()
+    {
+        if (!UpdateSettings.Enabled || !UpdateCheck.IsDue(UpdateSettings.LastCheckUtc, DateTime.UtcNow)) return;
+        do await Task.Delay(TimeSpan.FromSeconds(8));   // also lets the start finish first
+        while (!CanShowPrompt);
+        if (UpdateSettings.Enabled) await UpdateDialogView.CheckAndAskAsync(this, userAsked: false);
     }
 
     // =================================================================

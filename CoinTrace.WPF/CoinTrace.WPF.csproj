@@ -12,7 +12,7 @@
 		<AssemblyName>CoinTrace.WPF</AssemblyName>
 		<AssemblyTitle>Coin Trace</AssemblyTitle>
 		<Product>Coin Trace</Product>
-		<Version>1.0.0</Version>
+		<Version>1.1.0</Version>
 		<ApplicationIcon>Images\money_icon_transparent.ico</ApplicationIcon>
 	</PropertyGroup>
 

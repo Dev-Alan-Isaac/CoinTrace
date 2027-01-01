@@ -95,6 +95,8 @@ public partial class SettingsView : UserControl
             CmbGoalRemRepeat.Items.Add(new ComboBoxItem { Tag = r, Content = r == 0 ? Loc.T("Str_Settings_LentRemOnce") : r == 1 ? Loc.T("Str_Settings_LentRemDaily") : Loc.F("Str_Settings_LentRemEvery", r) });
         CmbGoalRemRepeat.SelectedIndex = Math.Max(0, Array.IndexOf(GoalReminders.RepeatChoices, GoalReminders.RepeatEvery));
 
+        ChkUpdates.IsChecked = UpdateSettings.Enabled;
+        TxtUpdateResult.Text = Loc.F("Str_Settings_UpdateCurrent", UpdateCheck.CurrentVersion);
         ChkReminders.IsChecked = Reminders.Enabled;
         ChkMinimizeTray.IsChecked = TrayManager.MinimizeToTray;
         ChkCloseTray.IsChecked = TrayManager.CloseToTray;
@@ -191,6 +193,26 @@ public partial class SettingsView : UserControl
     {
         if (_loading) return;
         Preferences.Units = RdoImperial.IsChecked == true ? Preferences.Imperial : Preferences.Metric;
+    }
+
+    // =================================================================
+    //  Updates
+    // =================================================================
+
+    private void ChkUpdates_Click(object sender, RoutedEventArgs e) => UpdateSettings.Enabled = ChkUpdates.IsChecked == true;
+
+    private async void BtnCheckUpdates_Click(object sender, RoutedEventArgs e)
+    {
+        BtnCheckUpdates.IsEnabled = false;
+        TxtUpdateResult.Text = Loc.T("Str_Settings_UpdateChecking");
+        var result = await UpdateDialogView.CheckAndAskAsync(Window, userAsked: true);
+        TxtUpdateResult.Text = result.Outcome switch
+        {
+            UpdateCheckOutcome.UpToDate => Loc.F("Str_Settings_UpdateUpToDate", UpdateCheck.CurrentVersion),
+            UpdateCheckOutcome.NewVersion => Loc.F("Str_Settings_UpdateFound", result.Release!.Version),
+            _ => Loc.T("Str_Settings_UpdateFailed"),
+        };
+        BtnCheckUpdates.IsEnabled = true;
     }
 
     // =================================================================

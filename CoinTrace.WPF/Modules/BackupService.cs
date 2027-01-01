@@ -18,7 +18,7 @@ namespace CoinTrace.WPF.Modules;
 /// and the settings files (password, theme, ...) are not part of a backup, so a restore can never lock you out with an old password.
 /// The automatic backup watches the data folder, so the pages need no extra code: when one saves its file, the backup follows.
 /// </summary>
-public sealed class BackupService : IDisposable
+public sealed partial class BackupService : IDisposable
 {
     /// <summary>
     /// The data files: file name and the texts for "1 borrower" / "3 borrowers".
@@ -88,6 +88,13 @@ public sealed class BackupService : IDisposable
         public bool OncePerDay { get; set; } = true;
         public int KeepCount { get; set; } = 20;
         public int KeepDays { get; set; }
+
+        // the spreadsheet backup (BackupService.Sheet.cs)
+        public string SheetPathProtected { get; set; } = "";
+        public bool SheetAuto { get; set; } = true;
+        public DateTime? SheetUpdated { get; set; }
+        public string SheetPayloadHash { get; set; } = "";
+        public string SheetDataHash { get; set; } = "";
     }
 
     // made on first use only: a plain initializer would also load the real files whenever anything else of this class is used (tests)
@@ -201,7 +208,8 @@ public sealed class BackupService : IDisposable
             _watcher.Created += OnDataFileEvent;
             _watcher.Deleted += OnDataFileEvent;
             _watcher.Renamed += (s, e) => OnDataFileEvent(s, e);
-            _debounce = new Timer(_ => AutoBackup(), null, Timeout.Infinite, Timeout.Infinite);
+            _debounce = new Timer(_ => { AutoBackup(); AutoSheet(); }, null, Timeout.Infinite, Timeout.Infinite);
+            if (SheetPath != null) Task.Delay(10_000).ContinueWith(_ => AutoSheet());   // a change the file could not take last time
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
@@ -211,7 +219,7 @@ public sealed class BackupService : IDisposable
 
     private void OnDataFileEvent(object sender, FileSystemEventArgs e)
     {
-        if (_paused || !_options.AutoOnChange) return;
+        if (_paused || !(_options.AutoOnChange || (_options.SheetAuto && _options.SheetPathProtected.Length > 0))) return;
         if (!DataSets.Any(d => string.Equals(d.File, e.Name, StringComparison.OrdinalIgnoreCase))) return;
         _debounce?.Change(3000, Timeout.Infinite);   // wait until the saving is over (several files can change together)
     }
@@ -270,12 +278,21 @@ public sealed class BackupService : IDisposable
         string label = kind switch { BackupKind.Auto => "auto", BackupKind.BeforeRestore => "before-restore", _ => "manual" };
         string path = UniquePath(Path.Combine(BackupFolder, $"CoinTrace-{label}-{DateTime.Now:yyyyMMdd-HHmmss}.zip"));
 
-        var counts = new Dictionary<string, int>();
         string temp = path + ".tmp";   // built aside, then moved, so a failed backup never leaves a broken zip
         if (File.Exists(temp)) File.Delete(temp);
-        using (var zip = ZipFile.Open(temp, ZipArchiveMode.Create))
+        Dictionary<string, int> counts;
+        using (var file = File.Create(temp)) WriteZip(file, label, out counts);
+        File.Move(temp, path, overwrite: true);
+        return new BackupInfo(path, DateTime.Now, kind, new FileInfo(path).Length, counts);
+    }
+
+    /// <summary>The backup itself: the data files there are, and the manifest.</summary>
+    private void WriteZip(Stream target, string label, out Dictionary<string, int> counts)
+    {
+        counts = [];
+        using (var zip = new ZipArchive(target, ZipArchiveMode.Create, leaveOpen: true))
         {
-            foreach (string name in present)
+            foreach (string name in DataSets.Select(d => d.File).Where(f => File.Exists(Path.Combine(DataFolder, f))))
             {
                 byte[] bytes;
                 using (var source = new FileStream(Path.Combine(DataFolder, name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
@@ -292,8 +309,6 @@ public sealed class BackupService : IDisposable
             using var m = zip.CreateEntry(ManifestName).Open();
             m.Write(JsonSerializer.SerializeToUtf8Bytes(manifest));
         }
-        File.Move(temp, path, overwrite: true);
-        return new BackupInfo(path, DateTime.Now, kind, new FileInfo(path).Length, counts);
     }
 
     private static string UniquePath(string path)
